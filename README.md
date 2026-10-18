@@ -39,6 +39,27 @@ npm start
 
 Open http://localhost:3000. No key or internet connection is needed.
 
+## Website (GitHub Pages)
+
+Every push to `main` builds the static site and publishes it at https://waeil55.github.io/bible/ (`.github/workflows/pages.yml`).
+`node tools/build-static.js` writes the app plus the answers of the read-only `/api` routes as JSON into `dist/`, and
+`tools/static/static-api.js` answers the app's `/api` calls from those files in the browser, so the same front-end runs
+without the server. The Bible, the explanations, the Bible Helper (built-in answers), both searches, the Agpeya, the daily
+readings, the Synaxarium and the recordings work there. Without the server: no AI engine, recording the Synaxarium is
+hidden, and timings measured from the recordings are kept in that browser only.
+
+Preview the static site locally:
+
+```bash
+npm run build:static
+```
+
+```bash
+npm run serve:static
+```
+
+Then open http://localhost:4173/bible/.
+
 ## Explanation of a verse
 
 Tap any verse, then "Explanation of this verse". The panel shows the verse, then the chosen pastor's explanation of it.
