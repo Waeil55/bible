@@ -225,6 +225,9 @@
     return t && t.url === a.url ? { ...a, timing: t } : a;
   }
 
+  const sizes = {};
+  const fileSize = (u) => (sizes[u] = sizes[u] || realFetch(u, { method: 'HEAD' }).then(r => Number(r.headers.get('content-length')) || 0).catch(() => { delete sizes[u]; return 0; }));
+
   async function route(url, method, init) {
     await boot();
     const seg = url.pathname.split('/').slice(2).map(decodeURIComponent); // after "/api/"
@@ -260,7 +263,18 @@
         let u; try { u = new URL(String(p.get('u') || '')); } catch { return json({ error: 'not a recording site' }, 400); }
         if (u.protocol !== 'https:' || !['archive.org', 'www.archive.org'].includes(u.host)) return json({ error: 'the recording\'s site does not allow reading it here' }, 502);
         u.host = 'archive.org';
-        try { return await realFetch(u.href, { headers: init.headers || {}, signal: init.signal }); }
+        try {
+          const range = new Headers(init.headers || {}).get('range');
+          const r = await realFetch(u.href, { headers: range ? { Range: range } : {}, signal: init.signal });
+          if (r.status !== 206 || r.headers.get('content-range')) return r;
+          // archive.org does not let another site see Content-Range; its size (Content-Length of the whole file) is visible
+          const body = await r.arrayBuffer();
+          const total = await fileSize(u.href);
+          const first = Number((/bytes=(\d+)-/.exec(range) || [])[1] || 0);
+          const h = new Headers({ 'Content-Type': r.headers.get('content-type') || 'audio/mpeg', 'Content-Length': String(body.byteLength) });
+          if (total) h.set('Content-Range', `bytes ${first}-${first + body.byteLength - 1}/${total}`);
+          return new Response(body, { status: 206, headers: h });
+        }
         catch (e) { if (e && e.name === 'AbortError') throw e; return json({ error: 'the recording\'s site does not allow reading it here' }, 502); }
       }
       case 'status': return json({ static: true });
