@@ -1,0 +1,1097 @@
+[
+ {
+  "id": "Gen",
+  "en": "Genesis",
+  "ar": "التكوين",
+  "testament": "OT",
+  "index": 0,
+  "chapters": 50,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/01-Sefr-El-Takween/Tafseer-Sefr-El-Takwin",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/01-Sefr-El-Takween/Tafseer-Sefr-El-Takwin",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/genesis/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Exod",
+  "en": "Exodus",
+  "ar": "الخروج",
+  "testament": "OT",
+  "index": 1,
+  "chapters": 40,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/02-Sefr-El-Khoroug/Tafseer-Sefr-El-Khroug",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/02-Sefr-El-Khoroug/Tafseer-Sefr-El-Khroug",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/exodus/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Lev",
+  "en": "Leviticus",
+  "ar": "اللاويين",
+  "testament": "OT",
+  "index": 2,
+  "chapters": 27,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/03-Sefr-El-Lawyeen/Tafseer-Sefr-El-Lawieen",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/03-Sefr-El-Lawyeen/Tafseer-Sefr-El-Lawieen",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/leviticus/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Num",
+  "en": "Numbers",
+  "ar": "العدد",
+  "testament": "OT",
+  "index": 3,
+  "chapters": 36,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/04-Sefr-El-Adad/Tafseer-Sefr-El-3adad",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/04-Sefr-El-Adad/Tafseer-Sefr-El-3adad",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/numbers/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Deut",
+  "en": "Deuteronomy",
+  "ar": "التثنية",
+  "testament": "OT",
+  "index": 4,
+  "chapters": 34,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/05-Sefr-El-Tathneya/Tafseer-Sefr-El-Tathnia",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/05-Sefr-El-Tathneya/Tafseer-Sefr-El-Tathnia",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/deuteronomy/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Josh",
+  "en": "Joshua",
+  "ar": "يشوع",
+  "testament": "OT",
+  "index": 5,
+  "chapters": 24,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/06-Sefr-Yashoue/Tafseer-Sefr-Yashou3",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/06-Sefr-Yashoue/Tafseer-Sefr-Yashou3",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/joshua/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Judg",
+  "en": "Judges",
+  "ar": "القضاة",
+  "testament": "OT",
+  "index": 6,
+  "chapters": 21,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/07-Sefr-El-Kodah/Tafseer-Sefr-El-Kodah",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/07-Sefr-El-Kodah/Tafseer-Sefr-El-Kodah",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/judges/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Ruth",
+  "en": "Ruth",
+  "ar": "راعوث",
+  "testament": "OT",
+  "index": 7,
+  "chapters": 4,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/08-Sefr-Raouth/Tafseer-Sefr-Ra3outh",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/08-Sefr-Raouth/Tafseer-Sefr-Ra3outh",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/ruth/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "1Sam",
+  "en": "1 Samuel",
+  "ar": "صموئيل الأول",
+  "testament": "OT",
+  "index": 8,
+  "chapters": 31,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/09-Sefr-Samoil-El-Awal/Tafseer-Sefr-Samuel-El-Awal",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/09-Sefr-Samoil-El-Awal/Tafseer-Sefr-Samuel-El-Awal",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/samuel1/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "2Sam",
+  "en": "2 Samuel",
+  "ar": "صموئيل الثاني",
+  "testament": "OT",
+  "index": 9,
+  "chapters": 24,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/10-Sefr-Samoel-El-Thany/Tafseer-Sefr-Samo2il-El-Thani",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/10-Sefr-Samoel-El-Thany/Tafseer-Sefr-Samo2il-El-Thani",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/samuel2/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "1Kgs",
+  "en": "1 Kings",
+  "ar": "الملوك الأول",
+  "testament": "OT",
+  "index": 10,
+  "chapters": 22,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/11-Sefr-Molook-El-Awal/Tafseer-Sefr-Moluk-El-2awal",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/11-Sefr-Molook-El-Awal/Tafseer-Sefr-Moluk-El-2awal",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/kings1/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "2Kgs",
+  "en": "2 Kings",
+  "ar": "الملوك الثاني",
+  "testament": "OT",
+  "index": 11,
+  "chapters": 25,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/12-Sefr-Molouk-El-Thani/Tafseer-Sefr-Molouk-El-Thany",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/12-Sefr-Molouk-El-Thani/Tafseer-Sefr-Molouk-El-Thany",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/kings2/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "1Chr",
+  "en": "1 Chronicles",
+  "ar": "أخبار الأيام الأول",
+  "testament": "OT",
+  "index": 12,
+  "chapters": 29,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/13-Sefr-Akhbar-El-Ayam-El-Awal/Tafseer-Sefr-Akhbar-El-Ayam-El-Awal",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/13-Sefr-Akhbar-El-Ayam-El-Awal/Tafseer-Sefr-Akhbar-El-Ayam-El-Awal",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/chronicles1/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "2Chr",
+  "en": "2 Chronicles",
+  "ar": "أخبار الأيام الثاني",
+  "testament": "OT",
+  "index": 13,
+  "chapters": 36,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/14-Sefr-Akhbaar-Al-Aiam-El-Thane/Tafseer-Sefr-A5bar-AlAyam-Al-Thany",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/14-Sefr-Akhbaar-Al-Aiam-El-Thane/Tafseer-Sefr-A5bar-AlAyam-Al-Thany",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/chronicles2/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Ezra",
+  "en": "Ezra",
+  "ar": "عزرا",
+  "testament": "OT",
+  "index": 14,
+  "chapters": 10,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/15-Sefr-Ezra/Tafseer-Sefr-Ezra",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/15-Sefr-Ezra/Tafseer-Sefr-Ezra",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/ezra/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Neh",
+  "en": "Nehemiah",
+  "ar": "نحميا",
+  "testament": "OT",
+  "index": 15,
+  "chapters": 13,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/16-Sefr-Nahamia/Tafseer-Sefr-Nehemiah",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/16-Sefr-Nahamia/Tafseer-Sefr-Nehemiah",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/nehemiah/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Esth",
+  "en": "Esther",
+  "ar": "أستير",
+  "testament": "OT",
+  "index": 16,
+  "chapters": 10,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/19-Sefr-Astir/Tafseer-Sefr-Esteer",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/19-Sefr-Astir/Tafseer-Sefr-Esteer",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/esther/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Job",
+  "en": "Job",
+  "ar": "أيوب",
+  "testament": "OT",
+  "index": 17,
+  "chapters": 42,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/20-Sefr-Ayoub/Tafseer-Sefr-Ayoob",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/20-Sefr-Ayoub/Tafseer-Sefr-Ayoob",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/job/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Ps",
+  "en": "Psalms",
+  "ar": "المزامير",
+  "testament": "OT",
+  "index": 18,
+  "chapters": 150,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/21-Sefr-El-Mazameer/Tafseer-Sefr-El-Mazamir",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/21-Sefr-El-Mazameer/Tafseer-Sefr-El-Mazamir",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/psalms/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Prov",
+  "en": "Proverbs",
+  "ar": "الأمثال",
+  "testament": "OT",
+  "index": 19,
+  "chapters": 31,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/22-Sefr-El-Amthal/Tafseer-Sefr-El-Amthal",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/22-Sefr-El-Amthal/Tafseer-Sefr-El-Amthal",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/proverbs/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Eccl",
+  "en": "Ecclesiastes",
+  "ar": "الجامعة",
+  "testament": "OT",
+  "index": 20,
+  "chapters": 12,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/23-Sefr-El-Gamaa/Tafseer-Sefr-El-Gam3a",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/23-Sefr-El-Gamaa/Tafseer-Sefr-El-Gam3a",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/ecclesiastes/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Song",
+  "en": "Song of Songs",
+  "ar": "نشيد الأنشاد",
+  "testament": "OT",
+  "index": 21,
+  "chapters": 8,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/24-Seft-Nashid-El-Anshad/Tafseer-Sefr-Nasheed-El-Anasheed",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/24-Seft-Nashid-El-Anshad/Tafseer-Sefr-Nasheed-El-Anasheed",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/songs/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Isa",
+  "en": "Isaiah",
+  "ar": "إشعياء",
+  "testament": "OT",
+  "index": 22,
+  "chapters": 66,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/27-Sefr-Asheia/Tafseer-Sefr-Ash3eia2",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/27-Sefr-Asheia/Tafseer-Sefr-Ash3eia2",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Jer",
+  "en": "Jeremiah",
+  "ar": "إرميا",
+  "testament": "OT",
+  "index": 23,
+  "chapters": 52,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/28-Sefr-Armia/Tafseer-Sefr-Armya",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/28-Sefr-Armia/Tafseer-Sefr-Armya",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/jeremiah/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Lam",
+  "en": "Lamentations",
+  "ar": "مراثي إرميا",
+  "testament": "OT",
+  "index": 24,
+  "chapters": 5,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/29-Sefr-Marathy-Ermia/Tafseer-Sefr-Marathi-Jermia",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/29-Sefr-Marathy-Ermia/Tafseer-Sefr-Marathi-Jermia",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/lamentations/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Ezek",
+  "en": "Ezekiel",
+  "ar": "حزقيال",
+  "testament": "OT",
+  "index": 25,
+  "chapters": 48,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/31-Sefr-Hazkyal/Tafseer-Sefr-Hazkial",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/31-Sefr-Hazkyal/Tafseer-Sefr-Hazkial",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/ezekiel/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Dan",
+  "en": "Daniel",
+  "ar": "دانيال",
+  "testament": "OT",
+  "index": 26,
+  "chapters": 12,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/32-Sefr-Danial/Tafseer-Sefr-Daniel",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/32-Sefr-Danial/Tafseer-Sefr-Daniel",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Hos",
+  "en": "Hosea",
+  "ar": "هوشع",
+  "testament": "OT",
+  "index": 27,
+  "chapters": 14,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/33-Sefr-Hoshae/Tafseer-Sefr-Hosha3",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/33-Sefr-Hoshae/Tafseer-Sefr-Hosha3",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Joel",
+  "en": "Joel",
+  "ar": "يوئيل",
+  "testament": "OT",
+  "index": 28,
+  "chapters": 3,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/34-Sefr-Youil/Tafseer-Sefr-Yo2il",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/34-Sefr-Youil/Tafseer-Sefr-Yo2il",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Amos",
+  "en": "Amos",
+  "ar": "عاموس",
+  "testament": "OT",
+  "index": 29,
+  "chapters": 9,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/35-Sefr-Amos/Tafseer-Sefr-3amoos",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/35-Sefr-Amos/Tafseer-Sefr-3amoos",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Obad",
+  "en": "Obadiah",
+  "ar": "عوبديا",
+  "testament": "OT",
+  "index": 30,
+  "chapters": 1,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/36-Sefr-Obedia/Tafseer-Sefr-Obedya",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/36-Sefr-Obedia/Tafseer-Sefr-Obedya",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Jonah",
+  "en": "Jonah",
+  "ar": "يونان",
+  "testament": "OT",
+  "index": 31,
+  "chapters": 4,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/37-Sefr-Younan/Tafseer-Sefr-Yonan",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/37-Sefr-Younan/Tafseer-Sefr-Yonan",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Mic",
+  "en": "Micah",
+  "ar": "ميخا",
+  "testament": "OT",
+  "index": 32,
+  "chapters": 7,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/38-Sefr-Mikha/Tafseer-Sefr-Mikha",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/38-Sefr-Mikha/Tafseer-Sefr-Mikha",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Nah",
+  "en": "Nahum",
+  "ar": "ناحوم",
+  "testament": "OT",
+  "index": 33,
+  "chapters": 3,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/39-Sefr-Nahoum/Tafseer-Sefr-Nahoom",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/39-Sefr-Nahoum/Tafseer-Sefr-Nahoom",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Hab",
+  "en": "Habakkuk",
+  "ar": "حبقوق",
+  "testament": "OT",
+  "index": 34,
+  "chapters": 3,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/40-Sefr-Habkouk/Tafseer-Sefr-Habakouk",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/40-Sefr-Habkouk/Tafseer-Sefr-Habakouk",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Zeph",
+  "en": "Zephaniah",
+  "ar": "صفنيا",
+  "testament": "OT",
+  "index": 35,
+  "chapters": 3,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/41-Sefr-Safania/Tafseer-Sefr-Safanya",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/41-Sefr-Safania/Tafseer-Sefr-Safanya",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Hag",
+  "en": "Haggai",
+  "ar": "حجي",
+  "testament": "OT",
+  "index": 36,
+  "chapters": 2,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/42-Sefr-Hegy/Tafseer-Sefr-Heggi",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/42-Sefr-Hegy/Tafseer-Sefr-Heggi",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Zech",
+  "en": "Zechariah",
+  "ar": "زكريا",
+  "testament": "OT",
+  "index": 37,
+  "chapters": 14,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/43-Sefr-Zakarya/Tafseer-Sefr-Zakaria",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/43-Sefr-Zakarya/Tafseer-Sefr-Zakaria",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Mal",
+  "en": "Malachi",
+  "ar": "ملاخي",
+  "testament": "OT",
+  "index": 38,
+  "chapters": 4,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/44-Sefr-Malakhi/Tafseer-Sefr-Malakhy",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/44-Sefr-Malakhi/Tafseer-Sefr-Malakhy",
+   "encyclopedia": null,
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Matt",
+  "en": "Matthew",
+  "ar": "متى",
+  "testament": "NT",
+  "index": 39,
+  "chapters": 28,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/01-Engeel-Matta/Tafseer-Engil-Mata",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/01-Engeel-Matta/Tafseer-Engil-Mata",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/matthew/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Mark",
+  "en": "Mark",
+  "ar": "مرقس",
+  "testament": "NT",
+  "index": 40,
+  "chapters": 16,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/02-Engil-Morkos/Tafseer-Engeel-Markos",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/02-Engil-Morkos/Tafseer-Engeel-Markos",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/mark/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Luke",
+  "en": "Luke",
+  "ar": "لوقا",
+  "testament": "NT",
+  "index": 41,
+  "chapters": 24,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/03-Enjil-Loka/Tafseer-Angil-Luca",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/03-Enjil-Loka/Tafseer-Angil-Luca",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/luke/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "John",
+  "en": "John",
+  "ar": "يوحنا",
+  "testament": "NT",
+  "index": 42,
+  "chapters": 21,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/04-Enjeel-Youhanna/Tafseer-Engeel-Yohanna",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/04-Enjeel-Youhanna/Tafseer-Engeel-Yohanna",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/john/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Acts",
+  "en": "Acts",
+  "ar": "أعمال الرسل",
+  "testament": "NT",
+  "index": 43,
+  "chapters": 28,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/05-Sefr-A3mal-El-Rosol/Tafseer-Sefr-Aamal-Al-Rosul",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/05-Sefr-A3mal-El-Rosol/Tafseer-Sefr-Aamal-Al-Rosul",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/acts/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Rom",
+  "en": "Romans",
+  "ar": "رومية",
+  "testament": "NT",
+  "index": 44,
+  "chapters": 16,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/06-Resalet-Romya/Tafseer-Resalat-Romia",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/06-Resalet-Romya/Tafseer-Resalat-Romia",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/romans/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "1Cor",
+  "en": "1 Corinthians",
+  "ar": "كورنثوس الأولى",
+  "testament": "NT",
+  "index": 45,
+  "chapters": 16,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/07-Resalet-Coronthos-1/Tafseer-Resalat-Koronthos-1",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/07-Resalet-Coronthos-1/Tafseer-Resalat-Koronthos-1",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/corinthians1/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "2Cor",
+  "en": "2 Corinthians",
+  "ar": "كورنثوس الثانية",
+  "testament": "NT",
+  "index": 46,
+  "chapters": 13,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/08-Resalet-Corenthis-2/Tafseer-Resalat-Koronthians-2",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/08-Resalet-Corenthis-2/Tafseer-Resalat-Koronthians-2",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/corinthians2/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Gal",
+  "en": "Galatians",
+  "ar": "غلاطية",
+  "testament": "NT",
+  "index": 47,
+  "chapters": 6,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/09-Resalet-Ghalatya/Tafseer-Resalat-Ghalatia",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/09-Resalet-Ghalatya/Tafseer-Resalat-Ghalatia",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/galatians/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Eph",
+  "en": "Ephesians",
+  "ar": "أفسس",
+  "testament": "NT",
+  "index": 48,
+  "chapters": 6,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/10-Resalet-Afasos/Tafseer-Resalat-Afacoc",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/10-Resalet-Afasos/Tafseer-Resalat-Afacoc",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/ephesians/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Phil",
+  "en": "Philippians",
+  "ar": "فيلبي",
+  "testament": "NT",
+  "index": 49,
+  "chapters": 4,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/11-Resalet-Filebby/Tafseer-Resalat-Fileppy",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/11-Resalet-Filebby/Tafseer-Resalat-Fileppy",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/philippians/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Col",
+  "en": "Colossians",
+  "ar": "كولوسي",
+  "testament": "NT",
+  "index": 50,
+  "chapters": 4,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/12-Resalet-Kolosy/Tafseer-Resalat-Colosy",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/12-Resalet-Kolosy/Tafseer-Resalat-Colosy",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/colossians/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "1Thess",
+  "en": "1 Thessalonians",
+  "ar": "تسالونيكي الأولى",
+  "testament": "NT",
+  "index": 51,
+  "chapters": 5,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/13-Resalet-Tasaloniky-1/Tafseer-Resalat-Tasaloneeky-1",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/13-Resalet-Tasaloniky-1/Tafseer-Resalat-Tasaloneeky-1",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/thessalonians1/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "2Thess",
+  "en": "2 Thessalonians",
+  "ar": "تسالونيكي الثانية",
+  "testament": "NT",
+  "index": 52,
+  "chapters": 3,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/14-Resalet-Tasaloneeky-2/Tafseer-Resalat-Tasaloneekie-2",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/14-Resalet-Tasaloneeky-2/Tafseer-Resalat-Tasaloneekie-2",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/thessalonians2/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "1Tim",
+  "en": "1 Timothy",
+  "ar": "تيموثاوس الأولى",
+  "testament": "NT",
+  "index": 53,
+  "chapters": 6,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/15-Resalet-Timothawos-1/Tafseer-Resalat-Timothawes-1",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/15-Resalet-Timothawos-1/Tafseer-Resalat-Timothawes-1",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/timothy1/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "2Tim",
+  "en": "2 Timothy",
+  "ar": "تيموثاوس الثانية",
+  "testament": "NT",
+  "index": 54,
+  "chapters": 4,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/16-Resalet-Temothawos-2/Tafseer-Resalat-Temothawes-2",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/16-Resalet-Temothawos-2/Tafseer-Resalat-Temothawes-2",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/timothy2/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Titus",
+  "en": "Titus",
+  "ar": "تيطس",
+  "testament": "NT",
+  "index": 55,
+  "chapters": 3,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/17-Resalet-Titas/Tafseer-Resalat-Titus",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/17-Resalet-Titas/Tafseer-Resalat-Titus",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/titus/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Phlm",
+  "en": "Philemon",
+  "ar": "فليمون",
+  "testament": "NT",
+  "index": 56,
+  "chapters": 1,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/18-Resalet-Felimoun/Tafseer-Resalat-Felimoon",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/18-Resalet-Felimoun/Tafseer-Resalat-Felimoon",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/philemon/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Heb",
+  "en": "Hebrews",
+  "ar": "العبرانيين",
+  "testament": "NT",
+  "index": 57,
+  "chapters": 13,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/19-Resalet-3ebranieen/Tafseer-Resalat-Al-Ebranyeen",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/19-Resalet-3ebranieen/Tafseer-Resalat-Al-Ebranyeen",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/hebrews/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Jas",
+  "en": "James",
+  "ar": "يعقوب",
+  "testament": "NT",
+  "index": 58,
+  "chapters": 5,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/20-Resalet-Ya3koub/Tafseer-Resalat-Yaakoub",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/20-Resalet-Ya3koub/Tafseer-Resalat-Yaakoub",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/james/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "1Pet",
+  "en": "1 Peter",
+  "ar": "بطرس الأولى",
+  "testament": "NT",
+  "index": 59,
+  "chapters": 5,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/21-Resalet-Botros-1/Tafseer-Resalat-Potros-1",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/21-Resalet-Botros-1/Tafseer-Resalat-Potros-1",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/peter1/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "2Pet",
+  "en": "2 Peter",
+  "ar": "بطرس الثانية",
+  "testament": "NT",
+  "index": 60,
+  "chapters": 3,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/22-Resalet-Botrous-2/Tafseer-Resalat-Potrous-2",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/22-Resalet-Botrous-2/Tafseer-Resalat-Potrous-2",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/peter2/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "1John",
+  "en": "1 John",
+  "ar": "يوحنا الأولى",
+  "testament": "NT",
+  "index": 61,
+  "chapters": 5,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/23-Resalat-Youhanna-Al-Oula/Tafsir-Resalat-Youhana-I",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/23-Resalet-Youhanna-1/Tafseer-Resalat-You7anna-1",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/john1/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "2John",
+  "en": "2 John",
+  "ar": "يوحنا الثانية",
+  "testament": "NT",
+  "index": 62,
+  "chapters": 1,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/24-Risalat-Yohana-Al-Thania/Tafseer-John-II",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/24-Resalet-Youhana-2/Tafseer-Resalat-Yo7ana-2",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/john2/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "3John",
+  "en": "3 John",
+  "ar": "يوحنا الثالثة",
+  "testament": "NT",
+  "index": 63,
+  "chapters": 1,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/25-Risalat-Uohana-El-Thaletha/Tafseer-John-III",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/25-Resalet-Yohanna-3/Tafseer-Resalat-Yo7ana-3",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/john3/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Jude",
+  "en": "Jude",
+  "ar": "يهوذا",
+  "testament": "NT",
+  "index": 64,
+  "chapters": 1,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/26-Resalet-Yahooza/Tafseer-Resalat-Yahoza",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/26-Resalet-Yahooza/Tafseer-Resalat-Yahoza",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/jude/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Rev",
+  "en": "Revelation",
+  "ar": "رؤيا يوحنا",
+  "testament": "NT",
+  "index": 65,
+  "chapters": 22,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Tadros-Yacoub-Malaty/27-Sefr-El-Ro2ya/Tafseer-Sefr-Roia-Youhanna-El-Lahouty",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-02-New-Testament/Father-Antonious-Fekry/27-Sefr-El-Ro2ya/Tafseer-Sefr-Roia-Youhanna-El-Lahouty",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/nt/church-encyclopedia/apocalypse/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Tob",
+  "en": "Tobit",
+  "ar": "طوبيا",
+  "testament": "DC",
+  "index": 66,
+  "chapters": 14,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/17-Sefr-Tobit/Tafseer-Sefr-Tobia",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/17-Sefr-Tobit/Tafseer-Sefr-Tobia",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/tobit/",
+   "makarios": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/H-G-Bishop-Makarious/17-Sefr-Tobit/Tafseer-Sefr-Tobia",
+   "yoannes": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Youannes-St-Paul/17-Sefr-Tobit/Tafseer-Sefr-Tobia"
+  }
+ },
+ {
+  "id": "Jdt",
+  "en": "Judith",
+  "ar": "يهوديت",
+  "testament": "DC",
+  "index": 67,
+  "chapters": 16,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/18-Sefr-Yahodet/Tafseer-Sefr-Yahodit",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/18-Sefr-Yahodet/Tafseer-Sefr-Yahodit",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/judith/",
+   "makarios": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/H-G-Bishop-Makarious/18-Sefr-Yahodet/Tafseer-Sefr-Yahodit",
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Wis",
+  "en": "Wisdom of Solomon",
+  "ar": "الحكمة",
+  "testament": "DC",
+  "index": 68,
+  "chapters": 19,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/25-Sefr-El-Hekma/Tafseer-Sefr-El-Hekmet-Solaiman",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/25-Sefr-El-Hekma/Tafseer-Sefr-El-Hekmet-Solaiman",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/wisdom/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Sir",
+  "en": "Sirach (Ecclesiasticus)",
+  "ar": "يشوع بن سيراخ",
+  "testament": "DC",
+  "index": 69,
+  "chapters": 51,
+  "sources": {
+   "malaty": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Tadros-Yacoub-Malaty/26-Sefr-Yashoue-Ebn-Sirakh/Tafseer-Sefr-Yasho3-Ibn-Sira5",
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/26-Sefr-Yashoue-Ebn-Sirakh/Tafseer-Sefr-Yasho3-Ibn-Sira5",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/sirach/",
+   "makarios": null,
+   "yoannes": null
+  }
+ },
+ {
+  "id": "Bar",
+  "en": "Baruch",
+  "ar": "باروخ",
+  "testament": "DC",
+  "index": 70,
+  "chapters": 6,
+  "sources": {
+   "malaty": null,
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/30-Sefr-Baroukh/Tafseer-Sefr-Barookh",
+   "encyclopedia": "https://st-takla.org/bible/commentary/ar/ot/church-encyclopedia/baruch/",
+   "makarios": null,
+   "yoannes": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Youannes-St-Paul/30-Sefr-Baroukh/Tafseer-Sefr-Barookh"
+  }
+ },
+ {
+  "id": "1Macc",
+  "en": "1 Maccabees",
+  "ar": "المكابيين الأول",
+  "testament": "DC",
+  "index": 71,
+  "chapters": 16,
+  "sources": {
+   "malaty": null,
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/45-Sefr-Makabyeen-El-Awal/Tafseer-Sefr-El-Makabyein-El-Awal",
+   "encyclopedia": null,
+   "makarios": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/H-G-Bishop-Makarious/45-Sefr-Makabyeen-El-Awal/Tafseer-Sefr-El-Makabyein-El-Awal",
+   "yoannes": null
+  }
+ },
+ {
+  "id": "2Macc",
+  "en": "2 Maccabees",
+  "ar": "المكابيين الثاني",
+  "testament": "DC",
+  "index": 72,
+  "chapters": 15,
+  "sources": {
+   "malaty": null,
+   "fekry": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/Father-Antonious-Fekry/46-Sefr-Makabieen-El-Thany/Tafseer-Sefr-El-Makabiein-El-Thani",
+   "encyclopedia": null,
+   "makarios": "https://st-takla.org/pub_Bible-Interpretations/Holy-Bible-Tafsir-01-Old-Testament/H-G-Bishop-Makarious/46-Sefr-Makabieen-El-Thany/Tafseer-Sefr-El-Makabiein-El-Thani",
+   "yoannes": null
+  }
+ }
+]

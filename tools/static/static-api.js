@@ -1,0 +1,278 @@
+// Agape Bible on a static host (GitHub Pages): answers the app's /api/* calls from the JSON files that
+// tools/build-static.js wrote under api/, so the same front-end runs with no server. Loaded before the app's scripts,
+// and only by the static build (the local server never serves this file).
+// What needs a server is left out: recording the Synaxarium (hidden), and measured timings are kept in this browser only.
+(function () {
+  'use strict';
+  const BASE = new URL('.', document.currentScript.src).href; // e.g. https://user.github.io/bible/
+  const realFetch = window.fetch.bind(window);
+  document.documentElement.classList.add('static-site');
+  const css = document.createElement('style');
+  css.textContent = '#synRec{display:none!important}'; // recording the day's Synaxarium needs the server to keep the file
+  document.head.appendChild(css);
+
+  // the service worker lives in the site's folder, not at the domain's root
+  if (navigator.serviceWorker) {
+    const reg = navigator.serviceWorker.register.bind(navigator.serviceWorker);
+    navigator.serviceWorker.register = (u, o) => reg(typeof u === 'string' && u.startsWith('/') ? BASE + u.slice(1) : u, o);
+  }
+
+  // ---------- the static files (a small cache in memory; the service worker keeps them offline) ----------
+  const mem = new Map();
+  function getJ(rel) {
+    if (mem.has(rel)) { const p = mem.get(rel); mem.delete(rel); mem.set(rel, p); return p; }
+    const p = realFetch(BASE + 'api/' + rel).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    p.then(x => { if (x === null) mem.delete(rel); });
+    mem.set(rel, p);
+    if (mem.size > 120) mem.delete(mem.keys().next().value);
+    return p;
+  }
+  const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+  const notFound = () => json({ error: 'not found' }, 404);
+  const lng = (l) => (l === 'en' ? 'en' : 'ar');
+  const enc = encodeURIComponent;
+
+  // ---------- the lib modules run here as they run on the server (bible, commentary, fs and path are stand-ins) ----------
+  let config = null, books = null, searchDocs = null;
+  const chapters = new Map();   // "Book.c" -> chapter (for the helper)
+  const comms = new Map();      // "Book.c" -> { author: { ar, en } }
+  const bibleStub = { books: [], getBook: (id) => bibleStub.books.find(b => b.id === id) || null, getChapter: (id, c) => chapters.get(id + '.' + c) || null, publicBooks: () => bibleStub.books };
+  const commStub = {
+    AUTHORS: {},
+    read: (lang, author, book, c) => { const m = comms.get(book + '.' + Number(c)); const r = m && m[author] && m[author][lng(lang)]; return r || null; },
+    fingerprint: () => (searchDocs ? searchDocs.fingerprint : ''),
+    allArabic: function* () {}, allEnglish: function* () {},
+  };
+  const fsStub = { existsSync: () => false, readFileSync: () => { throw new Error('no files here'); }, writeFileSync: () => {}, statSync: () => ({ mtimeMs: 0 }), readdirSync: () => [] };
+  const stubs = { fs: fsStub, path: { join: (...a) => a.join('/') }, './bible': bibleStub, './commentary': commStub };
+  const defs = {
+/*__LIB_MODULES__*/
+  };
+  const loaded = {};
+  function req(name) {
+    if (stubs[name]) return stubs[name];
+    if (!loaded[name]) { const m = { exports: {} }; loaded[name] = m; defs[name](m, m.exports, req, ''); }
+    return loaded[name].exports;
+  }
+
+  async function boot() {
+    if (books) return;
+    [config, books] = await Promise.all([getJ('config.json'), getJ('books.json')]);
+    bibleStub.books.push(...(books || []));
+    Object.assign(commStub.AUTHORS, (config && config.authors) || {});
+  }
+  async function commFile(book, c) {
+    const k = book + '.' + Number(c);
+    if (!comms.has(k)) { const f = await getJ(`commentary/${enc(book)}/${Number(c)}.json`); if (!f) return null; comms.set(k, f); if (comms.size > 40) comms.delete(comms.keys().next().value); }
+    return comms.get(k);
+  }
+  async function chapterFile(book, c) {
+    const k = book + '.' + Number(c);
+    if (!chapters.has(k)) { const f = await getJ(`chapter/${enc(book)}/${Number(c)}.json`); if (!f) return null; chapters.set(k, f); }
+    return chapters.get(k);
+  }
+
+  // the search index: the list of explanations, and the shards of the words in a question
+  async function searchFor(q) {
+    if (!searchDocs) {
+      searchDocs = await getJ('search/docs.json'); if (!searchDocs) return null;
+      searchDocs.postings = {};
+      req('./search').__setIndex(searchDocs);
+    }
+    const s = req('./search');
+    const shardOf = (t) => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h % searchDocs.shards; };
+    const need = [...new Set(s.__queryTerms(q).map(shardOf))];
+    const parts = await Promise.all(need.map(i => getJ(`search/t/${i}.json`)));
+    for (const p of parts) if (p) Object.assign(searchDocs.postings, p);
+    return s;
+  }
+
+  // ---------- routes ----------
+  async function commentaryRoute(book, c) {
+    if (!bibleStub.getBook(book) || !(Number(c) >= 0)) return notFound();
+    const cm = await commFile(book, c); if (!cm) return json([]);
+    return json(Object.keys(commStub.AUTHORS).filter(a => cm[a] && cm[a].ar).map(a => {
+      const { ar, en } = cm[a];
+      return { author: a, authorName: commStub.AUTHORS[a], book, chapter: Number(c), source: ar.source, ar: { html: ar.html, chars: ar.chars },
+        en: en ? { html: en.html, chars: en.chars, source: en.source, sourceName: en.sourceName, translator: en.translator, range: en.range || null } : null };
+    }));
+  }
+  async function verseRoute(book, c, v) {
+    if (!bibleStub.getBook(book)) return notFound();
+    const cm = await commFile(book, c); if (!cm) return json([]);
+    const { segmentFor } = req('./verses');
+    return json(Object.keys(commStub.AUTHORS).filter(a => cm[a]).map(a => {
+      const { ar, en } = cm[a];
+      return { author: a, authorName: commStub.AUTHORS[a], source: ar ? ar.source : null, ar: ar ? segmentFor(ar, v) : null, en: en ? segmentFor(en, v) : null,
+        enSource: en ? { source: en.source, sourceName: en.sourceName } : null, hasChapter: { ar: Boolean(ar), en: Boolean(en) } };
+    }));
+  }
+
+  // The Bible Helper: the built-in answers (lib/builtin.js), streamed the way the server streams them.
+  async function askRoute(body, signal) {
+    const question = String((body && body.question) || '').trim().slice(0, 4000);
+    if (!question) return json({ error: 'question required' }, 400);
+    const { book, chapter, verse, author, voice } = body;
+    const lang = body.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
+    const builtin = req('./builtin');
+    // fetch what the answer will read: the verse asked about, and the explanations that best match the question
+    const tv = builtin.targetVerse({ question, book, chapter, verse });
+    const want = [];
+    if (tv) want.push([tv.book, tv.chapter]);
+    if (author && book && chapter != null) want.push([book, Number(chapter)]);
+    if (tv) await chapterFile(tv.book, tv.chapter);
+    const s = await searchFor(question);
+    if (s) for (const d of s.query(question, { limit: 6, lang: lng(lang) })) want.push([d.book, d.chapter]);
+    await Promise.all(want.map(([b, c]) => commFile(b, c)));
+    let r;
+    try { r = builtin.answer({ question, book, chapter, verse, lang, author, voice: !!voice }); }
+    catch (e) { r = null; console.warn('helper:', e); }
+    const events = [];
+    if (r) {
+      const parts = r.text.match(/\S+\s*|\s+/g) || [];
+      const per = Math.max(1, Math.ceil(parts.length / 560));
+      for (let i = 0; i < parts.length; i += per) events.push({ type: 'delta', text: parts.slice(i, i + per).join('') });
+      events.push({ type: 'done', sources: r.sources, model: 'built-in', engine: 'builtin', fallback: null });
+    } else events.push({ type: 'error', code: 'ERROR', message: lang === 'ar' ? 'تعذر الحصول على إجابة.' : 'Could not answer.' });
+    const te = new TextEncoder(); let i = 0, timer = null;
+    const stream = new ReadableStream({
+      pull(ctl) {
+        if (i >= events.length) { ctl.close(); return; }
+        return new Promise(res => { timer = setTimeout(() => { ctl.enqueue(te.encode(`data: ${JSON.stringify(events[i++])}\n\n`)); res(); }, i ? 80 : 0); });
+      },
+      cancel() { clearTimeout(timer); i = events.length; },
+    });
+    if (signal) signal.addEventListener('abort', () => { clearTimeout(timer); i = events.length; });
+    return new Response(stream, { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } });
+  }
+
+  // Bible text search (lib/pages.js searchBible), over the text of the language asked for.
+  const normAr = (s) => s.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+  const normEn = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+  const verseIx = {};
+  async function verseIndex(l) {
+    if (!verseIx[l]) verseIx[l] = getJ(`bible-text/${l}.json`).then(all => {
+      const out = []; const norm = l === 'ar' ? normAr : normEn;
+      for (const [book, testament, chs] of all || []) chs.forEach((vs, ci) => vs.forEach((text, vi) => out.push({ book, testament, chapter: ci + 1, verse: vi + 1, text, n: ' ' + norm(text || '') + ' ' })));
+      return out;
+    });
+    return verseIx[l];
+  }
+  async function bibleSearch(q, lang, limit, testament) {
+    const isAr = /[؀-ۿ]/.test(q) || lang === 'ar';
+    const norm = isAr ? normAr : normEn;
+    const phrases = [...q.matchAll(/"([^"]+)"|«([^»]+)»/g)].map(m => norm(m[1] || m[2]).trim()).filter(Boolean);
+    const words = norm(q.replace(/"[^"]+"|«[^»]+»/g, ' ')).split(/\s+/).filter(w => w.length > 1);
+    if (!words.length && !phrases.length) return { total: 0, results: [] };
+    const results = []; let total = 0;
+    for (const v of await verseIndex(isAr ? 'ar' : 'en')) {
+      if (testament && v.testament !== testament) continue;
+      if (!words.every(w => v.n.includes(w)) || !phrases.every(p => v.n.includes(p))) continue;
+      total++;
+      if (results.length < limit) results.push({ book: v.book, chapter: v.chapter, verse: v.verse, text: v.text });
+    }
+    return { total, lang: isAr ? 'ar' : 'en', results };
+  }
+
+  // Daily readings (lib/pages.js readings): a downloaded date has its own file; another date gets the readings of the
+  // same Coptic day (the same weekday when possible) from a downloaded year.
+  const todayParts = () => { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; };
+  async function katameros(lang, date) {
+    const C = req('./coptic'); const l = lng(lang);
+    const g = C.parseIso(date) || todayParts(); const iso = C.iso(g);
+    const idx = await getJ(`katameros/${l}/index.json`);
+    if (idx && idx.days[iso]) { const f = await getJ(`katameros/${l}/${iso}.json`); if (f) return f; }
+    const c = C.toCoptic(g);
+    const out = { date: iso, weekday: C.weekday(g), coptic: { ...c, month: C.MONTHS[l][c.m - 1] }, prev: C.iso(C.addDays(g, -1)), next: C.iso(C.addDays(g, 1)),
+      range: idx ? idx.range : null, approx: null, title: '', items: [] };
+    if (!idx) return out;
+    const same = Object.keys(idx.days).filter(d => d !== iso && idx.days[d].r && idx.days[d].key === C.key(c));
+    const from = same.find(d => C.weekday(C.parseIso(d)) === C.weekday(g)) || same[0] || null;
+    const f = from && await getJ(`katameros/${l}/${from}.json`);
+    return f ? { ...out, approx: from, title: f.title, items: f.items } : out;
+  }
+  // The Synaxarium of a Coptic day (lib/pages.js synaxarium).
+  async function synaxarium(lang, p) {
+    const C = req('./coptic'); const l = lng(lang);
+    const g = C.parseIso(p.get('date')) || todayParts();
+    const c = p.get('m') && p.get('d') ? { m: Number(p.get('m')), d: Number(p.get('d')) } : C.toCoptic(g);
+    const max = (mm) => (mm === 13 ? 6 : 30);
+    if (!(c.m >= 1 && c.m <= 13 && c.d >= 1 && c.d <= max(c.m))) return null;
+    const step = (k) => { let mm = c.m, dd = c.d + k; if (dd < 1) { mm = mm === 1 ? 13 : mm - 1; dd = max(mm); } else if (dd > max(mm)) { mm = mm === 13 ? 1 : mm + 1; dd = 1; } return { m: mm, d: dd }; };
+    const s = await getJ(`synaxarium/${l}/${C.key(c)}.json`);
+    const y = C.toCoptic(g).y; const civil = c.m === 13 && c.d > C.monthDays(y, 13) ? null : C.iso(C.fromCoptic({ y, ...c }));
+    const cc = civil ? { ...c, y } : c;
+    return { coptic: { ...cc, month: C.MONTHS[l][cc.m - 1] }, date: civil, prev: step(-1), next: step(1), months: C.MONTHS[l], heading: s ? s.heading : '', intro: s ? s.intro : '', saints: s ? s.saints : [] };
+  }
+
+  // Timings measured in this browser are kept in this browser (there is no server to keep them for everyone).
+  const tKey = (kind, l, id) => `agape-timing:${kind}:${l}:${id}`;
+  const localTiming = (kind, l, id) => { try { const s = localStorage.getItem(tKey(kind, l, id)); return s ? JSON.parse(s) : null; } catch { return null; } };
+  function saveTiming(kind, l, id, t) {
+    if (!['bible', 'agpeya'].includes(kind) || !t || !Array.isArray(t.starts) || !t.starts.length) return json({ error: 'bad timing' }, 400);
+    const rec = { ...t, saved: Date.now() };
+    try { localStorage.setItem(tKey(kind, l, id), JSON.stringify(rec)); } catch { /* storage full or blocked: measured again next time */ }
+    return json(rec);
+  }
+  async function chapterAudio(l, book, c) {
+    const a = await getJ(`audio/${l}/${enc(book)}/${Number(c)}.json`); if (!a) return null;
+    const t = a.url ? localTiming('bible', l, a.id) : null;
+    return t ? { ...a, start: t.start, end: t.end, timing: t.url === a.url ? t : a.timing } : a;
+  }
+  async function agpeyaAudio(l, id) {
+    const a = await getJ(`agpeya-audio/${l}/${enc(id)}.json`); if (!a) return null;
+    const t = localTiming('agpeya', l, id);
+    return t && t.url === a.url ? { ...a, timing: t } : a;
+  }
+
+  async function route(url, method, init) {
+    await boot();
+    const seg = url.pathname.split('/').slice(2).map(decodeURIComponent); // after "/api/"
+    const p = url.searchParams; const [r, a, b, c] = seg;
+    if (method === 'POST' && r === 'ask') { let body = {}; try { body = JSON.parse(init.body || '{}'); } catch {} return askRoute(body, init.signal); }
+    if (method === 'PUT' && r === 'timing') { let t = null; try { t = JSON.parse(init.body || 'null'); } catch {} return saveTiming(a, lng(b), c, t); }
+    if (method !== 'GET' && method !== 'HEAD') return json({ error: 'not available on this site' }, 405);
+    switch (r) {
+      case 'config': return json(config);
+      case 'books': return json(books);
+      case 'chapter': { const ch = await chapterFile(a, b); return ch ? json(ch) : notFound(); }
+      case 'commentary': return commentaryRoute(a, b);
+      case 'verse': return verseRoute(a, Number(b), Number(c));
+      case 'search': {
+        const q = String(p.get('q') || '').trim(); if (!q) return json([]);
+        const s = await searchFor(q); return json(s ? s.query(q, { limit: Number(p.get('limit')) || 10 }) : []);
+      }
+      case 'bible-search': {
+        const q = String(p.get('q') || '').trim(); if (!q) return json({ total: 0, results: [] });
+        const t = p.get('t');
+        return json(await bibleSearch(q, p.get('lang') === 'en' ? 'en' : 'ar', Math.min(500, Number(p.get('limit')) || 100), ['OT', 'NT', 'DC'].includes(t) ? t : null));
+      }
+      case 'agpeya': { const x = await getJ(b ? `agpeya/${lng(a)}/${enc(b)}.json` : `agpeya/${lng(a)}.json`); return x ? json(x) : b ? notFound() : json([]); }
+      case 'audio': return json(await chapterAudio(lng(a), b, c));
+      case 'agpeya-audio': return json(await agpeyaAudio(lng(a), b));
+      case 'katameros': return json(await katameros(a, p.get('date')));
+      case 'synaxarium': { const s = await synaxarium(a, p); return s ? json(s) : notFound(); }
+      case 'synaxarium-audio': return json(null); // no recordings are kept on this site
+      case 'timing': return json(localTiming(a, lng(b), c) || await getJ(`timing/${enc(a)}/${lng(b)}/${enc(c)}.json`));
+      case 'audio-proxy': {
+        // no server to pass a recording through: read it directly where the recording's site allows it (archive.org does)
+        // (www.archive.org redirects without allowing it, so go to archive.org itself; st-takla.org and anchor.fm do not allow it)
+        let u; try { u = new URL(String(p.get('u') || '')); } catch { return json({ error: 'not a recording site' }, 400); }
+        if (u.protocol !== 'https:' || !['archive.org', 'www.archive.org'].includes(u.host)) return json({ error: 'the recording\'s site does not allow reading it here' }, 502);
+        u.host = 'archive.org';
+        try { return await realFetch(u.href, { headers: init.headers || {}, signal: init.signal }); }
+        catch (e) { if (e && e.name === 'AbortError') throw e; return json({ error: 'the recording\'s site does not allow reading it here' }, 502); }
+      }
+      case 'status': return json({ static: true });
+      default: return notFound();
+    }
+  }
+
+  window.fetch = function (input, init) {
+    let url; try { url = new URL(typeof input === 'string' || input instanceof URL ? String(input) : input.url, location.href); } catch { return realFetch(input, init); }
+    if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) return realFetch(input, init);
+    const opts = init || {};
+    const method = String(opts.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
+    return route(url, method, opts).catch((e) => { if (e && e.name === 'AbortError') throw e; console.warn('static api:', url.pathname, e); return json({ error: String(e && e.message || e) }, 500); });
+  };
+})();
