@@ -25,34 +25,34 @@ const VRS = 'https://raw.githubusercontent.com/Copenhagen-Alliance/versification
 const PD = 'Public domain';
 const BY_SA = 'CC BY-SA 4.0';
 const LANGS = [
-  { code: 'cop', name: 'ⲙⲉⲧⲣⲉⲙⲛ̀ⲭⲏⲙⲓ', en: 'Coptic (Bohairic)', ar: 'القبطية (البحيرية)', dir: 'ltr', lower: true, parts: ['copbhc'], title: 'Bohairic New Testament (G. Horner, 1898–1905)', licence: PD },
-  { code: 'grc', name: 'Ἑλληνικά', en: 'Greek', ar: 'اليونانية', dir: 'ltr', parts: ['grcbrent', 'grcbyz'], title: 'Septuagint (Brenton edition) · Patriarchal Greek New Testament (1904)', licence: PD },
-  { code: 'he', name: 'עברית', en: 'Hebrew', ar: 'العبرية', dir: 'rtl', hebrew: true, parts: ['hboWLC', 'hebsg'], title: 'Westminster Leningrad Codex · New Testament of Salkinson and Ginsburg', licence: PD },
-  { code: 'la', name: 'Latina', en: 'Latin', ar: 'اللاتينية', dir: 'ltr', parts: ['latVUC'], title: 'Clementine Vulgate (1592)', licence: PD },
-  { code: 'fr', name: 'Français', en: 'French', ar: 'الفرنسية', dir: 'ltr', parts: ['fraLSG'], title: 'Louis Segond (1910)', licence: PD },
-  { code: 'es', name: 'Español', en: 'Spanish', ar: 'الإسبانية', dir: 'ltr', parts: ['spaRV1909'], title: 'Reina-Valera (1909)', licence: PD },
-  { code: 'de', name: 'Deutsch', en: 'German', ar: 'الألمانية', dir: 'ltr', parts: ['deu1912'], title: 'Lutherbibel (1912)', licence: PD },
-  { code: 'ru', name: 'Русский', en: 'Russian', ar: 'الروسية', dir: 'ltr', parts: ['russyn'], title: 'Синодальный перевод (Synodal, 1876)', licence: PD },
-  { code: 'pt', name: 'Português', en: 'Portuguese', ar: 'البرتغالية', dir: 'ltr', parts: ['porbrbsl'], title: 'Bíblia Portuguesa Mundial', licence: PD },
-  { code: 'it', name: 'Italiano', en: 'Italian', ar: 'الإيطالية', dir: 'ltr', parts: ['ita1885'], title: 'Diodati (1885)', licence: PD },
-  { code: 'nl', name: 'Nederlands', en: 'Dutch', ar: 'الهولندية', dir: 'ltr', parts: ['nld'], title: 'De Heilige Schrift (Statenvertaling, 1917)', licence: PD },
-  { code: 'cs', name: 'Čeština', en: 'Czech', ar: 'التشيكية', dir: 'ltr', parts: ['ces1613'], title: 'Bible kralická (1613)', licence: PD },
-  { code: 'pl', name: 'Polski', en: 'Polish', ar: 'البولندية', dir: 'ltr', parts: ['polubg'], title: 'Uwspółcześniona Biblia Gdańska (2018)', licence: 'CC BY-ND 4.0 (Fundacja Wrota Nadziei)' },
-  { code: 'uk', name: 'Українська', en: 'Ukrainian', ar: 'الأوكرانية', dir: 'ltr', parts: ['ukr1871'], title: 'Біблія, пер. П. Куліша та І. Пулюя (1905)', licence: PD },
-  { code: 'sr', name: 'Српски', en: 'Serbian', ar: 'الصربية', dir: 'ltr', parts: ['srp1868'], title: 'Даничић-Караџић (1868)', licence: PD },
-  { code: 'hr', name: 'Hrvatski', en: 'Croatian', ar: 'الكرواتية', dir: 'ltr', parts: ['hrv'], title: 'Sveta Biblija (Ivan Šarić)', licence: PD },
-  { code: 'zh-Hans', name: '中文（简体）', en: 'Chinese (Simplified)', ar: 'الصينية (المبسطة)', dir: 'ltr', cjk: true, parts: ['cmn-cu89s'], title: '和合本 (Chinese Union Version)', licence: PD },
-  { code: 'zh-Hant', name: '中文（繁體）', en: 'Chinese (Traditional)', ar: 'الصينية (التقليدية)', dir: 'ltr', cjk: true, parts: ['cmn-cu89t'], title: '和合本 (Chinese Union Version)', licence: PD },
-  { code: 'ko', name: '한국어', en: 'Korean', ar: 'الكورية', dir: 'ltr', parts: ['kor'], title: '한국어 성경 (1910)', licence: PD },
-  { code: 'ja', name: '日本語', en: 'Japanese', ar: 'اليابانية', dir: 'ltr', cjk: true, parts: ['jpnm'], title: 'フリーダム・バイブル (Freedom Bible)', licence: PD },
-  { code: 'vi', name: 'Tiếng Việt', en: 'Vietnamese', ar: 'الفيتنامية', dir: 'ltr', parts: ['vie1934'], title: 'Kinh Thánh (1934)', licence: PD },
-  { code: 'th', name: 'ไทย', en: 'Thai', ar: 'التايلاندية', dir: 'ltr', parts: ['thafb'], title: 'พระคัมภีร์แห่งเสรีภาพ (Freedom Bible)', licence: PD },
-  { code: 'fa', name: 'فارسی', en: 'Persian', ar: 'الفارسية', dir: 'rtl', parts: ['pesOPV'], title: 'ترجمه قدیم (Old Persian Version, 1895)', licence: PD },
-  { code: 'ur', name: 'اردو', en: 'Urdu', ar: 'الأردية', dir: 'rtl', parts: ['urdgvu'], title: 'کتابِ مقدّس (Urdu Geo Version)', licence: 'CC BY-NC-ND 4.0 (Urdu Geo Version)' },
-  { code: 'hi', name: 'हिन्दी', en: 'Hindi', ar: 'الهندية', dir: 'ltr', parts: ['hin2017'], title: 'इंडियन रिवाइज्ड वर्जन (IRV, 2019)', licence: BY_SA + ' (Bridge Connectivity Solutions)' },
-  { code: 'ta', name: 'தமிழ்', en: 'Tamil', ar: 'التاميلية', dir: 'ltr', parts: ['tam2017'], title: 'இண்டியன் ரிவைஸ்டு வெர்ஸன் (IRV, 2019)', licence: BY_SA + ' (Bridge Connectivity Solutions)' },
-  { code: 'sw', name: 'Kiswahili', en: 'Swahili', ar: 'السواحيلية', dir: 'ltr', parts: ['swhulb'], title: 'Biblia Takatifu (Unlocked Literal Bible)', licence: BY_SA + ' (Door43 World Missions Community)' },
-  { code: 'tl', name: 'Tagalog', en: 'Tagalog', ar: 'التاغالوغية', dir: 'ltr', parts: ['tglulb'], title: 'Banal na Bibliya (Unlocked Literal Bible)', licence: BY_SA + ' (Door43 World Missions Community)' },
+  { code: 'cop', name: 'Ⲙⲉⲧⲣⲉⲙⲛ̀ⲭⲏⲙⲓ', en: 'Coptic (Bohairic)', ar: 'القبطية (البحيرية)', dir: 'ltr', lower: true, parts: ['copbhc'], title: 'Bohairic New Testament (G. Horner, 1898–1905)', licence: PD, ed: { ar: 'العهد الجديد بالقبطية البحيرية (طبعة هورنر، 1898–1905)', en: 'Bohairic New Testament (G. Horner, 1898–1905)' } },
+  { code: 'grc', name: 'Ἑλληνικά', en: 'Greek', ar: 'اليونانية', dir: 'ltr', parts: ['grcbrent', 'grcbyz'], title: 'Septuagint (Brenton edition) · Patriarchal Greek New Testament (1904)', licence: PD, ed: { ar: 'الترجمة السبعينية (طبعة برنتون) والعهد الجديد البطريركي (1904)', en: 'Septuagint (Brenton edition) and the Patriarchal Greek New Testament (1904)' } },
+  { code: 'he', name: 'עברית', en: 'Hebrew', ar: 'العبرية', dir: 'rtl', hebrew: true, nameFrom: 'toc1', parts: ['hboWLC', 'hebsg'], title: 'Westminster Leningrad Codex · New Testament of Salkinson and Ginsburg', licence: PD, ed: { ar: 'مخطوطة لينينغراد (وستمنستر) والعهد الجديد لسالكنسون وغينسبرغ', en: 'Westminster Leningrad Codex and the Salkinson–Ginsburg New Testament' } },
+  { code: 'la', name: 'Latina', en: 'Latin', ar: 'اللاتينية', dir: 'ltr', parts: ['latVUC'], title: 'Clementine Vulgate (1592)', licence: PD, ed: { ar: 'الفولجاتا الكليمنتية (1592)', en: 'Clementine Vulgate (1592)' } },
+  { code: 'fr', name: 'Français', en: 'French', ar: 'الفرنسية', dir: 'ltr', parts: ['fraLSG'], title: 'Louis Segond (1910)', licence: PD, ed: { ar: 'ترجمة لوي سيغون (1910)', en: 'Louis Segond (1910)' } },
+  { code: 'es', name: 'Español', en: 'Spanish', ar: 'الإسبانية', dir: 'ltr', parts: ['spaRV1909'], title: 'Reina-Valera (1909)', licence: PD, ed: { ar: 'ترجمة رينا فاليرا (1909)', en: 'Reina-Valera (1909)' } },
+  { code: 'de', name: 'Deutsch', en: 'German', ar: 'الألمانية', dir: 'ltr', parts: ['deu1912'], title: 'Lutherbibel (1912)', licence: PD, ed: { ar: 'ترجمة لوثر (1912)', en: 'Luther Bible (1912)' } },
+  { code: 'ru', name: 'Русский', en: 'Russian', ar: 'الروسية', dir: 'ltr', parts: ['russyn'], title: 'Синодальный перевод (Synodal, 1876)', licence: PD, ed: { ar: 'الترجمة السينودسية (1876)', en: 'Synodal Translation (1876)' } },
+  { code: 'pt', name: 'Português', en: 'Portuguese', ar: 'البرتغالية', dir: 'ltr', parts: ['porbrbsl'], title: 'Bíblia Portuguesa Mundial', licence: PD, ed: { ar: 'الكتاب المقدس البرتغالي العالمي', en: 'World Portuguese Bible' } },
+  { code: 'it', name: 'Italiano', en: 'Italian', ar: 'الإيطالية', dir: 'ltr', parts: ['ita1885'], title: 'Diodati (1885)', licence: PD, ed: { ar: 'ترجمة ديوداتي (1885)', en: 'Diodati (1885)' } },
+  { code: 'nl', name: 'Nederlands', en: 'Dutch', ar: 'الهولندية', dir: 'ltr', parts: ['nld'], title: 'De Heilige Schrift (Statenvertaling, 1917)', licence: PD, ed: { ar: 'ترجمة الدولة الهولندية (1917)', en: 'Statenvertaling (1917)' } },
+  { code: 'cs', name: 'Čeština', en: 'Czech', ar: 'التشيكية', dir: 'ltr', parts: ['ces1613'], title: 'Bible kralická (1613)', licence: PD, ed: { ar: 'كتاب كراليتسه المقدس (1613)', en: 'Kralice Bible (1613)' } },
+  { code: 'pl', name: 'Polski', en: 'Polish', ar: 'البولندية', dir: 'ltr', parts: ['polubg'], title: 'Uwspółcześniona Biblia Gdańska (2018)', licence: 'CC BY-ND 4.0 (Fundacja Wrota Nadziei)', ed: { ar: 'ترجمة غدانسك المحدّثة (2018)', en: 'Updated Gdańsk Bible (2018)' } },
+  { code: 'uk', name: 'Українська', en: 'Ukrainian', ar: 'الأوكرانية', dir: 'ltr', parts: ['ukr1871'], title: 'Біблія, пер. П. Куліша та І. Пулюя (1905)', licence: PD, ed: { ar: 'ترجمة كوليش وبوليوي (1905)', en: 'Kulish–Pulyui translation (1905)' } },
+  { code: 'sr', name: 'Српски', en: 'Serbian', ar: 'الصربية', dir: 'ltr', parts: ['srp1868'], title: 'Даничић-Караџић (1868)', licence: PD, ed: { ar: 'ترجمة دانيتشيتش وكاراجيتش (1868)', en: 'Daničić–Karadžić translation (1868)' } },
+  { code: 'hr', name: 'Hrvatski', en: 'Croatian', ar: 'الكرواتية', dir: 'ltr', parts: ['hrv'], title: 'Sveta Biblija (Ivan Šarić)', licence: PD, ed: { ar: 'ترجمة إيفان شاريتش', en: 'Ivan Šarić translation' } },
+  { code: 'zh-Hans', name: '中文（简体）', en: 'Chinese (Simplified)', ar: 'الصينية (المبسطة)', dir: 'ltr', cjk: true, parts: ['cmn-cu89s'], title: '和合本 (Chinese Union Version)', licence: PD, ed: { ar: 'ترجمة الاتحاد الصينية (بالحروف المبسطة)', en: 'Chinese Union Version (simplified)' } },
+  { code: 'zh-Hant', name: '中文（繁體）', en: 'Chinese (Traditional)', ar: 'الصينية (التقليدية)', dir: 'ltr', cjk: true, parts: ['cmn-cu89t'], title: '和合本 (Chinese Union Version)', licence: PD, ed: { ar: 'ترجمة الاتحاد الصينية (بالحروف التقليدية)', en: 'Chinese Union Version (traditional)' } },
+  { code: 'ko', name: '한국어', en: 'Korean', ar: 'الكورية', dir: 'ltr', parts: ['kor'], title: '한국어 성경 (1910)', licence: PD, ed: { ar: 'الترجمة الكورية (1910)', en: 'Korean Bible (1910)' } },
+  { code: 'ja', name: '日本語', en: 'Japanese', ar: 'اليابانية', dir: 'ltr', cjk: true, parts: ['jpnm'], title: 'フリーダム・バイブル (Freedom Bible)', licence: PD, ed: { ar: 'كتاب الحرية المقدس', en: 'Freedom Bible' } },
+  { code: 'vi', name: 'Tiếng Việt', en: 'Vietnamese', ar: 'الفيتنامية', dir: 'ltr', parts: ['vie1934'], title: 'Kinh Thánh (1934)', licence: PD, ed: { ar: 'الترجمة الفيتنامية (1934)', en: 'Vietnamese Bible (1934)' } },
+  { code: 'th', name: 'ไทย', en: 'Thai', ar: 'التايلاندية', dir: 'ltr', parts: ['thafb'], title: 'พระคัมภีร์แห่งเสรีภาพ (Freedom Bible)', licence: PD, ed: { ar: 'كتاب الحرية المقدس', en: 'Freedom Bible' } },
+  { code: 'fa', name: 'فارسی', en: 'Persian', ar: 'الفارسية', dir: 'rtl', parts: ['pesOPV'], title: 'ترجمه قدیم (Old Persian Version, 1895)', licence: PD, ed: { ar: 'الترجمة الفارسية القديمة (1895)', en: 'Old Persian Version (1895)' } },
+  { code: 'ur', name: 'اردو', en: 'Urdu', ar: 'الأردية', dir: 'rtl', parts: ['urdgvu'], title: 'کتابِ مقدّس (Urdu Geo Version)', licence: 'CC BY-NC-ND 4.0 (Urdu Geo Version)', ed: { ar: 'ترجمة أردو جيو', en: 'Urdu Geo Version' } },
+  { code: 'hi', name: 'हिन्दी', en: 'Hindi', ar: 'الهندية', dir: 'ltr', parts: ['hin2017'], title: 'इंडियन रिवाइज्ड वर्जन (IRV, 2019)', licence: BY_SA + ' (Bridge Connectivity Solutions)', ed: { ar: 'الترجمة الهندية المنقحة (2019)', en: 'Indian Revised Version (2019)' } },
+  { code: 'ta', name: 'தமிழ்', en: 'Tamil', ar: 'التاميلية', dir: 'ltr', parts: ['tam2017'], title: 'இண்டியன் ரிவைஸ்டு வெர்ஸன் (IRV, 2019)', licence: BY_SA + ' (Bridge Connectivity Solutions)', ed: { ar: 'الترجمة الهندية المنقحة (2019)', en: 'Indian Revised Version (2019)' } },
+  { code: 'sw', name: 'Kiswahili', en: 'Swahili', ar: 'السواحيلية', dir: 'ltr', parts: ['swhulb'], title: 'Biblia Takatifu (Unlocked Literal Bible)', licence: BY_SA + ' (Door43 World Missions Community)', ed: { ar: 'الكتاب المقدس الحرفي المفتوح', en: 'Unlocked Literal Bible' } },
+  { code: 'tl', name: 'Tagalog', en: 'Tagalog', ar: 'التاغالوغية', dir: 'ltr', parts: ['tglulb'], title: 'Banal na Bibliya (Unlocked Literal Bible)', licence: BY_SA + ' (Door43 World Missions Community)', ed: { ar: 'الكتاب المقدس الحرفي المفتوح', en: 'Unlocked Literal Bible' } },
 ];
 
 // USFM book codes -> the app's book ids (data/books.json)
@@ -111,7 +111,7 @@ function unzip(buf) {
 const clean = (s) => s.replace(/\s+/g, ' ').replace(/\s+([,.;:!?»)\]])/g, '$1').trim();
 // One USFM book -> { code, verses: [[chapter, verse, text], ...] } in the source's own order; a psalm title (\d) is verse 0.
 function parseUsfm(text) {
-  let code = null;
+  let code = null; const heads = {};
   text = text.replace(/^﻿/, '')
     .replace(/\\f\s[\s\S]*?\\f\*/g, ' ').replace(/\\fe\s[\s\S]*?\\fe\*/g, ' ').replace(/\\x\s[\s\S]*?\\x\*/g, ' ')
     .replace(/\\(fig|rq|va|vp|ca|cat|jmp)\s[\s\S]*?\\\1\*/g, ' ')
@@ -125,6 +125,7 @@ function parseUsfm(text) {
     if (!m) { if (cur) cur[2] += ' ' + line; continue; }
     const [, mk, rest] = m;
     if (mk === 'id') { code = rest.trim().slice(0, 3).toUpperCase(); continue; }
+    if (/^(h|toc[12])$/.test(mk)) { heads[mk] = heads[mk] || clean(rest.replace(/\\\+?[a-z0-9]+\*?/g, '')); cur = null; continue; }
     if (mk === 'c') { ch = parseInt(rest, 10); cur = null; continue; }
     if (mk === 'v') { const vm = rest.match(/^(\d+)[a-z]?(?:-\d+[a-z]?)?\s*([\s\S]*)$/); if (!vm || !ch) { cur = null; continue; } cur = [ch, parseInt(vm[1], 10), vm[2]]; verses.push(cur); continue; }
     if (mk === 'd') { // a psalm's title (before its first verse); later ones are headings (Psalm 119's letters)
@@ -139,7 +140,7 @@ function parseUsfm(text) {
     v[2] = clean(v[2].replace(/\\bdit\s*\([^)]*\)\s*\\bdit\*/g, ' ').replace(/\\\+?[a-z0-9]+\*/g, '').replace(/\\\+?[a-z0-9]+ ?/g, '')
       .replace(/\(\d+:\d+\)/g, ' ').replace(/[~]/g, ' ').replace(/\/\//g, ' '));
   }
-  return { code, verses: verses.filter(v => v[2]) };
+  return { code, heads, verses: verses.filter(v => v[2]) };
 }
 
 // ---- versification ----
@@ -239,7 +240,7 @@ function build(lang, sources, sys) {
       }
     }
   }
-  const result = {}, stats = {};
+  const result = {}, stats = {}, names = {};
   for (const b of books) {
     if (!out[b.id]) continue;
     const chapters = SHAPE[b.id].map((n, ci) => {
@@ -249,12 +250,17 @@ function build(lang, sources, sys) {
     const filled = chapters.reduce((s, c) => s + c.filter(Boolean).length, 0), total = SHAPE[b.id].reduce((a, n) => a + n, 0);
     if (filled < total * 0.5) continue; // too little of the book to show
     result[b.id] = chapters;
+    const own = sources.flatMap(s => s.books).find(x => USFM[x.code] === b.id || (USFM[STAND_IN[x.code]] === b.id && used[b.id].from.includes(x.code)));
+    const name = own && ((lang.nameFrom && own.heads[lang.nameFrom]) || own.heads.toc2 || own.heads.h || own.heads.toc1);
+    if (name) names[b.id] = titleCase(name.replace(/\s*\([^)]*\)\s*$/, ''));
     stats[b.id] = { sys: used[b.id].sys, fit: used[b.id].fit, src: used[b.id].src, from: used[b.id].from.join('+'), filled, total };
   }
-  return { result, stats };
+  return { result, stats, names };
 }
 
-const hebrewMarks = (s) => s.replace(/[֑-ֽ֯׀]/g, '').replace(/\s*׃/g, '׃').replace(/\s*־\s*/g, '־'); // cantillation, meteg and paseq go; vowels stay
+// a book name printed in capitals (ΣΕΙΡΑΧ, IESU FILII SIRACH) reads better in the usual case
+const titleCase = (n) => (n === n.toUpperCase() && n !== n.toLowerCase() ? n.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, c) => a + c.toUpperCase()) : n);
+const hebrewMarks = (s) => s.replace(/[֑-ֽ֯׀]/g, '').replace(/\s*׃/g, '׃').replace(/\s*־\s*/g, '־').replace(/(^|\s)[פס](?=\s|$)/g, '').replace(/\s+/g, ' ').trim(); // the open / closed paragraph marks (פ ס) go too; cantillation, meteg and paseq go; vowels stay
 
 (async () => {
   const sys = await loadSystems();
@@ -278,15 +284,15 @@ const hebrewMarks = (s) => s.replace(/[֑-ֽ֯׀]/g, '').replace(/\s*׃/g, '׃')
       }
       sources.push({ id, books: bks });
     }
-    const { result, stats } = build(L, sources, sys);
+    const { result, stats, names } = build(L, sources, sys);
     const ids = Object.keys(result);
-    const json = JSON.stringify({ code: L.code, books: result });
+    const json = JSON.stringify({ code: L.code, names, books: result });
     const gz = zlib.gzipSync(json, { level: 9 });
     fs.writeFileSync(path.join(OUT, `${L.code}.json.gz`), gz);
     const verses = Object.values(stats).reduce((s, x) => s + x.filled, 0);
     const entry = {
-      code: L.code, name: L.name, en: L.en, ar: L.ar, dir: L.dir, title: L.title, licence: L.licence,
-      sources: L.parts.map(id => `https://ebible.org/${id}/`), books: ids.length, verses,
+      code: L.code, name: L.name, en: L.en, ar: L.ar, dir: L.dir, title: L.title, ed: L.ed, licence: L.licence,
+      sources: L.parts.map(id => `https://ebible.org/${id}/`), books: ids, verses,
       testaments: ['OT', 'NT', 'DC'].filter(t => books.some(b => b.testament === t && result[b.id])),
     };
     const i = index.findIndex(x => x.code === L.code); if (i >= 0) index[i] = entry; else index.push(entry);
@@ -294,6 +300,6 @@ const hebrewMarks = (s) => s.replace(/[֑-ֽ֯׀]/g, '').replace(/\s*׃/g, '׃')
     if (report) for (const [id, s] of Object.entries(stats)) if (s.sys !== 'eng' || s.filled < s.total || s.fit < 0.8) console.log(`    ${id.padEnd(7)} ${s.sys} ${s.fit.toFixed(3)} ${s.from} ${s.filled}/${s.total}`);
   }
   index.sort((a, b) => LANGS.findIndex(x => x.code === a.code) - LANGS.findIndex(x => x.code === b.code));
-  fs.writeFileSync(indexFile, JSON.stringify(index, null, 1));
+  fs.writeFileSync(indexFile, '[\n' + index.map(e => JSON.stringify(e)).join(',\n') + '\n]\n'); // a language a line
   console.log('wrote', OUT);
 })().catch(e => { console.error(e.stack || e.message); process.exit(1); });

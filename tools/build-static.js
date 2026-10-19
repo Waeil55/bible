@@ -80,6 +80,15 @@ writeJson('bible-text/ar.json', text.ar);
 writeJson('bible-text/en.json', text.en);
 step('chapters');
 
+// ---------- the Bible in the other languages: the list, and one file per book (read for the chapter shown, and for searching) ----------
+const languages = require('../lib/languages');
+writeJson('bibles.json', languages.list());
+for (const l of languages.list()) {
+  if (l.code === 'ar' || l.code === 'en') continue;
+  for (const id of l.books) { const b = languages.book(l.code, id); if (b) writeJson(`text/${l.code}/${id}.json`, b); }
+}
+step('other languages');
+
 // ---------- commentary: one file per book chapter with every pastor, both languages, and the verse index ----------
 // The shim makes /api/commentary and /api/verse from it (the same answers as lib/commentary.js and lib/verses.js).
 const pick = (rec, extra) => rec && { html: rec.html, chars: (rec.text || '').length, verseIndex: rec.verseIndex || null, ...extra(rec) };

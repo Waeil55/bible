@@ -17,7 +17,7 @@
   let compact = null;
   function title() {
     const bk = A.bookOf(state.book); if (!bk) return;
-    const h = $(L() === 'ar' ? '#chapterHead .book-ar' : '#chapterHead .book-en');
+    const h = $$('#chapterHead > div:not(.ornament)').find(x => x.offsetParent !== null); // the heading shown (in the language read)
     const away = !h || document.body.classList.contains('in-page') ? true : h.getBoundingClientRect().bottom < nav.getBoundingClientRect().bottom + 2;
     const text = away ? `${bk[L()]} ${state.chapter}` : A.t('books');
     const el = $('#navTitle'); if (el.textContent === text && compact === away) return;

@@ -2,8 +2,8 @@
 // Paths are relative to the site's folder (e.g. /bible/ on GitHub Pages). Network first, so a new version shows at once;
 // the cached copy when offline. Whatever was read before (chapters, explanations, readings) stays available offline.
 const VERSION = 'agape-static-v1';
-const SHELL = ['./', 'styles.css', 'ios.css', 'app.js', 'speech.js', 'pages.js', 'ios.js', 'ai-key.js', 'static-api.js', 'fonts/fonts.css', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-180.png', 'api/config.json', 'api/books.json'];
+const SHELL = ['./', 'styles.css', 'ios.css', 'app.js', 'speech.js', 'pages.js', 'ios.js', 'ai-key.js', 'static-api.js', 'langs.js', 'langs.css', 'fonts/fonts.css', 'fonts/scripts.css', 'manifest.webmanifest',
+  'icons/icon-192.png', 'icons/icon-180.png', 'api/config.json', 'api/books.json', 'api/bibles.json'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

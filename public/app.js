@@ -6,7 +6,7 @@
   const I18N = {
     ar: { read: 'قراءة', explain: 'التفسير', ask: 'اسأل', helper: 'المساعد', prev: 'الأصحاح السابق', next: 'الأصحاح التالي', explainChapter: 'تفسير هذا الأصحاح',
       helperTitle: 'المساعد الكتابي', helperIntro: 'اسأل أي سؤال عن الكتاب المقدس، وستكون الإجابة مبنية على تفاسير آباء الكنيسة القبطية الأرثوذكسية المحفوظة في التطبيق، مع ذكر المرجع لكل نقطة.',
-      display: 'العرض', done: 'تم', language: 'اللغة', textSize: 'حجم النص', nightMode: 'الوضع الليلي', allSettings: 'كل الإعدادات', books: 'الأسفار', chapters: 'الأصحاحات',
+      display: 'العرض', done: 'تم', language: 'لغة التطبيق', bibleLang: 'لغة الكتاب المقدس', textSize: 'حجم النص', nightMode: 'الوضع الليلي', allSettings: 'كل الإعدادات', books: 'الأسفار', chapters: 'الأصحاحات',
       tabBible: 'الكتاب', tabAgpeya: 'الأجبية', tabHelper: 'المساعد', tabSearch: 'البحث', tabSynax: 'السنكسار', tabAsk: 'اسأل الكتاب', tabMore: 'المزيد', ot: 'العهد القديم', nt: 'العهد الجديد', dc: 'الأسفار القانونية الثانية',
       iRead: 'أقرأ', iListen: 'أستمع', readMode: 'أقرأ', listenMode: 'أستمع', talkSage: 'تحدّث بالصوت', sageName: '',
       sageListening: '🎙', sageThinking: '…', sageSpeaking: '🔊',
@@ -23,7 +23,7 @@
       chips: ['ما الرسالة الرئيسية في هذا الأصحاح؟', 'ما الرموز المسيحية في هذا الأصحاح؟', 'كيف أطبق هذا الأصحاح في حياتي؟', 'ماذا يقول الآباء عن هذا الأصحاح؟'] },
     en: { read: 'Read', explain: 'Explanation', ask: 'Ask', helper: 'Bible Helper', prev: 'Previous chapter', next: 'Next chapter', explainChapter: 'Explain this chapter',
       helperTitle: 'Bible Helper', helperIntro: 'Ask anything about the Bible. Answers are built on the Coptic Orthodox pastors\' explanations stored in the app, with a citation for each point.',
-      display: 'Display', done: 'Done', language: 'Language', textSize: 'Text size', nightMode: 'Dark mode', allSettings: 'All settings', books: 'Books', chapters: 'Chapters',
+      display: 'Display', done: 'Done', language: 'App language', bibleLang: 'Bible language', textSize: 'Text size', nightMode: 'Dark mode', allSettings: 'All settings', books: 'Books', chapters: 'Chapters',
       tabBible: 'Bible', tabAgpeya: 'Agpeya', tabHelper: 'Helper', tabSearch: 'Search', tabSynax: 'Synaxarium', tabAsk: 'Ask Bible', tabMore: 'More', ot: 'Old Testament', nt: 'New Testament', dc: 'Deuterocanon',
       iRead: 'I read', iListen: 'I listen', readMode: 'I read', listenMode: 'I listen', talkSage: 'Talk by voice', sageName: '',
       sageListening: '🎙', sageThinking: '…', sageSpeaking: '🔊',
@@ -43,18 +43,28 @@
   let AUTHORS = { malaty: { ar: 'القمص تادرس يعقوب ملطي', en: 'Fr. Tadros Y. Malaty' }, fekry: { ar: 'القمص أنطونيوس فكري', en: 'Fr. Antonious Fekry' } };
 
   const state = {
-    books: [], book: 'Gen', chapter: 1, lang: 'ar', fs: 1.25, night: false,
+    books: [], book: 'Gen', chapter: 1, lang: 'ar', text: null, fs: 1.25, night: false,
     panel: null, author: 'malaty', exLang: 'ar', commentary: [], verse: null,
     history: [], config: {},
     ...JSON.parse(localStorage.getItem('agape-bible') || '{}'),
   };
-  state.history = []; state.panel = null; state.verse = null;
+  state.history = []; state.panel = null; state.verse = null; state.langs = [];
   if (state.lang !== 'ar' && state.lang !== 'en') state.lang = 'ar'; // the mixed view was removed
   if (state.exLang !== 'ar' && state.exLang !== 'en') state.exLang = state.lang;
-  const save = () => localStorage.setItem('agape-bible', JSON.stringify({ book: state.book, chapter: state.chapter, lang: state.lang, fs: state.fs, night: state.night, author: state.author, exLang: state.exLang }));
+  if (!state.text) state.text = state.lang; // the language the Bible is read in (the app itself is Arabic or English)
+  const save = () => localStorage.setItem('agape-bible', JSON.stringify({ book: state.book, chapter: state.chapter, lang: state.lang, text: state.text, fs: state.fs, night: state.night, author: state.author, exLang: state.exLang }));
   const uiLang = () => (state.lang === 'en' ? 'en' : 'ar');
   const t = (k) => I18N[uiLang()][k];
   const bookOf = (id) => state.books.find(b => b.id === id);
+  // the Bible's reading language: Arabic, English, or one of the others (data/bible/langs); its entry in /api/bibles
+  const langInfo = (code) => state.langs.find(l => l.code === code) || null;
+  // a language's name in the app's language (the app shows no third language outside the verses)
+  const langName = (l) => (l && (l[uiLang()] || l.name)) || '';
+  const readLang = () => (state.text === 'ar' || state.text === 'en' || langInfo(state.text) ? state.text : state.lang);
+  // the human recordings are Arabic and English only
+  const audioLang = () => (readLang() === 'ar' || readLang() === 'en' ? readLang() : null);
+  // a verse in the language read (a verse that language lacks: in the app's own language)
+  const verseOf = (vs) => (!vs ? '' : readLang() === 'ar' ? vs.ar : readLang() === 'en' ? vs.en : (vs.tx != null ? vs.tx : vs[uiLang()]));
 
   // ---------- UI language / theme ----------
   function applyUi() {
@@ -63,8 +73,9 @@
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     $('#askInput').placeholder = t('placeholder');
-    document.body.classList.remove('lang-ar', 'lang-en');
-    document.body.classList.add('lang-' + state.lang);
+    const rl = readLang();
+    document.body.classList.remove('lang-ar', 'lang-en', 'lang-x');
+    document.body.classList.add('lang-' + (rl === 'ar' || rl === 'en' ? rl : 'x'));
     document.body.classList.toggle('night', state.night);
     document.documentElement.style.setProperty('--fs', state.fs + 'rem');
     $$('#langSeg button').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
@@ -114,15 +125,21 @@
     const bk = bookOf(book); if (!bk) return;
     state.book = book; state.chapter = Math.min(Math.max(1, chapter), bk.chapters); state.verse = null; save();
     renderBookSelect();
-    const res = await fetch(`/api/chapter/${book}/${state.chapter}`);
+    const code = readLang(), other = code !== 'ar' && code !== 'en';
+    const [res, tx] = await Promise.all([fetch(`/api/chapter/${book}/${state.chapter}`), other ? bookText(code, book) : null]);
     chapterData = await res.json();
+    const info = langInfo(code) || {}, txc = tx && tx.chapters[state.chapter - 1];
+    if (other) chapterData.verses.forEach((v, i) => { v.tx = txc && txc[i] ? txc[i] : null; });
     const head = $('#chapterHead');
-    head.innerHTML = `<div class="book-ar">${bk.ar} ${state.chapter}</div><div class="book-en">${bk.en} ${state.chapter}</div><div class="ornament">✦ ✦ ✦</div>`;
+    // the heading is in the app's language (only the verses are in the language read)
+    const ui = uiLang();
+    head.innerHTML = `<div class="book-tx" lang="${ui}" dir="${ui === 'ar' ? 'rtl' : 'ltr'}">${bk[ui]} ${state.chapter}</div><div class="ornament">✦ ✦ ✦</div>`;
     // only the active language's title is shown (see .lang-ar / .lang-en in styles.css)
     const v = $('#verses'); v.innerHTML = '';
     for (const vs of chapterData.verses) {
       const el = document.createElement('div'); el.className = 'verse'; el.dataset.n = vs.n; el.id = 'v' + vs.n;
-      el.innerHTML = `<div class="ar"><span class="n">${vs.n}</span>${esc(vs.ar)}</div><div class="en"><span class="n">${vs.n}</span>${esc(vs.en)}</div>`;
+      el.innerHTML = `<div class="ar"><span class="n">${vs.n}</span>${esc(vs.ar)}</div><div class="en"><span class="n">${vs.n}</span>${esc(vs.en)}</div>`
+        + (!other ? '' : (vs.tx != null ? `<div class="tx" lang="${code}" dir="${info.dir}">` : `<div class="tx fb" lang="${uiLang()}" dir="${uiLang() === 'ar' ? 'rtl' : 'ltr'}">`) + `<span class="n">${vs.n}</span>${esc(verseOf(vs))}</div>`);
       el.onclick = (e) => { selectVerse(vs.n, el, e); if (play.mode === 'listen' && play.playing) speakFrom(vs.n); };
       v.appendChild(el);
     }
@@ -133,6 +150,24 @@
     state.commentary = []; exVerse = null; // invalidate
     if (state.panel === 'explain') loadCommentary();
     voiceAfterLoad();
+  }
+  // one book in another language, kept while the app is open (a few books)
+  const texts = new Map();
+  function bookText(code, book) {
+    const k = code + '/' + book;
+    if (!texts.has(k)) {
+      texts.set(k, fetch(`/api/text/${encodeURIComponent(code)}/${book}`).then(r => (r.ok ? r.json() : null)).catch(() => { texts.delete(k); return null; }));
+      if (texts.size > 12) texts.delete(texts.keys().next().value);
+    }
+    return texts.get(k);
+  }
+  // choose the Bible's reading language: the chapter shown is drawn again in it
+  function setText(code) {
+    if (code === state.text) return;
+    state.text = code; save(); applyUi();
+    if (play.mode === 'listen' && !viewApi()) stopModes();
+    hooks.text.forEach(fn => fn(code));
+    return loadChapter(state.book, state.chapter, { scrollTop: false });
   }
   function move(delta) {
     const bk = bookOf(state.book); let ch = state.chapter + delta; let b = state.book;
@@ -165,7 +200,7 @@
   };
   $('#popCopy').onclick = () => {
     const bk = bookOf(state.book); const vs = chapterData.verses[state.verse - 1];
-    const txt = state.lang === 'en' ? `${vs.en} (${bk.en} ${state.chapter}:${state.verse})` : `${vs.ar} (${bk.ar} ${state.chapter}: ${state.verse})`;
+    const txt = uiLang() === 'en' ? `${verseOf(vs)} (${bk.en} ${state.chapter}:${state.verse})` : `${verseOf(vs)} (${bk.ar} ${state.chapter}: ${state.verse})`;
     navigator.clipboard.writeText(txt).then(() => { $('#popCopy').textContent = t('copied'); setTimeout(hidePop, 700); });
   };
 
@@ -411,7 +446,7 @@
   $('#chapterSelect').onchange = (e) => loadChapter(state.book, Number(e.target.value));
   $('#prevBtn').onclick = $('#prevBtn2').onclick = () => move(-1);
   $('#nextBtn').onclick = $('#nextBtn2').onclick = () => move(1);
-  $$('#langSeg button').forEach(b => b.onclick = () => { state.lang = b.dataset.lang; state.exLang = state.lang; save(); applyUi(); if (state.panel === 'explain') renderCommentary(); if (play.mode === 'listen' && play.playing) { S.Player.stop(); if (viewApi()) viewApi().listen(); else playChapter(play.verse); } });
+  $$('#langSeg button').forEach(b => b.onclick = () => { const was = state.lang; state.lang = b.dataset.lang; state.exLang = state.lang; if (state.text === was) state.text = state.lang; save(); applyUi(); if (chapterData && was !== state.lang) loadChapter(state.book, state.chapter, { scrollTop: false }); if (state.panel === 'explain') renderCommentary(); if (play.mode === 'listen' && play.playing) { S.Player.stop(); if (viewApi()) viewApi().listen(); else playChapter(play.verse); } });
   $('#fontMinus').onclick = () => { state.fs = Math.max(0.9, +(state.fs - 0.1).toFixed(2)); save(); applyUi(); };
   $('#fontPlus').onclick = () => { state.fs = Math.min(2.2, +(state.fs + 0.1).toFixed(2)); save(); applyUi(); };
   $('#nightBtn').onclick = () => { state.night = !state.night; save(); applyUi(); };
@@ -493,10 +528,11 @@
   }
   const audioUrl = (lang, b, c) => fetch(`/api/audio/${lang}/${b}/${c}`).then(r => r.json()).catch(() => null);
   async function playChapter(fromVerse = 1) {
-    const lang = uiLang(); const key = `${lang}:${state.book}:${state.chapter}`;
+    const lang = audioLang(); if (!lang) { stopModes(); return; }
+    const key = `${lang}:${state.book}:${state.chapter}`;
     play.playing = true; play.none = false; renderBar();
     const info = await audioUrl(lang, state.book, state.chapter);
-    if (play.mode !== 'listen' || key !== `${uiLang()}:${state.book}:${state.chapter}`) return;
+    if (play.mode !== 'listen' || key !== `${audioLang()}:${state.book}:${state.chapter}`) return;
     if (!info) { play.playing = false; play.none = true; renderBar(); return; }
     // the share of the recording each verse takes, by the length of its text
     const vs = chapterData.verses;
@@ -520,7 +556,7 @@
   function speakFrom(n) {
     if (!chapterData) return;
     n = Math.min(Math.max(1, n), chapterData.verses.length);
-    const key = `${uiLang()}:${state.book}:${state.chapter}`;
+    const key = `${audioLang()}:${state.book}:${state.chapter}`;
     if (heard && heard.key === key && S.Player.active) { S.Player.seekFrac(n > 1 ? heard.cum[n - 2] : 0); markVerse(n); if (!play.playing) { S.Player.resume(); play.playing = true; renderBar(); } }
     else playChapter(n);
   }
@@ -529,9 +565,10 @@
     const v = viewApi(); if (v) { play.playing = true; v.listen(); renderBar(); } else playChapter(play.verse);
   }
   function startListen() {
+    const v = viewApi();
+    if (!v && !audioLang()) return; // the Bible is heard in Arabic and English only
     stopModes(); hidePop();
     play.mode = 'listen';
-    const v = viewApi();
     if (v) { play.playing = true; v.listen(); } else playChapter(state.verse || 1);
     if (play.mic && !v) startListenMic(); // voice questions only while listening to the Bible, not on the other pages
     renderBar();
@@ -549,7 +586,7 @@
     }, sageUi);
     renderBar();
   }
-  const verseText = (n) => { const v = chapterData && chapterData.verses[n - 1]; return v ? (uiLang() === 'ar' ? v.ar : v.en) : ''; };
+  const verseText = (n) => { const v = chapterData && chapterData.verses[n - 1]; return v ? verseOf(v) : ''; };
   function voiceAfterLoad() {
     if (play.mode === 'listen' && play.playing) playChapter(1);
     if (play.mode === 'read' && play.playing) { S.AutoScroll.paused = false; }
@@ -613,17 +650,17 @@
   const bindExListen = () => {};
 
   // ---------- For pages.js (Agpeya, search, saved verses, reading plan, settings) ----------
-  const hooks = { chapter: [], ready: [] };
+  const hooks = { chapter: [], ready: [], text: [] };
   window.App = {
-    state, hooks, views, play, S, $, $$, esc, md, t, uiLang, save, savePrefs, bookOf, toast, stopModes, renderBar, clearSpeaking,
+    state, hooks, views, play, S, $, $$, esc, md, t, uiLang, readLang, langInfo, langName, verseOf, setText, bookText, save, savePrefs, bookOf, toast, stopModes, renderBar, clearSpeaking,
     applyUi, loadChapter, openPanel, closePanel, hidePop, ask, mainChat, layoutTop,
     get chapterData() { return chapterData; }, get authors() { return AUTHORS; },
   };
 
   // ---------- Boot ----------
   (async () => {
-    const [cfg, books] = await Promise.all([fetch('/api/config').then(r => r.json()), fetch('/api/books').then(r => r.json())]);
-    state.config = cfg; state.books = books;
+    const [cfg, books, langs] = await Promise.all([fetch('/api/config').then(r => r.json()), fetch('/api/books').then(r => r.json()), fetch('/api/bibles').then(r => (r.ok ? r.json() : [])).catch(() => [])]);
+    state.config = cfg; state.books = books; state.langs = Array.isArray(langs) ? langs : [];
     if (cfg.authors) AUTHORS = Object.fromEntries(Object.entries(cfg.authors).map(([id, a]) => [id, a.short || { ar: a.ar, en: a.en }]));
     if (cfg.background) { document.documentElement.style.setProperty('--bg-image', `url("${cfg.background}")`); document.body.classList.add('has-bg'); }
     // The helper always works offline from the stored explanations; an AI engine is optional.
