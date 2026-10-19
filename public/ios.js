@@ -110,6 +110,23 @@
     A.hidePop(); $$('.verse.active').forEach(v => v.classList.remove('active')); state.verse = null;
   }, true);
 
+  // ---------- bars: a hairline appears once the text slides under them ----------
+  const edge = (scroller, bar) => scroller.addEventListener('scroll', () => bar.classList.toggle('scrolled', scroller.scrollTop > 4), { passive: true });
+  edge(reader, $('#topbar')); edge($('#pvBody'), $('.pv-head'));
+  new MutationObserver(() => $('.pv-head').classList.toggle('scrolled', $('#pvBody').scrollTop > 4)).observe($('#pvBody'), { childList: true });
+
+  // ---------- the phone's own status bar and toolbar take the colour of the bars ----------
+  const paintChrome = () => { $('#themeColor').setAttribute('content', document.body.classList.contains('night') ? '#18130e' : '#f4ecdc'); };
+  new MutationObserver(paintChrome).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  paintChrome();
+
+  // ---------- after the keyboard closes, iOS can leave the whole app pushed up with an empty band below: put it back ----------
+  const unshift = () => { if (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop) { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } };
+  const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) unshift(); }, 80));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (!typing()) unshift(); });
+  window.addEventListener('orientationchange', () => setTimeout(unshift, 300));
+
   // ---------- installable, works offline ----------
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
