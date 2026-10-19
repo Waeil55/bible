@@ -1,5 +1,5 @@
-// Crawls the Arabic chapter-by-chapter commentaries of Fr. Tadros Yacoub Malaty and
-// Fr. Antonious Fekry from st-takla.org and stores clean text + light HTML per chapter in
+// Crawls the Arabic chapter-by-chapter commentaries of the pastors in AUTHORS (Fr. Tadros Yacoub Malaty,
+// Fr. Antonious Fekry, ...) from st-takla.org and stores clean text + light HTML per chapter in
 //   data/commentary/ar/<author>/<BookId>/<chapter>.json   (chapter 0 = book introduction)
 // Resumable: existing files are skipped. Usage:
 //   node tools/crawl-commentary.js            # everything
@@ -12,12 +12,16 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'data', 'commentary', 'ar');
 const books = require(path.join(ROOT, 'data', 'books.json'));
+const bible = require(path.join(ROOT, 'lib', 'bible'));
+const { quoteIndex } = require('./verse-quotes');
 const AUTHORS = {
   malaty: 'القمص تادرس يعقوب ملطي', fekry: 'القمص أنطونيوس فكري',
   encyclopedia: 'الموسوعة الكنسية لتفسير الكتاب المقدس - كنيسة مارمرقس بمصر الجديدة',
   makarios: 'الأنبا مكاريوس الأسقف العام', yoannes: 'القمص يوأنس الأنبا بولا',
+  lamey: 'القمص داود لمعي', fayez: 'القمص يوحنا فايز زخاري',
 };
-// Page layout: the pastors' series (<prefix>__01-Chapter-NN.html) or the Church Encyclopedia (<dir>/chapter-NN.html).
+// Page layout: the pastors' series (<prefix>__01-Chapter-NN.html) or the site's newer one (<dir>/chapter-NN.html:
+// the Church Encyclopedia, Fr. Dawood Lamey, Fr. Youhanna Fayez).
 const LAYOUTS = {
   series: {
     index: p => `${p}__00-index.html`, intro: p => `${p}__00-introduction.html`, hasIntro: /__00-introduction\.html/,
@@ -30,7 +34,7 @@ const LAYOUTS = {
     guess: (p, ch, n) => `${p}chapter-${String(ch).padStart(n > 99 ? 3 : 2, '0')}.html`,
   },
 };
-const layoutOf = author => (author === 'encyclopedia' ? LAYOUTS.encyclopedia : LAYOUTS.series);
+const layoutOf = author => (['encyclopedia', 'lamey', 'fayez'].includes(author) ? LAYOUTS.encyclopedia : LAYOUTS.series);
 
 const args = process.argv.slice(2);
 const onlyAuthor = (args.find(a => a.startsWith('--author=')) || '').split('=')[1];
@@ -76,8 +80,8 @@ function decodeEntities(s) {
 // Pull the commentary body out of a st-takla page and convert to (a) plain text, (b) light HTML.
 function extract(html) {
   let start = html.indexOf('id="bodytext"');
-  if (start < 0) return null;
-  start = html.indexOf('>', start) + 1;
+  if (start >= 0) start = html.indexOf('>', start) + 1;
+  else if ((start = html.indexOf('<h2')) < 0) return null; // a few pages lack the article div: it starts at its first heading
   let body = html.slice(start);
   // End of article: the "chapter index" footer (preceded by a decorative divider image).
   let end = body.length;
@@ -236,6 +240,12 @@ async function crawlBook(author, book) {
           source: parts[0].url, sources: parts.map(p => p.url), parts: parts.length, fetched: new Date().toISOString(),
           text: parts.map(p => p.text).join('\n\n'), html: parts.map(p => p.html).join('\n'),
         };
+        // pages without verse anchors (e.g. Fr. Dawood Lamey's Acts 12): the verses their headings quote or name
+        if (job.ch > 0 && !verseIndex.length && bible.getChapter(book.id, job.ch)) {
+          const first = book.ar.split(' ')[0];
+          const names = [book.ar, first, first.slice(0, 2)].map(n => '\\d?\\s*' + n);
+          verseIndex.push(...quoteIndex(rec.html, bible.getChapter(book.id, job.ch).verses.map(v => v.ar), { chapter: job.ch, bookNames: names }));
+        }
         if (job.ch > 0 && verseIndex.length) rec.verseIndex = verseIndex;
         if (linked.length) rec.linked = linked;
         fs.writeFileSync(file, JSON.stringify(rec));
