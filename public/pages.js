@@ -22,7 +22,7 @@
       sData: 'البيانات', export: 'تصدير المحفوظات', import: 'استيراد المحفوظات', reset: 'إعادة الإعدادات الافتراضية', resetDone: 'تمت إعادة الإعدادات.', imported: 'تم الاستيراد.',
       sAbout: 'عن التطبيق', about: 'نص الكتاب المقدس: ترجمة فاندايك العربية وترجمة الملك جيمس. التفاسير والأجبية من موقع الأنبا تكلا هيمانوت (st-takla.org). كل التفاسير محفوظة في التطبيق.',
       on: 'تشغيل', off: 'إيقاف', voiceTest: 'في البدء كان الكلمة، والكلمة كان عند الله.', noVoiceName: 'لا يوجد',
-      readings: 'القراءات اليومية', synax: 'السنكسار', prevDay: 'اليوم السابق', nextDay: 'اليوم التالي', todayBtn: 'اليوم', copticEra: 'ش', pickDate: 'اختر التاريخ',
+      readings: 'القراءات اليومية', library: 'المكتبة', synax: 'السنكسار', prevDay: 'اليوم السابق', nextDay: 'اليوم التالي', todayBtn: 'اليوم', copticEra: 'ش', pickDate: 'اختر التاريخ',
       openInBible: 'افتح في الكتاب المقدس', daySynax: 'سنكسار هذا اليوم', dayReadings: 'قراءات هذا اليوم', noReadings: 'لا توجد قراءات محفوظة لهذا اليوم.',
       approxNote: 'قراءات اليوم القبطي نفسه من سنة أخرى ({d}).', noSynax: 'لا توجد سيرة محفوظة لهذا اليوم.', month: 'الشهر', dayN: 'اليوم', chapterN: 'الأصحاح {n}',
       pastors: 'اسأل الكتاب', allPastors: 'كل الآباء', askPh: 'اكتب سؤالك…', send: 'إرسال', newChat: 'سؤال جديد', introShort: 'المقدمة', listen: 'استمع',
@@ -47,7 +47,7 @@
       sData: 'Data', export: 'Export saved items', import: 'Import saved items', reset: 'Reset settings', resetDone: 'Settings reset.', imported: 'Imported.',
       sAbout: 'About', about: 'Bible text: Arabic Van Dyke and King James Version. Explanations and the Agpeya from St-Takla.org. All explanations are stored in the app.',
       on: 'On', off: 'Off', voiceTest: 'In the beginning was the Word, and the Word was with God.', noVoiceName: 'none',
-      readings: 'Daily readings', synax: 'Synaxarium', prevDay: 'Previous day', nextDay: 'Next day', todayBtn: 'Today', copticEra: 'A.M.', pickDate: 'Choose a date',
+      readings: 'Daily readings', library: 'Library', synax: 'Synaxarium', prevDay: 'Previous day', nextDay: 'Next day', todayBtn: 'Today', copticEra: 'A.M.', pickDate: 'Choose a date',
       openInBible: 'Open in the Bible', daySynax: 'This day\'s Synaxarium', dayReadings: 'This day\'s readings', noReadings: 'No readings are stored for this day.',
       approxNote: 'Readings of the same Coptic day in another year ({d}).', noSynax: 'Nothing is stored for this day.', month: 'Month', dayN: 'Day', chapterN: 'Chapter {n}',
       pastors: 'Ask Bible', allPastors: 'All pastors', askPh: 'Write your question…', send: 'Send', newChat: 'New question', introShort: 'introduction', listen: 'Listen',
@@ -140,9 +140,10 @@
   }
 
   // ---------- page frame: menu, pages over the reader ----------
-  const PAGES = ['bible', 'readings', 'synax', 'pastors', 'agpeya', 'search', 'saved', 'plan', 'settings'];
-  const ICONS = { bible: '✝', readings: '📖', synax: '🕯', pastors: '✠', helper: '💬', agpeya: '☦', search: '⌕', saved: '★', plan: '🗓', settings: '⚙' };
+  const PAGES = ['bible', 'readings', 'library', 'synax', 'pastors', 'agpeya', 'search', 'saved', 'plan', 'settings'];
+  const ICONS = { bible: '✝', readings: '📖', library: '📚', synax: '🕯', pastors: '✠', helper: '💬', agpeya: '☦', search: '⌕', saved: '★', plan: '🗓', settings: '⚙' };
   let current = 'bible';
+  const EXT = {}; // pages with their own file (public/library.js): window.Pages.add(id, { render(opts), back() })
   function renderDrawer() {
     const items = [...PAGES.slice(0, 1), 'helper', ...PAGES.slice(1)];
     $('#drawerItems').innerHTML = `<div class="drawer-head"><span class="cross">✝</span> <b>Agape Bible</b></div>` + items.map(p => `<button class="drawer-item${p === current ? ' active' : ''}" data-page="${p}"><span class="di-ico">${ICONS[p]}</span>${tt(p)}</button>`).join('');
@@ -153,7 +154,7 @@
   $('#menuBtn').onclick = () => (document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer());
   $('#drawerShade').onclick = closeDrawer;
   // back: an Agpeya hour goes back to the list of hours; a page opened from "More" goes back to "More"
-  $('#pvBack').onclick = () => { if (current === 'agpeya' && agp.hour) { agp.hour = null; renderAgpeya(); } else if (current === 'pastors' && pst.view === 'history') { pst.view = 'chat'; renderPastors(); } else if (fromMore) show('more'); else show('bible'); };
+  $('#pvBack').onclick = () => { if (EXT[current] && EXT[current].back && EXT[current].back()) return; if (current === 'agpeya' && agp.hour) { agp.hour = null; renderAgpeya(); } else if (current === 'pastors' && pst.view === 'history') { pst.view = 'chat'; renderPastors(); } else if (fromMore) show('more'); else show('bible'); };
   let fromMore = false;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeDialog(); } });
 
@@ -172,7 +173,7 @@
     A.closePanel(); A.hidePop();
     $('#pvTools').innerHTML = '';
     $('#pvBody').scrollTop = 0;
-    ({ more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings })[page]();
+    renderPage(page, true);
   }
   // "More": every page that has no tab of its own, as an iOS list
   const TABS = ['bible', 'agpeya', 'synax', 'pastors', 'search'];
@@ -183,7 +184,8 @@
     $$('#pvBody .ios-row').forEach(b => b.onclick = () => show(b.dataset.page, { sub: true }));
   }
   // a page shows in the reading language; switching it redraws the page
-  const relang = () => { if (current !== 'bible') ({ more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings })[current](); renderDrawer(); };
+  const renderPage = (p, opened) => (EXT[p] ? EXT[p].render({ fromMore, opened }) : ({ more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings })[p]());
+  const relang = () => { if (current !== 'bible') renderPage(current); renderDrawer(); };
   $$('#langSeg button').forEach(b => b.addEventListener('click', relang));
   function head(title) { $('#pvTitle').textContent = title; $('#pageView').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); }
   async function goVerse(book, chapter, verse) {
@@ -1427,5 +1429,5 @@
   // ---------- start ----------
   renderDrawer();
   A.hooks.ready.push(() => { renderDrawer(); applySettings(); });
-  window.Pages = { show, marks, set, sync: Sync };
+  window.Pages = { show, marks, set, sync: Sync, add: (id, def) => { EXT[id] = def; } };
 })();

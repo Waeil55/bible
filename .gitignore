@@ -9,3 +9,4 @@ data/*.log
 /sources/
 dist/
 .claude/
+data/library/.raw/
