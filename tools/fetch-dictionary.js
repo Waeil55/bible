@@ -127,7 +127,7 @@ function tidy(h) {
 // Arabic Bible references in an entry's text, e.g. "(تك 21: 31)", "(يش 15: 28؛ 19: 2)": links to the verse.
 const abbrs = []; for (const [id, names] of Object.entries(AR_ABBR)) for (const n of names) abbrs.push([n, id]);
 // the dictionary also writes numbered books as "1 أي" (Chronicles), "1 تيموثاوس", "2ملوك"
-abbrs.push(['أش', 'Isa'], ['أشعياء', 'Isa'], ['نحم', 'Neh'], ['أرميا', 'Jer'], ['أر', 'Jer'], ['إس', 'Esth'], ['الأعمال', 'Acts'], ['غلا', 'Gal'], ['عدد', 'Num']);
+abbrs.push(['أش', 'Isa'], ['أشعياء', 'Isa'], ['نحم', 'Neh'], ['أرميا', 'Jer'], ['أر', 'Jer'], ['إس', 'Esth'], ['الأعمال', 'Acts'], ['غلا', 'Gal'], ['عدد', 'Num'], ['يوء', 'Joel']);
 const NUMBERED = { Sam: ['صم', 'صموئيل'], Kgs: ['مل', 'ملوك', 'الملوك'], Chr: ['أي', 'أخ', 'اخ', 'أخبار', 'اخبار', 'أخبار الأيام', 'اخبار الايام'], Cor: ['كو', 'كورنثوس'],
   Thess: ['تس', 'تسالونيكي'], Tim: ['تي', 'تيمو', 'تيموثاوس'], Pet: ['بط', 'بطرس'], John: ['يو', 'يوحنا'], Macc: ['مك', 'مكا', 'مكابيين', 'المكابيين'] };
 for (const [b, names] of Object.entries(NUMBERED)) for (let n = 1; n <= 3; n++) if (bookById.has(n + b)) for (const x of names) abbrs.push([`${n} ${x}`, n + b], [`${n}${x}`, n + b]);
@@ -139,19 +139,29 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const VTAIL = String.raw`((?:\s*[-–]\s*\d{1,3})?(?:\s*[،,]\s*\d{1,3}(?:\s*[-–]\s*\d{1,3})?(?!\s*[:：\d]))*)`;
 const AR_REF = new RegExp(String.raw`(^|[\s(\[،,;؛:«"\-])(` + abbrs.map(a => esc(a[0])).join('|') + String.raw`)\s*(\d{1,3})\s*[:：]\s*(\d{1,3})` + VTAIL, 'g');
 const AR_MORE = new RegExp(String.raw`^(\s*[؛;،,]\s*(?:و\s*)?)(\d{1,3})\s*[:：]\s*(\d{1,3})` + VTAIL);
+// "21: 31" is chapter 21, verse 31; written without the space ("29:1") the numbers are often the other way round
+// (verse:chapter, as typed right to left; in the downloaded pages 398 of these fit only that way round, none only
+// the written order), so verse:chapter is read first when it names a real verse.
+const verseCount = (b, c) => { const ch = bible.getChapter(b, c); return ch ? ch.verses.length : 0; };
+function arRef(book, s) {
+  const m = s.match(/(\d{1,3})\s*[:：](\s*)(\d{1,3})/); if (!m) return null;
+  const a = +m[1], b = +m[3];
+  if (!m[2] && b >= 1 && a <= verseCount(book, b)) return refAttr(book, b, a);
+  return refAttr(book, a, b);
+}
 function linkArRefs(text) {
   let out = '', last = 0;
   for (const m of text.replace(/ى/g, 'ي').matchAll(AR_REF)) {
     const book = abbrId.get(m[2]);
     m[0] = text.slice(m.index, m.index + m[0].length);
-    const r = refAttr(book, +m[3], +m[4]);
+    const r = arRef(book, m[0]);
     if (!r) continue;
     const s = m.index + m[1].length;
     out += text.slice(last, s) + `<a data-v="${r}">${m[0].slice(m[1].length)}</a>`;
     last = m.index + m[0].length;
     // "؛ 19: 2" after a reference is the same book
     for (let mm; (mm = AR_MORE.exec(text.slice(last)));) {
-      const r2 = refAttr(book, +mm[2], +mm[3]); if (!r2) break;
+      const r2 = arRef(book, mm[0]); if (!r2) break;
       out += mm[1] + `<a data-v="${r2}">${mm[0].slice(mm[1].length)}</a>`;
       last += mm[0].length;
     }
@@ -200,17 +210,19 @@ function cleanAr(body, key, ids) {
   // the site's own notes ("انظر المزيد عن هذا الموضوع هنا في موقع الأنبا تكلا ...")
   h = h.replace(/[،,]?\s*(?:و\s*)?(?:ا|إ|أ)?(?:نظر|تجد) المزيد عن هذا الموضوع هنا في موقع الأنبا تكلا\s*(?:هيمانوت|هيمانوت)?[^.<]*\.?/g, '')
     .replace(/<p>[^<]*(?:St-Takla\.org|صورة في موقع الأنبا تكلا)[^<]*<\/p>/g, '');
-  h = mapText(h, noLatin);
+  h = h.split(/(<[^>]+>)/).map(p => (p[0] === '<' ? p : noLatin(p))).join('');
   h = mapText(h, linkArRefs);
   return { title, html: tidy(h) };
 }
 
-function arTitleKeys(title) {
+// the names in a headword ("أب | أبو"); with `inner`, also what is in brackets ("أهوليبة (أورشليم)": another thing's name)
+function arTitleKeys(title, inner = false) {
   const out = [];
   const t = title.replace(/\s*-\s*فهرس\s*$/, '');
-  for (const alt of t.split(/[|،,]/)) {
-    const inner = [...alt.matchAll(/\(([^)]*)\)/g)].map(m => m[1]);
-    for (const a of [alt.replace(/\([^)]*\)/g, ' '), ...inner.filter(x => x.trim().split(/\s+/).length <= 3)]) {
+  // "أليعازر ابن فينحاس، كاهن": after a comma comes a description, not a name
+  for (const alt of t.split('|').flatMap(a => { const [name, ...desc] = a.split(/[،,]/); return inner ? [name, ...desc] : [name]; })) {
+    const extra = !inner ? [] : [...alt.matchAll(/\(([^)]*)\)/g)].map(m => m[1]);
+    for (const a of [alt.replace(/\([^)]*\)/g, ' '), ...extra.filter(x => x.trim().split(/\s+/).length <= 3)]) {
       const k = Core.norm(a, 'ar'); if (!k) continue;
       out.push(k);
       if (k.startsWith('ال') && k.length >= 5) out.push(k.slice(2));
@@ -251,7 +263,10 @@ function buildAr() {
     const { title, html } = cleanAr(fs.readFileSync(path.join(dir, key.replace('/', '__') + '.html'), 'utf8'), key, ids);
     if (!html && !title) continue;
     const word = head.get(id) || title;
-    const keys = [...new Set([...arTitleKeys(word), ...(alias.has(id) ? arTitleKeys(alias.get(id)) : []), ...(title ? arTitleKeys(title) : [])])].filter(Boolean);
+    // the letter pages' headwords find the entry in a verse; the page's own heading and bracketed names only in a search
+    const names = [...new Set([...arTitleKeys(word), ...(alias.has(id) ? arTitleKeys(alias.get(id)) : [])])];
+    const more = [...arTitleKeys(word, true), ...(alias.has(id) ? arTitleKeys(alias.get(id), true) : []), ...(title ? arTitleKeys(title, true) : [])].filter(k => !names.includes(k));
+    const keys = [...names, ...new Set(more.map(k => '!' + k))].filter(k => k && k !== '!');
     entries.push({ id, word: word.replace(/\s*-\s*فهرس\s*$/, ' - فهرس'), title: title || word, html, keys, letter: letter.has(id) ? letter.get(id) : dirLetter.get(key.split('/')[0]) ?? 0, source: AR_BASE + key + '.html' });
   }
   return entries;
@@ -314,11 +329,15 @@ function build(lang) {
   if (!entries) return;
   const coll = new Intl.Collator(lang);
   entries.sort((a, b) => a.letter - b.letter || coll.compare(Core.norm(a.word, lang), Core.norm(b.word, lang)));
-  // a few Arabic function words are also headwords (e.g. "مَنّ", manna, is "من" without its marks): never listed for a verse
-  const STOP = { ar: ['من', 'من ', 'الي', 'علي', 'في', 'ان', 'لا', 'ما', 'هو', 'هي', 'كل', 'قد', 'لم', 'لن', 'او', 'ثم', 'عن', 'مع', 'يا', 'ها', 'الا', 'اذ', 'اذا', 'كان', 'قال'], en: [] }[lang];
+  // Arabic words that are also headwords but in a verse are mostly something else: particles, verbs, numbers,
+  // pronoun forms and homographs (ذهب went / gold, عليه on him / upper room, متى when / Matthew); never listed for a verse
+  const STOP = { ar: ('ولد ساق من الي علي في ان لا ما هو هي كل قد وقد لم لن او ثم عن مع يا ها الا اذ اذا كان قال وكل وان والي عليه بين امام قبل حين حول وسط عني ام متي مثل '
+    + 'عدد راء ينا انيه لبني مره مراه ويل جعل فعل صنع صعد نزل وضع وقف قتل يقتل اكل قطع جمع ذهب عمل اعمال مكتوب صالح مكان وجه سيدي '
+    + 'ابي ابيه ابنه اخوه شعبه ايدي ملكه عشر ميه الف اربع اربعه سبعه سابع').split(' '), en: [] }[lang];
+  const ALLOW = { ar: ['الله', 'اسراييل'], en: [] }[lang]; // frequent, but names worth listing
   const rows = entries.map(e => [e.id, e.word, e.keys.join('|'), e.letter]);
   const { common } = markCommon(lang, rows);
-  for (const r of rows) r[2] = r[2].split('|').map(k => (common.has(k) || STOP.includes(k) ? '!' + k : k)).join('|');
+  for (const r of rows) r[2] = r[2].split('|').map(k => (k[0] === '!' || (common.has(k) && !ALLOW.includes(k)) || STOP.includes(k) ? '!' + k.replace(/^!/, '') : k)).join('|');
   // write: the index, and the entries in shards by the id's first part
   const out = path.join(OUT, lang);
   fs.rmSync(path.join(out, 'e'), { recursive: true, force: true });

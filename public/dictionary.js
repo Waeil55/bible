@@ -27,13 +27,14 @@
     function matcher(rows, lang, { all = false } = {}) {
       const map = new Map();
       rows.forEach((r, i) => {
-        for (let k of r[2].split('|')) {
+        r[2].split('|').forEach((k, n) => {
           const common = k[0] === '!'; if (common) k = k.slice(1);
-          if (!k) continue;
+          if (!k) return;
           if (!map.has(k)) map.set(k, []);
-          map.get(k).push({ i, common });
-        }
+          map.get(k).push({ i, common, first: n === 0 });
+        });
       });
+      for (const list of map.values()) list.sort((a, b) => b.first - a.first); // the entry named so first
       const MAXN = 4;
       // the dictionary's words in a text, in order: [{ key, rows: [row index], at: token index }]
       return function find(text) {
@@ -53,7 +54,7 @@
               if (ok.length) { hit = { key, rows: ok.map(x => x.i), at: i, n }; break; }
             }
           }
-          if (hit) { if (!seen.has(hit.key)) { seen.add(hit.key); found.push(hit); } i += hit.n; } else i++;
+          if (hit) { if (!seen.has(hit.rows[0])) { seen.add(hit.rows[0]); found.push(hit); } i += hit.n; } else i++;
         }
         return found;
       };
@@ -112,7 +113,7 @@
   }
 
   // what the page shows: the list (search box, letters, words) or an entry; entries opened from entries stack up for "back"
-  const view = { lang: null, q: '', letter: 0, stack: [], fromVerse: false, listScroll: 0 };
+  const view = { lang: null, q: '', only: null, letter: 0, stack: [], fromVerse: false, listScroll: 0 };
   const rowBtn = (r) => `<button class="ios-row dict-row" data-id="${esc(r[0])}"><span>${esc(shortWord(r[1]))}</span><span class="chev">›</span></button>`;
 
   function head(title) { $('#pvTitle').textContent = title; $('#pageView').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); }
@@ -121,6 +122,7 @@
     if (view.lang !== lang) { view.lang = lang; view.q = ''; view.letter = 0; view.stack = []; }
     if (!opts.relang && !opts.keep) { view.stack = opts.entry ? [opts.entry] : []; view.fromVerse = !!opts.fromVerse; }
     if (opts.q != null) view.q = opts.q;
+    if (!opts.relang && !opts.keep) view.only = opts.only || null; // the entries of one name tapped in a verse
     if (view.stack.length) return showEntry(view.stack[view.stack.length - 1]);
     head(tt('title'));
     const body = $('#pvBody');
@@ -130,18 +132,18 @@
     try { d = await index(lang); } catch { $('#dictList').innerHTML = `<p class="pv-sub">${tt('fail')}</p>`; return; }
     if (L() !== lang || P.current() !== 'dictionary' || !$('#dictList')) return;
     $('#dictLetters').innerHTML = d.letters.map((c, i) => `<button data-l="${i}" class="${i === view.letter ? 'on' : ''}">${c}</button>`).join('');
-    $$('#dictLetters button').forEach(b => b.onclick = () => { view.letter = Number(b.dataset.l); view.q = ''; $('#dictQ').value = ''; list(d); $('#dictLetters').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
-    $('#dictQ').oninput = () => { view.q = $('#dictQ').value; list(d); };
+    $$('#dictLetters button').forEach(b => b.onclick = () => { view.letter = Number(b.dataset.l); view.q = ''; view.only = null; $('#dictQ').value = ''; list(d); $('#dictLetters').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    $('#dictQ').oninput = () => { view.q = $('#dictQ').value; view.only = null; list(d); };
     list(d);
     if (opts.restore) body.scrollTop = view.listScroll;
   }
   function list(d) {
     const lang = view.lang, q = view.q.trim();
-    const rows = q ? search(d, q, lang) : d.rows.filter(r => r[3] === view.letter);
+    const rows = view.only ? view.only.map(id => d.byId.get(id)).filter(Boolean) : q ? search(d, q, lang) : d.rows.filter(r => r[3] === view.letter);
     $$('#dictLetters button').forEach(b => b.classList.toggle('on', !q && Number(b.dataset.l) === view.letter));
-    $('#dictLetters').classList.toggle('hidden', !!q);
+    $('#dictLetters').classList.toggle('hidden', !!(q || view.only));
     $('#dictList').innerHTML = rows.length
-      ? `<p class="dict-count">${q ? '' : esc(d.letters[view.letter]) + ' · '}${tt('count', rows.length)}</p><div class="ios-group">${rows.map(rowBtn).join('')}</div>`
+      ? `<p class="dict-count">${q || view.only ? '' : esc(d.letters[view.letter]) + ' · '}${tt('count', rows.length)}</p><div class="ios-group">${rows.map(rowBtn).join('')}</div>`
       : `<p class="pv-sub dict-none">${tt('none')}</p>`;
     $$('#dictList .dict-row').forEach(b => b.onclick = () => open(b.dataset.id));
   }
@@ -202,7 +204,7 @@
       A.hidePop();
       // one entry: open it; several entries with this name: the list of them
       if (rows.length === 1) P.show('dictionary', { sub: true, entry: d.rows[rows[0]][0], fromVerse: true });
-      else P.show('dictionary', { sub: true, q: shortWord(d.rows[rows[0]][1]), fromVerse: true });
+      else P.show('dictionary', { sub: true, q: shortWord(d.rows[rows[0]][1]), only: rows.map(i => d.rows[i][0]), fromVerse: true });
     });
   }
   new MutationObserver(() => { if (pop.classList.contains('hidden')) shownFor = ''; else fillRow(); }).observe(pop, { attributes: true, attributeFilter: ['class'] });
