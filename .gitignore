@@ -11,3 +11,4 @@ dist/
 .claude/
 data/dictionary/.raw/
 data/media/.cache/
+data/library/.raw/

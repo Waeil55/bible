@@ -323,6 +323,8 @@
         catch (e) { if (e && e.name === 'AbortError') throw e; return json({ error: 'the recording\'s site does not allow reading it here' }, 502); }
       }
       case 'dictionary': { const x = await getJ(b ? `dictionary/${lng(a)}/${enc(b)}.json` : `dictionary/${lng(a)}.json`); return x ? json(x) : notFound(); }
+      case 'library': { const x = await getJ(`library/${lng(a)}/${b ? `${enc(b)}/${c ? enc(c) : 'book'}` : 'catalog'}.json`); return x ? json(x) : notFound(); }
+      case 'library-index': { const x = await getJ(`library/${lng(a)}/index/${b ? enc(b) : 'meta'}.json`); return x ? json(x) : notFound(); }
       case 'status': return json({ static: true });
       default: return notFound();
     }
