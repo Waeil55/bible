@@ -519,3 +519,10 @@ body.standalone:not(.night) #statusBand { display: block; background: linear-gra
    (Agpeya, daily readings, Synaxarium) the place is only estimated, so nothing is lit there ---------- */
 .page-view .speaking, .page-view .speaking .w.w-now { background: none !important; box-shadow: none !important; }
 .page-view .speaking .w.w-now { color: inherit !important; }
+
+/* ---------- Day / night button in the Bible's bar: a moon by day, a sun at night ---------- */
+.nb-theme { position: relative; }
+.nb-theme svg { position: absolute; transition: transform .5s cubic-bezier(.3, 1.4, .45, 1), opacity .25s; }
+.nb-theme .ico-sun, body.night .nb-theme .ico-moon { opacity: 0; transform: rotate(-90deg) scale(.5); }
+body.night .nb-theme .ico-sun { opacity: 1; transform: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }

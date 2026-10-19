@@ -65,6 +65,13 @@
   // ---------- "Aa": text and display ----------
   $('#aaBtn').onclick = () => openSheet($('#aaSheet'));
   $('#aaMore').onclick = () => { closeSheet(); P.show('settings', { sub: true }); };
+  // ---------- day / night from the bar: the whole screen cross-fades; a choice made here is kept (not "automatic by time") ----------
+  $('#themeBtn').onclick = () => {
+    buzz();
+    if (P.set && P.set.theme === 'auto') { P.set.theme = 'manual'; try { localStorage.setItem('agape-settings', JSON.stringify(P.set)); } catch {} }
+    let done = false; const flip = () => { if (!done) { done = true; $('#nightBtn').click(); } };
+    if (document.startViewTransition && !reduced()) { document.startViewTransition(flip); setTimeout(flip, 250); } else flip(); // switched even if the fade cannot run
+  };
 
   // ---------- book and chapter sheet ----------
   let pickBook = null;
