@@ -13,6 +13,7 @@ const pages = require('./lib/pages');
 const languages = require('./lib/languages');
 const dictionary = require('./lib/dictionary');
 const media = require('./lib/media');
+const library = require('./lib/library');
 
 const PORT = Number(process.env.PORT || 3000);
 const app = express();
@@ -139,6 +140,13 @@ app.get('/api/audio-proxy', async (req, res) => {
 });
 app.delete('/api/synaxarium-audio/:lang/:m/:d', (req, res) => res.json({ deleted: pages.deleteSynaxRecording(req.params.lang, req.params.m, req.params.d) }));
 
+// The church books Library: catalogue, a book, a chapter, and the word index (meta, or one shard).
+app.get('/api/library/:lang', (req, res) => res.json(library.catalog(req.params.lang)));
+app.get('/api/library/:lang/:book', (req, res) => { const b = library.book(req.params.lang, req.params.book); b ? res.json(b) : res.status(404).json({ error: 'not found' }); });
+app.get('/api/library/:lang/:book/:n', (req, res) => { const c = library.chapter(req.params.lang, req.params.book, req.params.n); c ? res.json(c) : res.status(404).json({ error: 'not found' }); });
+app.get('/api/library-index/:lang', (req, res) => res.json(library.index(req.params.lang).meta));
+app.get('/api/library-index/:lang/:shard', (req, res) => { const s = library.index(req.params.lang).shards[Number(req.params.shard)]; s ? res.json(s) : res.status(404).json({ error: 'not found' }); });
+
 // Search the Bible text (all words, or a quoted phrase).
 app.get('/api/bible-search', (req, res) => {
   const q = String(req.query.q || '').trim();
@@ -159,4 +167,5 @@ app.listen(PORT, async () => {
   console.log(`Bible Helper: ${e.engine === 'builtin' ? 'built-in answers from the stored explanations (no AI needed)' : e.label}`);
   // Warm the search index in the background.
   setTimeout(() => { try { const s = search.status(); console.log(`search index: ${s.docs} commentary chapters, ${s.terms} terms`); } catch (e) { console.warn('index:', e.message); } }, 50);
+  setTimeout(() => { try { for (const l of ['ar', 'en']) console.log(`library index (${l}): ${library.index(l).meta.docs.length} chapters`); } catch (e) { console.warn('library index:', e.message); } }, 100);
 });

@@ -22,7 +22,7 @@
       sData: 'البيانات', export: 'تصدير المحفوظات', import: 'استيراد المحفوظات', reset: 'إعادة الإعدادات الافتراضية', resetDone: 'تمت إعادة الإعدادات.', imported: 'تم الاستيراد.',
       sAbout: 'عن التطبيق', about: 'نص الكتاب المقدس: ترجمة فاندايك العربية وترجمة الملك جيمس. التفاسير والأجبية من موقع الأنبا تكلا هيمانوت (st-takla.org). كل التفاسير محفوظة في التطبيق.',
       on: 'تشغيل', off: 'إيقاف', voiceTest: 'في البدء كان الكلمة، والكلمة كان عند الله.', noVoiceName: 'لا يوجد',
-      readings: 'القراءات اليومية', synax: 'السنكسار', prevDay: 'اليوم السابق', nextDay: 'اليوم التالي', todayBtn: 'اليوم', copticEra: 'ش', pickDate: 'اختر التاريخ',
+      readings: 'القراءات اليومية', library: 'المكتبة', synax: 'السنكسار', prevDay: 'اليوم السابق', nextDay: 'اليوم التالي', todayBtn: 'اليوم', copticEra: 'ش', pickDate: 'اختر التاريخ',
       openInBible: 'افتح في الكتاب المقدس', daySynax: 'سنكسار هذا اليوم', dayReadings: 'قراءات هذا اليوم', noReadings: 'لا توجد قراءات محفوظة لهذا اليوم.',
       approxNote: 'قراءات اليوم القبطي نفسه من سنة أخرى ({d}).', noSynax: 'لا توجد سيرة محفوظة لهذا اليوم.', month: 'الشهر', dayN: 'اليوم', chapterN: 'الأصحاح {n}',
       pastors: 'اسأل الكتاب', allPastors: 'كل الآباء', askPh: 'اكتب سؤالك…', send: 'إرسال', newChat: 'سؤال جديد', introShort: 'المقدمة', listen: 'استمع',
@@ -47,7 +47,7 @@
       sData: 'Data', export: 'Export saved items', import: 'Import saved items', reset: 'Reset settings', resetDone: 'Settings reset.', imported: 'Imported.',
       sAbout: 'About', about: 'Bible text: Arabic Van Dyke and King James Version. Explanations and the Agpeya from St-Takla.org. All explanations are stored in the app.',
       on: 'On', off: 'Off', voiceTest: 'In the beginning was the Word, and the Word was with God.', noVoiceName: 'none',
-      readings: 'Daily readings', synax: 'Synaxarium', prevDay: 'Previous day', nextDay: 'Next day', todayBtn: 'Today', copticEra: 'A.M.', pickDate: 'Choose a date',
+      readings: 'Daily readings', library: 'Library', synax: 'Synaxarium', prevDay: 'Previous day', nextDay: 'Next day', todayBtn: 'Today', copticEra: 'A.M.', pickDate: 'Choose a date',
       openInBible: 'Open in the Bible', daySynax: 'This day\'s Synaxarium', dayReadings: 'This day\'s readings', noReadings: 'No readings are stored for this day.',
       approxNote: 'Readings of the same Coptic day in another year ({d}).', noSynax: 'Nothing is stored for this day.', month: 'Month', dayN: 'Day', chapterN: 'Chapter {n}',
       pastors: 'Ask Bible', allPastors: 'All pastors', askPh: 'Write your question…', send: 'Send', newChat: 'New question', introShort: 'introduction', listen: 'Listen',
@@ -142,14 +142,15 @@
   }
 
   // ---------- page frame: menu, pages over the reader ----------
-  const PAGES = ['bible', 'readings', 'media', 'synax', 'pastors', 'agpeya', 'search', 'saved', 'plan', 'settings'];
-  const ICONS = { bible: '✝', readings: '📖', synax: '🕯', pastors: '✠', helper: '💬', agpeya: '☦', media: '♫', search: '⌕', saved: '★', plan: '🗓', settings: '⚙' };
+  const PAGES = ['bible', 'readings', 'media', 'library', 'synax', 'pastors', 'agpeya', 'search', 'saved', 'plan', 'settings'];
+  const ICONS = { bible: '✝', readings: '📖', synax: '🕯', pastors: '✠', helper: '💬', agpeya: '☦', media: '♫', library: '📚', search: '⌕', saved: '★', plan: '🗓', settings: '⚙' };
   let current = 'bible';
-  // pages kept in their own files (e.g. dictionary.js): Pages.add(id, { title: { ar, en }, icon, render, back, before })
+  // pages kept in their own files (dictionary.js, library.js): Pages.add(id, { title?: { ar, en }, icon?, render(opts), back(), before? })
+  // render gets { fromMore, opened } when the page is opened (plus show()'s own options), { relang } when the language changes
   const EXTRA = {};
   function renderDrawer() {
     const items = [...PAGES.slice(0, 1), 'helper', ...PAGES.slice(1)];
-    $('#drawerItems').innerHTML = `<div class="drawer-head"><span class="cross">✝</span> <b>Agape Bible</b></div>` + items.map(p => `<button class="drawer-item${p === current ? ' active' : ''}" data-page="${p}"><span class="di-ico">${ICONS[p]}</span>${EXTRA[p] ? EXTRA[p].title[L()] : tt(p)}</button>`).join('');
+    $('#drawerItems').innerHTML = `<div class="drawer-head"><span class="cross">✝</span> <b>Agape Bible</b></div>` + items.map(p => `<button class="drawer-item${p === current ? ' active' : ''}" data-page="${p}"><span class="di-ico">${ICONS[p]}</span>${EXTRA[p] && EXTRA[p].title ? EXTRA[p].title[L()] : tt(p)}</button>`).join('');
     $$('#drawerItems .drawer-item').forEach(b => b.onclick = () => { closeDrawer(); if (b.dataset.page === 'helper') { show('bible'); A.openPanel('ask'); } else show(b.dataset.page); });
   }
   const openDrawer = () => { renderDrawer(); $('#drawer').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); document.body.classList.add('drawer-open'); $('#drawer').setAttribute('aria-hidden', 'false'); };
@@ -162,7 +163,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeDialog(); } });
 
   function show(page, opts = {}) {
-    if (A.play.mode) A.stopModes();
+    if (A.play.mode && !A.play.owner) A.stopModes(); // a hymn or sermon goes on from page to page
     if (srec.mode !== 'idle' && page !== 'synax') recCancel(); // leaving the page ends a recording in progress
     current = page; A.views.current = page;
     fromMore = !!opts.sub;
@@ -176,19 +177,19 @@
     A.closePanel(); A.hidePop();
     $('#pvTools').innerHTML = '';
     $('#pvBody').scrollTop = 0;
-    (RENDER[page] || EXTRA[page].render)(opts);
+    (RENDER[page] || EXTRA[page].render)({ ...opts, fromMore, opened: true });
   }
   // "More": every page that has no tab of its own, as an iOS list
   const TABS = ['bible', 'agpeya', 'synax', 'pastors', 'search'];
   function renderMore() {
     head(A.t('tabMore'));
-    const rows = PAGES.filter(p => !TABS.includes(p)).map(p => `<button class="ios-row" data-page="${p}"><span><span class="di-ico">${ICONS[p] || '•'}</span> ${EXTRA[p] ? EXTRA[p].title[L()] : tt(p)}</span><span class="chev">›</span></button>`).join('');
+    const rows = PAGES.filter(p => !TABS.includes(p)).map(p => `<button class="ios-row" data-page="${p}"><span><span class="di-ico">${ICONS[p] || '•'}</span> ${EXTRA[p] && EXTRA[p].title ? EXTRA[p].title[L()] : tt(p)}</span><span class="chev">›</span></button>`).join('');
     $('#pvBody').innerHTML = `<div class="pv-inner"><div class="ios-group">${rows}</div></div>`;
     $$('#pvBody .ios-row').forEach(b => b.onclick = () => show(b.dataset.page, { sub: true }));
   }
   // a page shows in the reading language; switching it redraws the page
   const RENDER = { more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings, media: () => window.Media.render() };
-  const relang = () => { if (current !== 'bible') (RENDER[current] || EXTRA[current].render)({ relang: true }); renderDrawer(); };
+  const relang = () => { if (current !== 'bible') (RENDER[current] || EXTRA[current].render)({ relang: true, fromMore }); renderDrawer(); };
   $$('#langSeg button').forEach(b => b.addEventListener('click', relang));
   function head(title) { $('#pvTitle').textContent = title; $('#pageView').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); }
   async function goVerse(book, chapter, verse) {
@@ -526,9 +527,10 @@
 
   // ---------- a listen button in a page's header (the Bible tab's "I listen" is not shown on the other pages) ----------
   const LISTEN_ICO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg>';
-  const listenBtn = () => `<button class="pv-listen${A.play.mode === 'listen' ? ' on' : ''}" id="pvListen" title="${tt('listen')}" aria-label="${tt('listen')}" aria-pressed="${A.play.mode === 'listen'}">${LISTEN_ICO}</button>`;
+  const listenOn = () => $('#iListenBtn').getAttribute('aria-pressed') === 'true';
+  const listenBtn = () => `<button class="pv-listen${listenOn() ? ' on' : ''}" id="pvListen" title="${tt('listen')}" aria-label="${tt('listen')}" aria-pressed="${listenOn()}">${LISTEN_ICO}</button>`;
   function bindListen() { const b = $('#pvListen'); if (b) b.onclick = () => $('#iListenBtn').click(); }
-  new MutationObserver(() => { const b = $('#pvListen'); if (!b) return; const on = A.play.mode === 'listen'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); })
+  new MutationObserver(() => { const b = $('#pvListen'); if (!b) return; const on = listenOn(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); })
     .observe($('#iListenBtn'), { attributes: true, attributeFilter: ['aria-pressed'] });
 
   // ---------- Ask the pastors: questions answered from the pastors' stored explanations ----------
@@ -1448,6 +1450,6 @@
   renderDrawer();
   A.hooks.ready.push(() => { renderDrawer(); applySettings(); });
   // another file's page: listed in "More" before the page named in `before` (or at the end)
-  function add(id, def) { EXTRA[id] = def; ICONS[id] = def.icon || '•'; const i = def.before ? PAGES.indexOf(def.before) : -1; PAGES.splice(i < 0 ? PAGES.length : i, 0, id); A.views.api[id] = { scroller: () => $('#pvBody'), listen: () => A.stopModes(), step: () => {} }; renderDrawer(); }
+  function add(id, def) { EXTRA[id] = def; if (def.icon) ICONS[id] = def.icon; const i = def.before ? PAGES.indexOf(def.before) : -1; if (!PAGES.includes(id)) PAGES.splice(i < 0 ? PAGES.length : i, 0, id); A.views.api[id] = { scroller: () => $('#pvBody'), listen: () => A.stopModes(), step: () => {} }; renderDrawer(); }
   window.Pages = { show, marks, set, sync: Sync, add, goVerse, current: () => current };
 })();

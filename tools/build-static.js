@@ -191,6 +191,21 @@ for (const lang of dictionary.LANGS) {
   }
 }
 step('dictionary');
+// ---------- the church books Library: catalogue, books, one file per chapter, and the word index's shards ----------
+const library = require('../lib/library');
+for (const lang of ['ar', 'en']) {
+  const cat = library.catalog(lang);
+  writeJson(`library/${lang}/catalog.json`, cat);
+  for (const id of Object.keys(cat.books)) {
+    const b = library.book(lang, id); if (!b) continue;
+    writeJson(`library/${lang}/${id}/book.json`, b);
+    for (let n = 1; n <= b.ch.length; n++) { const c = library.chapter(lang, id, n); if (c) writeJson(`library/${lang}/${id}/${n}.json`, c); }
+  }
+  const ix = library.index(lang);
+  writeJson(`library/${lang}/index/meta.json`, ix.meta);
+  ix.shards.forEach((s, i) => writeJson(`library/${lang}/index/${i}.json`, s));
+}
+step('library');
 
 // the site's total, and the biggest files (GitHub Pages: 1 GB per site, 100 MB per file)
 let total = 0, big = [];
