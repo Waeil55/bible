@@ -208,7 +208,7 @@
   const setIntent = (k) => { intent = k; intentAt = Date.now(); };
   $('#pvBack').addEventListener('click', () => setIntent('pop'), true);
   $('#tabBar').addEventListener('click', () => setIntent('tab'), true);
-  const pageKey = () => `${document.body.dataset.page}|${(document.body.classList.contains('sub-page') ? 1 : 0) + ($('.pst-hist', pvBody) ? 1 : 0)}`;
+  const pageKey = () => `${document.body.dataset.page}|${(document.body.classList.contains('sub-page') ? 1 : 0) + ($('.pst-hist, .dict-entry', pvBody) ? 1 : 0)}`;
   const own = (n) => n.nodeType !== 1 || n.classList.contains('lt');
   // what was on screen a moment ago, as a still picture laid over the page while the new one comes in
   function snapshot(nodes, host, top, scroll, cls) {
