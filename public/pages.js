@@ -162,7 +162,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeDialog(); } });
 
   function show(page, opts = {}) {
-    if (A.play.mode) A.stopModes();
+    if (A.play.mode && !A.play.owner) A.stopModes(); // a hymn or sermon goes on from page to page
     if (srec.mode !== 'idle' && page !== 'synax') recCancel(); // leaving the page ends a recording in progress
     current = page; A.views.current = page;
     fromMore = !!opts.sub;
@@ -526,9 +526,10 @@
 
   // ---------- a listen button in a page's header (the Bible tab's "I listen" is not shown on the other pages) ----------
   const LISTEN_ICO = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg>';
-  const listenBtn = () => `<button class="pv-listen${A.play.mode === 'listen' ? ' on' : ''}" id="pvListen" title="${tt('listen')}" aria-label="${tt('listen')}" aria-pressed="${A.play.mode === 'listen'}">${LISTEN_ICO}</button>`;
+  const listenOn = () => $('#iListenBtn').getAttribute('aria-pressed') === 'true';
+  const listenBtn = () => `<button class="pv-listen${listenOn() ? ' on' : ''}" id="pvListen" title="${tt('listen')}" aria-label="${tt('listen')}" aria-pressed="${listenOn()}">${LISTEN_ICO}</button>`;
   function bindListen() { const b = $('#pvListen'); if (b) b.onclick = () => $('#iListenBtn').click(); }
-  new MutationObserver(() => { const b = $('#pvListen'); if (!b) return; const on = A.play.mode === 'listen'; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); })
+  new MutationObserver(() => { const b = $('#pvListen'); if (!b) return; const on = listenOn(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); })
     .observe($('#iListenBtn'), { attributes: true, attributeFilter: ['aria-pressed'] });
 
   // ---------- Ask the pastors: questions answered from the pastors' stored explanations ----------

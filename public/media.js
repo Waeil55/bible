@@ -32,6 +32,7 @@
   // ---------- where the page is: the list of categories, one category, one album ----------
   const st = { view: 'root', cat: null, album: null, index: null, lang: null, sub: false };
   const now = { album: null, i: -1, lang: null }; // what is playing (the album as loaded in the language of the page)
+  const mine = () => A.play.owner === 'media'; // a recording from here plays on while the user goes to other pages
   const cache = new Map();
   const albumData = async (lang, id) => { const k = lang + ':' + id; if (!cache.has(k)) cache.set(k, await getJ(`/api/media/${lang}/${encodeURIComponent(id)}`)); return cache.get(k); };
   const head = (title) => { $('#pvTitle').textContent = title; $('#pageView').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); };
@@ -62,7 +63,7 @@
   }
   // what is playing, at the top level: back to its album with one tap
   function nowCard() {
-    if (!now.album || A.play.mode !== 'listen') return '';
+    if (!now.album || !mine()) return '';
     const t = now.album.tracks[now.i];
     return `<div class="ios-group md-now-group"><button class="ios-row md-now" id="mdNow"><span class="md-art sm" data-cat="${now.album.cat}">${svg(now.album.cat, 18)}</span><span class="md-row-text"><b>${esc(t ? t.title : '')}</b><small>${esc(now.album.title)}</small></span><span class="md-eq${A.play.playing ? ' on' : ''}" aria-hidden="true"><i></i><i></i><i></i></span></button></div>`;
   }
@@ -78,7 +79,7 @@
     const groups = []; for (const a of c.albums) { const g = groups.find(x => x.title === a.group); if (g) g.list.push(a); else groups.push({ title: a.group, list: [a] }); }
     const body = $('#pvBody');
     body.innerHTML = `<div class="pv-inner md-page">${groups.map(g => `${g.title ? `<h3 class="md-gh">${esc(g.title)}</h3>` : ''}<div class="ios-group">${g.list.map(a => `
-      <button class="ios-row md-album${now.album && now.album.id === a.id && A.play.mode === 'listen' ? ' playing' : ''}" data-album="${a.id}">
+      <button class="ios-row md-album${now.album && now.album.id === a.id && mine() ? ' playing' : ''}" data-album="${a.id}">
         <span class="md-art sm" data-cat="${c.id}">${svg(c.id, 18)}</span>
         <span class="md-row-text"><b>${esc(a.title)}</b><small>${esc(dot(a.by, tt('recs', a.count), hours(a.duration)))}</small></span>
         <span class="chev">›</span></button>`).join('')}</div>`).join('')}</div>`;
@@ -90,7 +91,7 @@
     if (A.views.current !== 'media' || st.view !== 'album') return;
     if (!a) { st.view = 'cat'; return renderCat(); }
     head(a.title);
-    const playingHere = () => now.album && now.album.id === a.id && A.play.mode === 'listen';
+    const playingHere = () => now.album && now.album.id === a.id && mine();
     const body = $('#pvBody');
     body.innerHTML = `<div class="pv-inner md-page">
       <div class="md-hero"><span class="md-art lg" data-cat="${a.cat}">${svg(a.cat, 40)}</span>
@@ -109,7 +110,7 @@
   }
   // the recording playing is marked in the list (and its little bars move while it plays)
   function mark() {
-    const here = now.album && st.view === 'album' && now.album.id === st.album && A.play.mode === 'listen';
+    const here = now.album && st.view === 'album' && now.album.id === st.album && mine();
     $$('#pvBody .md-track').forEach(b => { const on = here && Number(b.dataset.i) === now.i; b.classList.toggle('playing', on); b.classList.toggle('paused', on && !A.play.playing); });
     const pa = $('#mdPlayAll'); if (pa) { const on = !!(here && A.play.playing); pa.classList.toggle('on', on); pa.innerHTML = `${on ? PAUSE : PLAY}<span>${tt(on ? 'pause' : 'play')}</span>`; }
     $$('#pvBody .md-eq').forEach(e => e.classList.toggle('on', !!A.play.playing));
@@ -120,10 +121,10 @@
     if (!album || !album.tracks[i]) return;
     if (A.play.mode) A.stopModes();
     now.album = album; now.i = i; now.lang = L();
-    A.play.mode = 'listen'; A.play.playing = true; A.play.none = false; A.play.wait = true;
+    A.play.mode = 'listen'; A.play.owner = 'media'; A.play.playing = true; A.play.none = false; A.play.wait = true;
     const t = album.tracks[i];
     P.play({ url: t.url }, {
-      onend: () => { if (now.album === album && now.i === i && A.play.mode === 'listen') { if (i + 1 < album.tracks.length) play(album, i + 1); else { A.stopModes(); mark(); } } },
+      onend: () => { if (now.album === album && now.i === i && mine()) { if (i + 1 < album.tracks.length) play(album, i + 1); else { A.stopModes(); mark(); } } },
       onwait: (w) => { A.play.wait = w; A.renderBar(); },
       onerror: () => { if (now.album !== album || now.i !== i) return; A.play.playing = false; A.play.wait = false; A.renderBar(); A.toast(tt('err')); },
     }, at > 0 && P.el.duration ? at / P.el.duration : 0);
@@ -131,7 +132,7 @@
     A.renderBar(); mark();
   }
   function step(d) {
-    if (!now.album || A.play.mode !== 'listen') return;
+    if (!now.album || !mine()) return;
     // back: to the start of this recording first, as music players do
     if (d < 0 && P.active && P.el.currentTime > 4) { P.el.currentTime = 0; return; }
     const j = now.i + d;
@@ -148,13 +149,13 @@
     },
     step,
     text: () => '',
-    title: () => (now.album && A.play.mode === 'listen' && now.album.tracks[now.i] ? now.album.tracks[now.i].title : ''),
-    sub: () => (now.album && A.play.mode === 'listen' ? (now.album.tracks[now.i] && now.album.tracks[now.i].by) || now.album.by : ''),
+    title: () => (now.album && mine() && now.album.tracks[now.i] ? now.album.tracks[now.i].title : ''),
+    sub: () => (now.album && mine() ? (now.album.tracks[now.i] && now.album.tracks[now.i].by) || now.album.by : ''),
     album: () => (now.album ? now.album.title : ''),
   };
   // the bar's buttons change what is marked in the list
   new MutationObserver(() => { if (A.views.current === 'media') mark(); }).observe($('#pbPlay'), { childList: true });
-  new MutationObserver(() => { if (A.views.current === 'media' && !A.play.mode && now.album) { now.album = null; now.i = -1; mark(); } }).observe($('#playBar'), { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => { if (!mine() && now.album) { now.album = null; now.i = -1; mark(); const c = $('.md-now-group'); if (c) c.remove(); } }).observe($('#playBar'), { attributes: true, attributeFilter: ['class'] });
 
   // the language changed: the recording goes on; its titles follow the language
   const relang = async () => {

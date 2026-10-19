@@ -377,9 +377,10 @@
   const ICON_PAUSE = '<svg viewBox="0 0 24 24" width="38" height="38"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor"/></svg>';
   const onBible = () => A.views.current === 'bible';
   const scroller = () => (onBible() ? reader : pvBody);
-  const pageApi = () => A.views.api[A.views.current] || {};
+  const pageApi = () => A.viewApi() || {}; // the page playing (A.play.owner), or the page shown
+  const fromPage = () => !!A.play.owner || !onBible();
   function nowTitle() {
-    if (!onBible()) return (pageApi().title && pageApi().title()) || pvTitle.textContent;
+    if (fromPage()) return (pageApi().title && pageApi().title()) || pvTitle.textContent;
     const bk = A.bookOf(state.book); return bk ? `${bk[L()]} ${state.chapter}` : '';
   }
   function nowText() {
@@ -465,8 +466,8 @@
     const ms = navigator.mediaSession; if (!ms || typeof window.MediaMetadata !== 'function') return;
     if (A.play.mode !== 'listen') { ms.metadata = null; return; }
     const t = nowTitle();
-    const by = (!onBible() && pageApi().sub && pageApi().sub()) || 'Agape Bible';
-    if (!ms.metadata || ms.metadata.title !== t || ms.metadata.artist !== by) ms.metadata = new MediaMetadata({ title: t, artist: by, album: (!onBible() && pageApi().album && pageApi().album()) || '', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }] });
+    const by = (fromPage() && pageApi().sub && pageApi().sub()) || 'Agape Bible';
+    if (!ms.metadata || ms.metadata.title !== t || ms.metadata.artist !== by) ms.metadata = new MediaMetadata({ title: t, artist: by, album: (fromPage() && pageApi().album && pageApi().album()) || '', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }] });
   }
   if (navigator.mediaSession) {
     const h = (a, id) => { try { navigator.mediaSession.setActionHandler(a, () => $(id).click()); } catch {} };
