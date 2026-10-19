@@ -1,0 +1,511 @@
+[
+ {
+  "code": "cop",
+  "name": "ⲙⲉⲧⲣⲉⲙⲛ̀ⲭⲏⲙⲓ",
+  "en": "Coptic (Bohairic)",
+  "ar": "القبطية (البحيرية)",
+  "dir": "ltr",
+  "title": "Bohairic New Testament (G. Horner, 1898–1905)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/copbhc/"
+  ],
+  "books": 27,
+  "verses": 7954,
+  "testaments": [
+   "NT"
+  ]
+ },
+ {
+  "code": "grc",
+  "name": "Ἑλληνικά",
+  "en": "Greek",
+  "ar": "اليونانية",
+  "dir": "ltr",
+  "title": "Septuagint (Brenton edition) · Patriarchal Greek New Testament (1904)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/grcbrent/",
+   "https://ebible.org/grcbyz/"
+  ],
+  "books": 73,
+  "verses": 34696,
+  "testaments": [
+   "OT",
+   "NT",
+   "DC"
+  ]
+ },
+ {
+  "code": "he",
+  "name": "עברית",
+  "en": "Hebrew",
+  "ar": "العبرية",
+  "dir": "rtl",
+  "title": "Westminster Leningrad Codex · New Testament of Salkinson and Ginsburg",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/hboWLC/",
+   "https://ebible.org/hebsg/"
+  ],
+  "books": 66,
+  "verses": 31098,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "la",
+  "name": "Latina",
+  "en": "Latin",
+  "ar": "اللاتينية",
+  "dir": "ltr",
+  "title": "Clementine Vulgate (1592)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/latVUC/"
+  ],
+  "books": 73,
+  "verses": 35135,
+  "testaments": [
+   "OT",
+   "NT",
+   "DC"
+  ]
+ },
+ {
+  "code": "fr",
+  "name": "Français",
+  "en": "French",
+  "ar": "الفرنسية",
+  "dir": "ltr",
+  "title": "Louis Segond (1910)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/fraLSG/"
+  ],
+  "books": 66,
+  "verses": 31086,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "es",
+  "name": "Español",
+  "en": "Spanish",
+  "ar": "الإسبانية",
+  "dir": "ltr",
+  "title": "Reina-Valera (1909)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/spaRV1909/"
+  ],
+  "books": 66,
+  "verses": 31080,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "de",
+  "name": "Deutsch",
+  "en": "German",
+  "ar": "الألمانية",
+  "dir": "ltr",
+  "title": "Lutherbibel (1912)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/deu1912/"
+  ],
+  "books": 66,
+  "verses": 31099,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "ru",
+  "name": "Русский",
+  "en": "Russian",
+  "ar": "الروسية",
+  "dir": "ltr",
+  "title": "Синодальный перевод (Synodal, 1876)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/russyn/"
+  ],
+  "books": 66,
+  "verses": 31091,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "pt",
+  "name": "Português",
+  "en": "Portuguese",
+  "ar": "البرتغالية",
+  "dir": "ltr",
+  "title": "Bíblia Portuguesa Mundial",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/porbrbsl/"
+  ],
+  "books": 73,
+  "verses": 35163,
+  "testaments": [
+   "OT",
+   "NT",
+   "DC"
+  ]
+ },
+ {
+  "code": "it",
+  "name": "Italiano",
+  "en": "Italian",
+  "ar": "الإيطالية",
+  "dir": "ltr",
+  "title": "Diodati (1885)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/ita1885/"
+  ],
+  "books": 66,
+  "verses": 31067,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "nl",
+  "name": "Nederlands",
+  "en": "Dutch",
+  "ar": "الهولندية",
+  "dir": "ltr",
+  "title": "De Heilige Schrift (Statenvertaling, 1917)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/nld/"
+  ],
+  "books": 66,
+  "verses": 31099,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "cs",
+  "name": "Čeština",
+  "en": "Czech",
+  "ar": "التشيكية",
+  "dir": "ltr",
+  "title": "Bible kralická (1613)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/ces1613/"
+  ],
+  "books": 66,
+  "verses": 31093,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "pl",
+  "name": "Polski",
+  "en": "Polish",
+  "ar": "البولندية",
+  "dir": "ltr",
+  "title": "Uwspółcześniona Biblia Gdańska (2018)",
+  "licence": "CC BY-ND 4.0 (Fundacja Wrota Nadziei)",
+  "sources": [
+   "https://ebible.org/polubg/"
+  ],
+  "books": 66,
+  "verses": 31099,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "uk",
+  "name": "Українська",
+  "en": "Ukrainian",
+  "ar": "الأوكرانية",
+  "dir": "ltr",
+  "title": "Біблія, пер. П. Куліша та І. Пулюя (1905)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/ukr1871/"
+  ],
+  "books": 66,
+  "verses": 31069,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "sr",
+  "name": "Српски",
+  "en": "Serbian",
+  "ar": "الصربية",
+  "dir": "ltr",
+  "title": "Даничић-Караџић (1868)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/srp1868/"
+  ],
+  "books": 66,
+  "verses": 31096,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "hr",
+  "name": "Hrvatski",
+  "en": "Croatian",
+  "ar": "الكرواتية",
+  "dir": "ltr",
+  "title": "Sveta Biblija (Ivan Šarić)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/hrv/"
+  ],
+  "books": 73,
+  "verses": 35153,
+  "testaments": [
+   "OT",
+   "NT",
+   "DC"
+  ]
+ },
+ {
+  "code": "zh-Hans",
+  "name": "中文（简体）",
+  "en": "Chinese (Simplified)",
+  "ar": "الصينية (المبسطة)",
+  "dir": "ltr",
+  "title": "和合本 (Chinese Union Version)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/cmn-cu89s/"
+  ],
+  "books": 66,
+  "verses": 31015,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "zh-Hant",
+  "name": "中文（繁體）",
+  "en": "Chinese (Traditional)",
+  "ar": "الصينية (التقليدية)",
+  "dir": "ltr",
+  "title": "和合本 (Chinese Union Version)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/cmn-cu89t/"
+  ],
+  "books": 66,
+  "verses": 31015,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "ko",
+  "name": "한국어",
+  "en": "Korean",
+  "ar": "الكورية",
+  "dir": "ltr",
+  "title": "한국어 성경 (1910)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/kor/"
+  ],
+  "books": 66,
+  "verses": 30987,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "ja",
+  "name": "日本語",
+  "en": "Japanese",
+  "ar": "اليابانية",
+  "dir": "ltr",
+  "title": "フリーダム・バイブル (Freedom Bible)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/jpnm/"
+  ],
+  "books": 66,
+  "verses": 31095,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "vi",
+  "name": "Tiếng Việt",
+  "en": "Vietnamese",
+  "ar": "الفيتنامية",
+  "dir": "ltr",
+  "title": "Kinh Thánh (1934)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/vie1934/"
+  ],
+  "books": 66,
+  "verses": 31099,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "th",
+  "name": "ไทย",
+  "en": "Thai",
+  "ar": "التايلاندية",
+  "dir": "ltr",
+  "title": "พระคัมภีร์แห่งเสรีภาพ (Freedom Bible)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/thafb/"
+  ],
+  "books": 66,
+  "verses": 31095,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "fa",
+  "name": "فارسی",
+  "en": "Persian",
+  "ar": "الفارسية",
+  "dir": "rtl",
+  "title": "ترجمه قدیم (Old Persian Version, 1895)",
+  "licence": "Public domain",
+  "sources": [
+   "https://ebible.org/pesOPV/"
+  ],
+  "books": 66,
+  "verses": 31080,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "ur",
+  "name": "اردو",
+  "en": "Urdu",
+  "ar": "الأردية",
+  "dir": "rtl",
+  "title": "کتابِ مقدّس (Urdu Geo Version)",
+  "licence": "CC BY-NC-ND 4.0 (Urdu Geo Version)",
+  "sources": [
+   "https://ebible.org/urdgvu/"
+  ],
+  "books": 66,
+  "verses": 30664,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "hi",
+  "name": "हिन्दी",
+  "en": "Hindi",
+  "ar": "الهندية",
+  "dir": "ltr",
+  "title": "इंडियन रिवाइज्ड वर्जन (IRV, 2019)",
+  "licence": "CC BY-SA 4.0 (Bridge Connectivity Solutions)",
+  "sources": [
+   "https://ebible.org/hin2017/"
+  ],
+  "books": 66,
+  "verses": 31099,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "ta",
+  "name": "தமிழ்",
+  "en": "Tamil",
+  "ar": "التاميلية",
+  "dir": "ltr",
+  "title": "இண்டியன் ரிவைஸ்டு வெர்ஸன் (IRV, 2019)",
+  "licence": "CC BY-SA 4.0 (Bridge Connectivity Solutions)",
+  "sources": [
+   "https://ebible.org/tam2017/"
+  ],
+  "books": 66,
+  "verses": 31099,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "sw",
+  "name": "Kiswahili",
+  "en": "Swahili",
+  "ar": "السواحيلية",
+  "dir": "ltr",
+  "title": "Biblia Takatifu (Unlocked Literal Bible)",
+  "licence": "CC BY-SA 4.0 (Door43 World Missions Community)",
+  "sources": [
+   "https://ebible.org/swhulb/"
+  ],
+  "books": 66,
+  "verses": 31096,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ },
+ {
+  "code": "tl",
+  "name": "Tagalog",
+  "en": "Tagalog",
+  "ar": "التاغالوغية",
+  "dir": "ltr",
+  "title": "Banal na Bibliya (Unlocked Literal Bible)",
+  "licence": "CC BY-SA 4.0 (Door43 World Missions Community)",
+  "sources": [
+   "https://ebible.org/tglulb/"
+  ],
+  "books": 66,
+  "verses": 31098,
+  "testaments": [
+   "OT",
+   "NT"
+  ]
+ }
+]
