@@ -10,6 +10,9 @@ const search = require('./lib/search');
 const ai = require('./lib/ai');
 const verses = require('./lib/verses');
 const pages = require('./lib/pages');
+const languages = require('./lib/languages');
+const dictionary = require('./lib/dictionary');
+const media = require('./lib/media');
 
 const PORT = Number(process.env.PORT || 3000);
 const app = express();
@@ -41,6 +44,10 @@ app.get('/api/verse/:book/:chapter/:verse', (req, res) => {
 });
 
 app.get('/api/books', (req, res) => res.json(bible.publicBooks()));
+
+// The Bible in the other languages: the list (each by its own name), and one book's text in one of them.
+app.get('/api/bibles', (req, res) => res.json(languages.list()));
+app.get('/api/text/:lang/:book', (req, res) => { const b = languages.book(req.params.lang, req.params.book); b ? res.json(b) : res.status(404).json({ error: 'not found' }); });
 
 app.get('/api/chapter/:book/:chapter', (req, res) => {
   const ch = bible.getChapter(req.params.book, req.params.chapter);
@@ -89,6 +96,9 @@ app.get('/api/agpeya/:lang/:id', (req, res) => { const h = pages.agpeyaHour(req.
 // Human-read recordings: where the chapter (or Agpeya hour) is in which file.
 app.get('/api/audio/:lang/:book/:chapter', (req, res) => res.json(pages.chapterAudio(req.params.lang, req.params.book, Number(req.params.chapter))));
 app.get('/api/agpeya-audio/:lang/:id', (req, res) => res.json(pages.agpeyaAudio(req.params.lang, req.params.id)));
+// Hymns and sermons (lib/media.js): the categories and albums, and one album's recordings.
+app.get('/api/media/:lang', (req, res) => res.json(media.index(req.params.lang)));
+app.get('/api/media/:lang/:album', (req, res) => { const a = media.album(req.params.lang, req.params.album); a ? res.json(a) : res.status(404).json({ error: 'not found' }); });
 
 // The day's readings (Coptic Katameros) and the Synaxarium. `date` is the reader's own civil date (YYYY-MM-DD).
 app.get('/api/katameros/:lang', (req, res) => res.json(pages.readings(req.params.lang, req.query.date)));
@@ -133,8 +143,13 @@ app.delete('/api/synaxarium-audio/:lang/:m/:d', (req, res) => res.json({ deleted
 app.get('/api/bible-search', (req, res) => {
   const q = String(req.query.q || '').trim();
   if (!q) return res.json({ total: 0, results: [] });
+  if (languages.has(req.query.lang)) return res.json(languages.search(req.query.lang, q, { limit: Math.min(500, Number(req.query.limit) || 100), testament: ['OT', 'NT', 'DC'].includes(req.query.t) ? req.query.t : null }));
   res.json(pages.searchBible(q, { lang: req.query.lang === 'en' ? 'en' : 'ar', limit: Math.min(500, Number(req.query.limit) || 100), testament: ['OT', 'NT', 'DC'].includes(req.query.t) ? req.query.t : null }));
 });
+
+// The Bible dictionary: the index of one language (loaded once by the app), and one entry.
+app.get('/api/dictionary/:lang', (req, res) => { const j = dictionary.index(req.params.lang); j ? res.type('json').send(j) : res.status(404).json({ error: 'not found' }); });
+app.get('/api/dictionary/:lang/:id', (req, res) => { const e = dictionary.entry(req.params.lang, req.params.id); e ? res.json(e) : res.status(404).json({ error: 'not found' }); });
 
 app.get('/api/status', async (req, res) => res.json({ commentary: commentary.stats(), index: search.status(), engine: await ai.status() }));
 

@@ -186,6 +186,35 @@
     return { total, lang: isAr ? 'ar' : 'en', results };
   }
 
+  // Searching the Bible in another language (lib/languages.js search): over its books' files.
+  const normX = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ');
+  async function langIndex(code) {
+    if (!verseIx[code]) verseIx[code] = getJ('bibles.json').then(async (list) => {
+      const l = (list || []).find(x => x.code === code); if (!l) return [];
+      const files = await Promise.all(l.books.map(id => realFetch(BASE + `api/text/${enc(code)}/${enc(id)}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null)));
+      const out = [];
+      for (const f of files) {
+        if (!f) continue; const bk = bibleStub.getBook(f.book);
+        f.chapters.forEach((vs, ci) => vs.forEach((text, vi) => { if (text) out.push({ book: f.book, testament: bk && bk.testament, chapter: ci + 1, verse: vi + 1, text, n: ' ' + normX(text) + ' ' }); }));
+      }
+      return out;
+    });
+    return verseIx[code];
+  }
+  async function langSearch(code, q, limit, testament) {
+    const phrases = [...q.matchAll(/"([^"]+)"|«([^»]+)»|„([^“]+)“/g)].map(m => normX(m[1] || m[2] || m[3]).trim()).filter(Boolean);
+    const words = normX(q.replace(/"[^"]+"|«[^»]+»|„[^“]+“/g, ' ')).split(/\s+/).filter(w => w.length > 1 || /[฀-๿　-鿿가-힯]/.test(w));
+    if (!words.length && !phrases.length) return { total: 0, lang: code, results: [] };
+    const results = []; let total = 0;
+    for (const v of await langIndex(code)) {
+      if (testament && v.testament !== testament) continue;
+      if (!words.every(w => v.n.includes(w)) || !phrases.every(p => v.n.includes(p))) continue;
+      total++;
+      if (results.length < limit) results.push({ book: v.book, chapter: v.chapter, verse: v.verse, text: v.text });
+    }
+    return { total, lang: code, results };
+  }
+
   // Daily readings (lib/pages.js readings): a downloaded date has its own file; another date gets the readings of the
   // same Coptic day (the same weekday when possible) from a downloaded year.
   const todayParts = () => { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() }; };
@@ -251,6 +280,8 @@
       case 'config': return json(config);
       case 'books': return json(books);
       case 'chapter': { const ch = await chapterFile(a, b); return ch ? json(ch) : notFound(); }
+      case 'bibles': return json((await getJ('bibles.json')) || []);
+      case 'text': { const x = await getJ(`text/${enc(a)}/${enc(b)}.json`); return x ? json(x) : notFound(); }
       case 'commentary': return commentaryRoute(a, b);
       case 'verse': return verseRoute(a, Number(b), Number(c));
       case 'search': {
@@ -259,12 +290,14 @@
       }
       case 'bible-search': {
         const q = String(p.get('q') || '').trim(); if (!q) return json({ total: 0, results: [] });
-        const t = p.get('t');
+        const t = p.get('t'), l = p.get('lang');
+        if (l && l !== 'ar' && l !== 'en') return json(await langSearch(l, q, Math.min(500, Number(p.get('limit')) || 100), ['OT', 'NT', 'DC'].includes(t) ? t : null));
         return json(await bibleSearch(q, p.get('lang') === 'en' ? 'en' : 'ar', Math.min(500, Number(p.get('limit')) || 100), ['OT', 'NT', 'DC'].includes(t) ? t : null));
       }
       case 'agpeya': { const x = await getJ(b ? `agpeya/${lng(a)}/${enc(b)}.json` : `agpeya/${lng(a)}.json`); return x ? json(x) : b ? notFound() : json([]); }
       case 'audio': return json(await chapterAudio(lng(a), b, c));
       case 'agpeya-audio': return json(await agpeyaAudio(lng(a), b));
+      case 'media': { const x = await getJ(b ? `media/${lng(a)}/${enc(b)}.json` : `media/${lng(a)}.json`); return x ? json(x) : notFound(); }
       case 'katameros': return json(await katameros(a, p.get('date')));
       case 'synaxarium': { const s = await synaxarium(a, p); return s ? json(s) : notFound(); }
       case 'synaxarium-audio': return json(null); // no recordings are kept on this site
@@ -289,6 +322,7 @@
         }
         catch (e) { if (e && e.name === 'AbortError') throw e; return json({ error: 'the recording\'s site does not allow reading it here' }, 502); }
       }
+      case 'dictionary': { const x = await getJ(b ? `dictionary/${lng(a)}/${enc(b)}.json` : `dictionary/${lng(a)}.json`); return x ? json(x) : notFound(); }
       case 'status': return json({ static: true });
       default: return notFound();
     }

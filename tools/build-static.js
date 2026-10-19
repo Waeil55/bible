@@ -80,6 +80,15 @@ writeJson('bible-text/ar.json', text.ar);
 writeJson('bible-text/en.json', text.en);
 step('chapters');
 
+// ---------- the Bible in the other languages: the list, and one file per book (read for the chapter shown, and for searching) ----------
+const languages = require('../lib/languages');
+writeJson('bibles.json', languages.list());
+for (const l of languages.list()) {
+  if (l.code === 'ar' || l.code === 'en') continue;
+  for (const id of l.books) { const b = languages.book(l.code, id); if (b) writeJson(`text/${l.code}/${id}.json`, b); }
+}
+step('other languages');
+
 // ---------- commentary: one file per book chapter with every pastor, both languages, and the verse index ----------
 // The shim makes /api/commentary and /api/verse from it (the same answers as lib/commentary.js and lib/verses.js).
 const pick = (rec, extra) => rec && { html: rec.html, chars: (rec.text || '').length, verseIndex: rec.verseIndex || null, ...extra(rec) };
@@ -141,6 +150,14 @@ for (const lang of ['ar', 'en']) {
 }
 step('agpeya');
 
+// ---------- hymns and sermons: the catalogue (the recordings stream from their own sites) ----------
+const media = require('../lib/media');
+for (const lang of ['ar', 'en']) {
+  writeJson(`media/${lang}.json`, media.index(lang));
+  for (const id of Object.keys(media.load().albums)) writeJson(`media/${lang}/${id}.json`, media.album(lang, id));
+}
+step('media');
+
 // ---------- daily readings (Katameros): every downloaded date, and for other dates which downloaded day has the same Coptic day ----------
 for (const lang of ['ar', 'en']) {
   const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'katameros', `${lang}.json`), 'utf8'));
@@ -161,6 +178,17 @@ for (const lang of ['ar', 'en']) {
   for (const [k, s] of Object.entries(db.days)) writeJson(`synaxarium/${lang}/${k}.json`, { heading: s.heading || '', intro: s.intro || '', saints: s.saints || [] });
 }
 step('synaxarium');
+
+// ---------- Bible dictionary: the index per language, and one file per entry ----------
+const dictionary = require('../lib/dictionary');
+for (const lang of dictionary.LANGS) {
+  const ix = dictionary.index(lang); if (!ix) continue;
+  writeJson(`dictionary/${lang}.json`, JSON.parse(ix));
+  for (const f of dictionary.shardFiles(lang)) {
+    for (const [id, e] of Object.entries(JSON.parse(fs.readFileSync(path.join(dictionary.DIR, lang, 'e', f), 'utf8')))) writeJson(`dictionary/${lang}/${id}.json`, { id, ...e });
+  }
+}
+step('dictionary');
 
 // the site's total, and the biggest files (GitHub Pages: 1 GB per site, 100 MB per file)
 let total = 0, big = [];

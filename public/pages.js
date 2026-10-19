@@ -15,7 +15,7 @@
       noteTitle: 'ملاحظة على {ref}', notePh: 'اكتب ملاحظتك…', saveBtn: 'حفظ', cancel: 'إلغاء', deleteNote: 'حذف الملاحظة',
       planIntro: 'اختر خطة، وسيحسب التطبيق قراءة كل يوم من تاريخ البدء.', planYear: 'الكتاب المقدس في سنة', planNT: 'العهد الجديد في 90 يومًا', planPs: 'المزامير والأمثال في شهر', planGospels: 'الأناجيل في 30 يومًا',
       startPlan: 'ابدأ الخطة', stopPlan: 'إنهاء الخطة', day: 'اليوم {d} من {n}', today: 'قراءة اليوم', done: 'تمت', progress: 'التقدم: {p}%', upcoming: 'الأيام التالية', behind: 'متأخر {n} يوم',
-      sText: 'النص والخط', sArFont: 'الخط العربي', sEnFont: 'الخط الإنجليزي', sSize: 'حجم النص', sLine: 'تباعد الأسطر', sNums: 'أرقام الآيات', sLang: 'لغة القراءة',
+      sText: 'النص والخط', sArFont: 'الخط العربي', sEnFont: 'الخط الإنجليزي', sSize: 'حجم النص', sLine: 'تباعد الأسطر', sNums: 'أرقام الآيات', sLang: 'لغة التطبيق', sBibleLang: 'لغة الكتاب المقدس', pd: 'ملكية عامة', sBibles: 'نصوص الكتاب المقدس',
       sLook: 'المظهر', sTheme: 'السمة', thParch: 'رق (نهار)', thNight: 'ليل', thAuto: 'تلقائي حسب الوقت', sBg: 'صورة الخلفية',
       sVoice: 'الصوت', sRate: 'سرعة التسجيل', sMic: 'تكلّم أثناء الاستماع', sNext: 'الانتقال للأصحاح التالي تلقائيًا', sTest: 'اختبر الصوت', sVoices: 'التسجيلات', recordings: 'الكتاب المقدس بالعربية والأجبية: تسجيلات موقع الأنبا تكلا هيمانوت. الكتاب المقدس بالإنجليزية: تسجيلات LibriVox بصوت Michael Armenta.',
       sScroll: 'سرعة «أقرأ»', sExplain: 'التفاسير', sAuthor: 'الأب المفضل', sExLang: 'لغة التفسير', sHelper: 'المساعد', sEngine: 'محرك الإجابات', builtin: 'مدمج (يعمل بدون إنترنت)',
@@ -29,7 +29,7 @@
       history: 'الأسئلة السابقة', noHistory: 'لا توجد أسئلة سابقة بعد.', clearHistory: 'مسح الكل', clearAsk: 'هل تريد مسح كل الأسئلة السابقة؟', histSearch: 'ابحث في الأسئلة…', hToday: 'اليوم', hYesterday: 'أمس', stop: 'إيقاف',
       recordDay: 'سجّل قراءة هذا اليوم', reRecord: 'إعادة التسجيل', del: 'حذف', recHave: 'مسجّلة', recNext: 'التالي', recPause: 'إيقاف مؤقت', recResume: 'متابعة', recFinish: 'إنهاء',
       recSave: 'حفظ', recDiscard: 'إلغاء', recSaving: 'جارٍ الحفظ…', recSaved: 'تم حفظ التسجيل.', recNoMic: 'لا يمكن استخدام الميكروفون.', recInsecure: 'التسجيل غير متاح هنا: افتح التطبيق من نفس الجهاز أو عبر https.', recDelAsk: 'حذف تسجيل هذا اليوم؟',
-      sNav: 'التنقل في الهاتف', navFloat: 'شريط عائم', navMenu: 'قائمة جانبية', helper: 'المساعد',
+      sNav: 'التنقل في الهاتف', navFloat: 'شريط عائم', navMenu: 'قائمة جانبية', helper: 'المساعد', media: 'الألحان والعظات',
     },
     en: {
       menu: 'Menu', bible: 'Holy Bible', agpeya: 'Agpeya', search: 'Search', saved: 'Saved', plan: 'Reading plan', settings: 'Settings',
@@ -40,7 +40,7 @@
       noteTitle: 'Note on {ref}', notePh: 'Write your note…', saveBtn: 'Save', cancel: 'Cancel', deleteNote: 'Delete note',
       planIntro: 'Choose a plan; the app works out each day\'s reading from the start date.', planYear: 'The Bible in a year', planNT: 'The New Testament in 90 days', planPs: 'Psalms and Proverbs in a month', planGospels: 'The Gospels in 30 days',
       startPlan: 'Start plan', stopPlan: 'End plan', day: 'Day {d} of {n}', today: 'Today\'s reading', done: 'Done', progress: 'Progress: {p}%', upcoming: 'Next days', behind: '{n} days behind',
-      sText: 'Text and fonts', sArFont: 'Arabic font', sEnFont: 'English font', sSize: 'Text size', sLine: 'Line spacing', sNums: 'Verse numbers', sLang: 'Reading language',
+      sText: 'Text and fonts', sArFont: 'Arabic font', sEnFont: 'English font', sSize: 'Text size', sLine: 'Line spacing', sNums: 'Verse numbers', sLang: 'App language', sBibleLang: 'Bible language', pd: 'Public domain', sBibles: 'Bible texts',
       sLook: 'Appearance', sTheme: 'Theme', thParch: 'Parchment (day)', thNight: 'Night', thAuto: 'Automatic by time', sBg: 'Background picture',
       sVoice: 'Voice', sRate: 'Recording speed', sMic: 'Talk while listening', sNext: 'Go on to the next chapter by itself', sTest: 'Test the voice', sVoices: 'Recordings', recordings: 'Arabic Bible and Agpeya: St-Takla.org recordings. English Bible: LibriVox, read by Michael Armenta.',
       sScroll: '"I read" speed', sExplain: 'Explanations', sAuthor: 'Preferred pastor', sExLang: 'Explanation language', sHelper: 'Helper', sEngine: 'Answer engine', builtin: 'Built-in (works offline)',
@@ -54,7 +54,7 @@
       history: 'Previous questions', noHistory: 'No previous questions yet.', clearHistory: 'Clear all', clearAsk: 'Clear all previous questions?', histSearch: 'Search the questions…', hToday: 'Today', hYesterday: 'Yesterday', stop: 'Stop',
       recordDay: 'Record this day', reRecord: 'Record again', del: 'Delete', recHave: 'Recorded', recNext: 'Next', recPause: 'Pause', recResume: 'Resume', recFinish: 'Finish',
       recSave: 'Save', recDiscard: 'Discard', recSaving: 'Saving…', recSaved: 'Recording saved.', recNoMic: 'The microphone cannot be used.', recInsecure: 'Recording is not available here: open the app on this device or over https.', recDelAsk: 'Delete this day\'s recording?',
-      sNav: 'Phone navigation', navFloat: 'Floating bar', navMenu: 'Slide menu', helper: 'Helper',
+      sNav: 'Phone navigation', navFloat: 'Floating bar', navMenu: 'Slide menu', helper: 'Helper', media: 'Hymns & Sermons',
     },
   };
   const tt = (k, vars) => { let s = I18N[L()][k] ?? k; if (vars) for (const [a, b] of Object.entries(vars)) s = s.replace('{' + a + '}', b); return s; };
@@ -88,7 +88,9 @@
   const saveMarks = () => store('agape-marks', marks);
   const keyOf = (b, c, v) => `${b}:${c}:${v}`;
   const refName = (b, c, v) => { const bk = A.bookOf(b); return `${bk ? bk[L()] : b} ${c}:${v}`; };
-  function verseText(n) { const d = A.chapterData; const vs = d && d.verses[n - 1]; return vs ? { ar: vs.ar, en: vs.en } : null; }
+  function verseText(n) { const d = A.chapterData; const vs = d && d.verses[n - 1]; if (!vs) return null; const t = { ar: vs.ar, en: vs.en }; if (vs.tx) t[A.readLang()] = vs.tx; return t; }
+  // a language's direction (Arabic, Hebrew, Persian, Urdu: right to left)
+  const dirOf = (code) => (code === 'ar' ? 'rtl' : (A.langInfo(code) || {}).dir || 'ltr');
   function mark(n, patch) {
     const k = keyOf(state.book, state.chapter, n);
     const m = { ...(marks[k] || {}), ...patch, t: Date.now() };
@@ -140,12 +142,14 @@
   }
 
   // ---------- page frame: menu, pages over the reader ----------
-  const PAGES = ['bible', 'readings', 'synax', 'pastors', 'agpeya', 'search', 'saved', 'plan', 'settings'];
-  const ICONS = { bible: '✝', readings: '📖', synax: '🕯', pastors: '✠', helper: '💬', agpeya: '☦', search: '⌕', saved: '★', plan: '🗓', settings: '⚙' };
+  const PAGES = ['bible', 'readings', 'media', 'synax', 'pastors', 'agpeya', 'search', 'saved', 'plan', 'settings'];
+  const ICONS = { bible: '✝', readings: '📖', synax: '🕯', pastors: '✠', helper: '💬', agpeya: '☦', media: '♫', search: '⌕', saved: '★', plan: '🗓', settings: '⚙' };
   let current = 'bible';
+  // pages kept in their own files (e.g. dictionary.js): Pages.add(id, { title: { ar, en }, icon, render, back, before })
+  const EXTRA = {};
   function renderDrawer() {
     const items = [...PAGES.slice(0, 1), 'helper', ...PAGES.slice(1)];
-    $('#drawerItems').innerHTML = `<div class="drawer-head"><span class="cross">✝</span> <b>Agape Bible</b></div>` + items.map(p => `<button class="drawer-item${p === current ? ' active' : ''}" data-page="${p}"><span class="di-ico">${ICONS[p]}</span>${tt(p)}</button>`).join('');
+    $('#drawerItems').innerHTML = `<div class="drawer-head"><span class="cross">✝</span> <b>Agape Bible</b></div>` + items.map(p => `<button class="drawer-item${p === current ? ' active' : ''}" data-page="${p}"><span class="di-ico">${ICONS[p]}</span>${EXTRA[p] ? EXTRA[p].title[L()] : tt(p)}</button>`).join('');
     $$('#drawerItems .drawer-item').forEach(b => b.onclick = () => { closeDrawer(); if (b.dataset.page === 'helper') { show('bible'); A.openPanel('ask'); } else show(b.dataset.page); });
   }
   const openDrawer = () => { renderDrawer(); $('#drawer').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); document.body.classList.add('drawer-open'); $('#drawer').setAttribute('aria-hidden', 'false'); };
@@ -153,7 +157,7 @@
   $('#menuBtn').onclick = () => (document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer());
   $('#drawerShade').onclick = closeDrawer;
   // back: an Agpeya hour goes back to the list of hours; a page opened from "More" goes back to "More"
-  $('#pvBack').onclick = () => { if (current === 'agpeya' && agp.hour) { agp.hour = null; renderAgpeya(); } else if (current === 'pastors' && pst.view === 'history') { pst.view = 'chat'; renderPastors(); } else if (fromMore) show('more'); else show('bible'); };
+  $('#pvBack').onclick = () => { if (EXTRA[current] && EXTRA[current].back && EXTRA[current].back()) return; if (current === 'agpeya' && agp.hour) { agp.hour = null; renderAgpeya(); } else if (current === 'pastors' && pst.view === 'history') { pst.view = 'chat'; renderPastors(); } else if (fromMore) show('more'); else show('bible'); };
   let fromMore = false;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeDialog(); } });
 
@@ -172,18 +176,19 @@
     A.closePanel(); A.hidePop();
     $('#pvTools').innerHTML = '';
     $('#pvBody').scrollTop = 0;
-    ({ more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings })[page]();
+    (RENDER[page] || EXTRA[page].render)(opts);
   }
   // "More": every page that has no tab of its own, as an iOS list
   const TABS = ['bible', 'agpeya', 'synax', 'pastors', 'search'];
   function renderMore() {
     head(A.t('tabMore'));
-    const rows = PAGES.filter(p => !TABS.includes(p)).map(p => `<button class="ios-row" data-page="${p}"><span><span class="di-ico">${ICONS[p] || '•'}</span> ${tt(p)}</span><span class="chev">›</span></button>`).join('');
+    const rows = PAGES.filter(p => !TABS.includes(p)).map(p => `<button class="ios-row" data-page="${p}"><span><span class="di-ico">${ICONS[p] || '•'}</span> ${EXTRA[p] ? EXTRA[p].title[L()] : tt(p)}</span><span class="chev">›</span></button>`).join('');
     $('#pvBody').innerHTML = `<div class="pv-inner"><div class="ios-group">${rows}</div></div>`;
     $$('#pvBody .ios-row').forEach(b => b.onclick = () => show(b.dataset.page, { sub: true }));
   }
   // a page shows in the reading language; switching it redraws the page
-  const relang = () => { if (current !== 'bible') ({ more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings })[current](); renderDrawer(); };
+  const RENDER = { more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings, media: () => window.Media.render() };
+  const relang = () => { if (current !== 'bible') (RENDER[current] || EXTRA[current].render)({ relang: true }); renderDrawer(); };
   $$('#langSeg button').forEach(b => b.addEventListener('click', relang));
   function head(title) { $('#pvTitle').textContent = title; $('#pageView').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); }
   async function goVerse(book, chapter, verse) {
@@ -730,9 +735,9 @@
     const q = srch.q; const res = $('#srchRes'); if (!q) { res.innerHTML = ''; return; }
     res.innerHTML = '<p class="pv-sub">…</p>';
     if (srch.scope === 'bible') {
-      const r = await (await fetch(`/api/bible-search?q=${encodeURIComponent(q)}&lang=${L()}&t=${srch.t}&limit=300`)).json();
+      const r = await (await fetch(`/api/bible-search?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(A.readLang())}&t=${srch.t}&limit=300`)).json();
       $('#srchInfo').textContent = r.total ? tt('results', { n: r.total }) + (r.total > r.results.length ? ' · ' + tt('more', { n: r.results.length }) : '') : tt('noResults');
-      res.innerHTML = r.results.map(x => `<button class="srch-item" data-b="${x.book}" data-c="${x.chapter}" data-v="${x.verse}" dir="${r.lang === 'ar' ? 'rtl' : 'ltr'}"><span class="ref">${esc(refName(x.book, x.chapter, x.verse))}</span><span class="txt">${mark1(x.text, q)}</span></button>`).join('');
+      res.innerHTML = r.results.map(x => `<button class="srch-item" data-b="${x.book}" data-c="${x.chapter}" data-v="${x.verse}" dir="${dirOf(r.lang)}"><span class="ref" dir="${L() === 'ar' ? 'rtl' : 'ltr'}">${esc(refName(x.book, x.chapter, x.verse))}</span><span class="txt" lang="${r.lang}">${mark1(x.text, q)}</span></button>`).join('');
       $$('.srch-item', res).forEach(b => b.onclick = () => goVerse(b.dataset.b, Number(b.dataset.c), Number(b.dataset.v)));
     } else {
       const r = await (await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=30`)).json();
@@ -746,8 +751,9 @@
   function renderSaved() {
     head(tt('saved'));
     const all = Object.entries(marks).map(([k, m]) => { const [b, c, v] = k.split(':'); return { k, b, c: Number(c), v: Number(v), ...m }; }).sort((a, b) => b.t - a.t);
-    const lang = L();
-    const item = (x, extra) => `<div class="saved-item ${x.hl ? 'hl-' + x.hl : ''}"><button class="ref" data-k="${x.k}">${esc(refName(x.b, x.c, x.v))}</button><div class="txt" dir="${lang === 'ar' ? 'rtl' : 'ltr'}">${esc(x.text ? x.text[lang] || '' : '')}</div>${extra || ''}<button class="rm" data-k="${x.k}" data-what="${extra === undefined ? '' : ''}" title="${tt('remove')}">×</button></div>`;
+    const lang = L(), rl = A.readLang();
+    const txtOf = (x) => { const t = x.text || {}; const l = t[rl] ? rl : t[lang] ? lang : null; return l ? `<div class="txt" lang="${l}" dir="${dirOf(l)}">${esc(t[l])}</div>` : '<div class="txt"></div>'; };
+    const item = (x, extra) => `<div class="saved-item ${x.hl ? 'hl-' + x.hl : ''}"><button class="ref" data-k="${x.k}">${esc(refName(x.b, x.c, x.v))}</button>${txtOf(x)}${extra || ''}<button class="rm" data-k="${x.k}" data-what="${extra === undefined ? '' : ''}" title="${tt('remove')}">×</button></div>`;
     const sec = (title, list, kind) => list.length ? `<h3>${title} <small>(${list.length})</small></h3>` + list.map(x => item(x, kind === 'note' ? `<div class="note-txt" dir="auto">✎ ${esc(x.note)}</div>` : '')).join('').replace(/data-what=""/g, `data-what="${kind}"`) : '';
     const html = sec(tt('bookmarks'), all.filter(x => x.bm), 'bm') + sec(tt('notes'), all.filter(x => x.note), 'note') + sec(tt('highlights'), all.filter(x => x.hl), 'hl');
     $('#pvBody').innerHTML = `<div class="pv-inner saved">${html || `<p class="pv-sub">${tt('nothingSaved')}</p>`}</div>`;
@@ -806,6 +812,7 @@
     $('#pvBody').innerHTML = `<div class="pv-inner settings">
       <section><h3>${tt('sText')}</h3>
         ${row(tt('sLang'), seg('setLang', [['ar', 'عربي'], ['en', 'English']], state.lang))}
+        ${row(tt('sBibleLang'), `<select class="select" id="setBibleLang">${state.langs.map(l => `<option value="${esc(l.code)}" ${A.readLang() === l.code ? 'selected' : ''}>${esc(A.langName(l))}</option>`).join('')}</select>`)}
         ${row(tt('sSize'), range('setSize', 0.9, 2.2, 0.05, state.fs, v => Math.round(v * 100 / 1.25) + '%'))}
         ${row(tt('sLine') + ' (ع)', range('setLineAr', 1.4, 2.6, 0.05, set.lineAr, v => Number(v).toFixed(2)))}
         ${row(tt('sLine') + ' (En)', range('setLineEn', 1.3, 2.4, 0.05, set.lineEn, v => Number(v).toFixed(2)))}
@@ -833,11 +840,13 @@
       <section><h3>${tt('sData')}</h3>
         <p><button class="ghost" id="setExport">⤓ ${tt('export')}</button> <label class="ghost file-btn">⤒ ${tt('import')}<input type="file" id="setImport" accept="application/json" hidden></label> <button class="ghost" id="setReset">${tt('reset')}</button></p>
       </section>
-      <section><h3>${tt('sAbout')}</h3><p class="muted">${tt('about')}</p></section>
+      <section><h3>${tt('sAbout')}</h3><p class="muted">${tt('about')}</p>
+        <h4>${tt('sBibles')}</h4><ul class="bible-srcs">${state.langs.filter(l => l.code !== 'ar' && l.code !== 'en').map(l => `<li><b>${esc(A.langName(l))}</b> <a href="${esc((l.sources || [])[0] || '#')}" target="_blank" rel="noopener" >${esc(l.ed ? l.ed[L()] : l.title)}</a> <small>${/^public domain/i.test(l.licence) ? tt('pd') : `<bdi dir="ltr">${esc(L() === 'ar' ? l.licence.replace(/\s*\(.*\)$/, '') : l.licence)}</bdi>`}</small></li>`).join('')}</ul></section>
     </div>`;
     const segBind = (id, fn) => $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(x => x.classList.toggle('active', x === b)); fn(b.dataset.v); });
     const rangeBind = (id, fn, fmt) => { const r = $('#' + id); r.oninput = () => { $('#' + id + 'Out').textContent = fmt(r.value); fn(Number(r.value)); }; };
     segBind('setLang', v => { $(`#langSeg button[data-lang="${v}"]`).click(); });
+    $('#setBibleLang').onchange = (e) => A.setText(e.target.value);
     rangeBind('setSize', v => { state.fs = v; A.save(); A.applyUi(); }, v => Math.round(v * 100 / 1.25) + '%');
     rangeBind('setLineAr', v => { set.lineAr = v; saveSet(); applySettings(); }, v => Number(v).toFixed(2));
     rangeBind('setLineEn', v => { set.lineEn = v; saveSet(); applySettings(); }, v => Number(v).toFixed(2));
@@ -1438,5 +1447,7 @@
   // ---------- start ----------
   renderDrawer();
   A.hooks.ready.push(() => { renderDrawer(); applySettings(); });
-  window.Pages = { show, marks, set, sync: Sync };
+  // another file's page: listed in "More" before the page named in `before` (or at the end)
+  function add(id, def) { EXTRA[id] = def; ICONS[id] = def.icon || '•'; const i = def.before ? PAGES.indexOf(def.before) : -1; PAGES.splice(i < 0 ? PAGES.length : i, 0, id); A.views.api[id] = { scroller: () => $('#pvBody'), listen: () => A.stopModes(), step: () => {} }; renderDrawer(); }
+  window.Pages = { show, marks, set, sync: Sync, add, goVerse, current: () => current };
 })();

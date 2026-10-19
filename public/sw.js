@@ -2,7 +2,7 @@
 // Everything from the app's own server: network first (so an update shows at once), the cached copy when offline.
 // Recordings (other sites) and questions to the helper (POST) are not cached.
 const VERSION = 'agape-v1';
-const SHELL = ['/', '/styles.css', '/ios.css', '/app.js', '/speech.js', '/pages.js', '/ios.js', '/fonts/fonts.css', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-180.png'];
+const SHELL = ['/', '/styles.css', '/ios.css', '/app.js', '/speech.js', '/pages.js', '/ios.js', '/langs.js', '/langs.css', '/dictionary.js', '/dictionary.css', '/media.js', '/media.css', '/fonts/fonts.css', '/fonts/scripts.css', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-180.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
