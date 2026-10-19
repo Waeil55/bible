@@ -27,12 +27,9 @@
   </div>
   <button id="titleBtn" class="nb-title" aria-label="Book and chapter"><span id="navTitle"></span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
   <div class="nb-side nb-trail">
-    <button id="iReadBtn" class="nb-btn" aria-label="أقرأ · I read" aria-pressed="false">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h10M4 9h10M4 13h6"/><path d="M18 4v15m-3.5-3.5L18 19l3.5-3.5"/></svg>
-    </button>
-    <button id="iListenBtn" class="nb-btn" aria-label="أستمع · I listen" aria-pressed="false">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>
-    </button>
+    <button id="searchBtn" class="nb-btn" aria-label="البحث · Search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></button>
+    <button id="iReadBtn" class="nb-btn" aria-label="أقرأ · I read" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C10 5 7.4 4.5 3.5 5v13.2c3.9-.5 6.5 0 8.5 1.5 2-1.5 4.6-2 8.5-1.5V5c-3.9-.5-6.5 0-8.5 1.6z"/><path d="M12 6.6v13.1M6.3 9.2h3M6.3 12.2h3"/><path d="M16.3 8.6v5.6m-2-2 2 2 2-2"/></svg></button>
+    <button id="iListenBtn" class="nb-btn" aria-label="أستمع · I listen" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.6h3.2L11 5.8v12.4l-4.3-3.8H3.5z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M18 6.4a8 8 0 0 1 0 11.2"/></svg></button>
   </div>
   <!-- kept for the reader logic; chosen through the book sheet and the tab bar -->
   <div class="legacy" aria-hidden="true">
@@ -127,8 +124,8 @@
 
 <!-- Mini player ("I read" / "I listen") -->
 <div id="playBar" class="play-bar hidden" role="toolbar" dir="ltr">
-  <span class="pb-mode" id="pbMode"></span>
-  <div class="pb-controls">
+  <button class="pb-open" id="pbOpen" aria-label="Now playing · الآن"><span class="pb-art" aria-hidden="true"></span><span class="pb-info"><span class="pb-title" id="pbTitle"></span><span class="pb-mode" id="pbMode"></span></span></button>
+  <div class="pb-controls" dir="ltr">
     <button id="pbPrev" class="pb-btn listen-only" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button>
     <button id="pbPlay" class="pb-btn main" aria-label="Play / pause"></button>
     <button id="pbNext" class="pb-btn listen-only" aria-label="Forward"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg></button>
@@ -138,7 +135,32 @@
     <button id="pbMic" class="pb-btn sm listen-only" aria-label="Talk while listening"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button id="pbClose" class="pb-btn sm" aria-label="Stop">×</button>
   </div>
+  <div class="pb-line" aria-hidden="true"><i id="pbLine"></i></div>
 </div>
+
+<!-- Now playing: the mini player opened to the full screen -->
+<section id="npSheet" class="np-sheet" role="dialog" aria-hidden="true">
+  <div class="np-top"><button id="npClose" class="np-close" aria-label="Close"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="np-grab" id="npGrab"></span><span class="np-close-sp"></span></div>
+  <div class="np-art" id="npArt" aria-hidden="true"><span class="np-orn">✦</span><span id="npArtText"></span><span class="np-orn">✦ ✦ ✦</span></div>
+  <div class="np-main">
+    <div class="np-meta"><h3 id="npTitle"></h3><p id="npSub"></p></div>
+    <p class="np-text" id="npText"></p>
+    <div class="np-scrub"><input type="range" id="npRange" min="0" max="1000" value="0" aria-label="Position"><div class="np-times" dir="ltr"><span id="npCur"></span><span id="npLeft"></span></div></div>
+    <div class="np-ctl" dir="ltr">
+      <button id="npPrev" class="np-btn listen-only" aria-label="Back"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M6 5h2.2v14H6zM20 5v14L9.5 12z" fill="currentColor"/></svg></button>
+      <button id="npPlay" class="np-btn main" aria-label="Play / pause"></button>
+      <button id="npNext" class="np-btn listen-only" aria-label="Forward"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M15.8 5H18v14h-2.2zM4 5v14l10.5-7z" fill="currentColor"/></svg></button>
+    </div>
+    <div class="np-row" dir="ltr">
+      <div class="np-speed"><button id="npSlower" aria-label="Slower">−</button><span id="npSpeed">1.0×</span><button id="npFaster" aria-label="Faster">+</button></div>
+      <button id="npMic" class="np-round listen-only" aria-label="Talk while listening"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button id="npStop" class="np-round" aria-label="Stop"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- under the phone's status bar (home-screen app): a dark band in day mode, so its white text stays readable -->
+<div id="statusBand" aria-hidden="true"></div>
 
 <div id="sageDock" class="sage-dock hidden" aria-live="polite">
   <div class="sage-pic" id="sagePic"></div>
@@ -171,8 +193,8 @@
 <nav class="tabbar" id="tabBar">
   <button data-tab="bible" class="active"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v16H6.5A1.5 1.5 0 0 0 5 20.5z"/><path d="M5 20.5A1.5 1.5 0 0 0 6.5 22H19v-3M12 6.5v7M9.5 9h5"/></svg><span data-i18n="tabBible">الكتاب</span></button>
   <button data-tab="agpeya"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="tabAgpeya">الأجبية</span></button>
-  <button data-tab="helper"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/></svg><span data-i18n="tabHelper">المساعد</span></button>
-  <button data-tab="search"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-i18n="tabSearch">البحث</span></button>
+  <button data-tab="synax"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c1.6 1.8 2.3 3 2.3 4.2a2.3 2.3 0 0 1-4.6 0c0-1.2.7-2.4 2.3-4.2z"/><rect x="8.5" y="11" width="7" height="9" rx="1.5"/><path d="M6 21h12"/></svg><span data-i18n="tabSynax">السنكسار</span></button>
+  <button data-tab="pastors"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/><path d="M12 7.8v7.4M9.3 10.4h5.4"/></svg><span data-i18n="tabAsk">اسأل الكتاب</span></button>
   <button data-tab="more"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span data-i18n="tabMore">المزيد</span></button>
 </nav>
 

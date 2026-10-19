@@ -25,7 +25,7 @@
       readings: 'القراءات اليومية', synax: 'السنكسار', prevDay: 'اليوم السابق', nextDay: 'اليوم التالي', todayBtn: 'اليوم', copticEra: 'ش', pickDate: 'اختر التاريخ',
       openInBible: 'افتح في الكتاب المقدس', daySynax: 'سنكسار هذا اليوم', dayReadings: 'قراءات هذا اليوم', noReadings: 'لا توجد قراءات محفوظة لهذا اليوم.',
       approxNote: 'قراءات اليوم القبطي نفسه من سنة أخرى ({d}).', noSynax: 'لا توجد سيرة محفوظة لهذا اليوم.', month: 'الشهر', dayN: 'اليوم', chapterN: 'الأصحاح {n}',
-      pastors: 'اسأل الآباء', allPastors: 'كل الآباء', askPh: 'اكتب سؤالك…', send: 'إرسال', newChat: 'سؤال جديد', introShort: 'المقدمة', listen: 'استمع',
+      pastors: 'اسأل الكتاب', allPastors: 'كل الآباء', askPh: 'اكتب سؤالك…', send: 'إرسال', newChat: 'سؤال جديد', introShort: 'المقدمة', listen: 'استمع',
       history: 'الأسئلة السابقة', noHistory: 'لا توجد أسئلة سابقة بعد.', clearHistory: 'مسح الكل', clearAsk: 'هل تريد مسح كل الأسئلة السابقة؟', histSearch: 'ابحث في الأسئلة…', hToday: 'اليوم', hYesterday: 'أمس', stop: 'إيقاف',
       recordDay: 'سجّل قراءة هذا اليوم', reRecord: 'إعادة التسجيل', del: 'حذف', recHave: 'مسجّلة', recNext: 'التالي', recPause: 'إيقاف مؤقت', recResume: 'متابعة', recFinish: 'إنهاء',
       recSave: 'حفظ', recDiscard: 'إلغاء', recSaving: 'جارٍ الحفظ…', recSaved: 'تم حفظ التسجيل.', recNoMic: 'لا يمكن استخدام الميكروفون.', recInsecure: 'التسجيل غير متاح هنا: افتح التطبيق من نفس الجهاز أو عبر https.', recDelAsk: 'حذف تسجيل هذا اليوم؟',
@@ -50,7 +50,7 @@
       readings: 'Daily readings', synax: 'Synaxarium', prevDay: 'Previous day', nextDay: 'Next day', todayBtn: 'Today', copticEra: 'A.M.', pickDate: 'Choose a date',
       openInBible: 'Open in the Bible', daySynax: 'This day\'s Synaxarium', dayReadings: 'This day\'s readings', noReadings: 'No readings are stored for this day.',
       approxNote: 'Readings of the same Coptic day in another year ({d}).', noSynax: 'Nothing is stored for this day.', month: 'Month', dayN: 'Day', chapterN: 'Chapter {n}',
-      pastors: 'Ask the pastors', allPastors: 'All pastors', askPh: 'Write your question…', send: 'Send', newChat: 'New question', introShort: 'introduction', listen: 'Listen',
+      pastors: 'Ask Bible', allPastors: 'All pastors', askPh: 'Write your question…', send: 'Send', newChat: 'New question', introShort: 'introduction', listen: 'Listen',
       history: 'Previous questions', noHistory: 'No previous questions yet.', clearHistory: 'Clear all', clearAsk: 'Clear all previous questions?', histSearch: 'Search the questions…', hToday: 'Today', hYesterday: 'Yesterday', stop: 'Stop',
       recordDay: 'Record this day', reRecord: 'Record again', del: 'Delete', recHave: 'Recorded', recNext: 'Next', recPause: 'Pause', recResume: 'Resume', recFinish: 'Finish',
       recSave: 'Save', recDiscard: 'Discard', recSaving: 'Saving…', recSaved: 'Recording saved.', recNoMic: 'The microphone cannot be used.', recInsecure: 'Recording is not available here: open the app on this device or over https.', recDelAsk: 'Delete this day\'s recording?',
@@ -175,7 +175,7 @@
     ({ more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings })[page]();
   }
   // "More": every page that has no tab of its own, as an iOS list
-  const TABS = ['bible', 'agpeya', 'search'];
+  const TABS = ['bible', 'agpeya', 'synax', 'pastors', 'search'];
   function renderMore() {
     head(A.t('tabMore'));
     const rows = PAGES.filter(p => !TABS.includes(p)).map(p => `<button class="ios-row" data-page="${p}"><span><span class="di-ico">${ICONS[p] || '•'}</span> ${tt(p)}</span><span class="chev">›</span></button>`).join('');
