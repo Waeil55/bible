@@ -10,3 +10,4 @@ data/*.log
 dist/
 .claude/
 data/dictionary/.raw/
+data/media/.cache/

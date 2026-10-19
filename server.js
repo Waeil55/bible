@@ -12,6 +12,7 @@ const verses = require('./lib/verses');
 const pages = require('./lib/pages');
 const languages = require('./lib/languages');
 const dictionary = require('./lib/dictionary');
+const media = require('./lib/media');
 
 const PORT = Number(process.env.PORT || 3000);
 const app = express();
@@ -95,6 +96,9 @@ app.get('/api/agpeya/:lang/:id', (req, res) => { const h = pages.agpeyaHour(req.
 // Human-read recordings: where the chapter (or Agpeya hour) is in which file.
 app.get('/api/audio/:lang/:book/:chapter', (req, res) => res.json(pages.chapterAudio(req.params.lang, req.params.book, Number(req.params.chapter))));
 app.get('/api/agpeya-audio/:lang/:id', (req, res) => res.json(pages.agpeyaAudio(req.params.lang, req.params.id)));
+// Hymns and sermons (lib/media.js): the categories and albums, and one album's recordings.
+app.get('/api/media/:lang', (req, res) => res.json(media.index(req.params.lang)));
+app.get('/api/media/:lang/:album', (req, res) => { const a = media.album(req.params.lang, req.params.album); a ? res.json(a) : res.status(404).json({ error: 'not found' }); });
 
 // The day's readings (Coptic Katameros) and the Synaxarium. `date` is the reader's own civil date (YYYY-MM-DD).
 app.get('/api/katameros/:lang', (req, res) => res.json(pages.readings(req.params.lang, req.query.date)));

@@ -150,6 +150,14 @@ for (const lang of ['ar', 'en']) {
 }
 step('agpeya');
 
+// ---------- hymns and sermons: the catalogue (the recordings stream from their own sites) ----------
+const media = require('../lib/media');
+for (const lang of ['ar', 'en']) {
+  writeJson(`media/${lang}.json`, media.index(lang));
+  for (const id of Object.keys(media.load().albums)) writeJson(`media/${lang}/${id}.json`, media.album(lang, id));
+}
+step('media');
+
 // ---------- daily readings (Katameros): every downloaded date, and for other dates which downloaded day has the same Coptic day ----------
 for (const lang of ['ar', 'en']) {
   const db = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'katameros', `${lang}.json`), 'utf8'));
