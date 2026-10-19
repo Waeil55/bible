@@ -1161,8 +1161,16 @@
         return new Promise((ok, no) => { waiting.set(id, { ok, no }); get().postMessage({ id, audio: up }, [up.buffer]); })
           .then(list => list.map(([text, t0]) => ({ n: normW(text), t: s + t0 })).filter(w => w.n));
       }
-      return { words };
+      // load the model ahead (it was downloaded before), so the first stretch is quick
+      let warmed = false;
+      async function warm() {
+        if (warmed || !window.caches) return; warmed = true;
+        try { if (!(await caches.has('transformers-cache'))) { warmed = false; return; } } catch { return; }
+        const id = ++seq; get().postMessage({ id, audio: new Float32Array(16000) }); waiting.set(id, { ok: () => {}, no: () => {} });
+      }
+      return { words, warm };
     })();
+    A.hooks.chapter.push(() => { if (L() === 'en') setTimeout(() => ASR.warm(), 1500); });
     const normW = (w) => String(w).toLowerCase().replace(/[^a-z؀-ۿ]/g, '');
     let lastAudio = null; // the last recording decoded (8 kHz), for recognition after measuring
     async function samplesOf(url) {
@@ -1321,7 +1329,7 @@
                 s = clamp(ref[1] + (cumC[lo] - cumC[ref[0]]) * rate - 3, 0, Math.max(0, dur - 5)); continue;
               }
             }
-            const pairs = matchWords(flat, heard);
+            const pairs = matchWords(flat, heard); job.matched = pairs.length;
             if (pairs.length >= 8) { const a = pairs[0], b = pairs[pairs.length - 1]; const r = (b[1] - a[1]) / Math.max(1, cumC[lo + b[0]] - cumC[lo + a[0]]); if (r > 0.03 && r < 0.15) rate = r; }
             const nt = fromWords(job, flat, pairs);
             if (nt) { job.t = nt; job.update && job.update(nt); }
@@ -1333,17 +1341,20 @@
             if (!job.firstDone && covered(Math.max(0, place - 1), Math.min(dur, place + 6))) { job.firstDone = true; job.first && job.first(); }
             const left = gaps(Math.max(0, cs - 3), Math.min(dur, ce + 3), done);
             if (!left.length || job.t.full && !gaps(Math.max(0, job.t.start), job.t.end, done).length) break;
-            const pos = P.el.paused ? place : P.el.currentTime;
-            const g = left.find(q => q[1] > pos) || left[0]; // ahead of the listener first
+            // first the listener's place (the chapter's real beginning), then ahead of the listener
+            const pos = !job.firstDone || P.el.paused ? place : P.el.currentTime;
+            const g = (!job.firstDone && left.find(q => q[0] <= place + 1 && q[1] >= place)) || left.find(q => q[1] > pos) || left[0];
             s = clamp(Math.max(g[0] - 1, Math.min(g[1] - 28, g[0])), 0, Math.max(0, dur - 5));
           }
-          if (job.t.full) {
+          // kept when the whole chapter was heard and most of its words were recognised
+          const whole = job.t.wd && !gaps(Math.max(0, job.t.start - 1), job.t.end + 1, done).length && (job.matched || 0) >= flat.length * 0.5;
+          if (whole) {
             const t = { ...job.t, method: 'asr-1', url: seg.url }; delete t.full;
             await fetch(`/api/timing/${seg.kind}/${seg.lang}/${seg.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(t) }).catch(() => {});
             return t;
           }
           return null;
-        } catch (e) { return null; } // recognition unavailable (offline, old browser): the measured timing stays
+        } catch (e) { console.warn('recognition:', e && e.message); return null; } // unavailable (offline, old browser): the measured timing stays
         finally { delete jobs[key]; if (!job.firstDone) { job.firstDone = true; job.first && job.first(); } }
       })();
       return job.done;
