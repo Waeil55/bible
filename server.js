@@ -61,7 +61,9 @@ app.post('/api/ask', async (req, res) => {
   if (!question || typeof question !== 'string' || !question.trim()) return res.status(400).json({ error: 'question required' });
   const send = sse(res);
   try {
-    const r = await ai.answer({ question: question.trim().slice(0, 4000), book, chapter, verse, lang, author, voice: !!voice, history: Array.isArray(history) ? history : [] }, (t) => {
+    // x-gemini-key: the reader's own Gemini key, saved in the app on their device (public/ai-key.js); never stored here
+    const geminiKey = String(req.get('x-gemini-key') || '').trim().slice(0, 200) || undefined;
+    const r = await ai.answer({ question: question.trim().slice(0, 4000), book, chapter, verse, lang, author, voice: !!voice, history: Array.isArray(history) ? history : [], geminiKey }, (t) => {
       if (res.destroyed) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' }); // stop writing a closed answer
       send({ type: 'delta', text: t });
     });

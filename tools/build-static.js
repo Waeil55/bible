@@ -50,10 +50,10 @@ fs.writeFileSync(path.join(OUT, 'sw.js'), fs.readFileSync(path.join(__dirname, '
 fs.writeFileSync(path.join(OUT, '.nojekyll'), ''); // serve every file as it is
 
 // The browser shim plus the lib modules it runs in the browser (verbatim; bible / commentary / fs are its own stand-ins).
-const LIB = ['coptic', 'refs', 'verses', 'builtin', 'search'];
+const LIB = ['coptic', 'refs', 'verses', 'builtin', 'search', 'providers', 'ai'];
 // search.js keeps its index in module variables: these lines (inside its module) let the shim hand it the index.
 const EXTRA = { search: 'module.exports.__setIndex = (x) => { index = x; lastCheck = Date.now(); }; module.exports.__queryTerms = queryTerms;' };
-const mods = LIB.map(n => `'./${n}': function (module, exports, require, __dirname) {\n${fs.readFileSync(path.join(ROOT, 'lib', n + '.js'), 'utf8')}\n${EXTRA[n] || ''}\n}`).join(',\n');
+const mods = LIB.map(n => `'./${n}': function (module, exports, require, __dirname, process) {\n${fs.readFileSync(path.join(ROOT, 'lib', n + '.js'), 'utf8')}\n${EXTRA[n] || ''}\n}`).join(',\n');
 const shim = fs.readFileSync(path.join(__dirname, 'static', 'static-api.js'), 'utf8');
 fs.writeFileSync(path.join(OUT, 'static-api.js'), shim.replace('/*__LIB_MODULES__*/', mods));
 step('app files');

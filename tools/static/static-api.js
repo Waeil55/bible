@@ -37,21 +37,31 @@
   const chapters = new Map();   // "Book.c" -> chapter (for the helper)
   const comms = new Map();      // "Book.c" -> { author: { ar, en } }
   const bibleStub = { books: [], getBook: (id) => bibleStub.books.find(b => b.id === id) || null, getChapter: (id, c) => chapters.get(id + '.' + c) || null, publicBooks: () => bibleStub.books };
+  // the explanation's plain text (the files keep only its html), made when first needed
+  const plain = (html) => html.replace(/<br>/g, '\n').replace(/<\/(p|h3)>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
   const commStub = {
     AUTHORS: {},
-    read: (lang, author, book, c) => { const m = comms.get(book + '.' + Number(c)); const r = m && m[author] && m[author][lng(lang)]; return r || null; },
+    read: (lang, author, book, c) => {
+      const m = comms.get(book + '.' + Number(c)); const r = m && m[author] && m[author][lng(lang)];
+      if (r && r.text == null) r.text = plain(r.html || '');
+      return r || null;
+    },
     fingerprint: () => (searchDocs ? searchDocs.fingerprint : ''),
     allArabic: function* () {}, allEnglish: function* () {},
   };
   const fsStub = { existsSync: () => false, readFileSync: () => { throw new Error('no files here'); }, writeFileSync: () => {}, statSync: () => ({ mtimeMs: 0 }), readdirSync: () => [] };
-  const stubs = { fs: fsStub, path: { join: (...a) => a.join('/') }, './bible': bibleStub, './commentary': commStub };
+  // lib/ai.js loads the Claude SDK (used only by the local server); here the reader's own Gemini key is the engine
+  class Anthropic { constructor() { throw Object.assign(new Error('Claude is not available on this site'), { code: 'NO_API_KEY' }); } }
+  Anthropic.BadRequestError = class extends Error {};
+  const processStub = { env: {} };
+  const stubs = { fs: fsStub, path: { join: (...a) => a.join('/') }, './bible': bibleStub, './commentary': commStub, '@anthropic-ai/sdk': Anthropic };
   const defs = {
 /*__LIB_MODULES__*/
   };
   const loaded = {};
   function req(name) {
     if (stubs[name]) return stubs[name];
-    if (!loaded[name]) { const m = { exports: {} }; loaded[name] = m; defs[name](m, m.exports, req, ''); }
+    if (!loaded[name]) { const m = { exports: {} }; loaded[name] = m; defs[name](m, m.exports, req, '', processStub); }
     return loaded[name].exports;
   }
 
@@ -63,7 +73,7 @@
   }
   async function commFile(book, c) {
     const k = book + '.' + Number(c);
-    if (!comms.has(k)) { const f = await getJ(`commentary/${enc(book)}/${Number(c)}.json`); if (!f) return null; comms.set(k, f); if (comms.size > 40) comms.delete(comms.keys().next().value); }
+    if (!comms.has(k)) { const f = await getJ(`commentary/${enc(book)}/${Number(c)}.json`); if (!f) return null; comms.set(k, f); if (comms.size > 60) comms.delete(comms.keys().next().value); }
     return comms.get(k);
   }
   async function chapterFile(book, c) {
@@ -108,41 +118,43 @@
     }));
   }
 
-  // The Bible Helper: the built-in answers (lib/builtin.js), streamed the way the server streams them.
+  // The Bible Helper (lib/ai.js, as on the server): with the reader's Gemini key (saved in Settings, public/ai-key.js)
+  // Gemini writes the answer from the pastors' explanations; without it, the built-in answers. Streamed like the server.
   async function askRoute(body, signal) {
     const question = String((body && body.question) || '').trim().slice(0, 4000);
     if (!question) return json({ error: 'question required' }, 400);
     const { book, chapter, verse, author, voice } = body;
     const lang = body.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
+    let geminiKey = ''; try { geminiKey = localStorage.getItem('agape-gemini-key') || ''; } catch {}
     const builtin = req('./builtin');
-    // fetch what the answer will read: the verse asked about, and the explanations that best match the question
-    const tv = builtin.targetVerse({ question, book, chapter, verse });
+    // fetch what the answer will read: the open chapter, the verse and chapters named in the question, and the
+    // explanations that best match it (in both languages' searches)
     const want = [];
-    if (tv) want.push([tv.book, tv.chapter]);
-    if (author && book && chapter != null) want.push([book, Number(chapter)]);
-    if (tv) await chapterFile(tv.book, tv.chapter);
+    if (book && chapter != null) { want.push([book, Number(chapter)]); await chapterFile(book, chapter).catch(() => null); }
+    const tv = builtin.targetVerse({ question, book, chapter, verse });
+    if (tv) { want.push([tv.book, tv.chapter]); await chapterFile(tv.book, tv.chapter); }
+    for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
     const s = await searchFor(question);
-    if (s) for (const d of s.query(question, { limit: 6, lang: lng(lang) })) want.push([d.book, d.chapter]);
+    if (s) for (const l of new Set(['ar', lng(lang)])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
     await Promise.all(want.map(([b, c]) => commFile(b, c)));
-    let r;
-    try { r = builtin.answer({ question, book, chapter, verse, lang, author, voice: !!voice }); }
-    catch (e) { r = null; console.warn('helper:', e); }
-    const events = [];
-    if (r) {
-      const parts = r.text.match(/\S+\s*|\s+/g) || [];
-      const per = Math.max(1, Math.ceil(parts.length / 560));
-      for (let i = 0; i < parts.length; i += per) events.push({ type: 'delta', text: parts.slice(i, i + per).join('') });
-      events.push({ type: 'done', sources: r.sources, model: 'built-in', engine: 'builtin', fallback: null });
-    } else events.push({ type: 'error', code: 'ERROR', message: lang === 'ar' ? 'تعذر الحصول على إجابة.' : 'Could not answer.' });
-    const te = new TextEncoder(); let i = 0, timer = null;
-    const stream = new ReadableStream({
-      pull(ctl) {
-        if (i >= events.length) { ctl.close(); return; }
-        return new Promise(res => { timer = setTimeout(() => { ctl.enqueue(te.encode(`data: ${JSON.stringify(events[i++])}\n\n`)); res(); }, i ? 80 : 0); });
-      },
-      cancel() { clearTimeout(timer); i = events.length; },
-    });
-    if (signal) signal.addEventListener('abort', () => { clearTimeout(timer); i = events.length; });
+
+    const te = new TextEncoder(); let ctl = null, closed = false;
+    const stream = new ReadableStream({ start(c) { ctl = c; }, cancel() { closed = true; } });
+    const send = (o) => { if (!closed) ctl.enqueue(te.encode(`data: ${JSON.stringify(o)}\n\n`)); };
+    if (signal) signal.addEventListener('abort', () => { closed = true; });
+    (async () => {
+      try {
+        const history = Array.isArray(body.history) ? body.history : [];
+        const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: !!voice, history, geminiKey: geminiKey || undefined }, (t) => {
+          if (closed) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' });
+          send({ type: 'delta', text: t });
+        });
+        send({ type: 'done', sources: r.sources, model: r.model, engine: r.engine, fallback: r.fallback || null });
+      } catch (e) {
+        if (!e || e.code !== 'CLOSED') { console.warn('helper:', e); send({ type: 'error', code: (e && e.code) || 'ERROR', message: (e && e.message) || String(e) }); }
+      }
+      if (!closed) { closed = true; ctl.close(); }
+    })();
     return new Response(stream, { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } });
   }
 
