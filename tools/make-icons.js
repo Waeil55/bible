@@ -1,9 +1,9 @@
 // Makes the app icons in public/icons/ from tools/icon/holy-bible-source.png (the "HOLY BIBLE" tile on a light background).
 // The tile's outline (straight sides + superellipse corners) is measured from the picture, everything outside it becomes
 // transparent, and the inside is kept as it is. Run: node tools/make-icons.js
-//   icon-192/512.png, favicon-32.png  the tile on transparency (favicon, manifest "any")
-//   icon-180.png                      apple-touch-icon: the tile on its own brown (iOS icons cannot be transparent)
-//   icon-maskable-512.png             the tile at 72% on brown, so its picture stays inside the maskable safe circle
+//   holy-bible-32/192/512.png         the tile on transparency (favicon, manifest "any")
+//   holy-bible-180.png                apple-touch-icon: the tile on its own brown (iOS icons cannot be transparent)
+//   holy-bible-maskable-512.png       the tile at 72% on brown, so its picture stays inside the maskable safe circle
 //   splash/splash-WxH.png             iPhone/iPad launch screens, and their <link> tags in public/index.html
 //   tools/icon/holy-bible-tile.png    the full-size cut-out
 const fs = require('fs');
@@ -141,11 +141,11 @@ const onBrown = (size, inner) => onColour(size, size, inner, brown);
 
 const write = (file, img) => { fs.writeFileSync(file, png.encode(img)); console.log(path.relative(ROOT, file), `${img.width}x${img.height}`, fs.statSync(file).size, 'bytes'); };
 write(path.join(__dirname, 'icon', 'holy-bible-tile.png'), tile);
-write(path.join(OUT, 'favicon-32.png'), resize(tile, 32));
-write(path.join(OUT, 'icon-192.png'), resize(tile, 192));
-write(path.join(OUT, 'icon-512.png'), resize(tile, 512));
-write(path.join(OUT, 'icon-180.png'), onBrown(180, 180));
-write(path.join(OUT, 'icon-maskable-512.png'), onBrown(512, Math.round(512 * 0.72)));
+write(path.join(OUT, 'holy-bible-32.png'), resize(tile, 32));
+write(path.join(OUT, 'holy-bible-192.png'), resize(tile, 192));
+write(path.join(OUT, 'holy-bible-512.png'), resize(tile, 512));
+write(path.join(OUT, 'holy-bible-180.png'), onBrown(180, 180));
+write(path.join(OUT, 'holy-bible-maskable-512.png'), onBrown(512, Math.round(512 * 0.72)));
 
 // 5. Launch screens for the home-screen app on iPhones and iPads (without them iOS opens it on a blank white screen):
 //    the tile on the manifest's background colour, one picture per screen size, and their <link> tags in index.html.

@@ -64,7 +64,7 @@
   const w = document.createElement('div');
   w.className = 'welcome'; w.id = 'welcome'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
   w.innerHTML = `<section class="wl-step wl-one">
-      <img class="wl-mark" src="icons/icon-192.png" alt="">
+      <img class="wl-mark" src="icons/holy-bible-192.png" alt="">
       <h1 class="wl-name">Agape Bible</h1>
       <div class="ios-group"><button class="ios-row" data-ui="ar" lang="ar" dir="rtl">العربية</button><button class="ios-row" data-ui="en" lang="en" dir="ltr">English</button></div>
     </section>

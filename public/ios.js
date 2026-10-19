@@ -467,7 +467,7 @@
     if (A.play.mode !== 'listen') { ms.metadata = null; return; }
     const t = nowTitle();
     const by = (fromPage() && pageApi().sub && pageApi().sub()) || 'Agape Bible';
-    if (!ms.metadata || ms.metadata.title !== t || ms.metadata.artist !== by) ms.metadata = new MediaMetadata({ title: t, artist: by, album: (fromPage() && pageApi().album && pageApi().album()) || '', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }] });
+    if (!ms.metadata || ms.metadata.title !== t || ms.metadata.artist !== by) ms.metadata = new MediaMetadata({ title: t, artist: by, album: (fromPage() && pageApi().album && pageApi().album()) || '', artwork: [{ src: 'icons/holy-bible-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/holy-bible-192.png', sizes: '192x192', type: 'image/png' }] });
   }
   if (navigator.mediaSession) {
     const h = (a, id) => { try { navigator.mediaSession.setActionHandler(a, () => $(id).click()); } catch {} };

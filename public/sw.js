@@ -1,8 +1,8 @@
 // Agape Bible service worker: the app opens offline, and whatever was read before stays available offline.
 // Everything from the app's own server: network first (so an update shows at once), the cached copy when offline.
 // Recordings (other sites) and questions to the helper (POST) are not cached.
-const VERSION = 'agape-v1';
-const SHELL = ['/', '/styles.css', '/ios.css', '/app.js', '/speech.js', '/pages.js', '/library.js', '/library.css', '/ios.js', '/langs.js', '/langs.css', '/dictionary.js', '/dictionary.css', '/media.js', '/media.css', '/install.js', '/fonts/fonts.css', '/fonts/scripts.css', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-180.png'];
+const VERSION = 'agape-v2';
+const SHELL = ['/', '/styles.css', '/ios.css', '/app.js', '/speech.js', '/pages.js', '/library.js', '/library.css', '/ios.js', '/langs.js', '/langs.css', '/dictionary.js', '/dictionary.css', '/media.js', '/media.css', '/install.js', '/fonts/fonts.css', '/fonts/scripts.css', '/manifest.webmanifest', '/icons/holy-bible-192.png', '/icons/holy-bible-180.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
