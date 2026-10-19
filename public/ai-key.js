@@ -24,10 +24,12 @@
   const T = {
     ar: { row: 'إجابات الذكاء الاصطناعي', ph: 'الصق المفتاح هنا', save: 'حفظ', del: 'حذف', get: 'احصل على مفتاح مجاني',
       help: 'مفتاح مجاني من استوديو جوجل للذكاء الاصطناعي، يُحفظ على هذا الجهاز فقط. يكتب المساعد به إجابة عن سؤالك من تفاسير الآباء.',
-      on: 'جوجل جيميناي', ok: 'تم حفظ المفتاح، وهو يعمل', bad: 'لم يقبل جوجل هذا المفتاح', gone: 'تم حذف المفتاح', net: 'تعذر التحقق من المفتاح الآن، وقد حُفظ' },
+      on: 'جوجل جيميناي', ok: 'تم حفظ المفتاح، وهو يعمل', bad: 'لم يقبل جوجل هذا المفتاح', gone: 'تم حذف المفتاح', net: 'تعذر التحقق من المفتاح الآن، وقد حُفظ',
+      invalid: 'المفتاح غير صحيح، انسخه كاملًا مرة أخرى', disabled: 'خدمة الذكاء الاصطناعي غير مفعّلة لمشروع هذا المفتاح، أنشئ مفتاحًا من استوديو جوجل', limited: 'المفتاح مقيد بمواقع أخرى، أزل القيود أو أنشئ مفتاحًا جديدًا' },
     en: { row: 'AI answers', ph: 'Paste the key here', save: 'Save', del: 'Remove', get: 'Get a free key',
       help: 'A free key from Google AI Studio, kept on this device only. With it the helper writes an answer to your question from the pastors\' explanations.',
-      on: 'Google Gemini', ok: 'The key is saved and works', bad: 'Google did not accept this key', gone: 'The key was removed', net: 'The key could not be checked now; it is saved' },
+      on: 'Google Gemini', ok: 'The key is saved and works', bad: 'Google did not accept this key', gone: 'The key was removed', net: 'The key could not be checked now; it is saved',
+      invalid: 'the key is not valid; copy all of it again', disabled: 'the AI service is not turned on for this key\'s project; create the key in Google AI Studio', limited: 'the key is limited to other sites; remove the limit or create a new key' },
   };
   const lang = () => (window.App && App.uiLang ? App.uiLang() : 'ar') === 'en' ? 'en' : 'ar';
   const toast = (s) => (window.App && App.toast ? App.toast(s) : null);
@@ -36,8 +38,11 @@
   async function check(k) {
     try {
       const r = await realFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': k } });
-      return r.ok ? 'ok' : (r.status === 400 || r.status === 401 || r.status === 403) ? 'bad' : 'net';
-    } catch { return 'net'; }
+      if (r.ok) return { ok: 'ok' };
+      // Google's own reason (an invalid key, the API not turned on for the key's project, a key limited to other sites)
+      let why = ''; try { why = ((await r.json()).error || {}).message || ''; } catch {}
+      return { ok: (r.status === 400 || r.status === 401 || r.status === 403) ? 'bad' : 'net', why };
+    } catch { return { ok: 'net' }; }
   }
 
   // a row in Settings, under the explanations' section (the Settings page is drawn by pages.js)
@@ -60,8 +65,11 @@
     row.querySelector('#aiKeySave').onclick = async () => {
       const k = row.querySelector('#aiKeyIn').value.trim(); if (!k) return;
       const r = await check(k);
-      if (r === 'bad') { toast(t.bad); return; }
-      put(k); toast(r === 'ok' ? t.ok : t.net); redraw(box);
+      if (r.ok === 'bad') {
+        const why = /not valid|invalid/i.test(r.why || '') ? t.invalid : /disabled|not been used|enable/i.test(r.why || '') ? t.disabled : /referer|referrer|blocked|restrict/i.test(r.why || '') ? t.limited : '';
+        toast(why ? `${t.bad}: ${why}` : t.bad); return;
+      }
+      put(k); toast(r.ok === 'ok' ? t.ok : t.net); redraw(box);
     };
     const del = row.querySelector('#aiKeyDel');
     if (del) del.onclick = () => { put(''); toast(t.gone); redraw(box); };
