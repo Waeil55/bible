@@ -10,6 +10,7 @@ const search = require('./lib/search');
 const ai = require('./lib/ai');
 const verses = require('./lib/verses');
 const pages = require('./lib/pages');
+const dictionary = require('./lib/dictionary');
 
 const PORT = Number(process.env.PORT || 3000);
 const app = express();
@@ -135,6 +136,10 @@ app.get('/api/bible-search', (req, res) => {
   if (!q) return res.json({ total: 0, results: [] });
   res.json(pages.searchBible(q, { lang: req.query.lang === 'en' ? 'en' : 'ar', limit: Math.min(500, Number(req.query.limit) || 100), testament: ['OT', 'NT', 'DC'].includes(req.query.t) ? req.query.t : null }));
 });
+
+// The Bible dictionary: the index of one language (loaded once by the app), and one entry.
+app.get('/api/dictionary/:lang', (req, res) => { const j = dictionary.index(req.params.lang); j ? res.type('json').send(j) : res.status(404).json({ error: 'not found' }); });
+app.get('/api/dictionary/:lang/:id', (req, res) => { const e = dictionary.entry(req.params.lang, req.params.id); e ? res.json(e) : res.status(404).json({ error: 'not found' }); });
 
 app.get('/api/status', async (req, res) => res.json({ commentary: commentary.stats(), index: search.status(), engine: await ai.status() }));
 

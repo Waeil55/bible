@@ -162,6 +162,17 @@ for (const lang of ['ar', 'en']) {
 }
 step('synaxarium');
 
+// ---------- Bible dictionary: the index per language, and one file per entry ----------
+const dictionary = require('../lib/dictionary');
+for (const lang of dictionary.LANGS) {
+  const ix = dictionary.index(lang); if (!ix) continue;
+  writeJson(`dictionary/${lang}.json`, JSON.parse(ix));
+  for (const f of dictionary.shardFiles(lang)) {
+    for (const [id, e] of Object.entries(JSON.parse(fs.readFileSync(path.join(dictionary.DIR, lang, 'e', f), 'utf8')))) writeJson(`dictionary/${lang}/${id}.json`, { id, ...e });
+  }
+}
+step('dictionary');
+
 // the site's total, and the biggest files (GitHub Pages: 1 GB per site, 100 MB per file)
 let total = 0, big = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { const s = fs.statSync(p).size; total += s; big.push([s, p]); } } })(OUT);

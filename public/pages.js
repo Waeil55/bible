@@ -143,9 +143,11 @@
   const PAGES = ['bible', 'readings', 'synax', 'pastors', 'agpeya', 'search', 'saved', 'plan', 'settings'];
   const ICONS = { bible: '✝', readings: '📖', synax: '🕯', pastors: '✠', helper: '💬', agpeya: '☦', search: '⌕', saved: '★', plan: '🗓', settings: '⚙' };
   let current = 'bible';
+  // pages kept in their own files (e.g. dictionary.js): Pages.add(id, { title: { ar, en }, icon, render, back, before })
+  const EXTRA = {};
   function renderDrawer() {
     const items = [...PAGES.slice(0, 1), 'helper', ...PAGES.slice(1)];
-    $('#drawerItems').innerHTML = `<div class="drawer-head"><span class="cross">✝</span> <b>Agape Bible</b></div>` + items.map(p => `<button class="drawer-item${p === current ? ' active' : ''}" data-page="${p}"><span class="di-ico">${ICONS[p]}</span>${tt(p)}</button>`).join('');
+    $('#drawerItems').innerHTML = `<div class="drawer-head"><span class="cross">✝</span> <b>Agape Bible</b></div>` + items.map(p => `<button class="drawer-item${p === current ? ' active' : ''}" data-page="${p}"><span class="di-ico">${ICONS[p]}</span>${EXTRA[p] ? EXTRA[p].title[L()] : tt(p)}</button>`).join('');
     $$('#drawerItems .drawer-item').forEach(b => b.onclick = () => { closeDrawer(); if (b.dataset.page === 'helper') { show('bible'); A.openPanel('ask'); } else show(b.dataset.page); });
   }
   const openDrawer = () => { renderDrawer(); $('#drawer').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); document.body.classList.add('drawer-open'); $('#drawer').setAttribute('aria-hidden', 'false'); };
@@ -153,7 +155,7 @@
   $('#menuBtn').onclick = () => (document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer());
   $('#drawerShade').onclick = closeDrawer;
   // back: an Agpeya hour goes back to the list of hours; a page opened from "More" goes back to "More"
-  $('#pvBack').onclick = () => { if (current === 'agpeya' && agp.hour) { agp.hour = null; renderAgpeya(); } else if (current === 'pastors' && pst.view === 'history') { pst.view = 'chat'; renderPastors(); } else if (fromMore) show('more'); else show('bible'); };
+  $('#pvBack').onclick = () => { if (EXTRA[current] && EXTRA[current].back && EXTRA[current].back()) return; if (current === 'agpeya' && agp.hour) { agp.hour = null; renderAgpeya(); } else if (current === 'pastors' && pst.view === 'history') { pst.view = 'chat'; renderPastors(); } else if (fromMore) show('more'); else show('bible'); };
   let fromMore = false;
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeDialog(); } });
 
@@ -172,18 +174,19 @@
     A.closePanel(); A.hidePop();
     $('#pvTools').innerHTML = '';
     $('#pvBody').scrollTop = 0;
-    ({ more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings })[page]();
+    (RENDER[page] || EXTRA[page].render)(opts);
   }
   // "More": every page that has no tab of its own, as an iOS list
   const TABS = ['bible', 'agpeya', 'synax', 'pastors', 'search'];
   function renderMore() {
     head(A.t('tabMore'));
-    const rows = PAGES.filter(p => !TABS.includes(p)).map(p => `<button class="ios-row" data-page="${p}"><span><span class="di-ico">${ICONS[p] || '•'}</span> ${tt(p)}</span><span class="chev">›</span></button>`).join('');
+    const rows = PAGES.filter(p => !TABS.includes(p)).map(p => `<button class="ios-row" data-page="${p}"><span><span class="di-ico">${ICONS[p] || '•'}</span> ${EXTRA[p] ? EXTRA[p].title[L()] : tt(p)}</span><span class="chev">›</span></button>`).join('');
     $('#pvBody').innerHTML = `<div class="pv-inner"><div class="ios-group">${rows}</div></div>`;
     $$('#pvBody .ios-row').forEach(b => b.onclick = () => show(b.dataset.page, { sub: true }));
   }
   // a page shows in the reading language; switching it redraws the page
-  const relang = () => { if (current !== 'bible') ({ more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings })[current](); renderDrawer(); };
+  const RENDER = { more: renderMore, readings: renderReadings, synax: renderSynax, pastors: renderPastors, agpeya: renderAgpeya, search: renderSearch, saved: renderSaved, plan: renderPlan, settings: renderSettings };
+  const relang = () => { if (current !== 'bible') (RENDER[current] || EXTRA[current].render)({ relang: true }); renderDrawer(); };
   $$('#langSeg button').forEach(b => b.addEventListener('click', relang));
   function head(title) { $('#pvTitle').textContent = title; $('#pageView').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); }
   async function goVerse(book, chapter, verse) {
@@ -1427,5 +1430,7 @@
   // ---------- start ----------
   renderDrawer();
   A.hooks.ready.push(() => { renderDrawer(); applySettings(); });
-  window.Pages = { show, marks, set, sync: Sync };
+  // another file's page: listed in "More" before the page named in `before` (or at the end)
+  function add(id, def) { EXTRA[id] = def; ICONS[id] = def.icon || '•'; const i = def.before ? PAGES.indexOf(def.before) : -1; PAGES.splice(i < 0 ? PAGES.length : i, 0, id); A.views.api[id] = { scroller: () => $('#pvBody'), listen: () => A.stopModes(), step: () => {} }; renderDrawer(); }
+  window.Pages = { show, marks, set, sync: Sync, add, goVerse, current: () => current };
 })();
