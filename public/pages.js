@@ -567,7 +567,9 @@
   }
   const srcLabel = (s) => { const bk = A.bookOf(s.book); const a = A.authors[s.author]; return `${a ? a[L()] : s.author} · ${bk ? bk[L()] : s.book} ${s.chapter === 0 ? tt('introShort') : s.chapter}`; };
   function msgHtml(m, i) {
-    const dir = /[؀-ۿ]/.test(m.text) ? 'rtl' : 'ltr';
+    // the language most of it is written in: an English answer may quote an Arabic name or word
+    const ar = (m.text.match(/[؀-ۿ]/g) || []).length, la = (m.text.match(/[A-Za-z]/g) || []).length;
+    const dir = ar || la ? (ar > la ? 'rtl' : 'ltr') : (L() === 'ar' ? 'rtl' : 'ltr');
     if (m.role === 'user') return `<div class="pst-msg user" dir="${dir}">${esc(m.text)}</div>`;
     const srcs = (m.sources || []).filter(s => A.bookOf(s.book)).map((s, k) => `<button class="pst-src" data-m="${i}" data-k="${k}">${esc(srcLabel(s))}</button>`).join('');
     // while it is being written, a blinking caret follows the last word
