@@ -524,3 +524,12 @@ body.standalone:not(.night) #statusBand { display: block; background: linear-gra
 .nb-theme svg { transition: transform .6s cubic-bezier(.3, 1.4, .45, 1); }
 body.night .nb-theme svg { transform: rotate(180deg); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+
+/* ---------- Phones: while the explanation / helper sheet is up it covers the tab bar, so the mini player docks at the
+   screen's foot and the sheet keeps a strip for it; the text and the question box always end above the player ---------- */
+@media (max-width: 1023px) {
+  .play-bar { transition: bottom .42s var(--ease), opacity .25s; }
+  body.has-player:has(.layout.panel-open) .play-bar { bottom: calc(var(--safe-b) + 8px) !important; }
+  body.has-player .layout.panel-open .panel { padding-bottom: calc(var(--safe-b) + 82px); }
+  body.has-player .layout.panel-open .ask-form { padding-bottom: 8px; }
+}
