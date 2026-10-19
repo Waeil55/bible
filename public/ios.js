@@ -375,7 +375,8 @@
     const bk = A.bookOf(state.book); return bk ? `${bk[L()]} ${state.chapter}` : '';
   }
   function nowText() {
-    const el = onBible() ? $(`.verse.speaking .${L()}`) : $('#pvBody .speaking');
+    // the Bible only: elsewhere the part being read is an estimate
+    const el = onBible() ? $(`.verse.speaking .${L()}`) : null;
     if (!el) return '';
     return [...el.childNodes].filter(n => !(n.classList && n.classList.contains('n'))).map(n => n.textContent).join('').trim();
   }

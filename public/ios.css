@@ -514,3 +514,8 @@ body.standalone:not(.night) #statusBand { display: block; background: linear-gra
 
 /* ---------- The Bible bar holds three buttons a side on narrow phones ---------- */
 @media (max-width: 400px) { .navbar { gap: 2px; padding-left: calc(2px + var(--safe-l)); padding-right: calc(2px + var(--safe-r)); } .navbar .nb-btn { width: 40px; } .nb-title { padding: 0 12px; } }
+
+/* ---------- Listening: the lit verse and word follow the recording in the Bible only; on the other pages
+   (Agpeya, daily readings, Synaxarium) the place is only estimated, so nothing is lit there ---------- */
+.page-view .speaking, .page-view .speaking .w.w-now { background: none !important; box-shadow: none !important; }
+.page-view .speaking .w.w-now { color: inherit !important; }
