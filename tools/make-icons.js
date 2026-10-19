@@ -4,6 +4,7 @@
 //   icon-192/512.png, favicon-32.png  the tile on transparency (favicon, manifest "any")
 //   icon-180.png                      apple-touch-icon: the tile on its own brown (iOS icons cannot be transparent)
 //   icon-maskable-512.png             the tile at 72% on brown, so its picture stays inside the maskable safe circle
+//   splash/splash-WxH.png             iPhone/iPad launch screens, and their <link> tags in public/index.html
 //   tools/icon/holy-bible-tile.png    the full-size cut-out
 const fs = require('fs');
 const path = require('path');
@@ -126,16 +127,17 @@ function resize(img, size) {
   }
   return { width: size, height: size, data };
 }
-// The picture (scaled to `inner`) centred on a brown square of `size`.
-function onBrown(size, inner) {
-  const pic = resize(tile, inner), off = Math.round((size - inner) / 2), data = Buffer.alloc(size * size * 4);
-  for (let i = 0; i < size * size; i++) { data[i * 4] = brown[0]; data[i * 4 + 1] = brown[1]; data[i * 4 + 2] = brown[2]; data[i * 4 + 3] = 255; }
+// The picture (scaled to `inner`) centred on a w x h canvas of colour `bg`.
+function onColour(w, h, inner, bg, pic = resize(tile, inner)) {
+  const ox = Math.round((w - inner) / 2), oy = Math.round((h - inner) / 2), data = Buffer.alloc(w * h * 4);
+  for (let i = 0; i < w * h; i++) { data[i * 4] = bg[0]; data[i * 4 + 1] = bg[1]; data[i * 4 + 2] = bg[2]; data[i * 4 + 3] = 255; }
   for (let y = 0; y < inner; y++) for (let x = 0; x < inner; x++) {
-    const s = (y * inner + x) * 4, d = ((y + off) * size + x + off) * 4, a = pic.data[s + 3] / 255;
-    for (let ch = 0; ch < 3; ch++) data[d + ch] = Math.round(pic.data[s + ch] * a + brown[ch] * (1 - a));
+    const s = (y * inner + x) * 4, d = ((y + oy) * w + x + ox) * 4, a = pic.data[s + 3] / 255;
+    for (let ch = 0; ch < 3; ch++) data[d + ch] = Math.round(pic.data[s + ch] * a + bg[ch] * (1 - a));
   }
-  return { width: size, height: size, data };
+  return { width: w, height: h, data };
 }
+const onBrown = (size, inner) => onColour(size, size, inner, brown);
 
 const write = (file, img) => { fs.writeFileSync(file, png.encode(img)); console.log(path.relative(ROOT, file), `${img.width}x${img.height}`, fs.statSync(file).size, 'bytes'); };
 write(path.join(__dirname, 'icon', 'holy-bible-tile.png'), tile);
@@ -144,3 +146,30 @@ write(path.join(OUT, 'icon-192.png'), resize(tile, 192));
 write(path.join(OUT, 'icon-512.png'), resize(tile, 512));
 write(path.join(OUT, 'icon-180.png'), onBrown(180, 180));
 write(path.join(OUT, 'icon-maskable-512.png'), onBrown(512, Math.round(512 * 0.72)));
+
+// 5. Launch screens for the home-screen app on iPhones and iPads (without them iOS opens it on a blank white screen):
+//    the tile on the manifest's background colour, one picture per screen size, and their <link> tags in index.html.
+//    [CSS width, CSS height, pixel ratio] in portrait; iPads also get landscape (an iPhone app stays in portrait).
+const SCREENS = [
+  [440, 956, 3], [402, 874, 3], [420, 912, 3], [430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3], [375, 812, 3],
+  [360, 780, 3], [414, 896, 3], [414, 896, 2], [414, 736, 3], [375, 667, 2], [320, 568, 2],
+  [1032, 1376, 2], [1024, 1366, 2], [834, 1210, 2], [834, 1194, 2], [820, 1180, 2], [834, 1112, 2], [810, 1080, 2], [768, 1024, 2], [744, 1133, 2],
+];
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'manifest.webmanifest'), 'utf8'));
+const splashBg = manifest.background_color.match(/\w\w/g).map(h => parseInt(h, 16));
+const SPLASH = path.join(OUT, 'splash');
+fs.rmSync(SPLASH, { recursive: true, force: true }); fs.mkdirSync(SPLASH, { recursive: true });
+const pics = {}, links = [];
+for (const [cw, ch, dpr] of SCREENS) {
+  for (const land of cw < 700 ? [false] : [false, true]) {
+    const w = (land ? ch : cw) * dpr, h = (land ? cw : ch) * dpr, inner = Math.min(360, Math.round(Math.min(w, h) * 0.3)), name = `splash-${w}x${h}.png`;
+    write(path.join(SPLASH, name), onColour(w, h, inner, splashBg, pics[inner] || (pics[inner] = resize(tile, inner))));
+    links.push(`<link rel="apple-touch-startup-image" media="(device-width: ${cw}px) and (device-height: ${ch}px) and (-webkit-device-pixel-ratio: ${dpr}) and (orientation: ${land ? 'landscape' : 'portrait'})" href="icons/splash/${name}">`);
+  }
+}
+const HTML = path.join(ROOT, 'public', 'index.html'), A0 = '<!-- launch screens (tools/make-icons.js) -->', A1 = '<!-- /launch screens -->';
+const html = fs.readFileSync(HTML, 'utf8'), i0 = html.indexOf(A0), i1 = html.indexOf(A1);
+if (i0 < 0 || i1 < i0) throw new Error(`index.html: no ${A0} ... ${A1} block`);
+const eol = html.includes('\r\n') ? '\r\n' : '\n';
+fs.writeFileSync(HTML, html.slice(0, i0 + A0.length) + eol + links.join(eol) + eol + html.slice(i1));
+console.log(`index.html: ${links.length} launch screens`);
