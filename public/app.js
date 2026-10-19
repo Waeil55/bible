@@ -123,7 +123,7 @@
     for (const vs of chapterData.verses) {
       const el = document.createElement('div'); el.className = 'verse'; el.dataset.n = vs.n; el.id = 'v' + vs.n;
       el.innerHTML = `<div class="ar"><span class="n">${vs.n}</span>${esc(vs.ar)}</div><div class="en"><span class="n">${vs.n}</span>${esc(vs.en)}</div>`;
-      el.onclick = (e) => { selectVerse(vs.n, el, e); if (play.mode === 'listen' && play.playing) speakFrom(vs.n); };
+      el.onclick = (e) => { selectVerse(vs.n, el, e); if (play.mode === 'listen' && play.playing && !play.owner) speakFrom(vs.n); };
       v.appendChild(el);
     }
     hooks.chapter.forEach(fn => fn(chapterData));
@@ -431,7 +431,7 @@
   // A chapter is heard in the language it is read in: Arabic from St-Takla.org's recordings, English from LibriVox.
   const S = window.Speech;
   const prefs = (() => { try { return JSON.parse(localStorage.getItem('agape-voice') || '{}'); } catch { return {}; } })();
-  const play = { mode: null, playing: false, verse: 1, rate: prefs.rate || 1, scroll: prefs.scroll || 30, mic: prefs.mic === true, autoNext: prefs.autoNext !== false, wait: false, none: false };
+  const play = { mode: null, owner: null, playing: false, verse: 1, rate: prefs.rate || 1, scroll: prefs.scroll || 30, mic: prefs.mic === true, autoNext: prefs.autoNext !== false, wait: false, none: false };
   const savePrefs = () => { try { localStorage.setItem('agape-voice', JSON.stringify({ rate: play.rate, scroll: play.scroll, mic: play.mic, autoNext: play.autoNext })); } catch {} };
   S.Player.setRate(play.rate);
 
@@ -448,13 +448,13 @@
     bar.classList.toggle('mode-listen', play.mode === 'listen');
     bar.classList.toggle('mode-read', play.mode === 'read');
     bar.classList.toggle('waiting', play.mode === 'listen' && play.wait);
-    const pv = window.App && window.App.views.api[window.App.views.current]; // a page may name who is heard (hymns and sermons)
+    const pv = viewApi(); // a page may name who is heard (hymns and sermons)
     $('#pbMode').textContent = play.mode === 'listen' ? (play.none ? t('noRecording') : (pv && pv.sub && pv.sub()) || t('listenMode')) : play.mode === 'read' ? t('readMode') : '';
     $('#pbPlay').innerHTML = play.playing ? ICON.pause : ICON.play;
     $('#pbSpeed').textContent = (play.mode === 'read' ? play.scroll / 30 : play.rate).toFixed(1) + '×';
     $('#pbMic').classList.toggle('on', S.Sage.active && sageKey === 'listen');
     $('#iReadBtn').classList.toggle('on', play.mode === 'read'); $('#iReadBtn').setAttribute('aria-pressed', String(play.mode === 'read'));
-    $('#iListenBtn').classList.toggle('on', play.mode === 'listen'); $('#iListenBtn').setAttribute('aria-pressed', String(play.mode === 'listen'));
+    $('#iListenBtn').classList.toggle('on', listenHere()); $('#iListenBtn').setAttribute('aria-pressed', String(listenHere()));
     document.body.classList.toggle('has-player', !!play.mode);
   }
   const ICON = {
@@ -464,12 +464,15 @@
   function stopModes() {
     if (play.mode === 'read') S.AutoScroll.stop();
     if (play.mode === 'listen') { S.Player.stop(); clearSpeaking(); if (sageKey === 'listen') S.Sage.stop(); }
-    play.mode = null; play.playing = false; play.none = false; play.wait = false; renderBar();
+    play.mode = null; play.owner = null; play.playing = false; play.none = false; play.wait = false; renderBar();
   }
+  // a page may keep what it plays while the user goes elsewhere (hymns and sermons): play.owner names that page,
+  // and the bar, the full-screen player and the lock screen follow it, not the page shown
+  const listenHere = () => play.mode === 'listen' && !play.owner;
 
   // ----- "I read": the page moves slowly by itself -----
   const views = { current: 'bible', api: {} }; // pages.js registers the other pages: { scroller(), listen(), step(d), text() }
-  const viewApi = () => (views.current === 'bible' ? null : views.api[views.current] || null);
+  const viewApi = () => (play.owner ? views.api[play.owner] : views.current === 'bible' ? null : views.api[views.current]) || null;
   function startRead() {
     stopModes(); hidePop();
     play.mode = 'read'; play.playing = true;
@@ -552,7 +555,7 @@
   }
   const verseText = (n) => { const v = chapterData && chapterData.verses[n - 1]; return v ? (uiLang() === 'ar' ? v.ar : v.en) : ''; };
   function voiceAfterLoad() {
-    if (play.mode === 'listen' && play.playing) playChapter(1);
+    if (listenHere() && play.playing) playChapter(1);
     if (play.mode === 'read' && play.playing) { S.AutoScroll.paused = false; }
   }
   function togglePlay() {
@@ -567,7 +570,7 @@
     savePrefs(); renderBar();
   }
   $('#iReadBtn').onclick = () => (play.mode === 'read' ? stopModes() : startRead());
-  $('#iListenBtn').onclick = () => (play.mode === 'listen' ? stopModes() : startListen());
+  $('#iListenBtn').onclick = () => (listenHere() ? stopModes() : startListen());
   $('#pbPlay').onclick = togglePlay;
   $('#pbPrev').onclick = () => { const v = viewApi(); if (v) v.step(-1); else speakFrom(play.verse - 1); };
   $('#pbNext').onclick = () => { const v = viewApi(); if (v) v.step(1); else speakFrom(play.verse + 1); };
@@ -616,7 +619,7 @@
   // ---------- For pages.js (Agpeya, search, saved verses, reading plan, settings) ----------
   const hooks = { chapter: [], ready: [] };
   window.App = {
-    state, hooks, views, play, S, $, $$, esc, md, t, uiLang, save, savePrefs, bookOf, toast, stopModes, renderBar, clearSpeaking,
+    state, hooks, views, play, S, $, $$, esc, md, t, uiLang, save, savePrefs, bookOf, toast, stopModes, renderBar, clearSpeaking, viewApi,
     applyUi, loadChapter, openPanel, closePanel, hidePop, ask, mainChat, layoutTop,
     get chapterData() { return chapterData; }, get authors() { return AUTHORS; },
   };
