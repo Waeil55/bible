@@ -102,6 +102,10 @@ const ENC = {
 // H.G. Bishop Makarios and Fr. Yoannes Anba Bola explain some deuterocanonical books (same page layout as the two pastors).
 const MAKARIOS = { Tob: '17-Sefr-Tobit/Tafseer-Sefr-Tobia', Jdt: '18-Sefr-Yahodet/Tafseer-Sefr-Yahodit', '1Macc': '45-Sefr-Makabyeen-El-Awal/Tafseer-Sefr-El-Makabyein-El-Awal', '2Macc': '46-Sefr-Makabieen-El-Thany/Tafseer-Sefr-El-Makabiein-El-Thani' };
 const YOANNES = { Tob: '17-Sefr-Tobit/Tafseer-Sefr-Tobia', Bar: '30-Sefr-Baroukh/Tafseer-Sefr-Barookh' };
+// Fr. Dawood Lamey and Fr. Youhanna Fayez Zakhary (Church Encyclopedia layout: /bible/commentary/ar/nt/<pastor>/<book>/chapter-NN.html).
+const LAMEY = { Acts: 'acts-of-the-apostles', Jas: 'james' };
+const FAYEZ = { Jas: 'james', '1Pet': 'peter1', Jude: 'jude', Phlm: 'philemon' };
+const NT_SITE = 'https://st-takla.org/bible/commentary/ar/nt/';
 const read = f => JSON.parse(fs.readFileSync(path.join(__dirname, '../data/bible', f), 'utf8').replace(/^\uFEFF/, ''));
 // Index-aligned: books 0-65 come from ar_svd.json, the deuterocanon follows at 66+ (see lib/bible.js).
 const ar = [...read('ar_svd.json'), ...read('ar_deutero.json')];
@@ -119,6 +123,8 @@ for (const [testament, list, seg] of [['OT', ot, OT], ['NT', nt, NT], ['DC', dc,
         encyclopedia: ENC[id] ? `https://st-takla.org/bible/commentary/ar/${testament === 'NT' ? 'nt' : 'ot'}/church-encyclopedia/${ENC[id]}/` : null,
         makarios: MAKARIOS[id] ? `${base}${OT}/H-G-Bishop-Makarious/${MAKARIOS[id]}` : null,
         yoannes: YOANNES[id] ? `${base}${OT}/Father-Youannes-St-Paul/${YOANNES[id]}` : null,
+        lamey: LAMEY[id] ? `${NT_SITE}fr-dawood-lamey/${LAMEY[id]}/` : null,
+        fayez: FAYEZ[id] ? `${NT_SITE}fr-youhanna-fayez/${FAYEZ[id]}/` : null,
       },
     });
     i++;
