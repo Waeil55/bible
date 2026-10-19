@@ -392,7 +392,7 @@ body.night .np-sheet { background: radial-gradient(120% 65% at 50% 0%, rgba(224,
 .np-top { flex: none; width: 100%; max-width: 560px; height: 54px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; touch-action: none; cursor: grab; }
 .np-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .np-grab { justify-self: center; width: 40px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .35); }
-.np-art { flex: none; width: min(76vw, 42vh, 360px); aspect-ratio: 1; margin: 12px 0 26px; padding: 22px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;
+.np-art { flex: none; width: min(76vw, 42vh, 360px); width: min(76vw, 42dvh, 360px); aspect-ratio: 1; margin: 12px 0 26px; padding: 22px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;
   background: radial-gradient(circle at 30% 18%, #fffaf0 0%, #f3e2bd 50%, #d6b273 100%); color: #7a2e12;
   box-shadow: 0 30px 60px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 0 0 9px rgba(184, 137, 43, .16);
   transition: transform .7s cubic-bezier(.3, 1.35, .5, 1), box-shadow .7s; }
@@ -429,7 +429,7 @@ body.night .np-sheet { background: radial-gradient(120% 65% at 50% 0%, rgba(224,
 #npSpeed { min-width: 44px; text-align: center; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .np-round { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .np-round.on { background: #d93a2b; }
-@media (min-width: 700px) and (min-height: 700px) { .np-art { width: min(52vw, 40vh, 380px); } }
+@media (min-width: 700px) and (min-height: 700px) { .np-art { width: min(52vw, 40vh, 380px); width: min(52vw, 40dvh, 380px); } }
 
 /* ---------- "More": the Today card ---------- */
 .today { position: relative; overflow: hidden; margin: 2px 0 22px; border-radius: 22px; color: #fff; font-family: var(--font-ui);

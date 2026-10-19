@@ -44,6 +44,8 @@ fs.writeFileSync(path.join(OUT, 'index.html'), html.slice(0, firstScript) + '<sc
 // installable from a sub-folder (https://<user>.github.io/<repo>/)
 const man = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'manifest.webmanifest'), 'utf8'));
 man.start_url = './'; man.scope = './';
+// the app's identity is the site's folder, as browsers already know it (an id is resolved against the origin, not the manifest)
+man.id = process.env.STATIC_BASE || '/bible/';
 fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify(man, null, 2));
 // a new cache name per build, so an update replaces what the old one kept
 fs.writeFileSync(path.join(OUT, 'sw.js'), fs.readFileSync(path.join(__dirname, 'static', 'sw.js'), 'utf8').replace("'agape-static-v1'", `'agape-static-${Date.now().toString(36)}'`));
