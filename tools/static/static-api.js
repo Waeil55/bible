@@ -265,6 +265,7 @@
       case 'agpeya': { const x = await getJ(b ? `agpeya/${lng(a)}/${enc(b)}.json` : `agpeya/${lng(a)}.json`); return x ? json(x) : b ? notFound() : json([]); }
       case 'audio': return json(await chapterAudio(lng(a), b, c));
       case 'agpeya-audio': return json(await agpeyaAudio(lng(a), b));
+      case 'media': { const x = await getJ(b ? `media/${lng(a)}/${enc(b)}.json` : `media/${lng(a)}.json`); return x ? json(x) : notFound(); }
       case 'katameros': return json(await katameros(a, p.get('date')));
       case 'synaxarium': { const s = await synaxarium(a, p); return s ? json(s) : notFound(); }
       case 'synaxarium-audio': return json(null); // no recordings are kept on this site

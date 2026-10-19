@@ -448,7 +448,8 @@
     bar.classList.toggle('mode-listen', play.mode === 'listen');
     bar.classList.toggle('mode-read', play.mode === 'read');
     bar.classList.toggle('waiting', play.mode === 'listen' && play.wait);
-    $('#pbMode').textContent = play.mode === 'listen' ? (play.none ? t('noRecording') : t('listenMode')) : play.mode === 'read' ? t('readMode') : '';
+    const pv = window.App && window.App.views.api[window.App.views.current]; // a page may name who is heard (hymns and sermons)
+    $('#pbMode').textContent = play.mode === 'listen' ? (play.none ? t('noRecording') : (pv && pv.sub && pv.sub()) || t('listenMode')) : play.mode === 'read' ? t('readMode') : '';
     $('#pbPlay').innerHTML = play.playing ? ICON.pause : ICON.play;
     $('#pbSpeed').textContent = (play.mode === 'read' ? play.scroll / 30 : play.rate).toFixed(1) + '×';
     $('#pbMic').classList.toggle('on', S.Sage.active && sageKey === 'listen');
