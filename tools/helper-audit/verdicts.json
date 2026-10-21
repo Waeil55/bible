@@ -1,5 +1,5 @@
 {
-  "about": "Verdicts read by a person on the built-in (no key) answers: \"before\" and \"after\" on before-*.json and after-*.json (the first pass, e167a22d), \"pass2\" on pass2-*.json (the second pass). ✓ the opening answers the question correctly; ◐ the answer is there but not first, or only partly; ✗ wrong, or not answered.",
+  "about": "Verdicts read by a person on the built-in (no key) answers: \"before\" and \"after\" on before-*.json and after-*.json (the first pass, e167a22d), \"pass2\" on pass2-*.json (the second pass), \"pass3\" on pass3-*.json (the third pass; an answer whose text did not change keeps its verdict). ✓ the opening answers the question correctly; ◐ the answer is there but not first, or only partly; ✗ wrong, or not answered.",
   "before": {
     "1": [
       "◐",
@@ -700,6 +700,336 @@
     "312": [
       "✓",
       "the sacrament in which we receive the indwelling of the Holy Spirit, as by the laying on of the apostles’ hands (Pope Shenouda)"
+    ]
+  },
+  "pass3": {
+    "1": [
+      "✓",
+      "St. Paul is the writer (Fr. Malaty, introduction)"
+    ],
+    "2": [
+      "✓",
+      "بولس الرسول (Church Encyclopedia, introduction)"
+    ],
+    "3": [
+      "✓",
+      "three days and three nights in the heart of the earth, in bold (Matthew 12:40)"
+    ],
+    "4": [
+      "✓",
+      "unchanged opening (40 days, Fr. Fekry); the unrelated dictionary note after it is gone"
+    ],
+    "5": [
+      "✓",
+      "Bethlehem, in bold (Matthew 2:1)"
+    ],
+    "6": [
+      "✓",
+      "the dictionary: king of Salem and priest of God Most High; Genesis 14:18"
+    ],
+    "7": [
+      "✓",
+      "Saul, in bold (Fr. Malaty, 1 Kings introduction)"
+    ],
+    "8": [
+      "✓",
+      "the twelve, in bold (John 6:67), then Matthew 11:1"
+    ],
+    "9": [
+      "✓",
+      "John, in bold (Matthew 3:13)"
+    ],
+    "10": [
+      "✓",
+      "water into wine (Fr. Fekry, John 2)"
+    ],
+    "11": [
+      "✓",
+      "an hundred years, in bold (Genesis 21:5)"
+    ],
+    "12": [
+      "✓",
+      "Peter, in bold (Fr. Malaty, John 21), then Matthew 26:75"
+    ],
+    "13": [
+      "✓",
+      "Galatians 5:22-23, the whole list"
+    ],
+    "14": [
+      "✓",
+      "969 years, in bold (Genesis 5:27)"
+    ],
+    "15": [
+      "✓",
+      "Judas (the dictionary), then John 18:5"
+    ],
+    "16": [
+      "✓",
+      "the verse, then \"not because of weakness … but because God loved the world\""
+    ],
+    "17": [
+      "✓",
+      "the verse, then \"in the beginning\" before creation: the Word is eternal"
+    ],
+    "18": [
+      "✓",
+      "John 6:35, then Fr. Malaty: Christ declares His divinity, whoever comes to Him will never hunger; not corporeal bread"
+    ],
+    "19": [
+      "✓",
+      "the verse, then humility is the entrance to the Kingdom"
+    ],
+    "20": [
+      "✓",
+      "title and parts of the chapter (Fr. Malaty)"
+    ],
+    "21": [
+      "✓",
+      "the three parables, with their verses (Church Encyclopedia)"
+    ],
+    "22": [
+      "✓",
+      "the fourth and sixth days: the former on account of His being betrayed, the latter of His passion (Apostolic Constitutions)"
+    ],
+    "23": [
+      "✓",
+      "\"seven times a day do I praise thee\" (Ps 119:164), the Church's order of the hours"
+    ],
+    "24": [
+      "◐",
+      "St. Augustine in Fr. Malaty: the sanctified food is body and blood; right, but the sentence is broken by the edition’s line breaks"
+    ],
+    "25": [
+      "✓",
+      "the reason: baptism is given for the remission of sins, so by the Church’s tradition also to infants (Anba Raphael, quoting Origen)"
+    ],
+    "26": [
+      "✓",
+      "since Christ is God, the Virgin is the Mother of God (Pope Shenouda, Comparative Theology)"
+    ],
+    "27": [
+      "✓",
+      "the dictionary: the Creed, one God, the Father, the Son and the Holy Spirit, one essence"
+    ],
+    "28": [
+      "✓",
+      "obstinate rejection of the Gospel, unpardonable (the dictionary), Mark 3:29"
+    ],
+    "29": [
+      "✓",
+      "to restore the image as God willed it, and gather believers into one Body (Fr. Fekry, Colossians 1)"
+    ],
+    "30": [
+      "✓",
+      "St. John the Evangelist; Patmos, in exile (1:9); about A.D. 95"
+    ],
+    "101": [
+      "✓",
+      "Aaron, born three years before his brother Moses (the dictionary), then Leviticus 16:2 (“Speak unto Aaron thy brother”)"
+    ],
+    "102": [
+      "✓",
+      "بيت لحم, in bold (Matthew 2:1); another sentence of Fr. Malaty after it"
+    ],
+    "103": [
+      "✓",
+      "forty days and forty nights, in bold (Genesis 7:12)"
+    ],
+    "104": [
+      "✓",
+      "St. Luke (Church Encyclopedia, introduction)"
+    ],
+    "105": [
+      "✓",
+      "Daniel, in bold (Daniel 6:16), then Fr. Malaty on Daniel 6"
+    ],
+    "106": [
+      "✓",
+      "twelve, in bold (Joshua 3:12), then Joshua 4:4"
+    ],
+    "107": [
+      "✓",
+      "God with us (the dictionary), Matthew 1:23"
+    ],
+    "108": [
+      "✓",
+      "the verse, then Fr. Malaty: He is the way, the truth and the life; Fr. Fekry’s part after it is now on this verse (it quoted another)"
+    ],
+    "109": [
+      "✓",
+      "Elisabeth (the dictionary)"
+    ],
+    "110": [
+      "✓",
+      "a Pharisee, a member of the Sanhedrin (the dictionary), John 3:1"
+    ],
+    "111": [
+      "✓",
+      "a praise of love, and its parts (Fr. Malaty)"
+    ],
+    "112": [
+      "✓",
+      "the body is signed with the cross that the soul may be strengthened (Fr. Malaty quoting Tertullian), then the early Christians’ use of it"
+    ],
+    "113": [
+      "✓",
+      "it rests on belief in the life to come and the communion of heaven and earth (Pope Shenouda)"
+    ],
+    "114": [
+      "✓",
+      "forty years, in bold (the dictionary), Numbers 32:13"
+    ],
+    "115": [
+      "✓",
+      "David, in bold (the dictionary), 1 Samuel 21:9"
+    ],
+    "116": [
+      "✓",
+      "from the Greek \"good news\" (the dictionary)"
+    ],
+    "201": [
+      "✓",
+      "Zacharias, in bold (the dictionary’s entry on John the Baptist)"
+    ],
+    "202": [
+      "✓",
+      "twelve, in bold (Genesis 35:22: “the sons of Jacob were twelve”)"
+    ],
+    "203": [
+      "✓",
+      "Cana of Galilee (John 4:46)"
+    ],
+    "204": [
+      "◐",
+      "three men called James (Fr. Malaty, introduction); which one wrote it is not said first"
+    ],
+    "205": [
+      "✓",
+      "the psalm of the Shepherd, and its parts (Fr. Malaty)"
+    ],
+    "206": [
+      "✓",
+      "His tears were a testimony of how much He loved Lazarus (Fr. Malaty on John 11:35)"
+    ],
+    "207": [
+      "✓",
+      "حنة, wife of Elkanah (the dictionary)"
+    ],
+    "208": [
+      "✓",
+      "120 years, in bold (Deuteronomy 34:7)"
+    ],
+    "209": [
+      "✓",
+      "the place called Golgotha / جمجمة, in bold (Luke 23:33), then John 19:17"
+    ],
+    "210": [
+      "✓",
+      "يوحنا الحبيب (Church Encyclopedia, introduction)"
+    ],
+    "211": [
+      "✓",
+      "a Hebrew phrase meaning \"praise Yah\" (the dictionary)"
+    ],
+    "212": [
+      "✓",
+      "it is \"our Lord’s fast\": our Lord Jesus Christ fasted it (forty days)"
+    ],
+    "301": [
+      "✓",
+      "Sarah, in bold (Genesis 20:2: “Abraham said of Sarah his wife”), then Genesis 49:31"
+    ],
+    "302": [
+      "✓",
+      "forty years, in bold (1 Kings 2:11), then 2 Samuel 5:4"
+    ],
+    "303": [
+      "✓",
+      "Sinai, in bold (Exodus 34:28-29: the ten commandments written there, then “Moses came down from mount Sinai with the two tables”)"
+    ],
+    "304": [
+      "✓",
+      "three days and three nights, in bold (Matthew 12:40), then Pope Shenouda on Jonah 2"
+    ],
+    "305": [
+      "✓",
+      "five barley loaves, in bold (the dictionary, John 6:9)"
+    ],
+    "306": [
+      "✓",
+      "the dictionary: a Hebrew name meaning “rock” or “stone”; Cephas"
+    ],
+    "307": [
+      "✓",
+      "in bonds in Rome, about A.D. 62 (the dictionary’s article on the epistle)"
+    ],
+    "308": [
+      "✓",
+      "the accepted repentance, and its parts; written when Nathan came to David (Church Encyclopedia)"
+    ],
+    "309": [
+      "✓",
+      "the verse, then Fr. Malaty on this verse: St. Ambrose on the Lord’s call to those who labour to come to their rest, out of His tenderness"
+    ],
+    "310": [
+      "✓",
+      "Christ looked at him with the reproach of love; Peter felt his weakness and ingratitude in denying Him (Church Encyclopedia, Luke 22:62)"
+    ],
+    "311": [
+      "◐",
+      "Pope Shenouda: “We pray facing toward the East because the East has become a symbol to us …”; the reason in general only, what the East stands for (light, Paradise, the Second Coming) is not in the answer"
+    ],
+    "312": [
+      "✓",
+      "the sacrament in which we receive the indwelling of the Holy Spirit, as by the laying on of the apostles’ hands (Pope Shenouda)"
+    ],
+    "401": [
+      "✓",
+      "Boaz (the dictionary: “the husband of Ruth”)"
+    ],
+    "402": [
+      "✓",
+      "رفقة, in bold (Fr. Fekry, Genesis 24), then Genesis 25:20 (Isaac took Rebekah to wife)"
+    ],
+    "403": [
+      "✗",
+      "Troas: Luke was “converted by Paul” there (the dictionary’s entry on Luke); not Paul’s own conversion on the way to Damascus"
+    ],
+    "404": [
+      "✗",
+      "“the third day” (Matthew 16:21, the Passion foretold); not the forty days of Acts 1:3"
+    ],
+    "405": [
+      "✓",
+      "the dictionary: son of consolation, Joses, a Levite of Cyprus; Acts 4:36"
+    ],
+    "406": [
+      "✓",
+      "the dictionary: a rich Jew of Jericho, chief of the tax collectors (Luke 19)"
+    ],
+    "407": [
+      "✓",
+      "Moses the prophet (Church Encyclopedia, introduction)"
+    ],
+    "408": [
+      "◐",
+      "the dictionary’s article on the epistle: its purpose (recalling the Galatians to the gospel); “the churches of Galatia” (Galatians 1:2) is not said"
+    ],
+    "409": [
+      "✓",
+      "the crucified Christ, and its parts: the cross as mystery, as shame, as redemption (Fr. Malaty)"
+    ],
+    "410": [
+      "✓",
+      "the verse, then the Church Encyclopedia: the resurrection is in Him now; whoever believes in Him lives (eternal life)"
+    ],
+    "411": [
+      "✓",
+      "the fast of Nineveh is the fast of repentance (Pope Shenouda, Jonah 4), then Jonah 3:5"
+    ],
+    "412": [
+      "✗",
+      "a note on the feast of the Epiphany (St. Gregory of Nyssa); not why He was baptized"
     ]
   }
 }

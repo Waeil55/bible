@@ -1,0 +1,291 @@
+{
+ "engine": "builtin",
+ "set": "fresh",
+ "at": "2026-10-21T15:40:03.814Z",
+ "rows": [
+  {
+   "id": 201,
+   "kind": "fact",
+   "q": "Who was the father of John the Baptist?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 6018,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "John the Baptist: His father, Zacharias, was a priest of the course of Abia ( 1 Chr. 24:10 ), and his mother, Elisabeth, was of the daughters of Aaron ( Luke 1:5 ). (Easton's Bible Dictionary: John the Baptist)",
+   "text": "John the Baptist: His father, **Zacharias**, was a priest of the course of Abia ( 1 Chr. 24:10 ), and his mother, Elisabeth, was of the daughters of Aaron ( Luke 1:5 ). (Easton's Bible Dictionary: John the Baptist)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "john-the-baptist",
+     "title": "John the Baptist"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 202,
+   "kind": "fact",
+   "q": "How many sons did Jacob have?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 348,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Genesis 35:22-24 — “And it came to pass, when Israel dwelt in that land, that Reuben went and lay with Bilhah his father’s concubine: and Israel heard it . Now the sons of Jacob were twelve: The sons of Leah; Reuben, Jacob’s firstborn, and Simeon, and Levi, and Judah, and Issachar, and Zebulun: The sons of Rachel; Joseph, and Benjamin:” From the explanations: In our talk about Jacob’s sons (Gen. 3",
+   "text": "**Genesis 35:22-24** — “And it came to pass, when Israel dwelt in that land, that Reuben went and lay with Bilhah his father’s concubine: and Israel heard it . Now the sons of Jacob were **twelve**: The sons of Leah; Reuben, Jacob’s firstborn, and Simeon, and Levi, and Judah, and Issachar, and Zebulun: The sons of Rachel; Joseph, and Benjamin:”\n\n**From the explanations:** In our talk about Jacob’s sons (Gen. 30), we saw that the eleven (later twelve), refer to the fruits of the Spirit, while Dinah, as a daughter, refers to the fruit of the flesh, that stays sanctified and responding to the fruit of the spirit, as long as the flesh is controlled in good order. (Fr. Tadros Y. Malaty, Genesis 34)\n\n**1 Kings 18:31-32** — “And Elijah took twelve stones, according to the number of the tribes of the sons of Jacob, unto whom the word of the LORD came, saying, Israel shall be thy name: And with the stones he built an altar in the name of the LORD : and he made a trench about the altar, as great as would contain two measures of seed.”",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Gen",
+     "chapter": 35,
+     "verse": 22
+    },
+    {
+     "author": "malaty",
+     "book": "Gen",
+     "chapter": 34,
+     "why": "answer"
+    },
+    {
+     "kind": "bible",
+     "book": "1Kgs",
+     "chapter": 18,
+     "verse": 31
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 203,
+   "kind": "fact",
+   "q": "Where did Jesus turn water into wine?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 483,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "John 4:46 — “So Jesus came again into Cana of Galilee, where he made the water wine. And there was a certain nobleman, whose son was sick at Capernaum.”",
+   "text": "**John 4:46** — “So Jesus came again into **Cana** of Galilee, where he made the water wine. And there was a certain nobleman, whose son was sick at Capernaum.”",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "John",
+     "chapter": 4,
+     "verse": 46
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 204,
+   "kind": "book fact",
+   "q": "Who wrote the Epistle of James?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 166,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "In the New Testament, there were three persons called James. James the son of Zebedee: (Matthew10: 2), one of the twelve disciples and the brother of John the Evangelist. (Fr. Tadros Y. Malaty, James — introduction)",
+   "text": "**In the New Testament, there were three persons called James. James the son of Zebedee: (Matthew10: 2), one of the twelve disciples and the brother of John the Evangelist.** (Fr. Tadros Y. Malaty, James — introduction)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Jas",
+     "chapter": 0,
+     "why": "book"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 205,
+   "kind": "chapter",
+   "q": "What is Psalm 23 about?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 53,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Psalms 23 — Psalm 23 Its parts: 1. PSALM OF THE SHEPHERD Or PSALM OF THE PARACLETE 2. A praise of trust 3. A royal liturgical psalm 4. Its relationship to psalm 22 5. A sacramental psalm 6. Its general frame 7. My shepherd This is considered the sweetest in the book of psalms, Its prevailing feature is the trust in God; as the psalmist cast himself, like a child, on the chest of God, in the time o",
+   "text": "**Psalms 23 — Psalm 23**\n\nIts parts:\n1. PSALM OF THE SHEPHERD Or PSALM OF THE PARACLETE\n2. A praise of trust\n3. A royal liturgical psalm\n4. Its relationship to psalm 22\n5. A sacramental psalm\n6. Its general frame\n7. My shepherd\n\nThis is considered the sweetest in the book of psalms, Its prevailing feature is the trust in God; as the psalmist cast himself, like a child, on the chest of God, in the time of peace and tranquility. In this psalm the trumpet of war disappears, and replaced by the harp of peace, which, no more produces a sad melody, but a joyful symphony of love, praising God as a Good Shepherd, a Wise Leader, and a Personal Friend of the human soul, The Orthodox Jews love this psalm, and the Reformed Jews use it in their worship … (Fr. Tadros Y. Malaty, Psalms 23)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Ps",
+     "chapter": 23,
+     "why": "chapter"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 206,
+   "kind": "doctrine",
+   "q": "Why did Jesus weep at the tomb of Lazarus?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 7912,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "The crowds saw in the Lord’s tears a living testimony of how much the loved Lazarus. St. John Chrysostom observes that every thing the Lord did was intended, by His divine wisdom, so that the crowds would benefit as a result of the miracle. (Fr. Tadros Y. Malaty, John 11:35)",
+   "text": "**The crowds saw in the Lord’s tears a living testimony of how much the loved Lazarus. St. John Chrysostom observes that every thing the Lord did was intended, by His divine wisdom, so that the crowds would benefit as a result of the miracle.** (Fr. Tadros Y. Malaty, John 11:35)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 11,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 207,
+   "kind": "fact",
+   "q": "من هي أم صموئيل النبي؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 2665,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "حَنَّة زوجة ألقانة: اسم عبري معناه \"حنان\", \"حنون\", \"نعمة\". إحدى زوجتي ألقانة كانت محبوبة لدى زوجها, ولذلك تعرضت لمضايقات ضرتها. ولما كانت عاقرا نذرت أنها إذا ولدت طفلا ذكرا تخصصه لخدمة الرب. (قاموس الكتاب المقدس) صموئيل الأول 2: 21 — «ولما افتقد الرب حنّة حبلت وولدت ثلاثة بنين وبنتين. وكبر الصبي صموئيل عند الرب»",
+   "text": "**حَنَّة زوجة ألقانة**: اسم عبري معناه \"حنان\", \"حنون\", \"نعمة\". إحدى زوجتي ألقانة كانت محبوبة لدى زوجها, ولذلك تعرضت لمضايقات ضرتها. ولما كانت عاقرا نذرت أنها إذا ولدت طفلا ذكرا تخصصه لخدمة الرب. (قاموس الكتاب المقدس)\n\n**صموئيل الأول 2: 21** — «ولما افتقد الرب حنّة حبلت وولدت ثلاثة بنين وبنتين. وكبر الصبي صموئيل عند الرب»",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "H_208_2",
+     "title": "حَنَّة زوجة ألقانة | أم صموئيل النبي"
+    },
+    {
+     "kind": "bible",
+     "book": "1Sam",
+     "chapter": 2,
+     "verse": 21
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 208,
+   "kind": "fact",
+   "q": "كم كان عمر موسى عندما مات؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 661,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "التثنية 34: 7 — «وكان موسى ابن مئة وعشرين سنة حين مات ولم تكلّ عينه ولا ذهبت نضارته»",
+   "text": "**التثنية 34: 7** — «وكان موسى ابن **مئة وعشرين** سنة حين مات ولم تكلّ عينه ولا ذهبت نضارته»",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Deut",
+     "chapter": 34,
+     "verse": 7
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 209,
+   "kind": "fact",
+   "q": "أين صلب السيد المسيح؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 1030,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "لوقا 23: 33 — «ولما مضوا به الى الموضع الذي يدعى جمجمة صلبوه هناك مع المذنبين واحدا عن يمينه والآخر عن يساره.» يوحنا 19: 17 — «فخرج وهو حامل صليبه الى الموضع الذي يقال له موضع الجمجمة ويقال له بالعبرانية جلجثة»",
+   "text": "**لوقا 23: 33** — «ولما مضوا به الى الموضع الذي يدعى **جمجمة** صلبوه هناك مع المذنبين واحدا عن يمينه والآخر عن يساره.»\n\n**يوحنا 19: 17** — «فخرج وهو حامل صليبه الى الموضع الذي يقال له موضع الجمجمة ويقال له بالعبرانية جلجثة»",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Luke",
+     "chapter": 23,
+     "verse": 33
+    },
+    {
+     "kind": "bible",
+     "book": "John",
+     "chapter": 19,
+     "verse": 17
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 210,
+   "kind": "book fact",
+   "q": "من هو كاتب سفر الرؤيا؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 122,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "هو يوحنا الحبيب تلميذ المسيح، أحد الإثنى عشر تلميذا بدليل: إجماع القديسين والمؤرخين في القرون الأولى. (الموسوعة الكنسية، رؤيا يوحنا — مقدمة السفر)",
+   "text": "**هو يوحنا الحبيب تلميذ المسيح، أحد الإثنى عشر تلميذا بدليل: إجماع القديسين والمؤرخين في القرون الأولى.** (الموسوعة الكنسية، رؤيا يوحنا — مقدمة السفر)",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "Rev",
+     "chapter": 0,
+     "why": "book"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 211,
+   "kind": "who/what",
+   "q": "ما معنى كلمة هللويا؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 24,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "هلِّلُويا: كلمة الليلويا عبارة عبرانية معناها \"سبحو يهوه \" عبارة للتسبيح والحمد للرب، كانت توضع في مطلع المزامير والأغاني أو في خاتمها. ومن المزامير التي وضعت العبارة في مطلعها أو خاتمتها (مز 106؛ 111- 113؛ 117؛ 135). (قاموس الكتاب المقدس) رؤيا يوحنا 19: 1 — «وبعد هذا سمعت صوتا عظيما من جمع كثير في السماء قائلا هللويا. الخلاص والمجد والكرامة والقدرة للرب الهنا»",
+   "text": "**هلِّلُويا**: كلمة الليلويا عبارة عبرانية معناها \"سبحو يهوه \" عبارة للتسبيح والحمد للرب، كانت توضع في مطلع المزامير والأغاني أو في خاتمها. ومن المزامير التي وضعت العبارة في مطلعها أو خاتمتها (مز 106؛ 111- 113؛ 117؛ 135). (قاموس الكتاب المقدس)\n\n**رؤيا يوحنا 19: 1** — «وبعد هذا سمعت صوتا عظيما من جمع كثير في السماء قائلا هللويا. الخلاص والمجد والكرامة والقدرة للرب الهنا»",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "HA_47",
+     "title": "هلِّلُويا"
+    },
+    {
+     "kind": "bible",
+     "book": "Rev",
+     "chapter": 19,
+     "verse": 1
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 212,
+   "kind": "Coptic practice",
+   "q": "لماذا نصوم الصوم الكبير أربعين يوما؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 9058,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "للصوم الأربعيني الكبير مكانة خاصة في كنيستنا، فهو أقدس أيام السنة، ونقول عنه إنه صوم سيدي، لأن سيدنا يسوع المسيح قد صامه، لذا فهو من الأصوام الهامة في كنيستنا القبطية الأرثوذكسية. (القمص أثناسيوس فهمي جورج، رحلة الكنيسة في الصوم الكبير، الصوم الكبير كنسيًا)",
+   "text": "**للصوم الأربعيني الكبير مكانة خاصة في كنيستنا، فهو أقدس أيام السنة، ونقول عنه إنه صوم سيدي، لأن سيدنا يسوع المسيح قد صامه، لذا فهو من الأصوام الهامة في كنيستنا القبطية الأرثوذكسية.** (القمص أثناسيوس فهمي جورج، رحلة الكنيسة في الصوم الكبير، الصوم الكبير كنسيًا)",
+   "sources": [
+    {
+     "kind": "library",
+     "lang": "ar",
+     "id": "lent-3b9b5",
+     "n": 1,
+     "title": "الصوم الكبير كنسيًا",
+     "by": "القمص أثناسيوس فهمي جورج"
+    }
+   ],
+   "error": null
+  }
+ ]
+}
