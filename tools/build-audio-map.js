@@ -4,11 +4,13 @@
 //            chapters, so each chapter's start and end in the file are estimated from the length of its text.
 //   English Agpeya: "The Agpeya Book of Hours" podcast, its set D (audio from agpeya.org; one man reads every hour),
 //            one episode per hour. The Veil has no recording in either language.
+//   The other languages (Latin, Hebrew, Spanish, German, Dutch, Chinese): tools/audio-langs.js.
 // The app plays these files straight from those sites; nothing is downloaded here except the lists.
 //   node tools/build-audio-map.js
 const fs = require('fs');
 const path = require('path');
 const bible = require('../lib/bible');
+const { addLanguages } = require('./audio-langs');
 
 const OUT = path.join(__dirname, '..', 'data', 'audio.json');
 const TAKLA = 'https://st-takla.org/Multimedia/BibleAudioFiles_normalized/person1_without_music/www.St-Takla.org--';
@@ -160,6 +162,8 @@ const INTRO = 16, OUTRO = 6;
     console.log(`  SoundCloud ${id}: ${Object.keys(got).length}/${book.chapters}`);
   }
   console.log(`Deuterocanonical chapters: ${dc}`);
+  const other = await addLanguages(map);
+  console.log('Other languages:', Object.entries(other).map(([l, k]) => `${l} ${k}`).join(', '));
 
   fs.writeFileSync(OUT, JSON.stringify(map));
   const arCount = Object.values(map.ar).reduce((n, b) => n + Object.keys(b).length, 0);

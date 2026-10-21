@@ -1024,14 +1024,17 @@
     const chapterCache = {};
     const chapterTexts = async (lang, id) => {
       const [b, c] = id.split('.'); const k = lang + ':' + id;
-      if (!chapterCache[k]) chapterCache[k] = fetch(`/api/chapter/${b}/${c}`).then(r => r.json()).then(d => d.verses.map(v => (lang === 'ar' ? v.ar : v.en) || ''));
+      // another language: its book's text (the app's verse numbering, so verse n is the page's verse n)
+      if (!chapterCache[k]) chapterCache[k] = lang === 'ar' || lang === 'en'
+        ? fetch(`/api/chapter/${b}/${c}`).then(r => r.json()).then(d => d.verses.map(v => (lang === 'ar' ? v.ar : v.en) || ''))
+        : fetch(`/api/chapter/${b}/${c}`).then(r => r.json()).then(async d => { const tx = await fetch(`/api/text/${lang}/${b}`).then(r => (r.ok ? r.json() : null)); const ch = (tx && tx.chapters[c - 1]) || []; return d.verses.map((v, i) => ch[i] || ''); });
       return chapterCache[k];
     };
     async function unitsFor(seg) {
       const parts = []; // [{ id, texts }]
       if (seg.kind === 'bible') for (const id of seg.group || [seg.id]) parts.push({ id, texts: await chapterTexts(seg.lang, id) });
       else parts.push({ id: seg.id, texts: seg.texts || [] });
-      const libri = seg.lang === 'en' && seg.kind === 'bible' && /archive.org/.test(seg.url); // LibriVox: announcements
+      const libri = seg.kind === 'bible' && ((seg.lang === 'en' && /archive.org/.test(seg.url)) || !!seg.lv); // LibriVox: announcements
       const units = []; const map = []; // map: per part, per unit text, its phrase unit indexes
       parts.forEach((p, pi) => {
         // a spoken heading may come first ("الأصحاح الثالث"); LibriVox files always open with an announcement and say
@@ -1378,7 +1381,7 @@
       try {
         const n = await (await fetch(`/api/audio/${seg.lang}/${b}/${Number(c) + 1}`)).json();
         if (!n || !n.url || n.sc || (n.timing && (n.lang !== 'en' || n.timing.method === 'asr-1'))) return;
-        if (n.lang !== 'en') { if (!n.timing) await measure(n); return; }
+        if (n.lang !== 'en') { if (!n.timing && !n.est) await measure(n); return; } // est: hours long, too big to measure
         const texts = await chapterTexts(n.lang, n.id);
         const t = n.timing && n.timing.starts.length === texts.length ? n.timing : await estimateTiming(n, texts);
         if (A.play.mode !== 'listen') return;
@@ -1392,7 +1395,7 @@
       if (!texts.length) throw new Error('nothing to follow');
       c.cum = seg.cum || textCum(texts);
       c.phr = texts.map(phrasesOf); c.words = c.phr.map(x => x.words);
-      if (!t || t.starts.length !== texts.length) t = seg.lang === 'en' ? await estimateTiming(seg, texts) : (await measure(seg))[seg.id];
+      if (!t || t.starts.length !== texts.length) t = seg.lang === 'en' || seg.est ? await estimateTiming(seg, texts) : (await measure(seg))[seg.id];
       if (!t || t.starts.length !== texts.length) throw new Error('timing does not fit');
       return t;
     }
