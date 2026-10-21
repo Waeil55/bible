@@ -5,20 +5,22 @@ questions correctly and exactly, not just pull data from explanations".
 
 ## Results
 
-| Questions | Before: ✓ / ◐ / ✗ | After: ✓ / ◐ / ✗ |
-|---|---|---|
-| The 30 audit questions (Arabic and English) | 5 / 11 / 14 | **25 / 4 / 1** |
-| 16 more, written with the 30 | 3 / 5 / 8 | **15 / 1 / 0** |
-| 12 fresh, written after the work, run once | — | 6 / 1 / 5 |
+| Questions | Before: ✓ / ◐ / ✗ | First pass: ✓ / ◐ / ✗ | Second pass: ✓ / ◐ / ✗ |
+|---|---|---|---|
+| The 30 audit questions (Arabic and English) | 5 / 11 / 14 | 25 / 4 / 1 | **29 / 1 / 0** |
+| 16 more, written with the 30 | 3 / 5 / 8 | 15 / 1 / 0 | **16 / 0 / 0** |
+| 12 fresh, written after the first pass | — | 6 / 1 / 5 (run once: a clean test) | 11 / 1 / 0 (worked on: not a clean test) |
+| 12 more unseen, written before the second pass, run once at its end | — | — | **8 / 1 / 3** |
 
 ✓ the opening of the answer answers the question correctly; ◐ partly, or the answer is there but not first;
 ✗ wrong or not answered. These are the built-in answers (no key), which most readers get. Every verdict was read by
-a person; the automatic check (expected words in the first 400 letters) went from 9/30 to 25/30 and from 7/16 to 15/16.
+a person; the automatic check (expected words in the first 400 letters) is in the tables below.
 
-The fresh set is the honest measure for questions the engine was never tuned on: about half are answered right
-first. What it still misses are facts that no sentence in the stored texts states in the question's own words
-(John the Baptist's father, Moses' age at his death, where Christ was crucified). With a free Gemini key the
-answer is written by the model from the same evidence and then checked, which is the way to cover those.
+The unseen sets are the honest measure for questions the engine was never tuned on: after the first pass about half
+of the fresh questions were answered right first (6 of 12); after the second pass, two thirds of a new unseen set
+(8 of 12). The second pass worked on the general causes behind the misses of the 30, the 16 and the fresh 12, so its
+numbers on those sets show that the misses are fixed and nothing else broke, not how it does on new questions.
+With a free Gemini key the answer is written by the model from the same evidence and then checked.
 
 ## What changed
 
@@ -67,116 +69,181 @@ a large download and a strong computer, and its supported languages do not inclu
 make up answers, the opposite of what was asked. The built-in answers plus the optional free Gemini key remain the
 way.
 
+## Second pass
+
+The remaining misses (fresh 201, 202, 206, 208, 209; the 30's 3, 22, 26, 27; the 16's 112) came from a few general
+causes, each fixed for every question, not for one (`lib/question.js`, `lib/answer.js`, commit bd2f0a69). The 12 new
+unseen questions were written and committed first (e99f0f6a) and run once at the end.
+
+| Cause | What the Helper does now | Fixed |
+|---|---|---|
+| A word of the question dropped, or a question word counted as content | "father" is kept (it was a stop word for "the Fathers"; "Father Tadros" is still a title); "عمر" / "age" in "how old", "عندما", and "called" in "why is X called Y" are the question's own words, not words the answer must hold | 201, 208, 26 |
+| Other forms of a word not found | verbs whose past is another word (weep / wept, die / died, cast …; "died" stemmed to "dy"); "رسم الصليب" is "رشم الصليب"; "the fourth and sixth days" holds "fourth day" | 206, 112, 22 |
+| The wrong number won the vote | "two of the sons of Jacob" is a part, not how many; "the sons of Jacob were twelve" counts the sons; a number in another clause than the subject is not said of it ("when Jesus came, he found that he had lain in the grave four days": Lazarus); a number must be said of what the question asks happened ("after six days Jesus taketh Peter" is not about the tomb); the numbers of references do not count | 202, 3, 208 |
+| A place not seen as a place | "a place called Golgotha", "الموضع الذي يدعى جمجمة", "يقال له بالعبرانية جلجثة"; a sentence with no place in it does not answer "where"; a dictionary entry's own name counts only where its sentence says it | 209 |
+| The answer said of something the text is about, not in it | the dictionary entry's own subject stands by every word of its sentences ("His father, Zacharias" in the entry on John the Baptist); a verse's "he" counts as the person named in the verses just before, when it names no one else ("he was buried, and … rose again the third day") | 201, 209, 3 |
+| The lead not the sentence that says it best | among the sentences that give the agreed answer: the one that says it of the thing asked, the number it gives first, the dictionary's entry on that very person | 202; keeps 103 and 109 right |
+| "Why did …" about something the Bible tells | the verse that tells it is found with the verses around it (names anywhere in the chapter), and the reason is taken from the pastors' explanation of that verse ("Jesus wept", John 11:35) | 206 |
+| Weak reasons and false definitions | "because / on account of / لأن / لكي" count over "so / to show / حتى", two reasons over one; a heading written as a sentence is not an answer; "X is …" is a definition only when X opens the sentence (past "Holy Ghost" and a list of references), and a dictionary definition counts as much as a pastor's; "الثالوث القدوس" finds the entry "الثالوث الأقدس" | 22, 26, 27; keeps 28 right |
+| Sentences cut wrongly | a sentence ends after a quotation that ends it; footnote tails ("p. 579.) and …") and sentences broken by the titles of the Fathers' works are left out | 206, 22 |
+
+What it cost: nothing on the three sets (no answer that was right became wrong; the answers whose opening changed are
+listed in the tables with their verdicts), and the built-in answer is as fast or faster on the server (the 30: median
+611 → 436 ms per question; the per-word verse matches are now reused instead of searched again). On the static site
+the same code answers the same way (checked in the browser on the static build with the new bundle: 201, 202, 206,
+208, 209, 3, 27, 22); `node --check` passes on the bundled `static-api.js`.
+
+The unseen set's misses, read but not worked on (they stay as they are in the table below):
+- 301 "Who was the wife of Abraham?": "Milcah, the wife of Nahor, Abraham's brother" won; the Bible says "Sarah his
+  wife", which is not read as "the wife of Abraham", and the dictionary's entry on Sarah ("the wife … of Abraham") was
+  not among the entries read.
+- 303 "Where did Moses receive the Ten Commandments?": the place (Sinai) is in the verse after the one that names the
+  Ten Commandments (Exodus 34:28-29), and "receive" is not a word the Bible uses there ("gave"); a sentence about the
+  ten plagues (Egypt) won.
+- 311 "Why do Copts face east when they pray?": "Copts" is weighed as a word the answer must hold (unlike "Coptic" and
+  "Christians"), so a sentence about another Coptic tradition won over Pope Shenouda's "We pray facing toward the East
+  because the East has become a symbol …".
+- 309 "Explain Matthew 11:28": the verse, then Fr. Malaty on the verses before it.
+
 ## Known limits
 
-- The built-in engine matches words, not meaning: a fact that no sentence states with the question's words is missed
-  (the 5 ✗ of the fresh set), and "How many days was Jesus in the tomb?" gets an honest "can't find" (the verses say
-  "the third day" or "three days and three nights in the heart of the earth", never "tomb").
+- The built-in engine matches words, not meaning: a fact that no sentence states with the question's words, or that
+  is split over two verses, is missed (301, 303 of the unseen set).
 - On the static site the first question in a language downloads the Bible text for that language (4.7 MB, about
   1.3 MB compressed), kept by the service worker afterwards.
 - Some English verse explanations are indexed by outline headings only; then the Helper looks for the verse's words in
-  the whole chapter of that pastor.
+  the whole chapter of that pastor. Fr. Malaty's English John is one file for chapters 9-14, so a verse number is
+  found in several chapters: the "why did …" answers read only the place that speaks of the question.
+- 24 ("What does the Church teach about the Eucharist in John 6?") is still ◐: the right sentence is broken by the
+  edition's footnotes.
 
 ## Run it again
 
 ```
-node tools/helper-audit/run.js --set=dev        # the 30 questions (also --set=heldout, --set=fresh, --engine=gemini)
+node tools/helper-audit/run.js --set=dev        # the 30 questions (also --set=heldout, --set=fresh, --set=fresh2, --engine=gemini)
+node tools/helper-audit/run.js --set=fresh2 --out=tools/helper-audit/pass2-builtin-fresh2.json   # the saved answers the tables read
 node tools/helper-audit/check-citations.js      # the AI answers' check on typical mistakes
 node tools/helper-audit/report.js               # the tables below, from the saved answers and verdicts.json
 ```
 
 ## The 30 questions
 
-| | Before | After |
-|---|---|---|
-| ✓ answered correctly in the opening | 5 | 25 |
-| ◐ partly, or not first | 11 | 4 |
-| ✗ wrong or not answered | 14 | 1 |
-| automatic check: expected words in the first 400 letters | 9/30 | 25/30 |
+| | Before | First pass | Second pass |
+|---|---|---|---|
+| ✓ answered correctly in the opening | 5 | 25 | 29 |
+| ◐ partly, or not first | 11 | 4 | 1 |
+| ✗ wrong or not answered | 14 | 1 | 0 |
+| automatic check: expected words in the first 400 letters | 9/30 | 25/30 | 27/30 |
 
-| # | Question | Kind | Before (built-in) | After (built-in) | Opening of the answer now |
-|---|---|---|---|---|---|
-| 1 | Who wrote the Epistle to the Hebrews? | book fact | ◐ Fr. Malaty's section on the writer, but the opening only says the theologians' views are summarized | ✓ St. Paul is the writer (Fr. Malaty, introduction) | However, after the fourth century, it was agreed that St. Paul is the writer. In the East, it was mostly agreed from the beginning that St. Paul is th… |
-| 2 | من كاتب الرسالة إلى العبرانيين؟ | book fact | ✗ 1 Peter's introduction (a scholar's view on style), with English words in the Arabic | ✓ بولس الرسول (Church Encyclopedia, introduction) | بولس الرسول، ولم يذكر اسمه لئلا يرفض المسيحيون من أصل يهودي قراءتها، نظرا لضيقهم منه بسبب تبشيره الأمم وظنهم أنه يحارب الهيكل اليهودي والناموس الذي ار… |
-| 3 | How many days was Jesus in the tomb? | fact | ✗ a passage about Joseph's tomb | ✗ says it cannot find a direct answer; the nearest passages shown are off the point | I can't find a direct answer to this in the stored texts. The nearest I found: John 11:17 — “Then when Jesus came, he found that he had lain in the gr… |
-| 4 | كم يومًا صام السيد المسيح في البرية؟ | fact | ◐ Luke 4 passage on the fast; no number in the opening | ✓ 40 days, in bold (Fr. Fekry, Luke 4) | سبق هذه الآيات أن الروح إقتاد يسوع 40 يوما في البرية ليحارب إبليس، وكان يسوع خلالها صائما، وانتصر على إبليس بزهده في كل ملذات العالم فهذه أسلحة إبليس،… |
-| 5 | Where was Jesus born? | fact | ✗ John 3 on the new birth | ✓ Bethlehem, in bold (Matthew 2:1) | Matthew 2:1-2 — “Now when Jesus was born in Bethlehem of Judaea in the days of Herod the king, behold, there came wise men from the east to Jerusalem,… |
-| 6 | من هو ملكي صادق؟ | who/what | ◐ Hebrews 7 passage comparing Christ and Melchizedek; not who he was | ✓ the dictionary: king of Salem and priest of God Most High; Genesis 14:18 | ملكي صادق: ملكي صادق هو اسم سامي معناه "ملك البر" وهو ملك شاليم أي أورشليم ( تك 14:18-20 ) وكاهن الله العلي أخرج خبزا وخمرا لإبراهيم في وادي شوي وأخذ … |
-| 7 | Who was the first king of Israel? | fact | ✗ Pul, the first king of Assyria | ✓ Saul, in bold (Fr. Malaty, 1 Kings introduction) | God commanded the prophet Samuel to anoint Saul the first king over Israel; then to anoint David a king in his place, on account of he that “he was a … |
-| 8 | كم عدد تلاميذ السيد المسيح؟ | fact | ✗ Luke 12 passage; no number | ✓ the twelve, in bold (John 6:67) | يوحنا 6: 67 — «فقال يسوع للاثني عشر ألعلكم انتم ايضا تريدون ان تمضوا.» من قاموس الكتاب المقدس: فلما ظهر المسيح لم يعرفوه، بل عثروا فسقطوا في ضلال مبين… |
-| 9 | Who baptized Jesus? | fact | ◐ Matthew 3: people baptized by John; Jesus' baptism not stated | ✓ John, in bold (Matthew 3:13) | Matthew 3:13 — “Then cometh Jesus from Galilee to Jordan unto John, to be baptized of him.” From the explanations: That voice, leading to the Lord Chr… |
-| 10 | ما هي أول معجزة صنعها السيد المسيح؟ | fact | ✓ Fr. Fekry: the first miracle was water into wine | ✓ water into wine (Fr. Fekry, John 2) | ونلاحظ أن أول معجزة صنعها المسيح تحويل الماء إلى خمر وآخر آية صنعها هي تحويل الخمر إلى دمه. (القمص أنطونيوس فكري، يوحنا 2) من كتب الكنيسة: وحتى إن كان… |
-| 11 | How old was Abraham when Isaac was born? | fact | ✗ Romans 9 passage on election | ✓ an hundred years, in bold (Genesis 21:5) | Genesis 21:5 — “And Abraham was an hundred years old, when his son Isaac was born unto him.” |
-| 12 | من الذي أنكر المسيح ثلاث مرات؟ | fact | ◐ Mark 14 asks why Peter denied three times | ✓ Peter, in bold (Fr. Malaty, John 21), then Matthew 26:75 | مع أن القديس بطرس قد أنكر السيد المسيح ثلاث مرات، لكنه إذ قدم دموع التوبة شعر بدالة حب وصداقة لن يقدر الزمن أن ينزعها. (القمص تادرس يعقوب ملطي، يوحنا … |
-| 13 | What are the fruits of the Spirit? | fact | ✗ Joshua 16: the tribe of Ephraim | ✓ Galatians 5:22-23, the whole list | Galatians 5:22-23 — “But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such t… |
-| 14 | كم سنة عاش متوشالح؟ | fact | ◐ the quotation of Genesis 5 includes 969 but opens with Enoch | ✓ 969 years, in bold (Genesis 5:27) | التكوين 5: 27 — «فكانت كل ايام متوشالح تسع مئة وتسعا وستين سنة ومات» من التفسير: قيل في سفر التكوين: "عاش أخنوخ خمسا وستين سنة وولد متوشالح، وسار أخنو… |
-| 15 | Who betrayed Jesus? | fact | ◐ Mark 14 on Gethsemane; Judas further on | ✓ Judas (the dictionary), then John 18:5 | Judas: The evil of his nature probably gradually unfolded itself till “Satan entered into him” ( John 13:27 ), and he betrayed our Lord (18:3). (Easto… |
-| 16 | Explain John 3:16 | verse | ◐ the verse, then the explanation of verse 14 (the bronze serpent) | ✓ the verse, then "not because of weakness … but because God loved the world" | John 3:16 — “For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting l… |
-| 17 | ما معنى «في البدء كان الكلمة» (يو 1: 1)؟ | verse | ◐ the verse, then the verses of the section quoted again | ✓ the verse, then "in the beginning" before creation: the Word is eternal | يوحنا 1: 1 — «في البدء كان الكلمة والكلمة كان عند الله وكان الكلمة الله.» " في البدء": بدأ سفر التكوين بعبارة "في البدء خلق الله"، أي أنه يتكلم عن بدا… |
-| 18 | What does "I am the bread of life" mean? | verse | ✗ John 6 on the miracle of the loaves; not the saying | ✓ John 6:35, then Fr. Malaty: not bodily bread; the life given through His holy Body | John 6:35 — “And Jesus said unto them, I am the bread of life: he that cometh to me shall never hunger; and he that believeth on me shall never thirst… |
-| 19 | اشرح متى 5: 3 «طوبى للمساكين بالروح» | verse | ✓ poverty in spirit is the life of humility | ✓ the verse, then humility is the entrance to the Kingdom | متى 5: 3 — «طوبى للمساكين بالروح. لان لهم ملكوت السموات.» إن كان الكبرياء هو أساس كل سقطة فينا، فإن التواضع أو مسكنة الروح هو مدخلنا للملكوت: " طوبى ل… |
-| 20 | What is Romans 8 about? | chapter | ✗ Acts 22 | ✓ title and parts of the chapter (Fr. Malaty) | Romans 8 — The law of the Spirit and the righteousness of the Lord Jesus Christ Its parts: 1. The Lord Jesus Christ and the Law of the Spirit 2. The R… |
-| 21 | ما موضوع الأصحاح الخامس عشر من إنجيل لوقا؟ | chapter | ✗ Luke 3 ("the fifteenth year of Tiberius") | ✓ the three parables, with their verses (Church Encyclopedia) | لوقا 15 — أمثال الخروف الضال والدرهم المفقود والابن الضال وأقسامه: 1. مثل الخروف الضال (ع1-7) 2. مثل الدرهم المفقود (ع8-10) 3. مثل الابن الضال (ع11-32… |
-| 22 | Why do Coptic Orthodox Christians fast on Wednesdays and Fridays? | Coptic practice | ✗ Job's commemoration on Wednesday of Holy Week | ◐ the days of the betrayal and of the burial (a note in the Didache); Friday as the Crucifixion not said | The reasons for fasting on Wednesday and Friday are given in Apostolic Constitutions (the days of betrayal and of burial). (The Didache, The Teaching … |
-| 23 | لماذا نصلي الأجبية سبع مرات في اليوم؟ | Coptic practice | ✓ David prayed seven times a day; the Church arranged the seven hours | ✓ "seven times a day do I praise thee" (Ps 119:164), the Church's order of the hours | وقد رتبت الكنيسة الصلوات السبع اليومية، كما هو مدون في الأجبية بإرشاد إلهي حسب قول المرنم "سبع مرات في النهار سبحتك على أحكام عدلك" (مز164:119). (الأن… |
-| 24 | What does the Church teach about the Eucharist in John 6? | doctrine | ✗ James 3 on teaching | ◐ St. Augustine in Fr. Malaty: the sanctified food is body and blood; right, but the sentence is broken by the edition’s line breaks | This is what we learned that the food sanctified by the prayer which is His words; this food that enlivens our; body and blood through transmutation f… |
-| 25 | لماذا تعمد الكنيسة الأطفال؟ | Coptic practice | ✓ Fr. Fekry: infant baptism, all have sinned (Rom 3:12) | ✓ the Church received from the Apostles the tradition of baptizing little children, because of the stain of sin in everyone | كذلك من أجل هذا السبب الكنيسة قد تسلمت هذا التقليد من الرسل أن تمنح المعمودية حتى لأولئك الأطفال الصغار. لأن الذين أسلم لهم أسرار الأسرار الإلهية (1كو… |
-| 26 | Why is the Virgin Mary called Theotokos? | doctrine | ✗ Luke 1, St. Cyril praising the Virgin; not why Theotokos | ◐ St. John Cassian: she is Theotokos, Mother of God, not only Mother of Christ; the reason (her Son is God) is the chapter's title, not the opening | And so you say, O heretic, whoever you may be, who deny that God was born of the Virgin, that Mary the Mother of our Lord Jesus Christ ought not to be… |
-| 27 | ما معنى الثالوث القدوس؟ | doctrine | ◐ Jude's introduction mentions the Father, Son and Holy Spirit in practical life | ◐ praying to each Person of the Holy Trinity (Pope Shenouda); not a definition | إن توجيه الصلاة إلى كل أقنوم من الأقاليم الثلاثة للثالوث القدوس هو تعليم تقدمة لنا صلوات الأجبية. ونتعلمه أيضا من القداس الإلهي ومن صلوات طقسية أيضا. … |
-| 28 | What is the blasphemy against the Holy Spirit? | doctrine | ◐ Matthew 12: the Pharisees blasphemed; the sin not explained in the opening | ✓ obstinate rejection of the Gospel, unpardonable (the dictionary), Mark 3:29 | Blasphemy against the Holy Ghost ( Matt. 12:31, 32; Mark 3:28, 29; Luke 12:10 ) is regarded by some as a continued and obstinate rejection of the gosp… |
-| 29 | لماذا تجسد ابن الله؟ | doctrine | ✓ Fr. Fekry: the Son became incarnate to restore the image | ✓ to restore the image as God willed it, and gather believers into one Body (Fr. Fekry, Colossians 1) | وتجسد ابن الله ليعيد الصورة كما أرادها الله، وليتمجد اسم الله. وكان أن تجسد المسيح ليجمع من قبلوه في جسد واحد هو رأسه، وهذا الجسد أي الكنيسة تقدم الخض… |
-| 30 | Who wrote the book of Revelation, and where was he when he wrote it? | book fact | ✗ the difficulty of the Book of Revelation | ✓ St. John the Evangelist; Patmos, in exile (1:9); about A.D. 95 | The early Church unanimously agreed that the writer of the Book is St. John the Evangelist (Fr. Tadros Y. Malaty, Revelation — introduction) In a smal… |
+| # | Question | Kind | Before | First pass | Second pass | Opening of the answer now |
+|---|---|---|---|---|---|---|
+| 1 | Who wrote the Epistle to the Hebrews? | book fact | ◐ Fr. Malaty's section on the writer, but the opening only says the theologians' views are summarized | ✓ St. Paul is the writer (Fr. Malaty, introduction) | ✓ St. Paul is the writer (Fr. Malaty, introduction) | However, after the fourth century, it was agreed that St. Paul is the writer. In the East, it was mostly agreed from the beginning that St. Paul is th… |
+| 2 | من كاتب الرسالة إلى العبرانيين؟ | book fact | ✗ 1 Peter's introduction (a scholar's view on style), with English words in the Arabic | ✓ بولس الرسول (Church Encyclopedia, introduction) | ✓ بولس الرسول (Church Encyclopedia, introduction) | بولس الرسول، ولم يذكر اسمه لئلا يرفض المسيحيون من أصل يهودي قراءتها، نظرا لضيقهم منه بسبب تبشيره الأمم وظنهم أنه يحارب الهيكل اليهودي والناموس الذي ار… |
+| 3 | How many days was Jesus in the tomb? | fact | ✗ a passage about Joseph's tomb | ✗ says it cannot find a direct answer; the nearest passages shown are off the point | ✓ three days and three nights in the heart of the earth, in bold (Matthew 12:40) | Matthew 12:40 — “For as Jonas was three days and three nights in the whale’s belly; so shall the Son of man be three days and three nights in the hear… |
+| 4 | كم يومًا صام السيد المسيح في البرية؟ | fact | ◐ Luke 4 passage on the fast; no number in the opening | ✓ 40 days, in bold (Fr. Fekry, Luke 4) | ✓ unchanged opening (40 days, Fr. Fekry); the unrelated dictionary note after it is gone | سبق هذه الآيات أن الروح إقتاد يسوع 40 يوما في البرية ليحارب إبليس، وكان يسوع خلالها صائما، وانتصر على إبليس بزهده في كل ملذات العالم فهذه أسلحة إبليس،… |
+| 5 | Where was Jesus born? | fact | ✗ John 3 on the new birth | ✓ Bethlehem, in bold (Matthew 2:1) | ✓ Bethlehem, in bold (Matthew 2:1) | Matthew 2:1-2 — “Now when Jesus was born in Bethlehem of Judaea in the days of Herod the king, behold, there came wise men from the east to Jerusalem,… |
+| 6 | من هو ملكي صادق؟ | who/what | ◐ Hebrews 7 passage comparing Christ and Melchizedek; not who he was | ✓ the dictionary: king of Salem and priest of God Most High; Genesis 14:18 | ✓ the dictionary: king of Salem and priest of God Most High; Genesis 14:18 | ملكي صادق: ملكي صادق هو اسم سامي معناه "ملك البر" وهو ملك شاليم أي أورشليم ( تك 14:18-20 ) وكاهن الله العلي أخرج خبزا وخمرا لإبراهيم في وادي شوي وأخذ … |
+| 7 | Who was the first king of Israel? | fact | ✗ Pul, the first king of Assyria | ✓ Saul, in bold (Fr. Malaty, 1 Kings introduction) | ✓ Saul, in bold (Fr. Malaty, 1 Kings introduction) | God commanded the prophet Samuel to anoint Saul the first king over Israel; then to anoint David a king in his place, on account of he that “he was a … |
+| 8 | كم عدد تلاميذ السيد المسيح؟ | fact | ✗ Luke 12 passage; no number | ✓ the twelve, in bold (John 6:67) | ✓ the twelve, in bold (John 6:67), then Matthew 11:1 | يوحنا 6: 67 — «فقال يسوع للاثني عشر ألعلكم انتم ايضا تريدون ان تمضوا.» متى 11: 1 — «ولما اكمل يسوع أمره لتلاميذه الاثني عشر انصرف من هناك ليعلّم ويكرز… |
+| 9 | Who baptized Jesus? | fact | ◐ Matthew 3: people baptized by John; Jesus' baptism not stated | ✓ John, in bold (Matthew 3:13) | ✓ John, in bold (Matthew 3:13) | Matthew 3:13 — “Then cometh Jesus from Galilee to Jordan unto John, to be baptized of him.” From the explanations: That voice, leading to the Lord Chr… |
+| 10 | ما هي أول معجزة صنعها السيد المسيح؟ | fact | ✓ Fr. Fekry: the first miracle was water into wine | ✓ water into wine (Fr. Fekry, John 2) | ✓ water into wine (Fr. Fekry, John 2) | ونلاحظ أن أول معجزة صنعها المسيح تحويل الماء إلى خمر وآخر آية صنعها هي تحويل الخمر إلى دمه. (القمص أنطونيوس فكري، يوحنا 2) من كتب الكنيسة: وحتى إن كان… |
+| 11 | How old was Abraham when Isaac was born? | fact | ✗ Romans 9 passage on election | ✓ an hundred years, in bold (Genesis 21:5) | ✓ an hundred years, in bold (Genesis 21:5) | Genesis 21:5 — “And Abraham was an hundred years old, when his son Isaac was born unto him.” |
+| 12 | من الذي أنكر المسيح ثلاث مرات؟ | fact | ◐ Mark 14 asks why Peter denied three times | ✓ Peter, in bold (Fr. Malaty, John 21), then Matthew 26:75 | ✓ Peter, in bold (Fr. Malaty, John 21), then Matthew 26:75 | مع أن القديس بطرس قد أنكر السيد المسيح ثلاث مرات، لكنه إذ قدم دموع التوبة شعر بدالة حب وصداقة لن يقدر الزمن أن ينزعها. (القمص تادرس يعقوب ملطي، يوحنا … |
+| 13 | What are the fruits of the Spirit? | fact | ✗ Joshua 16: the tribe of Ephraim | ✓ Galatians 5:22-23, the whole list | ✓ Galatians 5:22-23, the whole list | Galatians 5:22-23 — “But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such t… |
+| 14 | كم سنة عاش متوشالح؟ | fact | ◐ the quotation of Genesis 5 includes 969 but opens with Enoch | ✓ 969 years, in bold (Genesis 5:27) | ✓ 969 years, in bold (Genesis 5:27) | التكوين 5: 27 — «فكانت كل ايام متوشالح تسع مئة وتسعا وستين سنة ومات» من التفسير: قيل في سفر التكوين: "عاش أخنوخ خمسا وستين سنة وولد متوشالح، وسار أخنو… |
+| 15 | Who betrayed Jesus? | fact | ◐ Mark 14 on Gethsemane; Judas further on | ✓ Judas (the dictionary), then John 18:5 | ✓ Judas (the dictionary), then John 18:5 | Judas: The evil of his nature probably gradually unfolded itself till “Satan entered into him” ( John 13:27 ), and he betrayed our Lord (18:3). (Easto… |
+| 16 | Explain John 3:16 | verse | ◐ the verse, then the explanation of verse 14 (the bronze serpent) | ✓ the verse, then "not because of weakness … but because God loved the world" | ✓ the verse, then "not because of weakness … but because God loved the world" | John 3:16 — “For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting l… |
+| 17 | ما معنى «في البدء كان الكلمة» (يو 1: 1)؟ | verse | ◐ the verse, then the verses of the section quoted again | ✓ the verse, then "in the beginning" before creation: the Word is eternal | ✓ the verse, then "in the beginning" before creation: the Word is eternal | يوحنا 1: 1 — «في البدء كان الكلمة والكلمة كان عند الله وكان الكلمة الله.» " في البدء": بدأ سفر التكوين بعبارة "في البدء خلق الله"، أي أنه يتكلم عن بدا… |
+| 18 | What does "I am the bread of life" mean? | verse | ✗ John 6 on the miracle of the loaves; not the saying | ✓ John 6:35, then Fr. Malaty: not bodily bread; the life given through His holy Body | ✓ John 6:35, then Fr. Malaty: Christ declares His divinity, whoever comes to Him will never hunger; not corporeal bread | John 6:35 — “And Jesus said unto them, I am the bread of life: he that cometh to me shall never hunger; and he that believeth on me shall never thirst… |
+| 19 | اشرح متى 5: 3 «طوبى للمساكين بالروح» | verse | ✓ poverty in spirit is the life of humility | ✓ the verse, then humility is the entrance to the Kingdom | ✓ the verse, then humility is the entrance to the Kingdom | متى 5: 3 — «طوبى للمساكين بالروح. لان لهم ملكوت السموات.» إن كان الكبرياء هو أساس كل سقطة فينا، فإن التواضع أو مسكنة الروح هو مدخلنا للملكوت: " طوبى ل… |
+| 20 | What is Romans 8 about? | chapter | ✗ Acts 22 | ✓ title and parts of the chapter (Fr. Malaty) | ✓ title and parts of the chapter (Fr. Malaty) | Romans 8 — The law of the Spirit and the righteousness of the Lord Jesus Christ Its parts: 1. The Lord Jesus Christ and the Law of the Spirit 2. The R… |
+| 21 | ما موضوع الأصحاح الخامس عشر من إنجيل لوقا؟ | chapter | ✗ Luke 3 ("the fifteenth year of Tiberius") | ✓ the three parables, with their verses (Church Encyclopedia) | ✓ the three parables, with their verses (Church Encyclopedia) | لوقا 15 — أمثال الخروف الضال والدرهم المفقود والابن الضال وأقسامه: 1. مثل الخروف الضال (ع1-7) 2. مثل الدرهم المفقود (ع8-10) 3. مثل الابن الضال (ع11-32… |
+| 22 | Why do Coptic Orthodox Christians fast on Wednesdays and Fridays? | Coptic practice | ✗ Job's commemoration on Wednesday of Holy Week | ◐ the days of the betrayal and of the burial (a note in the Didache); Friday as the Crucifixion not said | ✓ the fourth and sixth days: the former on account of His being betrayed, the latter of His passion (Apostolic Constitutions) | But He commanded us to fast on the fourth and sixth days of the week; the former on account of His being betrayed, and the latter on account of His pa… |
+| 23 | لماذا نصلي الأجبية سبع مرات في اليوم؟ | Coptic practice | ✓ David prayed seven times a day; the Church arranged the seven hours | ✓ "seven times a day do I praise thee" (Ps 119:164), the Church's order of the hours | ✓ "seven times a day do I praise thee" (Ps 119:164), the Church's order of the hours | وقد رتبت الكنيسة الصلوات السبع اليومية، كما هو مدون في الأجبية بإرشاد إلهي حسب قول المرنم "سبع مرات في النهار سبحتك على أحكام عدلك" (مز164:119). (الأن… |
+| 24 | What does the Church teach about the Eucharist in John 6? | doctrine | ✗ James 3 on teaching | ◐ St. Augustine in Fr. Malaty: the sanctified food is body and blood; right, but the sentence is broken by the edition’s line breaks | ◐ St. Augustine in Fr. Malaty: the sanctified food is body and blood; right, but the sentence is broken by the edition’s line breaks | This is what we learned that the food sanctified by the prayer which is His words; this food that enlivens our; body and blood through transmutation f… |
+| 25 | لماذا تعمد الكنيسة الأطفال؟ | Coptic practice | ✓ Fr. Fekry: infant baptism, all have sinned (Rom 3:12) | ✓ the Church received from the Apostles the tradition of baptizing little children, because of the stain of sin in everyone | ✓ the reason: baptism is given for the remission of sins, so by the Church’s tradition also to infants (Anba Raphael, quoting Origen) | إلى هذه الأشياء يمكن أن يضاف السبب الذي من أجله هي مطلوبة (المعمودية)، لأن معمودية الكنيسة تعطى من أجل مغفرة الخطايا، أنه، حسب تقليد الكنيسة، أن المعم… |
+| 26 | Why is the Virgin Mary called Theotokos? | doctrine | ✗ Luke 1, St. Cyril praising the Virgin; not why Theotokos | ◐ St. John Cassian: she is Theotokos, Mother of God, not only Mother of Christ; the reason (her Son is God) is the chapter's title, not the opening | ✓ since Christ is God, the Virgin is the Mother of God (Pope Shenouda, Comparative Theology) | Since Christ is God (1John.1); (Rom.9: 5); (John.20: 28), therefore the Virgin is the Mother of God. Since Christ is the Lord, according to Elizabeth'… |
+| 27 | ما معنى الثالوث القدوس؟ | doctrine | ◐ Jude's introduction mentions the Father, Son and Holy Spirit in practical life | ◐ praying to each Person of the Holy Trinity (Pope Shenouda); not a definition | ✓ the dictionary: the Creed, one God, the Father, the Son and the Holy Spirit, one essence | الثَّالُوث الأَقْدَس: عرف قانون الإيمان هذه العقيدة بالقول "نؤمن باله واحد الآب والابن والروح القدس اله واحد جوهر واحد متساوين في القدرة والمجد". في ط… |
+| 28 | What is the blasphemy against the Holy Spirit? | doctrine | ◐ Matthew 12: the Pharisees blasphemed; the sin not explained in the opening | ✓ obstinate rejection of the Gospel, unpardonable (the dictionary), Mark 3:29 | ✓ obstinate rejection of the Gospel, unpardonable (the dictionary), Mark 3:29 | Blasphemy against the Holy Ghost ( Matt. 12:31, 32; Mark 3:28, 29; Luke 12:10 ) is regarded by some as a continued and obstinate rejection of the gosp… |
+| 29 | لماذا تجسد ابن الله؟ | doctrine | ✓ Fr. Fekry: the Son became incarnate to restore the image | ✓ to restore the image as God willed it, and gather believers into one Body (Fr. Fekry, Colossians 1) | ✓ to restore the image as God willed it, and gather believers into one Body (Fr. Fekry, Colossians 1) | وتجسد ابن الله ليعيد الصورة كما أرادها الله، وليتمجد اسم الله. وكان أن تجسد المسيح ليجمع من قبلوه في جسد واحد هو رأسه، وهذا الجسد أي الكنيسة تقدم الخض… |
+| 30 | Who wrote the book of Revelation, and where was he when he wrote it? | book fact | ✗ the difficulty of the Book of Revelation | ✓ St. John the Evangelist; Patmos, in exile (1:9); about A.D. 95 | ✓ St. John the Evangelist; Patmos, in exile (1:9); about A.D. 95 | The early Church unanimously agreed that the writer of the Book is St. John the Evangelist (Fr. Tadros Y. Malaty, Revelation — introduction) In a smal… |
 
 ## 16 more questions
 
-Written with the 30 and run before the change; run again midway, and the general faults they showed were fixed, so they are not a clean test.
+Written with the 30 and run before the first pass; run again midway, and the general faults they showed were fixed, so they are not a clean test.
 
-| | Before | After |
-|---|---|---|
-| ✓ answered correctly in the opening | 3 | 15 |
-| ◐ partly, or not first | 5 | 1 |
-| ✗ wrong or not answered | 8 | 0 |
-| automatic check: expected words in the first 400 letters | 7/16 | 15/16 |
+| | Before | First pass | Second pass |
+|---|---|---|---|
+| ✓ answered correctly in the opening | 3 | 15 | 16 |
+| ◐ partly, or not first | 5 | 1 | 0 |
+| ✗ wrong or not answered | 8 | 0 | 0 |
+| automatic check: expected words in the first 400 letters | 7/16 | 15/16 | 15/16 |
 
-| # | Question | Kind | Before (built-in) | After (built-in) | Opening of the answer now |
-|---|---|---|---|---|---|
-| 101 | Who was Moses' brother? | fact | ✗ Deuteronomy 33 blessings | ✓ Aaron, born three years before his brother Moses (the dictionary) | Aaron: He was born in Egypt three years before his brother Moses, and a number of years after his sister Miriam (2:1, 4; 7:7). (Easton's Bible Diction… |
-| 102 | أين ولد السيد المسيح؟ | fact | ✗ Mark 9, Christ takes a child | ✓ بيت لحم, in bold (Matthew 2:1) | متى 2: 1 — «ولما ولد يسوع في بيت لحم اليهودية في ايام هيرودس الملك اذا مجوس من المشرق قد جاءوا الى اورشليم» من التفسير: لقد خيم الصليب على ولادة المسي… |
-| 103 | How many days did it rain in the flood? | fact | ◐ Genesis 7: "the figure 40 refers to the days of our life" | ✓ forty days and forty nights (Genesis 7:12) | Genesis 7:12 — “And the rain was upon the earth forty days and forty nights.” Genesis 7:17 — “And the flood was forty days upon the earth; and the wat… |
-| 104 | من هو كاتب سفر أعمال الرسل؟ | book fact | ✓ Fr. Lamey: St. Luke wrote the Gospel and Acts | ✓ St. Luke (Church Encyclopedia, introduction) | هو القديس لوقا ولكن لتواضعه لم يشير إلى نفسه كثيرا، ولم يختمه مثل باقي الأسفار بآمين، لأن السنكسار يأتي بعهده وهو تاريخ الكنيسة الممتد بعد سفر الأعمال… |
-| 105 | Who was thrown into the lions' den? | fact | ✓ the lions' den where Daniel was thrown | ✓ Daniel, in bold | Some remnants of the lions’ den, where Daniel was thrown, were found with this inscription: “This is the place where the wild beasts kill those who do… |
-| 106 | كم عدد أسباط إسرائيل؟ | fact | ◐ 1 Chronicles 7, the tribes listed; no number | ✓ twelve, in bold (Joshua 3:12), and the dictionary | يشوع 3: 12 — «فالآن انتخبوا اثني عشر رجلا من اسباط اسرائيل رجلا واحدا من كل سبط.» من قاموس الكتاب المقدس: ومن نسل كل منهم نشأت أسباط إسرائيل الإثنى عش… |
-| 107 | What is the meaning of Emmanuel? | who/what | ✗ 2 Kings 16, Ahaz | ✓ God with us (the dictionary), Matthew 1:23 | Emmanuel: God with us, Matt. 1:23 ). (Easton's Bible Dictionary) Matthew 1:23 — “Behold, a virgin shall be with child, and shall bring forth a son, an… |
-| 108 | اشرح يوحنا 14: 6 | verse | ✓ the verse and Fr. Malaty's explanation | ✓ the verse, then Fr. Malaty: He is the way, the truth and the life | يوحنا 14: 6 — «قال له يسوع انا هو الطريق والحق والحياة. ليس احد يأتي الى الآب الا بي.» هو الطريق، نؤمن به فنثبت فيه وهو فينا لينطلق بنا إلى حضن الآب، … |
-| 109 | Who was the mother of John the Baptist? | fact | ◐ Luke 7, John leaped in his mother's womb; her name not given | ✓ Elisabeth (the dictionary) | Elisabeth: God her oath, the mother of John the Baptist ( Luke 1:5 ). She was a descendant of Aaron. (Easton's Bible Dictionary: Elisabeth) |
-| 110 | من هو نيقوديموس؟ | who/what | ◐ John 3 introduction about Nicodemus' visit | ✓ a Pharisee, a member of the Sanhedrin (the dictionary), John 3:1 | نِيقُودِيمُوس: اسم يوناني معناه "المنتصر على الشعب" وهو فريسي وعضو في السنهدريم، وكان واحدا من رؤساء اليهود، جاء إلى المسيح في الليل (حتى لا يراه أحد)… |
-| 111 | What is 1 Corinthians 13 about? | chapter | ✗ 2 Corinthians' introduction | ✓ a praise of love, and its parts (Fr. Malaty) | 1 Corinthians 13 — A praise of love Its parts: 1. Love controls all spiritual gifts 2. How exalted is love! This chapter is considered as the most ama… |
-| 112 | لماذا نرسم علامة الصليب؟ | Coptic practice | ◐ "let us sign the cross…" (how, not why) | ◐ St. Cyril: sign the cross boldly on everything (how and when, the why only implied) | لنرسم علامة الصليب ختمنا بشجاعة، بأصابعنا على جباهنا وعلى كل شيء: على الخبز الذي نأكله، وعلى الكأس التي نشربها، في دخولنا وفي خروجنا، قبل النوم وعندما… |
-| 113 | Why do Orthodox Christians ask the saints to intercede for them? | Coptic practice | ✗ Genesis 18, Abraham's intercession | ✓ it rests on belief in the life to come and the communion of heaven and earth (Pope Shenouda) | (a) Asking the intercession of the saints implies belief in the life to come; belief that the departed are still living and have their work to perform… |
-| 114 | كم سنة تاه بنو إسرائيل في البرية؟ | fact | ✗ Deuteronomy 1: they stayed in Kadesh many days | ✓ forty years, in bold (the dictionary), Numbers 32:13 | وقد تاه بنو إسرائيل في البرية أربعين سنة. وجرب المسيح أربعين يوما. (قاموس الكتاب المقدس: العَدد \| الأعداد \| الأرقام في الكتاب المقدس) العدد 32: 13 —… |
-| 115 | Who killed Goliath? | fact | ✗ David becomes Saul's son-in-law | ✓ David, in bold (the dictionary), 1 Samuel 21:9 | Elah: (1.) Valley of, where the Israelites were encamped when David killed Goliath ( 1 Sam. 17:2, 19 ). It was near Shochoh of Judah and Azekah (17:1)… |
-| 116 | ما معنى كلمة الإنجيل؟ | who/what | ✗ Mark 1, "repent and believe the Gospel" | ✓ from the Greek "good news" (the dictionary) | الإِنْجيل: من اللفظ اليوناني أونجليون ومعناه "خبر طيب" وقد أوجز الإنجيل في ( يو 3: 16 ) في أن الله أرسل ابنه الوحيد لخلاص المؤمنين. والنقط الرئيسية في… |
+| # | Question | Kind | Before | First pass | Second pass | Opening of the answer now |
+|---|---|---|---|---|---|---|
+| 101 | Who was Moses' brother? | fact | ✗ Deuteronomy 33 blessings | ✓ Aaron, born three years before his brother Moses (the dictionary) | ✓ Aaron, born three years before his brother Moses (the dictionary) | Aaron: He was born in Egypt three years before his brother Moses, and a number of years after his sister Miriam (2:1, 4; 7:7). (Easton's Bible Diction… |
+| 102 | أين ولد السيد المسيح؟ | fact | ✗ Mark 9, Christ takes a child | ✓ بيت لحم, in bold (Matthew 2:1) | ✓ بيت لحم, in bold (Matthew 2:1); another sentence of Fr. Malaty after it | متى 2: 1 — «ولما ولد يسوع في بيت لحم اليهودية في ايام هيرودس الملك اذا مجوس من المشرق قد جاءوا الى اورشليم» من التفسير: أعلن جمهور الأنبياء ولادة المس… |
+| 103 | How many days did it rain in the flood? | fact | ◐ Genesis 7: "the figure 40 refers to the days of our life" | ✓ forty days and forty nights (Genesis 7:12) | ✓ forty days and forty nights, in bold (Genesis 7:12) | Genesis 7:12 — “And the rain was upon the earth forty days and forty nights.” |
+| 104 | من هو كاتب سفر أعمال الرسل؟ | book fact | ✓ Fr. Lamey: St. Luke wrote the Gospel and Acts | ✓ St. Luke (Church Encyclopedia, introduction) | ✓ St. Luke (Church Encyclopedia, introduction) | هو القديس لوقا ولكن لتواضعه لم يشير إلى نفسه كثيرا، ولم يختمه مثل باقي الأسفار بآمين، لأن السنكسار يأتي بعهده وهو تاريخ الكنيسة الممتد بعد سفر الأعمال… |
+| 105 | Who was thrown into the lions' den? | fact | ✓ the lions' den where Daniel was thrown | ✓ Daniel, in bold | ✓ Daniel, in bold (Daniel 6:16), then Fr. Malaty on Daniel 6 | Daniel 6:16 — “Then the king commanded, and they brought Daniel, and cast him into the den of lions. Now the king spake and said unto Daniel, Thy God … |
+| 106 | كم عدد أسباط إسرائيل؟ | fact | ◐ 1 Chronicles 7, the tribes listed; no number | ✓ twelve, in bold (Joshua 3:12), and the dictionary | ✓ twelve, in bold (Joshua 3:12), then Joshua 4:4 | يشوع 3: 12 — «فالآن انتخبوا اثني عشر رجلا من اسباط اسرائيل رجلا واحدا من كل سبط.» يشوع 4: 4 — «فدعا يشوع الاثني عشر رجلا الذين عيّنهم من بني اسرائيل ر… |
+| 107 | What is the meaning of Emmanuel? | who/what | ✗ 2 Kings 16, Ahaz | ✓ God with us (the dictionary), Matthew 1:23 | ✓ God with us (the dictionary), Matthew 1:23 | Emmanuel: God with us, Matt. 1:23 ). (Easton's Bible Dictionary) Matthew 1:23 — “Behold, a virgin shall be with child, and shall bring forth a son, an… |
+| 108 | اشرح يوحنا 14: 6 | verse | ✓ the verse and Fr. Malaty's explanation | ✓ the verse, then Fr. Malaty: He is the way, the truth and the life | ✓ the verse, then Fr. Malaty: He is the way, the truth and the life | يوحنا 14: 6 — «قال له يسوع انا هو الطريق والحق والحياة. ليس احد يأتي الى الآب الا بي.» هو الطريق، نؤمن به فنثبت فيه وهو فينا لينطلق بنا إلى حضن الآب، … |
+| 109 | Who was the mother of John the Baptist? | fact | ◐ Luke 7, John leaped in his mother's womb; her name not given | ✓ Elisabeth (the dictionary) | ✓ Elisabeth (the dictionary) | Elisabeth: God her oath, the mother of John the Baptist ( Luke 1:5 ). She was a descendant of Aaron. (Easton's Bible Dictionary: Elisabeth) |
+| 110 | من هو نيقوديموس؟ | who/what | ◐ John 3 introduction about Nicodemus' visit | ✓ a Pharisee, a member of the Sanhedrin (the dictionary), John 3:1 | ✓ a Pharisee, a member of the Sanhedrin (the dictionary), John 3:1 | نِيقُودِيمُوس: اسم يوناني معناه "المنتصر على الشعب" وهو فريسي وعضو في السنهدريم، وكان واحدا من رؤساء اليهود، جاء إلى المسيح في الليل (حتى لا يراه أحد)… |
+| 111 | What is 1 Corinthians 13 about? | chapter | ✗ 2 Corinthians' introduction | ✓ a praise of love, and its parts (Fr. Malaty) | ✓ a praise of love, and its parts (Fr. Malaty) | 1 Corinthians 13 — A praise of love Its parts: 1. Love controls all spiritual gifts 2. How exalted is love! This chapter is considered as the most ama… |
+| 112 | لماذا نرسم علامة الصليب؟ | Coptic practice | ◐ "let us sign the cross…" (how, not why) | ◐ St. Cyril: sign the cross boldly on everything (how and when, the why only implied) | ✓ the body is signed with the cross that the soul may be strengthened (Fr. Malaty quoting Tertullian), then the early Christians’ use of it | الجسد يرشم بعلامة (الصليب) لكي تتقوى النفس. الجسد يظلل بوضع الأيدي لكي تستنير النفس بالروح (القدس)!]. (القمص تادرس يعقوب ملطي، العدد 19) من كتب الكنيس… |
+| 113 | Why do Orthodox Christians ask the saints to intercede for them? | Coptic practice | ✗ Genesis 18, Abraham's intercession | ✓ it rests on belief in the life to come and the communion of heaven and earth (Pope Shenouda) | ✓ it rests on belief in the life to come and the communion of heaven and earth (Pope Shenouda) | (a) Asking the intercession of the saints implies belief in the life to come; belief that the departed are still living and have their work to perform… |
+| 114 | كم سنة تاه بنو إسرائيل في البرية؟ | fact | ✗ Deuteronomy 1: they stayed in Kadesh many days | ✓ forty years, in bold (the dictionary), Numbers 32:13 | ✓ forty years, in bold (the dictionary), Numbers 32:13 | وقد تاه بنو إسرائيل في البرية أربعين سنة. وجرب المسيح أربعين يوما. (قاموس الكتاب المقدس: العَدد \| الأعداد \| الأرقام في الكتاب المقدس) العدد 32: 13 —… |
+| 115 | Who killed Goliath? | fact | ✗ David becomes Saul's son-in-law | ✓ David, in bold (the dictionary), 1 Samuel 21:9 | ✓ David, in bold (the dictionary), 1 Samuel 21:9 | Elah: (1.) Valley of, where the Israelites were encamped when David killed Goliath ( 1 Sam. 17:2, 19 ). It was near Shochoh of Judah and Azekah (17:1)… |
+| 116 | ما معنى كلمة الإنجيل؟ | who/what | ✗ Mark 1, "repent and believe the Gospel" | ✓ from the Greek "good news" (the dictionary) | ✓ from the Greek "good news" (the dictionary) | الإِنْجيل: من اللفظ اليوناني أونجليون ومعناه "خبر طيب" وقد أوجز الإنجيل في ( يو 3: 16 ) في أن الله أرسل ابنه الوحيد لخلاص المؤمنين. والنقط الرئيسية في… |
 
 ## 12 fresh questions
 
-Written after the work was finished and run once; nothing was changed after.
+Written after the first pass and run once then (the "First pass" column, a clean test). The second pass worked on their misses, so its column is not a clean test.
 
-✓ 6, ◐ 1, ✗ 5 of 12; automatic check 6/12.
+| | First pass | Second pass |
+|---|---|---|
+| ✓ answered correctly in the opening | 6 | 11 |
+| ◐ partly, or not first | 1 | 1 |
+| ✗ wrong or not answered | 5 | 0 |
+| automatic check: expected words in the first 400 letters | 6/12 | 11/12 |
+
+| # | Question | Kind | First pass | Second pass | Opening of the answer now |
+|---|---|---|---|---|---|
+| 201 | Who was the father of John the Baptist? | fact | ✗ Mark 6:14, Herod hears of John; Zacharias not named | ✓ Zacharias, in bold (the dictionary’s entry on John the Baptist) | John the Baptist: His father, Zacharias, was a priest of the course of Abia ( 1 Chr. 24:10 ), and his mother, Elisabeth, was of the daughters of Aaron… |
+| 202 | How many sons did Jacob have? | fact | ✗ Genesis 34:25, two of the sons of Jacob | ✓ twelve, in bold (Genesis 35:22: “the sons of Jacob were twelve”) | Genesis 35:22-24 — “And it came to pass, when Israel dwelt in that land, that Reuben went and lay with Bilhah his father’s concubine: and Israel heard… |
+| 203 | Where did Jesus turn water into wine? | fact | ✓ Cana of Galilee (John 4:46) | ✓ Cana of Galilee (John 4:46) | John 4:46 — “So Jesus came again into Cana of Galilee, where he made the water wine. And there was a certain nobleman, whose son was sick at Capernaum… |
+| 204 | Who wrote the Epistle of James? | book fact | ◐ three men called James (Fr. Malaty, introduction); which one wrote it is not said first | ◐ three men called James (Fr. Malaty, introduction); which one wrote it is not said first | In the New Testament, there were three persons called James. James the son of Zebedee: (Matthew10: 2), one of the twelve disciples and the brother of … |
+| 205 | What is Psalm 23 about? | chapter | ✓ the psalm of the Shepherd, and its parts (Fr. Malaty) | ✓ the psalm of the Shepherd, and its parts (Fr. Malaty) | Psalms 23 — Psalm 23 Its parts: 1. PSALM OF THE SHEPHERD Or PSALM OF THE PARACLETE 2. A praise of trust 3. A royal liturgical psalm 4. Its relationshi… |
+| 206 | Why did Jesus weep at the tomb of Lazarus? | doctrine | ✗ a note from a Church history on Adoptionism | ✓ His tears were a testimony of how much He loved Lazarus (Fr. Malaty on John 11:35) | The crowds saw in the Lord’s tears a living testimony of how much the loved Lazarus. St. John Chrysostom observes that every thing the Lord did was in… |
+| 207 | من هي أم صموئيل النبي؟ | fact | ✓ حنة, wife of Elkanah (the dictionary) | ✓ حنة, wife of Elkanah (the dictionary) | حَنَّة زوجة ألقانة: اسم عبري معناه "حنان", "حنون", "نعمة". إحدى زوجتي ألقانة كانت محبوبة لدى زوجها, ولذلك تعرضت لمضايقات ضرتها. ولما كانت عاقرا نذرت أ… |
+| 208 | كم كان عمر موسى عندما مات؟ | fact | ✗ he was 40 when he left Pharaoh’s house; 120 (Deut 34:7) not found | ✓ 120 years, in bold (Deuteronomy 34:7) | التثنية 34: 7 — «وكان موسى ابن مئة وعشرين سنة حين مات ولم تكلّ عينه ولا ذهبت نضارته» |
+| 209 | أين صلب السيد المسيح؟ | fact | ✗ a passage on the Jews in North Africa | ✓ the place called Golgotha / جمجمة, in bold (Luke 23:33), then John 19:17 | لوقا 23: 33 — «ولما مضوا به الى الموضع الذي يدعى جمجمة صلبوه هناك مع المذنبين واحدا عن يمينه والآخر عن يساره.» يوحنا 19: 17 — «فخرج وهو حامل صليبه الى… |
+| 210 | من هو كاتب سفر الرؤيا؟ | book fact | ✓ يوحنا الحبيب (Church Encyclopedia, introduction) | ✓ يوحنا الحبيب (Church Encyclopedia, introduction) | هو يوحنا الحبيب تلميذ المسيح، أحد الإثنى عشر تلميذا بدليل: إجماع القديسين والمؤرخين في القرون الأولى. (الموسوعة الكنسية، رؤيا يوحنا — مقدمة السفر) |
+| 211 | ما معنى كلمة هللويا؟ | who/what | ✓ a Hebrew phrase meaning "praise Yah" (the dictionary) | ✓ a Hebrew phrase meaning "praise Yah" (the dictionary) | هلِّلُويا: كلمة الليلويا عبارة عبرانية معناها "سبحو يهوه " عبارة للتسبيح والحمد للرب، كانت توضع في مطلع المزامير والأغاني أو في خاتمها. ومن المزامير ا… |
+| 212 | لماذا نصوم الصوم الكبير أربعين يوما؟ | Coptic practice | ✓ it is "our Lord’s fast": our Lord Jesus Christ fasted it (forty days) | ✓ it is "our Lord’s fast": our Lord Jesus Christ fasted it (forty days) | للصوم الأربعيني الكبير مكانة خاصة في كنيستنا، فهو أقدس أيام السنة، ونقول عنه إنه صوم سيدي، لأن سيدنا يسوع المسيح قد صامه، لذا فهو من الأصوام الهامة في… |
+
+## 12 more unseen questions (second set)
+
+Written before the second pass changed anything (commit e99f0f6a), and run once when it was done; nothing was changed after.
+
+✓ 8, ◐ 1, ✗ 3 of 12; automatic check 9/12.
 
 | # | Question | Kind | Answer (built-in) | Opening of the answer |
 |---|---|---|---|---|
-| 201 | Who was the father of John the Baptist? | fact | ✗ Mark 6:14, Herod hears of John; Zacharias not named | Mark 6:14 — “And king Herod heard of him ; (for his name was spread abroad:) and he said, That John the Baptist was risen from the dead, and therefore… |
-| 202 | How many sons did Jacob have? | fact | ✗ Genesis 34:25, two of the sons of Jacob | Genesis 34:25 — “And it came to pass on the third day, when they were sore, that two of the sons of Jacob, Simeon and Levi, Dinah’s brethren, took eac… |
-| 203 | Where did Jesus turn water into wine? | fact | ✓ Cana of Galilee (John 4:46) | John 4:46 — “So Jesus came again into Cana of Galilee, where he made the water wine. And there was a certain nobleman, whose son was sick at Capernaum… |
-| 204 | Who wrote the Epistle of James? | book fact | ◐ three men called James (Fr. Malaty, introduction); which one wrote it is not said first | In the New Testament, there were three persons called James. James the son of Zebedee: (Matthew10: 2), one of the twelve disciples and the brother of … |
-| 205 | What is Psalm 23 about? | chapter | ✓ the psalm of the Shepherd, and its parts (Fr. Malaty) | Psalms 23 — Psalm 23 Its parts: 1. PSALM OF THE SHEPHERD Or PSALM OF THE PARACLETE 2. A praise of trust 3. A royal liturgical psalm 4. Its relationshi… |
-| 206 | Why did Jesus weep at the tomb of Lazarus? | doctrine | ✗ a note from a Church history on Adoptionism | p. 579.) and Agobard of Felix the Adoptionist that he held ‘Our Lord Jesus Christ according to the flesh truly to have been ignorant of the sepulchre … |
-| 207 | من هي أم صموئيل النبي؟ | fact | ✓ حنة, wife of Elkanah (the dictionary) | حَنَّة زوجة ألقانة: اسم عبري معناه "حنان", "حنون", "نعمة". إحدى زوجتي ألقانة كانت محبوبة لدى زوجها, ولذلك تعرضت لمضايقات ضرتها. ولما كانت عاقرا نذرت أ… |
-| 208 | كم كان عمر موسى عندما مات؟ | fact | ✗ he was 40 when he left Pharaoh’s house; 120 (Deut 34:7) not found | عندما بلغ 40 سنة من العمر كان قد حصل جانبا من المعرفة وأتقن كل أسرار الكهنوت وعرف الناس والكهنة بابن ابنة فرعون ولو عاش في ذلك المنصب لبلغ أعلى رتبة ب… |
-| 209 | أين صلب السيد المسيح؟ | fact | ✗ a passage on the Jews in North Africa | وفى أثناء الشتات استوطن الكثيرون من اليهود شمالي أفريقية، وقد هربت مريم ويوسف بالصبي يسوع إلى مصر ( مت 2: 13-21 )، كما أن الرجل الذي سخروه لحمل صليب ا… |
-| 210 | من هو كاتب سفر الرؤيا؟ | book fact | ✓ يوحنا الحبيب (Church Encyclopedia, introduction) | هو يوحنا الحبيب تلميذ المسيح، أحد الإثنى عشر تلميذا بدليل: إجماع القديسين والمؤرخين في القرون الأولى. (الموسوعة الكنسية، رؤيا يوحنا — مقدمة السفر) |
-| 211 | ما معنى كلمة هللويا؟ | who/what | ✓ a Hebrew phrase meaning "praise Yah" (the dictionary) | هلِّلُويا: كلمة الليلويا عبارة عبرانية معناها "سبحو يهوه " عبارة للتسبيح والحمد للرب، كانت توضع في مطلع المزامير والأغاني أو في خاتمها. ومن المزامير ا… |
-| 212 | لماذا نصوم الصوم الكبير أربعين يوما؟ | Coptic practice | ✓ it is "our Lord’s fast": our Lord Jesus Christ fasted it (forty days) | للصوم الأربعيني الكبير مكانة خاصة في كنيستنا، فهو أقدس أيام السنة، ونقول عنه إنه صوم سيدي، لأن سيدنا يسوع المسيح قد صامه، لذا فهو من الأصوام الهامة في… |
+| 301 | Who was the wife of Abraham? | fact | ✗ Milcah, the wife of Nahor (Genesis 24:15); Sarah not given: “Sarah his wife” is not read as “the wife of Abraham” | Genesis 24:15 — “And it came to pass, before he had done speaking, that, behold, Rebekah came out, who was born to Bethuel, son of Milcah, the wife of… |
+| 302 | كم سنة ملك داود؟ | fact | ✓ forty years, in bold (1 Kings 2:11), then 2 Samuel 5:4 | الملوك الأول 2: 11 — «وكان الزمان الذي ملك فيه داود على اسرائيل اربعين سنة. في حبرون ملك سبع سنين وفي اورشليم ملك ثلاثا وثلاثين سنة.» صموئيل الثاني 5:… |
+| 303 | Where did Moses receive the Ten Commandments? | fact | ✗ Egypt, from a sentence on the ten plagues; Sinai is in the verse after the one that names the Ten Commandments | In this concern, the scholar Origen says that Moses comes to Egypt carrying the rod, with which he punishes and brings the ten plagues, by the Ten Com… |
+| 304 | كم يوما كان يونان في بطن الحوت؟ | fact | ✓ three days and three nights, in bold (Matthew 12:40), then Pope Shenouda on Jonah 2 | متى 12: 40 — «لانه كما كان يونان في بطن الحوت ثلاثة ايام وثلاث ليال هكذا يكون ابن الانسان في قلب الارض ثلاثة ايام وثلاث ليال» من التفسير: كان يونان في… |
+| 305 | How many loaves did Jesus use to feed the five thousand? | fact | ✓ five barley loaves, in bold (the dictionary, John 6:9) | Our Lord fed five thousand with “five barley loaves and two small fishes” ( John 6:9 ). (Easton's Bible Dictionary: Barley) From the explanations: Aft… |
+| 306 | ما معنى اسم بطرس؟ | who/what | ✓ the dictionary: a Hebrew name meaning “rock” or “stone”; Cephas | القديس الشهيد بُطْرُس الرسول: اسم عبري معناه "صخرة" أو "حجر" وكان هذا الرسول يسمى أولا سمعان واسم أبيه يونا ( مت 16: 17 ) واسم أخيه أندراوس، واسم مدين… |
+| 307 | Where was the Epistle to the Philippians written? | book fact | ✓ in bonds in Rome, about A.D. 62 (the dictionary’s article on the epistle) | Was written by Paul during the two years when he was “in bonds” in Rome ( Phil. 1:7-13 ), probably early in the year A.D. 62 or in the end of 61. (Eas… |
+| 308 | ما موضوع المزمور 51؟ | chapter | ✓ the accepted repentance, and its parts; written when Nathan came to David (Church Encyclopedia) | المزامير 51 — التوبة المقبولة وأقسامه: 1. اعتراف وطلب الرحمة (ع1-9) 2. التجديد والخدمة (ع10-13) 3. الاتضاع والتسبيح (ع14-17) 4. العبادة المقبولة (ع18،… |
+| 309 | Explain Matthew 11:28 | verse | ◐ the verse, then Fr. Malaty on the verses before it (the proud are heavy with their ego); not the rest He gives | Matthew 11:28 — “Come unto me, all ye that labour and are heavy laden, and I will give you rest.” But those who think themselves wise and knowledgeabl… |
+| 310 | لماذا بكى بطرس بكاءً مرًا؟ | fact | ✓ Christ looked at him with the reproach of love; Peter felt his weakness and ingratitude in denying Him (Church Encyclopedia, Luke 22:62) | نظر بعتاب الحب لينبهه إلى الخطية التي سقط فيها ليتوب، ولم يحتمل بطرس محبة المسيح المشعة عليه من عينيه فخرج خارج البيت وبكى بكاء شديدا، شاعرا بضعفه وجح… |
+| 311 | Why do Copts face east when they pray? | Coptic practice | ✗ an unrelated Coptic tradition (blessing a new house); “Copts” is weighed as a word the answer must hold | Several Copts still have a beautiful tradition; which is that no one should dwell in a new house before he calls the priest to raise a prayer of ‘Bles… |
+| 312 | ما هو سر الميرون؟ | Coptic practice | ✓ the sacrament in which we receive the indwelling of the Holy Spirit, as by the laying on of the apostles’ hands (Pope Shenouda) | وهنا ننال سكنى الروح القدس فينا في سر الميرون: وكان المؤمنون في بداية العصر الرسولي ينالون الروح القدس بوضع أيدي الرسل: (البابا شنوده الثالث، الروح ال… |
 
 ## The AI answers' check, on typical mistakes
 

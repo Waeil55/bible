@@ -1,5 +1,5 @@
 {
- "about": "Questions for checking the Bible Helper's answers (node tools/helper-audit/run.js). 'expect': groups of words; the answer's opening must hold one word of every group (any spelling listed). 'dev' are the 30 questions the helper was tuned on; 'heldout' were written at the same time; they were run before the change and once midway, and the general faults they showed were fixed, so they are not a clean test. 'fresh' were written after the work was done and run once, with nothing changed after.",
+ "about": "Questions for checking the Bible Helper's answers (node tools/helper-audit/run.js). 'expect': groups of words; the answer's opening must hold one word of every group (any spelling listed). 'dev' are the 30 questions the helper was tuned on; 'heldout' were written at the same time; they were run before the change and once midway, and the general faults they showed were fixed, so they are not a clean test. 'fresh' were written after the first pass and run once then; the second pass worked on their misses. 'fresh2' were written before the second pass changed anything and run once at its end, with nothing changed after.",
  "dev": [
   {
    "id": 1,
