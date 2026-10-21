@@ -711,5 +711,19 @@
     ]
    ]
   }
+ ],
+ "fresh2": [
+  { "id": 301, "kind": "fact", "q": "Who was the wife of Abraham?", "expect": [["Sarah", "Sarai"]] },
+  { "id": 302, "kind": "fact", "q": "كم سنة ملك داود؟", "expect": [["أربعين", "اربعين", "40"]] },
+  { "id": 303, "kind": "fact", "q": "Where did Moses receive the Ten Commandments?", "expect": [["Sinai", "Horeb"]] },
+  { "id": 304, "kind": "fact", "q": "كم يوما كان يونان في بطن الحوت؟", "expect": [["ثلاثة أيام", "ثلاثه ايام", "ثلاث ليال", "3"]] },
+  { "id": 305, "kind": "fact", "q": "How many loaves did Jesus use to feed the five thousand?", "expect": [["five loaves", "five barley loaves", "5 loaves"]] },
+  { "id": 306, "kind": "who/what", "q": "ما معنى اسم بطرس؟", "expect": [["صخرة", "صخره", "حجر"]] },
+  { "id": 307, "kind": "book fact", "q": "Where was the Epistle to the Philippians written?", "expect": [["Rome", "prison", "imprisonment"]] },
+  { "id": 308, "kind": "chapter", "q": "ما موضوع المزمور 51؟", "expect": [["توبة", "توبه", "التوبة", "ارحمني", "داود"]] },
+  { "id": 309, "kind": "verse", "q": "Explain Matthew 11:28", "expect": [["labour", "heavy laden"], ["rest"]] },
+  { "id": 310, "kind": "fact", "q": "لماذا بكى بطرس بكاءً مرًا؟", "expect": [["أنكر", "انكر", "إنكار", "انكار", "الديك"]] },
+  { "id": 311, "kind": "Coptic practice", "q": "Why do Copts face east when they pray?", "expect": [["east"], ["Paradise", "coming", "light", "Sun", "Christ"]] },
+  { "id": 312, "kind": "Coptic practice", "q": "ما هو سر الميرون؟", "expect": [["مسح", "مسحة", "الروح القدس", "زيت", "دهن"]] }
  ]
 }
