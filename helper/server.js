@@ -1,0 +1,216 @@
+// The Bible Helper's AI, online: one small server that answers POST /api/ask for the website and the phone app with
+// the AI key kept here (OPENAI_API_KEY or GEMINI_API_KEY in this host's settings), never in the app or the pages.
+// It runs the same lib/ modules as the website and the phone, over the website's published data files
+// (API_BASE, the GitHub Pages site), reading only the pieces each question needs, so it fits a small free host.
+// No packages to install:  node helper/server.js
+//   PORT            port to listen on (default 8787)
+//   API_BASE        the data files (default https://waeil55.github.io/bible/api/)
+//   AI_PROVIDER     openai | gemini | builtin (default: the key that is set)
+//   OPENAI_API_KEY / OPENAI_MODEL, GEMINI_API_KEY / GEMINI_MODEL
+//   ASK_ORIGINS     web pages allowed to ask (default https://waeil55.github.io), comma separated
+//   ASK_LIMIT       questions per device per 10 minutes (default 30)
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const LIB = path.join(__dirname, '..', 'lib');
+// a local .env (when run on this computer), without overriding what the host sets
+try {
+  for (const line of fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    // (PORT there is the main server's)
+    if (m && m[2] && m[1] !== 'PORT' && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+} catch { /* no .env: the host's settings */ }
+
+const PORT = Number(process.env.PORT || 8787);
+const API_BASE = (process.env.API_BASE || 'https://waeil55.github.io/bible/api/').replace(/\/?$/, '/');
+const ASK_ORIGINS = (process.env.ASK_ORIGINS || 'https://waeil55.github.io').split(',').map(s => s.trim()).filter(Boolean);
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/;
+const ASK_LIMIT = Number(process.env.ASK_LIMIT || 30);
+const lng = (l) => (l === 'en' ? 'en' : 'ar');
+const enc = encodeURIComponent;
+
+// ---------- the data files (a small cache in memory) ----------
+const mem = new Map();
+function getJ(rel) {
+  if (mem.has(rel)) { const p = mem.get(rel); mem.delete(rel); mem.set(rel, p); return p; }
+  const p = fetch(API_BASE + rel, { signal: AbortSignal.timeout(30000) }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  p.then(x => { if (x === null) mem.delete(rel); });
+  mem.set(rel, p);
+  if (mem.size > 150) mem.delete(mem.keys().next().value);
+  return p;
+}
+
+// ---------- the lib modules, run as on the website (bible, commentary and fs are stand-ins over the data files) ----------
+let config = null, books = null, searchDocs = null;
+const chapters = new Map();
+const comms = new Map();
+const bibleStub = { books: [], getBook: (id) => bibleStub.books.find(b => b.id === id) || null, getChapter: (id, c) => chapters.get(id + '.' + c) || null, publicBooks: () => bibleStub.books };
+const plain = (html) => html.replace(/<br>/g, '\n').replace(/<\/(p|h3)>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+const commStub = {
+  AUTHORS: {},
+  read: (lang, author, book, c) => {
+    const m = comms.get(book + '.' + Number(c)); const r = m && m[author] && m[author][lng(lang)];
+    if (r && r.text == null) r.text = plain(r.html || '');
+    return r || null;
+  },
+  fingerprint: () => (searchDocs ? searchDocs.fingerprint : ''),
+  allArabic: function* () {}, allEnglish: function* () {},
+};
+const fsStub = { existsSync: () => false, readFileSync: () => { throw new Error('no files here'); }, writeFileSync: () => {}, statSync: () => ({ mtimeMs: 0 }), readdirSync: () => [] };
+class Anthropic { constructor() { throw Object.assign(new Error('Claude is not set up on this server'), { code: 'NO_API_KEY' }); } }
+Anthropic.BadRequestError = class extends Error {};
+const stubs = { fs: fsStub, path: { join: (...a) => a.join('/') }, './bible': bibleStub, './commentary': commStub, '@anthropic-ai/sdk': Anthropic };
+// search.js keeps its index in module variables: these lines let this server hand it the index (as scripts/build-engine.js does)
+const EXTRA = { search: 'module.exports.__setIndex = (x) => { index = x; lastCheck = Date.now(); }; module.exports.__queryTerms = queryTerms;' };
+const loaded = {};
+function req(name) {
+  if (stubs[name]) return stubs[name];
+  if (!loaded[name]) {
+    const base = name.replace(/^\.\//, '');
+    const src = fs.readFileSync(path.join(LIB, base + '.js'), 'utf8').replace(/\brequire\(/g, '__req(') + '\n' + (EXTRA[base] || '');
+    const m = { exports: {} }; loaded[name] = m;
+    new Function('module', 'exports', '__req', '__dirname', 'process', src)(m, m.exports, req, '', process);
+  }
+  return loaded[name].exports;
+}
+
+async function commFile(book, c) {
+  const k = book + '.' + Number(c);
+  if (!comms.has(k)) { const f = await getJ(`commentary/${enc(book)}/${Number(c)}.json`); if (!f) return null; comms.set(k, f); if (comms.size > 60) comms.delete(comms.keys().next().value); }
+  return comms.get(k);
+}
+async function chapterFile(book, c) {
+  const k = book + '.' + Number(c);
+  if (!chapters.has(k)) { const f = await getJ(`chapter/${enc(book)}/${Number(c)}.json`); if (!f) return null; chapters.set(k, f); if (chapters.size > 80) chapters.delete(chapters.keys().next().value); }
+  return chapters.get(k);
+}
+async function searchFor(q) {
+  if (!searchDocs) {
+    const docs = await getJ('search/docs.json'); if (!docs) return null;
+    searchDocs = { ...docs, postings: {} };
+    req('./search').__setIndex(searchDocs);
+  }
+  const s = req('./search');
+  const shardOf = (t) => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h % searchDocs.shards; };
+  const need = [...new Set(s.__queryTerms(q).map(shardOf))];
+  const parts = await Promise.all(need.map(i => getJ(`search/t/${i}.json`)));
+  for (const p of parts) if (p) Object.assign(searchDocs.postings, p);
+  return s;
+}
+const verseLists = {};
+const answerSource = {
+  chapter: (b, c) => chapterFile(b, c),
+  verses: (l) => (verseLists[l] = verseLists[l] || getJ(`bible-text/${lng(l)}.json`).then(all => {
+    const out = [];
+    for (const [b, , chs] of all || []) chs.forEach((vs, ci) => vs.forEach((t, vi) => { if (t) out.push({ b, c: ci + 1, v: vi + 1, t }); }));
+    return out;
+  }).catch(() => { delete verseLists[l]; return []; })),
+  commentary: async (l, a, b, c) => { await commFile(b, c); return commStub.read(l, a, b, c); },
+  passages: async (q, o) => {
+    const s = await searchFor(q); if (!s) return [];
+    const top = s.query(q, { limit: o.chapters || 6, lang: o.lang });
+    await Promise.all(top.map(d => commFile(d.book, d.chapter)));
+    return s.passages(q, { ...o, read: commStub.read });
+  },
+  dict: (l) => getJ(`dictionary/${lng(l)}.json`),
+  dictEntry: (l, id) => getJ(`dictionary/${lng(l)}/${enc(id)}.json`),
+  dictMeta: (l) => getJ(`dictionary-index/${lng(l)}/meta.json`),
+  dictShard: (l, i) => getJ(`dictionary-index/${lng(l)}/${i}.json`),
+  libCatalog: (l) => getJ(`library/${lng(l)}/catalog.json`),
+  libMeta: (l) => getJ(`library/${lng(l)}/index/meta.json`),
+  libShard: (l, i) => getJ(`library/${lng(l)}/index/${i}.json`),
+  libBook: (l, id) => getJ(`library/${lng(l)}/${enc(id)}/book.json`),
+  libChapter: (l, id, n) => getJ(`library/${lng(l)}/${enc(id)}/${Number(n)}.json`),
+};
+
+let booted = null;
+function boot() {
+  if (!booted) booted = (async () => {
+    [config, books] = await Promise.all([getJ('config.json'), getJ('books.json')]);
+    if (!config || !books) throw new Error('the data files could not be read from ' + API_BASE);
+    bibleStub.books.push(...books);
+    Object.assign(commStub.AUTHORS, config.authors || {});
+    req('./answer').setSource(answerSource);
+  })().catch(e => { booted = null; throw e; });
+  return booted;
+}
+
+// ---------- POST /api/ask: the same events as the project's server.js ----------
+async function ask(body, send, isClosed) {
+  await boot();
+  const question = String(body.question || '').trim().slice(0, 4000);
+  const { book, chapter, verse, author } = body;
+  const lang = body.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
+  const builtin = req('./builtin');
+  const engine = await req('./providers').active({ geminiKey: body.geminiKey });
+  // what the AI is given to read at once: the open chapter, the verse and chapters the question names, and the
+  // explanations that best match it (the built-in answer fetches what it needs itself)
+  const want = [];
+  if (book && chapter != null) { want.push([book, Number(chapter)]); await chapterFile(book, chapter).catch(() => null); }
+  const tv = builtin.targetVerse({ question, book, chapter, verse });
+  if (tv) { want.push([tv.book, tv.chapter]); await chapterFile(tv.book, tv.chapter); }
+  if (engine.id !== 'builtin') {
+    for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
+    const s = await searchFor(question);
+    if (s) for (const l of new Set(['ar', lng(lang)])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
+  }
+  await Promise.all(want.map(([b, c]) => commFile(b, c)));
+  const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey }, (t) => {
+    if (isClosed()) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' });
+    send({ type: 'delta', text: t });
+  });
+  send({ type: 'done', sources: r.sources, model: r.model, engine: r.engine, fallback: r.fallback || null });
+}
+
+const asked = new Map(); // device -> times of its last questions
+function allowed(ip) {
+  const now = Date.now();
+  const recent = (asked.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
+  if (recent.length >= ASK_LIMIT) return false;
+  recent.push(now); asked.set(ip, recent);
+  if (asked.size > 5000) asked.clear();
+  return true;
+}
+
+const server = http.createServer(async (req_, res) => {
+  const origin = req_.headers.origin;
+  if (origin && (LOCAL_ORIGIN.test(origin) || ASK_ORIGINS.includes(origin))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gemini-key');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Vary', 'Origin');
+  }
+  const url = new URL(req_.url, 'http://x');
+  if (req_.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  if (req_.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
+    const e = await req('./providers').active().catch(() => ({ id: 'builtin' }));
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ ok: true, engine: e.id, model: e.model || null }));
+  }
+  if (req_.method !== 'POST' || url.pathname !== '/api/ask') { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not found"}'); }
+  const ip = String(req_.headers['x-forwarded-for'] || req_.socket.remoteAddress || '').split(',')[0].trim();
+  if (!allowed(ip)) { res.writeHead(429, { 'Content-Type': 'application/json' }); return res.end('{"error":"too many questions, try again in a few minutes"}'); }
+  let raw = '';
+  for await (const chunk of req_) { raw += chunk; if (raw.length > 1e6) { res.writeHead(413); return res.end(); } }
+  let body;
+  try { body = JSON.parse(raw || '{}'); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end('{"error":"bad json"}'); }
+  if (!body.question || typeof body.question !== 'string' || !body.question.trim()) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end('{"error":"question required"}'); }
+  const gk = String(req_.headers['x-gemini-key'] || '').trim().slice(0, 200);
+  body.geminiKey = gk || undefined;
+  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+  let closed = false; res.on('close', () => { closed = true; });
+  const send = (o) => { if (!closed) res.write(`data: ${JSON.stringify(o)}\n\n`); };
+  try { await ask(body, send, () => closed); }
+  catch (e) { if (!e || e.code !== 'CLOSED') { console.error('ask:', e && e.message); send({ type: 'error', code: (e && e.code) || 'ERROR', message: 'The helper could not answer. Try again.' }); } }
+  res.end();
+});
+
+server.listen(PORT, async () => {
+  const e = await req('./providers').active();
+  console.log(`Bible Helper server on port ${PORT} · engine: ${e.label || e.id} · data: ${API_BASE}`);
+  boot().catch(err => console.error('boot:', err.message));
+});

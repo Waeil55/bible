@@ -40,6 +40,31 @@ npm start
 
 Open http://localhost:3000. No key or internet connection is needed.
 
+## AI answers online (the helper server)
+
+`helper/server.js` is a small server with no packages. It answers the Bible Helper's questions for the website and the
+phone app with the AI key kept in its own settings. It runs the same `lib/` modules over the website's published data
+files and reads only what each question needs, so it uses about 200 MB and fits a free host.
+
+1. Create it on Render from this repository (`render.yaml`): https://render.com/deploy?repo=https://github.com/Waeil55/bible.
+   Render asks for `OPENAI_API_KEY` once, on its own page.
+2. Put the service's address (for example `https://agape-bible-helper.onrender.com`) in `helper/url.txt` and push.
+   The website and the next phone build then ask there.
+
+Settings (`render.yaml`):
+- `AI_PROVIDER`, `OPENAI_API_KEY` or `GEMINI_API_KEY`.
+- `ASK_ORIGINS`: the web pages allowed to ask, `https://waeil55.github.io` by default.
+- `ASK_LIMIT`: questions per device per 10 minutes, 30 by default.
+
+When the helper can't be reached, the website and the app answer from the stored explanations themselves. On Render's
+free plan the service sleeps when unused, so the first question after a quiet spell takes about a minute.
+
+Run it on this computer:
+
+```bash
+node helper/server.js
+```
+
 ## Phone app (iOS and Android)
 
 `mobile/` holds the native app (Expo, React Native). It has the same content and Bible Helper as the website, plus

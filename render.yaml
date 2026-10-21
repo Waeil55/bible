@@ -1,0 +1,22 @@
+# The Bible Helper's AI server online (helper/server.js), on Render's free plan.
+# Create it from this repository: https://render.com/deploy?repo=https://github.com/Waeil55/bible
+# Render asks for OPENAI_API_KEY once, on its own page; the key stays in Render's settings, never in this repository.
+services:
+  - type: web
+    name: agape-bible-helper
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: node helper/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: AI_PROVIDER
+        value: openai
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ASK_ORIGINS
+        value: https://waeil55.github.io
+      - key: ASK_LIMIT
+        value: "30"

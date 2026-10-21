@@ -87,8 +87,9 @@ How the server behaves:
 - When the server can't be reached (offline, or the computer is off), the phone answers from the stored explanations
   by itself.
 
-For readers outside your home, host the server (the folder above, with its `.env`) on any Node host. Then set
-`EXPO_PUBLIC_HELPER_URL` to its `https://` address before building the app.
+For readers outside your home, the app asks the online helper (`helper/server.js`) by default. Its address is in
+`../helper/url.txt`, and the main README's "AI answers online" section shows how to create it. Set
+`EXPO_PUBLIC_HELPER_URL` only to use another server, such as your computer while testing.
 
 ## Accounts and sync (optional)
 

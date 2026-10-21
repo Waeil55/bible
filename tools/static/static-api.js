@@ -149,6 +149,24 @@
     }));
   }
 
+  // The online helper server (helper/server.js, address in helper/url.txt): its AI writes the answer from the same
+  // explanations and verses, with the key kept on that server. Unreachable or busy: the answer is made here instead.
+  const HELPER_URL = /*__HELPER_URL__*/'';
+  async function askHelper(body, geminiKey, signal) {
+    if (!HELPER_URL || body.voice) return null;
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 90000);
+    if (signal) signal.addEventListener('abort', () => ctl.abort());
+    try {
+      const r = await realFetch(HELPER_URL + '/api/ask', {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', ...(geminiKey ? { 'x-gemini-key': geminiKey } : {}) },
+        body: JSON.stringify({ question: body.question, book: body.book, chapter: body.chapter, verse: body.verse, lang: body.lang, author: body.author, history: body.history }),
+      });
+      clearTimeout(t);
+      return r.ok && r.body ? new Response(r.body, { headers: { 'Content-Type': 'text/event-stream; charset=utf-8' } }) : null;
+    } catch { clearTimeout(t); return null; }
+  }
+
   // The Bible Helper (lib/ai.js, as on the server): with the reader's Gemini key (saved in Settings, public/ai-key.js)
   // Gemini writes the answer from the pastors' explanations; without it, the built-in answers. Streamed like the server.
   async function askRoute(body, signal) {
@@ -157,6 +175,8 @@
     const { book, chapter, verse, author, voice } = body;
     const lang = body.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
     let geminiKey = ''; try { geminiKey = localStorage.getItem('agape-gemini-key') || ''; } catch {}
+    const online = await askHelper({ ...body, question, lang }, geminiKey, signal);
+    if (online) return online;
     const builtin = req('./builtin');
     // With a key, fetch what the AI engine is given to read (lib/ai.js reads it at once): the open chapter, the verse
     // and chapters named in the question, and the explanations that best match it. The built-in answer

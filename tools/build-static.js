@@ -58,7 +58,13 @@ const EXTRA = { search: 'module.exports.__setIndex = (x) => { index = x; lastChe
 const mods = LIB.map(n => `'./${n}': function (module, exports, require, __dirname, process) {\n${fs.readFileSync(path.join(ROOT, 'lib', n + '.js'), 'utf8')}\n${EXTRA[n] || ''}\n}`).join(',\n');
 const shim = fs.readFileSync(path.join(__dirname, 'static', 'static-api.js'), 'utf8');
 // (a function, so "$`" or "$'" in the modules' code is not read as a replacement pattern)
-fs.writeFileSync(path.join(OUT, 'static-api.js'), shim.replace('/*__LIB_MODULES__*/', () => mods));
+// the online helper server's address (helper/url.txt, or HELPER_URL): the Bible Helper's AI answers come from there
+let helperUrl = process.env.HELPER_URL || '';
+try { helperUrl = helperUrl || fs.readFileSync(path.join(ROOT, 'helper', 'url.txt'), 'utf8'); } catch { /* none yet */ }
+helperUrl = helperUrl.trim().replace(/\/+$/, '');
+// (http only for a helper on this computer, while testing)
+if (helperUrl && !/^(https:\/\/[^\s'"\\]+|http:\/\/localhost(:\d+)?)$/.test(helperUrl)) throw new Error(`helper/url.txt must be one https:// address, not "${helperUrl}"`);
+fs.writeFileSync(path.join(OUT, 'static-api.js'), shim.replace('/*__LIB_MODULES__*/', () => mods).replace("/*__HELPER_URL__*/''", () => JSON.stringify(helperUrl)));
 step('app files');
 
 // ---------- books, config ----------

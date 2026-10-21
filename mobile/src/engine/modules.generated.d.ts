@@ -8,3 +8,5 @@ type ModuleFactory = (
 ) => void;
 declare const modules: Record<string, ModuleFactory>;
 export default modules;
+/** The online helper server from ../helper/url.txt ('' until there is one). */
+export declare const HELPER_URL: string;
