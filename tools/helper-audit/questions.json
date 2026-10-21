@@ -1,5 +1,5 @@
 {
- "about": "Questions for checking the Bible Helper's answers (node tools/helper-audit/run.js). 'expect': groups of words; the answer's opening must hold one word of every group (any spelling listed). 'dev' are the 30 questions the helper was tuned on; 'heldout' were written at the same time; they were run before the change and once midway, and the general faults they showed were fixed, so they are not a clean test. 'fresh' were written after the first pass and run once then; the second pass worked on their misses. 'fresh2' were written before the second pass changed anything and run once at its end, with nothing changed after.",
+ "about": "Questions for checking the Bible Helper's answers (node tools/helper-audit/run.js). 'expect': groups of words; the answer's opening must hold one word of every group (any spelling listed). 'dev' are the 30 questions the helper was tuned on; 'heldout' were written at the same time; they were run before the change and once midway, and the general faults they showed were fixed, so they are not a clean test. 'fresh' were written after the first pass and run once then; the second pass worked on their misses. 'fresh2' were written before the second pass changed anything and run once at its end, with nothing changed after. 'fresh3' were written before the third pass changed anything and run once at its end, with nothing changed after.",
  "dev": [
   {
    "id": 1,
@@ -725,5 +725,19 @@
   { "id": 310, "kind": "fact", "q": "لماذا بكى بطرس بكاءً مرًا؟", "expect": [["أنكر", "انكر", "إنكار", "انكار", "الديك"]] },
   { "id": 311, "kind": "Coptic practice", "q": "Why do Copts face east when they pray?", "expect": [["east"], ["Paradise", "coming", "light", "Sun", "Christ"]] },
   { "id": 312, "kind": "Coptic practice", "q": "ما هو سر الميرون؟", "expect": [["مسح", "مسحة", "الروح القدس", "زيت", "دهن"]] }
+ ],
+ "fresh3": [
+  { "id": 401, "kind": "fact", "q": "Who was the husband of Ruth?", "expect": [["Boaz", "Booz", "Mahlon"]] },
+  { "id": 402, "kind": "fact", "q": "من هي زوجة إسحق؟", "expect": [["رفقة", "رفقه"]] },
+  { "id": 403, "kind": "fact", "q": "Where was Paul converted?", "expect": [["Damascus"]] },
+  { "id": 404, "kind": "fact", "q": "كم يوما ظهر المسيح لتلاميذه بعد القيامة؟", "expect": [["أربعين", "اربعين", "40"]] },
+  { "id": 405, "kind": "who/what", "q": "Who was Barnabas?", "expect": [["Levite", "Cyprus", "Paul", "consolation", "exhortation"]] },
+  { "id": 406, "kind": "who/what", "q": "من هو زكا؟", "expect": [["عشار", "العشارين", "أريحا", "اريحا", "الجميزة", "الجميزه"]] },
+  { "id": 407, "kind": "book fact", "q": "من كاتب سفر الخروج؟", "expect": [["موسى", "موسي"]] },
+  { "id": 408, "kind": "book fact", "q": "To whom was the Epistle to the Galatians written?", "expect": [["churches of Galatia", "Galatia"]] },
+  { "id": 409, "kind": "chapter", "q": "What is Isaiah 53 about?", "expect": [["suffering", "servant", "Messiah", "Christ", "Lamb", "sin"]] },
+  { "id": 410, "kind": "verse", "q": "اشرح يوحنا 11: 25", "expect": [["القيامة", "القيامه"], ["الحياة", "الحياه"]] },
+  { "id": 411, "kind": "Coptic practice", "q": "لماذا نصوم صوم نينوى؟", "expect": [["توبة", "توبه", "التوبة", "التوبه", "تابوا"]] },
+  { "id": 412, "kind": "doctrine", "q": "Why was Jesus baptized?", "expect": [["righteousness", "for us", "our sake", "sanctif", "waters", "example"]] }
  ]
 }
