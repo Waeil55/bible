@@ -576,13 +576,21 @@
       while ((k = buf.indexOf('\n\n')) >= 0) { const line = buf.slice(0, k); buf = buf.slice(k + 2); if (line.startsWith('data: ')) on(JSON.parse(line.slice(6))); }
     }
   }
-  const srcLabel = (s) => { const bk = A.bookOf(s.book); const a = A.authors[s.author]; return `${a ? a[L()] : s.author} · ${bk ? bk[L()] : s.book} ${s.chapter === 0 ? tt('introShort') : s.chapter}`; };
+  // a pastor's explanation, or (kind) a verse, a Bible dictionary entry, a chapter of a church book
+  const srcLabel = (s) => {
+    const bk = A.bookOf(s.book);
+    if (s.kind === 'bible') return `${bk ? bk[L()] : s.book} ${s.chapter}${s.verse ? ':' + s.verse : ''}`;
+    if (s.kind === 'dict') return String(s.title || '').split('|')[0].trim();
+    if (s.kind === 'library') return [s.by, s.title].filter(Boolean).join(' · ');
+    const a = A.authors[s.author]; return `${a ? a[L()] : s.author} · ${bk ? bk[L()] : s.book} ${s.chapter === 0 ? tt('introShort') : s.chapter}`;
+  };
+  const srcShown = (s) => (s.kind === 'dict' || s.kind === 'library' ? !!srcLabel(s) : !!A.bookOf(s.book));
   function msgHtml(m, i) {
     // the language most of it is written in: an English answer may quote an Arabic name or word
     const ar = (m.text.match(/[؀-ۿ]/g) || []).length, la = (m.text.match(/[A-Za-z]/g) || []).length;
     const dir = ar || la ? (ar > la ? 'rtl' : 'ltr') : (L() === 'ar' ? 'rtl' : 'ltr');
     if (m.role === 'user') return `<div class="pst-msg user" dir="${dir}">${esc(m.text)}</div>`;
-    const srcs = (m.sources || []).filter(s => A.bookOf(s.book)).map((s, k) => `<button class="pst-src" data-m="${i}" data-k="${k}">${esc(srcLabel(s))}</button>`).join('');
+    const srcs = (m.sources || []).map((s, k) => (srcShown(s) ? `<button class="pst-src" data-m="${i}" data-k="${k}">${esc(srcLabel(s))}</button>` : '')).join('');
     // while it is being written, a blinking caret follows the last word
     const withCaret = (h) => { const k = h.search(/(<\/[a-z0-9]+>\s*)+$/i); return k < 0 ? h + '<span class="pst-caret"></span>' : h.slice(0, k) + '<span class="pst-caret"></span>' + h.slice(k); };
     const body = m.err ? '⚠ ' + esc(m.text) : !m.text ? '<span class="pst-dots"><i></i><i></i><i></i></span>' : m.busy ? withCaret(A.md(m.text)) : A.md(m.text);
@@ -616,6 +624,9 @@
     $$('.pst-ex', box).forEach(b => b.onclick = () => sendPst(b.textContent));
     $$('.pst-src', box).forEach(b => b.onclick = async () => {
       const s = pst.msgs[Number(b.dataset.m)].sources[Number(b.dataset.k)];
+      if (s.kind === 'bible') return goVerse(s.book, s.chapter || 1, s.verse);
+      if (s.kind === 'dict') return show('dictionary', { entry: s.id });
+      if (s.kind === 'library') return show('library');
       await goVerse(s.book, s.chapter || 1); state.author = s.author; A.save(); A.openPanel('explain');
     });
     pstTools();

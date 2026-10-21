@@ -52,12 +52,13 @@ fs.writeFileSync(path.join(OUT, 'sw.js'), fs.readFileSync(path.join(__dirname, '
 fs.writeFileSync(path.join(OUT, '.nojekyll'), ''); // serve every file as it is
 
 // The browser shim plus the lib modules it runs in the browser (verbatim; bible / commentary / fs are its own stand-ins).
-const LIB = ['coptic', 'refs', 'verses', 'builtin', 'search', 'providers', 'ai'];
+const LIB = ['coptic', 'refs', 'verses', 'question', 'answer', 'cite-check', 'builtin', 'search', 'providers', 'ai'];
 // search.js keeps its index in module variables: these lines (inside its module) let the shim hand it the index.
 const EXTRA = { search: 'module.exports.__setIndex = (x) => { index = x; lastCheck = Date.now(); }; module.exports.__queryTerms = queryTerms;' };
 const mods = LIB.map(n => `'./${n}': function (module, exports, require, __dirname, process) {\n${fs.readFileSync(path.join(ROOT, 'lib', n + '.js'), 'utf8')}\n${EXTRA[n] || ''}\n}`).join(',\n');
 const shim = fs.readFileSync(path.join(__dirname, 'static', 'static-api.js'), 'utf8');
-fs.writeFileSync(path.join(OUT, 'static-api.js'), shim.replace('/*__LIB_MODULES__*/', mods));
+// (a function, so "$`" or "$'" in the modules' code is not read as a replacement pattern)
+fs.writeFileSync(path.join(OUT, 'static-api.js'), shim.replace('/*__LIB_MODULES__*/', () => mods));
 step('app files');
 
 // ---------- books, config ----------
@@ -189,6 +190,10 @@ for (const lang of dictionary.LANGS) {
   for (const f of dictionary.shardFiles(lang)) {
     for (const [id, e] of Object.entries(JSON.parse(fs.readFileSync(path.join(dictionary.DIR, lang, 'e', f), 'utf8')))) writeJson(`dictionary/${lang}/${id}.json`, { id, ...e });
   }
+  // the word index of the entries' text, for the Bible Helper (lib/answer.js reads it in shards)
+  const tx = dictionary.textIndex(lang);
+  writeJson(`dictionary-index/${lang}/meta.json`, tx.meta);
+  tx.shards.forEach((s, i) => writeJson(`dictionary-index/${lang}/${i}.json`, s));
 }
 step('dictionary');
 // ---------- the church books Library: catalogue, books, one file per chapter, and the word index's shards ----------

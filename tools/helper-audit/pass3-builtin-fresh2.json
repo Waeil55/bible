@@ -1,0 +1,325 @@
+{
+ "engine": "builtin",
+ "set": "fresh2",
+ "at": "2026-10-21T15:40:27.722Z",
+ "rows": [
+  {
+   "id": 301,
+   "kind": "fact",
+   "q": "Who was the wife of Abraham?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 4706,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Genesis 20:2 — “And Abraham said of Sarah his wife, She is my sister: and Abimelech king of Gerar sent, and took Sarah.” From the explanations: Abraham previously had some arrangement with his wife to hide her relationship from him as his wife; as what happened a long time ago during their visit to Egypt, when Pharaoh took Sarah for himself (Gen. 12:14-20), then punished severely by God, to stop h",
+   "text": "**Genesis 20:2** — “And Abraham said of **Sarah** his wife, She is my sister: and Abimelech king of Gerar sent, and took Sarah.”\n\n**From the explanations:** Abraham previously had some arrangement with his wife to hide her relationship from him as his wife; as what happened a long time ago during their visit to Egypt, when Pharaoh took Sarah for himself (Gen. 12:14-20), then punished severely by God, to stop him from touching her. (Fr. Tadros Y. Malaty, Genesis 20)\n\n**Genesis 49:31** — “There they buried Abraham and Sarah his wife; there they buried Isaac and Rebekah his wife; and there I buried Leah.”",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Gen",
+     "chapter": 20,
+     "verse": 2
+    },
+    {
+     "author": "malaty",
+     "book": "Gen",
+     "chapter": 20,
+     "why": "answer"
+    },
+    {
+     "kind": "bible",
+     "book": "Gen",
+     "chapter": 49,
+     "verse": 31
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 302,
+   "kind": "fact",
+   "q": "كم سنة ملك داود؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 2254,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "الملوك الأول 2: 11 — «وكان الزمان الذي ملك فيه داود على اسرائيل اربعين سنة. في حبرون ملك سبع سنين وفي اورشليم ملك ثلاثا وثلاثين سنة.» صموئيل الثاني 5: 4 — «كان داود ابن ثلاثين سنة حين ملك وملك اربعين سنة.»",
+   "text": "**الملوك الأول 2: 11** — «وكان الزمان الذي ملك فيه داود على اسرائيل **اربعين** سنة. في حبرون ملك سبع سنين وفي اورشليم ملك ثلاثا وثلاثين سنة.»\n\n**صموئيل الثاني 5: 4** — «كان داود ابن ثلاثين سنة حين ملك وملك اربعين سنة.»",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "1Kgs",
+     "chapter": 2,
+     "verse": 11
+    },
+    {
+     "kind": "bible",
+     "book": "2Sam",
+     "chapter": 5,
+     "verse": 4
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 303,
+   "kind": "fact",
+   "q": "Where did Moses receive the Ten Commandments?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 436,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Exodus 34:28-29 — “And he was there with the LORD forty days and forty nights; he did neither eat bread, nor drink water. And he wrote upon the tables the words of the covenant, the ten commandments. And it came to pass, when Moses came down from mount Sinai with the two tables of testimony in Moses’ hand, when he came down from the mount, that Moses wist not that the skin of his face shone while ",
+   "text": "**Exodus 34:28-29** — “And he was there with the LORD forty days and forty nights; he did neither eat bread, nor drink water. And he wrote upon the tables the words of the covenant, the ten commandments. And it came to pass, when Moses came down from mount **Sinai** with the two tables of testimony in Moses’ hand, when he came down from the mount, that Moses wist not that the skin of his face shone while he talked with him.”\n\n**From the explanations:** The second of these categories occupies a great part of chapters 4, 5, 9, and 11 of the book, dealing with the covenant of the Lord, the Ten Commandments, the lightening and thunder in Sinai, the apostasy to worship the golden calf, the intercession of Moses on behalf of the people, re-writing the Ten Commandments, and allotting priesthood to the tribe of Levites. (Fr. Tadros Y. Malaty, Deuteronomy 4)",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Exod",
+     "chapter": 34,
+     "verse": 28
+    },
+    {
+     "author": "malaty",
+     "book": "Deut",
+     "chapter": 4,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 304,
+   "kind": "fact",
+   "q": "كم يوما كان يونان في بطن الحوت؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 391,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "متى 12: 40 — «لانه كما كان يونان في بطن الحوت ثلاثة ايام وثلاث ليال هكذا يكون ابن الانسان في قلب الارض ثلاثة ايام وثلاث ليال» من التفسير: كان يونان في بطن الحوت ثلاثة أيام سليما لا يقوى عليه الحوت، كما كان المسيح في القبر ثلاثة أيام سليما لا يقوى عليه الموت. (البابا شنوده الثالث، يونان 2)",
+   "text": "**متى 12: 40** — «لانه كما كان يونان في بطن الحوت **ثلاثة** ايام وثلاث ليال هكذا يكون ابن الانسان في قلب الارض ثلاثة ايام وثلاث ليال»\n\n**من التفسير:** كان يونان في بطن الحوت ثلاثة أيام سليما لا يقوى عليه الحوت، كما كان المسيح في القبر ثلاثة أيام سليما لا يقوى عليه الموت. (البابا شنوده الثالث، يونان 2)",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Matt",
+     "chapter": 12,
+     "verse": 40
+    },
+    {
+     "author": "shenouda",
+     "book": "Jonah",
+     "chapter": 2,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 305,
+   "kind": "fact",
+   "q": "How many loaves did Jesus use to feed the five thousand?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 385,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Our Lord fed five thousand with “five barley loaves and two small fishes” ( John 6:9 ). (Easton's Bible Dictionary: Barley) From the explanations: After feeding the multitude from five loaves and a few small fish, Christ proclaims that He is the secret of true satisfaction for the Church. (Fr. Tadros Y. Malaty, Mark 8)",
+   "text": "Our Lord fed five thousand with “**five** barley loaves and two small fishes” ( John 6:9 ). (Easton's Bible Dictionary: Barley)\n\n**From the explanations:** After feeding the multitude from five loaves and a few small fish, Christ proclaims that He is the secret of true satisfaction for the Church. (Fr. Tadros Y. Malaty, Mark 8)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "barley",
+     "title": "Barley"
+    },
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 8,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 306,
+   "kind": "who/what",
+   "q": "ما معنى اسم بطرس؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 33,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "القديس الشهيد بُطْرُس الرسول: اسم عبري معناه \"صخرة\" أو \"حجر\" وكان هذا الرسول يسمى أولا سمعان واسم أبيه يونا ( مت 16: 17 ) واسم أخيه أندراوس، واسم مدينته بيت صيدا. فلما تبع يسوع سمي \" كيفا \" وهي كلمة أرامية معناها صخرة، يقابلها في العربية صفا أي صخرة وقد سماه المسيح بهذا الاسم. (قاموس الكتاب المقدس) يوحنا 1: 42 — «فجاء به الى يسوع. فنظر اليه يسوع وقال انت سمعان بن يونا. انت تدعى صفا الذي تفسيره بطر",
+   "text": "**القديس الشهيد بُطْرُس الرسول**: اسم عبري معناه \"صخرة\" أو \"حجر\" وكان هذا الرسول يسمى أولا سمعان واسم أبيه يونا ( مت 16: 17 ) واسم أخيه أندراوس، واسم مدينته بيت صيدا. فلما تبع يسوع سمي \" كيفا \" وهي كلمة أرامية معناها صخرة، يقابلها في العربية صفا أي صخرة وقد سماه المسيح بهذا الاسم. (قاموس الكتاب المقدس)\n\n**يوحنا 1: 42** — «فجاء به الى يسوع. فنظر اليه يسوع وقال انت سمعان بن يونا. انت تدعى صفا الذي تفسيره بطرس»",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "B_129",
+     "title": "القديس الشهيد بُطْرُس الرسول | سمعان ابن يونا | سمعان بطرس"
+    },
+    {
+     "kind": "bible",
+     "book": "John",
+     "chapter": 1,
+     "verse": 42
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 307,
+   "kind": "book fact",
+   "q": "Where was the Epistle to the Philippians written?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 169,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Was written by Paul during the two years when he was “in bonds” in Rome ( Phil. 1:7-13 ), probably early in the year A.D. 62 or in the end of 61. (Easton's Bible Dictionary: Philippians, Epistle to)",
+   "text": "**Was written by Paul during the two years when he was “in bonds” in Rome ( Phil. 1:7-13 ), probably early in the year A.D. 62 or in the end of 61.** (Easton's Bible Dictionary: Philippians, Epistle to)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "philippians-epistle-to",
+     "title": "Philippians, Epistle to"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 308,
+   "kind": "chapter",
+   "q": "ما موضوع المزمور 51؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 75,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "المزامير 51 — التوبة المقبولة وأقسامه: 1. اعتراف وطلب الرحمة (ع1-9) 2. التجديد والخدمة (ع10-13) 3. الاتضاع والتسبيح (ع14-17) 4. العبادة المقبولة (ع18، 19) صلاة للاعتراف بالخطية \"عندما جاء إليه ناثان النبى يبكته على خطيته\" بعد حوالي عام من سقوطه في خطية الزنا مع بثشبع امرأة أوريا الحثى، التي ولدت ابنها، ومات، وجاء ناثان النبي، ونبه داود على خطيته، فقدم توبة وغفر له الله، فكتب هذا المزمور. (الموسوعة",
+   "text": "**المزامير 51 — التوبة المقبولة**\n\nوأقسامه:\n1. اعتراف وطلب الرحمة (ع1-9)\n2. التجديد والخدمة (ع10-13)\n3. الاتضاع والتسبيح (ع14-17)\n4. العبادة المقبولة (ع18، 19)\n\nصلاة للاعتراف بالخطية \"عندما جاء إليه ناثان النبى يبكته على خطيته\" بعد حوالي عام من سقوطه في خطية الزنا مع بثشبع امرأة أوريا الحثى، التي ولدت ابنها، ومات، وجاء ناثان النبي، ونبه داود على خطيته، فقدم توبة وغفر له الله، فكتب هذا المزمور. (الموسوعة الكنسية، المزامير 51)",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "Ps",
+     "chapter": 51,
+     "why": "chapter"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 309,
+   "kind": "verse",
+   "q": "Explain Matthew 11:28",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 315,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Matthew 11:28 — “Come unto me, all ye that labour and are heavy laden, and I will give you rest.” St. Ambrosios comments on the Lord Jesus’ call to those who labor and are weary, to come to their rest, saying, “The Lord carries for us a lot of tenderness, and so he calls us to him and does not frighten us. (Fr. Tadros Y. Malaty, Matthew 11:25-30)",
+   "text": "**Matthew 11:28** — “Come unto me, all ye that labour and are heavy laden, and I will give you rest.”\n\nSt. Ambrosios comments on the Lord Jesus’ call to those who labor and are weary, to come to their rest, saying, “The Lord carries for us a lot of tenderness, and so he calls us to him and does not frighten us. (Fr. Tadros Y. Malaty, Matthew 11:25-30)",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Matt",
+     "chapter": 11,
+     "verse": 28
+    },
+    {
+     "author": "malaty",
+     "book": "Matt",
+     "chapter": 11,
+     "why": "verse"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 310,
+   "kind": "fact",
+   "q": "لماذا بكى بطرس بكاءً مرًا؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 9225,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "نظر بعتاب الحب لينبهه إلى الخطية التي سقط فيها ليتوب، ولم يحتمل بطرس محبة المسيح المشعة عليه من عينيه فخرج خارج البيت وبكى بكاء شديدا، شاعرا بضعفه وجحوده في إنكاره للمسيح المحب الذي إعتنى به أكثر من ثلاث سنوات. (الموسوعة الكنسية، لوقا 22: 62) من كتب الكنيسة: بل أن صياح الديك هذا يعقب عليه مرقس قائلا عن بطرس \" فلما تفكر به بكي\" (مر 14: 72) أما متى ولوقا فيذكران هذه الخطية في عمقها ويقولان عن بطرس إ",
+   "text": "**نظر بعتاب الحب لينبهه إلى الخطية التي سقط فيها ليتوب، ولم يحتمل بطرس محبة المسيح المشعة عليه من عينيه فخرج خارج البيت وبكى بكاء شديدا، شاعرا بضعفه وجحوده في إنكاره للمسيح المحب الذي إعتنى به أكثر من ثلاث سنوات.** (الموسوعة الكنسية، لوقا 22: 62)\n\n**من كتب الكنيسة:** بل أن صياح الديك هذا يعقب عليه مرقس قائلا عن بطرس \" فلما تفكر به بكي\" (مر 14: 72) أما متى ولوقا فيذكران هذه الخطية في عمقها ويقولان عن بطرس إنه خرج إلي خارج، وبكي بكاء مرا (مت 26: 75؛ لو 22: 62). (البابا شنوده الثالث، ناظر الإله الإنجيلي مرقس الرسول القديس و الشهيد، هل اهتم مارمرقس بإظهار ضعفات بطرس؟)",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "Luke",
+     "chapter": 22,
+     "why": "answer"
+    },
+    {
+     "kind": "library",
+     "lang": "ar",
+     "id": "45-morkos-el-rasoul-e23a3",
+     "n": 125,
+     "title": "هل اهتم مارمرقس بإظهار ضعفات بطرس؟",
+     "by": "البابا شنوده الثالث"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 311,
+   "kind": "Coptic practice",
+   "q": "Why do Copts face east when they pray?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 4750,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "We pray facing toward the East because the East has become a symbol to us since it directs our hearts to many precious contemplation. (H.H. Pope Shenouda III, Comparative Theology, Facing the East)",
+   "text": "**We pray facing toward the East because the East has become a symbol to us since it directs our hearts to many precious contemplation.** (H.H. Pope Shenouda III, Comparative Theology, Facing the East)",
+   "sources": [
+    {
+     "kind": "library",
+     "lang": "en",
+     "id": "comparative-theology-3ff2d",
+     "n": 65,
+     "title": "Facing the East",
+     "by": "H.H. Pope Shenouda III"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 312,
+   "kind": "Coptic practice",
+   "q": "ما هو سر الميرون؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 185,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "وهنا ننال سكنى الروح القدس فينا في سر الميرون: وكان المؤمنون في بداية العصر الرسولي ينالون الروح القدس بوضع أيدي الرسل: (البابا شنوده الثالث، الروح القدس وعمله فينا، سكنى الروح القدس فينا في سر الميرون) من التفسير: وضع الأيادى: وضع ايدى الرسل والأساقفة لإعطاء الروح القدس بعد المعمودية (أي سر الميرون). (الموسوعة الكنسية، العبرانيين 6)",
+   "text": "**وهنا ننال سكنى الروح القدس فينا في سر الميرون: وكان المؤمنون في بداية العصر الرسولي ينالون الروح القدس بوضع أيدي الرسل:** (البابا شنوده الثالث، الروح القدس وعمله فينا، سكنى الروح القدس فينا في سر الميرون)\n\n**من التفسير:** وضع الأيادى: وضع ايدى الرسل والأساقفة لإعطاء الروح القدس بعد المعمودية (أي سر الميرون). (الموسوعة الكنسية، العبرانيين 6)",
+   "sources": [
+    {
+     "kind": "library",
+     "lang": "ar",
+     "id": "25-al-rouh-el-kodos-wa-3amalo-fe-0bcd3",
+     "n": 30,
+     "title": "سكنى الروح القدس فينا في سر الميرون",
+     "by": "البابا شنوده الثالث"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Heb",
+     "chapter": 6,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  }
+ ]
+}

@@ -1,0 +1,287 @@
+{
+ "engine": "builtin",
+ "set": "fresh",
+ "at": "2026-10-21T13:16:20.540Z",
+ "rows": [
+  {
+   "id": 201,
+   "kind": "fact",
+   "q": "Who was the father of John the Baptist?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 14599,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Mark 6:14 — “And king Herod heard of him ; (for his name was spread abroad:) and he said, That John the Baptist was risen from the dead, and therefore mighty works do shew forth themselves in him.” From the explanations: Herod had killed St. John the Baptist, the voice to be feared, who declared the truth by rejecting Herod’s marriage to Herodia, his brother Philip’s wife. (Fr. Tadros Y. Malaty, M",
+   "text": "**Mark 6:14** — “And king **Herod** heard of him ; (for his name was spread abroad:) and he said, That John the Baptist was risen from the dead, and therefore mighty works do shew forth themselves in him.”\n\n**From the explanations:** Herod had killed St. John the Baptist, the voice to be feared, who declared the truth by rejecting Herod’s marriage to Herodia, his brother Philip’s wife. (Fr. Tadros Y. Malaty, Matthew 14)",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Mark",
+     "chapter": 6,
+     "verse": 14
+    },
+    {
+     "author": "malaty",
+     "book": "Matt",
+     "chapter": 14,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 202,
+   "kind": "fact",
+   "q": "How many sons did Jacob have?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 967,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Genesis 34:25 — “And it came to pass on the third day, when they were sore, that two of the sons of Jacob, Simeon and Levi, Dinah’s brethren, took each man his sword, and came upon the city boldly, and slew all the males.” From the explanations: While blessing Joseph in his two sons, Jacob does not forget his beloved Rachel, Joseph’s mother; He tells him about her death and burial on the way to Ep",
+   "text": "**Genesis 34:25** — “And it came to pass on the third day, when they were sore, that **two** of the sons of Jacob, Simeon and Levi, Dinah’s brethren, took each man his sword, and came upon the city boldly, and slew all the males.”\n\n**From the explanations:** While blessing Joseph in his two sons, Jacob does not forget his beloved Rachel, Joseph’s mother; He tells him about her death and burial on the way to Ephrath - Bethlehem (Gen. 48:7). (Fr. Tadros Y. Malaty, Genesis 48)",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Gen",
+     "chapter": 34,
+     "verse": 25
+    },
+    {
+     "author": "malaty",
+     "book": "Gen",
+     "chapter": 48,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 203,
+   "kind": "fact",
+   "q": "Where did Jesus turn water into wine?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 805,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "John 4:46 — “So Jesus came again into Cana of Galilee, where he made the water wine. And there was a certain nobleman, whose son was sick at Capernaum.”",
+   "text": "**John 4:46** — “So Jesus came again into **Cana** of Galilee, where he made the water wine. And there was a certain nobleman, whose son was sick at Capernaum.”",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "John",
+     "chapter": 4,
+     "verse": 46
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 204,
+   "kind": "book fact",
+   "q": "Who wrote the Epistle of James?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 285,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "In the New Testament, there were three persons called James. James the son of Zebedee: (Matthew10: 2), one of the twelve disciples and the brother of John the Evangelist. (Fr. Tadros Y. Malaty, James — introduction)",
+   "text": "**In the New Testament, there were three persons called James. James the son of Zebedee: (Matthew10: 2), one of the twelve disciples and the brother of John the Evangelist.** (Fr. Tadros Y. Malaty, James — introduction)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Jas",
+     "chapter": 0,
+     "why": "book"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 205,
+   "kind": "chapter",
+   "q": "What is Psalm 23 about?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 92,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Psalms 23 — Psalm 23 Its parts: 1. PSALM OF THE SHEPHERD Or PSALM OF THE PARACLETE 2. A praise of trust 3. A royal liturgical psalm 4. Its relationship to psalm 22 5. A sacramental psalm 6. Its general frame 7. My shepherd This is considered the sweetest in the book of psalms, Its prevailing feature is the trust in God; as the psalmist cast himself, like a child, on the chest of God, in the time o",
+   "text": "**Psalms 23 — Psalm 23**\n\nIts parts:\n1. PSALM OF THE SHEPHERD Or PSALM OF THE PARACLETE\n2. A praise of trust\n3. A royal liturgical psalm\n4. Its relationship to psalm 22\n5. A sacramental psalm\n6. Its general frame\n7. My shepherd\n\nThis is considered the sweetest in the book of psalms, Its prevailing feature is the trust in God; as the psalmist cast himself, like a child, on the chest of God, in the time of peace and tranquility. In this psalm the trumpet of war disappears, and replaced by the harp of peace, which, no more produces a sad melody, but a joyful symphony of love, praising God as a Good Shepherd, a Wise Leader, and a Personal Friend of the human soul, The Orthodox Jews love this psalm, and the Reformed Jews use it in their worship … (Fr. Tadros Y. Malaty, Psalms 23)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Ps",
+     "chapter": 23,
+     "why": "chapter"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 206,
+   "kind": "doctrine",
+   "q": "Why did Jesus weep at the tomb of Lazarus?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 14569,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "p. 579.) and Agobard of Felix the Adoptionist that he held ‘Our Lord Jesus Christ according to the flesh truly to have been ignorant of the sepulchre of Lazarus, when He said to his sisters, ‘Where have ye laid him?’ and was truly ignorant of the day of judgment; and was truly ignorant what the two disciples were saying, as they walked by the way … (St. Athanasius, Against the Arians. (Orationes c",
+   "text": "**p. 579.) and Agobard of Felix the Adoptionist that he held ‘Our Lord Jesus Christ according to the flesh truly to have been ignorant of the sepulchre of Lazarus, when He said to his sisters, ‘Where have ye laid him?’ and was truly ignorant of the day of judgment; and was truly ignorant what the two disciples were saying, as they walked by the way …** (St. Athanasius, Against the Arians. (Orationes contra Arianos IV.), Texts Explained; Eleventhly, Mark xiii. 32 and Luke ii. 52. Arian explanation of the former text is against the Regula Fidei; and against the context. Our Lord said He was ignorant of the Day, by reason of His human nature. If the Holy Spirit knows the Day, therefore the Son knows; if the Son knows the Father, therefore He knows the Day; if He has all that is the Father's, therefore knowledge of the Day; if in the Father, He knows the Day in the Father; if He created and upholds all things, He knows when they will cease to be. He knows not as Man, argued from Matt. xxiv. 42. As He asked about Lazarus's grave, &c., yet knew, so He knows; as S. Paul says, 'whether in the body I know not,' &c., yet knew, so He knows. He said He knew not for our profit, that we be not curious (as in Acts i. 7, where on the contrary He did not say He knew not). As the Almighty asks of Adam and of Cain, yet knew, so the Son knows[as God]. Again, He advanced in wisdom also as man, else He made Angels perfect before Himself. He adva)",
+   "sources": [
+    {
+     "kind": "library",
+     "lang": "en",
+     "id": "ecf204-22",
+     "n": 30,
+     "title": "Texts Explained; Eleventhly, Mark xiii. 32 and Luke ii. 52. Arian explanation of the former text is against the Regula Fidei; and against the context. Our Lord said He was ignorant of the Day, by reason of His human nature. If the Holy Spirit knows the Day, therefore the Son knows; if the Son knows the Father, therefore He knows the Day; if He has all that is the Father's, therefore knowledge of the Day; if in the Father, He knows the Day in the Father; if He created and upholds all things, He knows when they will cease to be. He knows not as Man, argued from Matt. xxiv. 42. As He asked about Lazarus's grave, &c., yet knew, so He knows; as S. Paul says, 'whether in the body I know not,' &c., yet knew, so He knows. He said He knew not for our profit, that we be not curious (as in Acts i. 7, where on the contrary He did not say He knew not). As the Almighty asks of Adam and of Cain, yet knew, so the Son knows[as God]. Again, He advanced in wisdom also as man, else He made Angels perfect before Himself. He adva",
+     "by": "St. Athanasius"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 207,
+   "kind": "fact",
+   "q": "من هي أم صموئيل النبي؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 5283,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "حَنَّة زوجة ألقانة: اسم عبري معناه \"حنان\", \"حنون\", \"نعمة\". إحدى زوجتي ألقانة كانت محبوبة لدى زوجها, ولذلك تعرضت لمضايقات ضرتها. ولما كانت عاقرا نذرت أنها إذا ولدت طفلا ذكرا تخصصه لخدمة الرب. (قاموس الكتاب المقدس) صموئيل الأول 2: 21 — «ولما افتقد الرب حنّة حبلت وولدت ثلاثة بنين وبنتين. وكبر الصبي صموئيل عند الرب»",
+   "text": "**حَنَّة زوجة ألقانة**: اسم عبري معناه \"حنان\", \"حنون\", \"نعمة\". إحدى زوجتي ألقانة كانت محبوبة لدى زوجها, ولذلك تعرضت لمضايقات ضرتها. ولما كانت عاقرا نذرت أنها إذا ولدت طفلا ذكرا تخصصه لخدمة الرب. (قاموس الكتاب المقدس)\n\n**صموئيل الأول 2: 21** — «ولما افتقد الرب حنّة حبلت وولدت ثلاثة بنين وبنتين. وكبر الصبي صموئيل عند الرب»",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "H_208_2",
+     "title": "حَنَّة زوجة ألقانة | أم صموئيل النبي"
+    },
+    {
+     "kind": "bible",
+     "book": "1Sam",
+     "chapter": 2,
+     "verse": 21
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 208,
+   "kind": "fact",
+   "q": "كم كان عمر موسى عندما مات؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 1040,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "عندما بلغ 40 سنة من العمر كان قد حصل جانبا من المعرفة وأتقن كل أسرار الكهنوت وعرف الناس والكهنة بابن ابنة فرعون ولو عاش في ذلك المنصب لبلغ أعلى رتبة بين القوم. (قاموس الكتاب المقدس: مُوسَى النَّبِي)",
+   "text": "عندما بلغ **40** سنة من العمر كان قد حصل جانبا من المعرفة وأتقن كل أسرار الكهنوت وعرف الناس والكهنة بابن ابنة فرعون ولو عاش في ذلك المنصب لبلغ أعلى رتبة بين القوم. (قاموس الكتاب المقدس: مُوسَى النَّبِي)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "M_293",
+     "title": "مُوسَى النَّبِي"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 209,
+   "kind": "fact",
+   "q": "أين صلب السيد المسيح؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 2216,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "وفى أثناء الشتات استوطن الكثيرون من اليهود شمالي أفريقية، وقد هربت مريم ويوسف بالصبي يسوع إلى مصر ( مت 2: 13-21 )، كما أن الرجل الذي سخروه لحمل صليب المسيح كان قيروانيا أي من شمالي أفريقية ( مر 15: 21 )، كما كان هناك كثيرون من اليهود من مصر والقيروان في أورشليم في يوم الخمسين ( أع 2:10 )، كما اشترك المؤمنون القيروانيون في الكرازة بالإنجيل في أنطاكية ( أع 11: 20 )، وس. (قاموس الكتاب المقدس: إفريقية",
+   "text": "وفى أثناء الشتات استوطن الكثيرون من اليهود شمالي **أفريقية**، وقد هربت مريم ويوسف بالصبي يسوع إلى مصر ( مت 2: 13-21 )، كما أن الرجل الذي سخروه لحمل صليب المسيح كان قيروانيا أي من شمالي أفريقية ( مر 15: 21 )، كما كان هناك كثيرون من اليهود من مصر والقيروان في أورشليم في يوم الخمسين ( أع 2:10 )، كما اشترك المؤمنون القيروانيون في الكرازة بالإنجيل في أنطاكية ( أع 11: 20 )، وس. (قاموس الكتاب المقدس: إفريقية | أفريقيا)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "A_305_01",
+     "title": "إفريقية | أفريقيا"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 210,
+   "kind": "book fact",
+   "q": "من هو كاتب سفر الرؤيا؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 191,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "هو يوحنا الحبيب تلميذ المسيح، أحد الإثنى عشر تلميذا بدليل: إجماع القديسين والمؤرخين في القرون الأولى. (الموسوعة الكنسية، رؤيا يوحنا — مقدمة السفر)",
+   "text": "**هو يوحنا الحبيب تلميذ المسيح، أحد الإثنى عشر تلميذا بدليل: إجماع القديسين والمؤرخين في القرون الأولى.** (الموسوعة الكنسية، رؤيا يوحنا — مقدمة السفر)",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "Rev",
+     "chapter": 0,
+     "why": "book"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 211,
+   "kind": "who/what",
+   "q": "ما معنى كلمة هللويا؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 36,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "هلِّلُويا: كلمة الليلويا عبارة عبرانية معناها \"سبحو يهوه \" عبارة للتسبيح والحمد للرب، كانت توضع في مطلع المزامير والأغاني أو في خاتمها. ومن المزامير التي وضعت العبارة في مطلعها أو خاتمتها (مز 106؛ 111- 113؛ 117؛ 135). (قاموس الكتاب المقدس) رؤيا يوحنا 19: 1 — «وبعد هذا سمعت صوتا عظيما من جمع كثير في السماء قائلا هللويا. الخلاص والمجد والكرامة والقدرة للرب الهنا»",
+   "text": "**هلِّلُويا**: كلمة الليلويا عبارة عبرانية معناها \"سبحو يهوه \" عبارة للتسبيح والحمد للرب، كانت توضع في مطلع المزامير والأغاني أو في خاتمها. ومن المزامير التي وضعت العبارة في مطلعها أو خاتمتها (مز 106؛ 111- 113؛ 117؛ 135). (قاموس الكتاب المقدس)\n\n**رؤيا يوحنا 19: 1** — «وبعد هذا سمعت صوتا عظيما من جمع كثير في السماء قائلا هللويا. الخلاص والمجد والكرامة والقدرة للرب الهنا»",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "HA_47",
+     "title": "هلِّلُويا"
+    },
+    {
+     "kind": "bible",
+     "book": "Rev",
+     "chapter": 19,
+     "verse": 1
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 212,
+   "kind": "Coptic practice",
+   "q": "لماذا نصوم الصوم الكبير أربعين يوما؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 20575,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "للصوم الأربعيني الكبير مكانة خاصة في كنيستنا، فهو أقدس أيام السنة، ونقول عنه إنه صوم سيدي، لأن سيدنا يسوع المسيح قد صامه، لذا فهو من الأصوام الهامة في كنيستنا القبطية الأرثوذكسية. (القمص أثناسيوس فهمي جورج، رحلة الكنيسة في الصوم الكبير، الصوم الكبير كنسيًا)",
+   "text": "**للصوم الأربعيني الكبير مكانة خاصة في كنيستنا، فهو أقدس أيام السنة، ونقول عنه إنه صوم سيدي، لأن سيدنا يسوع المسيح قد صامه، لذا فهو من الأصوام الهامة في كنيستنا القبطية الأرثوذكسية.** (القمص أثناسيوس فهمي جورج، رحلة الكنيسة في الصوم الكبير، الصوم الكبير كنسيًا)",
+   "sources": [
+    {
+     "kind": "library",
+     "lang": "ar",
+     "id": "lent-3b9b5",
+     "n": 1,
+     "title": "الصوم الكبير كنسيًا",
+     "by": "القمص أثناسيوس فهمي جورج"
+    }
+   ],
+   "error": null
+  }
+ ]
+}

@@ -72,7 +72,36 @@
     [config, books] = await Promise.all([getJ('config.json'), getJ('books.json')]);
     bibleStub.books.push(...(books || []));
     Object.assign(commStub.AUTHORS, (config && config.authors) || {});
+    req('./answer').setSource(answerSource);
   }
+
+  // What the Bible Helper's own answers (lib/answer.js) read, over this site's files (the server reads data/ through
+  // lib/answer-source.js; the functions are the same).
+  const verseLists = {};
+  const answerSource = {
+    chapter: (b, c) => chapterFile(b, c),
+    verses: (l) => (verseLists[l] = verseLists[l] || realFetch(BASE + `api/bible-text/${lng(l)}.json`).then(r => r.json()).then(all => {
+      const out = [];
+      for (const [b, , chs] of all || []) chs.forEach((vs, ci) => vs.forEach((t, vi) => { if (t) out.push({ b, c: ci + 1, v: vi + 1, t }); }));
+      return out;
+    }).catch(() => { delete verseLists[l]; return []; })),
+    commentary: async (l, a, b, c) => { await commFile(b, c); return commStub.read(l, a, b, c); },
+    passages: async (q, o) => {
+      const s = await searchFor(q); if (!s) return [];
+      const top = s.query(q, { limit: o.chapters || 6, lang: o.lang });
+      await Promise.all(top.map(d => commFile(d.book, d.chapter)));
+      return s.passages(q, { ...o, read: commStub.read });
+    },
+    dict: (l) => getJ(`dictionary/${lng(l)}.json`),
+    dictEntry: (l, id) => getJ(`dictionary/${lng(l)}/${enc(id)}.json`),
+    dictMeta: (l) => getJ(`dictionary-index/${lng(l)}/meta.json`),
+    dictShard: (l, i) => getJ(`dictionary-index/${lng(l)}/${i}.json`),
+    libCatalog: (l) => getJ(`library/${lng(l)}/catalog.json`),
+    libMeta: (l) => getJ(`library/${lng(l)}/index/meta.json`),
+    libShard: (l, i) => getJ(`library/${lng(l)}/index/${i}.json`),
+    libBook: (l, id) => getJ(`library/${lng(l)}/${enc(id)}/book.json`),
+    libChapter: (l, id, n) => getJ(`library/${lng(l)}/${enc(id)}/${Number(n)}.json`),
+  };
   async function commFile(book, c) {
     const k = book + '.' + Number(c);
     if (!comms.has(k)) { const f = await getJ(`commentary/${enc(book)}/${Number(c)}.json`); if (!f) return null; comms.set(k, f); if (comms.size > 60) comms.delete(comms.keys().next().value); }
@@ -129,15 +158,18 @@
     const lang = body.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
     let geminiKey = ''; try { geminiKey = localStorage.getItem('agape-gemini-key') || ''; } catch {}
     const builtin = req('./builtin');
-    // fetch what the answer will read: the open chapter, the verse and chapters named in the question, and the
-    // explanations that best match it (in both languages' searches)
+    // With a key, fetch what the AI engine is given to read (lib/ai.js reads it at once): the open chapter, the verse
+    // and chapters named in the question, and the explanations that best match it. The built-in answer
+    // (lib/answer.js) fetches what it needs itself, through answerSource.
     const want = [];
     if (book && chapter != null) { want.push([book, Number(chapter)]); await chapterFile(book, chapter).catch(() => null); }
     const tv = builtin.targetVerse({ question, book, chapter, verse });
     if (tv) { want.push([tv.book, tv.chapter]); await chapterFile(tv.book, tv.chapter); }
-    for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
-    const s = await searchFor(question);
-    if (s) for (const l of new Set(['ar', lng(lang)])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
+    if (geminiKey) {
+      for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
+      const s = await searchFor(question);
+      if (s) for (const l of new Set(['ar', lng(lang)])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
+    }
     await Promise.all(want.map(([b, c]) => commFile(b, c)));
 
     const te = new TextEncoder(); let ctl = null, closed = false;

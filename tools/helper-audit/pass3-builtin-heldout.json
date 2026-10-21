@@ -1,0 +1,449 @@
+{
+ "engine": "builtin",
+ "set": "heldout",
+ "at": "2026-10-21T15:39:32.874Z",
+ "rows": [
+  {
+   "id": 101,
+   "kind": "fact",
+   "q": "Who was Moses' brother?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 4837,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Aaron: He was born in Egypt three years before his brother Moses, and a number of years after his sister Miriam (2:1, 4; 7:7). (Easton's Bible Dictionary: Aaron) Leviticus 16:2 — “And the LORD said unto Moses, Speak unto Aaron thy brother, that he come not at all times into the holy place within the vail before the mercy seat, which is upon the ark; that he die not: for I will appear in the cloud ",
+   "text": "**Aaron**: He was born in Egypt three years before his brother Moses, and a number of years after his sister Miriam (2:1, 4; 7:7). (Easton's Bible Dictionary: Aaron)\n\n**Leviticus 16:2** — “And the LORD said unto Moses, Speak unto Aaron thy brother, that he come not at all times into the holy place within the vail before the mercy seat, which is upon the ark; that he die not: for I will appear in the cloud upon the mercy seat.”\n\n**From the explanations:** In spite of what Moses had of a unique role of leadership; also of that of his brother Aaron, the first high priest of the people; the two books of the Chronicles did not assign a special chapter for them, on account of having such a prominent position above the rest of their tribe; but are mentioned among the other Levites and priests; for their role is not separate from the rest of them.. (Fr. Tadros Y. Malaty, 1 Chronicles 23)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "aaron",
+     "title": "Aaron"
+    },
+    {
+     "kind": "bible",
+     "book": "Lev",
+     "chapter": 16,
+     "verse": 2
+    },
+    {
+     "author": "malaty",
+     "book": "1Chr",
+     "chapter": 23,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 102,
+   "kind": "fact",
+   "q": "أين ولد السيد المسيح؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 2422,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "متى 2: 1 — «ولما ولد يسوع في بيت لحم اليهودية في ايام هيرودس الملك اذا مجوس من المشرق قد جاءوا الى اورشليم» من التفسير: أعلن جمهور الأنبياء ولادة المسيح بالجسد وأخذ صورة إنسان في ملء الأزمنة، وأنشدت جماهير السماء أنشودة الفرح والتهليل بميلاد المخلص الفادي، وكان الرعاة في بيت لحم أول من بشروا بهذا النبأ السار. (القمص تادرس يعقوب ملطي، لوقا 2)",
+   "text": "**متى 2: 1** — «ولما ولد يسوع في **بيت لحم** اليهودية في ايام هيرودس الملك اذا مجوس من المشرق قد جاءوا الى اورشليم»\n\n**من التفسير:** أعلن جمهور الأنبياء ولادة المسيح بالجسد وأخذ صورة إنسان في ملء الأزمنة، وأنشدت جماهير السماء أنشودة الفرح والتهليل بميلاد المخلص الفادي، وكان الرعاة في بيت لحم أول من بشروا بهذا النبأ السار. (القمص تادرس يعقوب ملطي، لوقا 2)",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Matt",
+     "chapter": 2,
+     "verse": 1
+    },
+    {
+     "author": "malaty",
+     "book": "Luke",
+     "chapter": 2,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 103,
+   "kind": "fact",
+   "q": "How many days did it rain in the flood?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 234,
+   "leadOk": true,
+   "anyOk": false,
+   "lead": "Genesis 7:12 — “And the rain was upon the earth forty days and forty nights.”",
+   "text": "**Genesis 7:12** — “And the rain was upon the earth **forty** days and forty nights.”",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Gen",
+     "chapter": 7,
+     "verse": 12
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 104,
+   "kind": "book fact",
+   "q": "من هو كاتب سفر أعمال الرسل؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 275,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "هو القديس لوقا ولكن لتواضعه لم يشير إلى نفسه كثيرا، ولم يختمه مثل باقي الأسفار بآمين، لأن السنكسار يأتي بعهده وهو تاريخ الكنيسة الممتد بعد سفر الأعمال. (الموسوعة الكنسية، أعمال الرسل — مقدمة السفر)",
+   "text": "**هو القديس لوقا ولكن لتواضعه لم يشير إلى نفسه كثيرا، ولم يختمه مثل باقي الأسفار بآمين، لأن السنكسار يأتي بعهده وهو تاريخ الكنيسة الممتد بعد سفر الأعمال.** (الموسوعة الكنسية، أعمال الرسل — مقدمة السفر)",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "Acts",
+     "chapter": 0,
+     "why": "book"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 105,
+   "kind": "fact",
+   "q": "Who was thrown into the lions' den?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 274,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Daniel 6:16 — “Then the king commanded, and they brought Daniel, and cast him into the den of lions. Now the king spake and said unto Daniel, Thy God whom thou servest continually, he will deliver thee.” From the explanations: This chapter presents the story of throwing Daniel in the lion’s den; it is similar to the story of casting the three youths in the fiery furnace. (Fr. Tadros Y. Malaty, Dan",
+   "text": "**Daniel 6:16** — “Then the king commanded, and they brought **Daniel**, and cast him into the den of lions. Now the king spake and said unto Daniel, Thy God whom thou servest continually, he will deliver thee.”\n\n**From the explanations:** This chapter presents the story of throwing Daniel in the lion’s den; it is similar to the story of casting the three youths in the fiery furnace. (Fr. Tadros Y. Malaty, Daniel 6)\n\n**Daniel 6:24** — “And the king commanded, and they brought those men which had accused Daniel, and they cast them into the den of lions, them, their children, and their wives; and the lions had the mastery of them, and brake all their bones in pieces or ever they came at the bottom of the den.”",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Dan",
+     "chapter": 6,
+     "verse": 16
+    },
+    {
+     "author": "malaty",
+     "book": "Dan",
+     "chapter": 6,
+     "why": "answer"
+    },
+    {
+     "kind": "bible",
+     "book": "Dan",
+     "chapter": 6,
+     "verse": 24
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 106,
+   "kind": "fact",
+   "q": "كم عدد أسباط إسرائيل؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 339,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "يشوع 3: 12 — «فالآن انتخبوا اثني عشر رجلا من اسباط اسرائيل رجلا واحدا من كل سبط.» يشوع 4: 4 — «فدعا يشوع الاثني عشر رجلا الذين عيّنهم من بني اسرائيل رجلا واحدا من كل سبط»",
+   "text": "**يشوع 3: 12** — «فالآن انتخبوا **اثني عشر** رجلا من اسباط اسرائيل رجلا واحدا من كل سبط.»\n\n**يشوع 4: 4** — «فدعا يشوع الاثني عشر رجلا الذين عيّنهم من بني اسرائيل رجلا واحدا من كل سبط»",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Josh",
+     "chapter": 3,
+     "verse": 12
+    },
+    {
+     "kind": "bible",
+     "book": "Josh",
+     "chapter": 4,
+     "verse": 4
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 107,
+   "kind": "who/what",
+   "q": "What is the meaning of Emmanuel?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 32,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Emmanuel: God with us, Matt. 1:23 ). (Easton's Bible Dictionary) Matthew 1:23 — “Behold, a virgin shall be with child, and shall bring forth a son, and they shall call his name Emmanuel, which being interpreted is, God with us.”",
+   "text": "**Emmanuel**: God with us, Matt. 1:23 ). (Easton's Bible Dictionary)\n\n**Matthew 1:23** — “Behold, a virgin shall be with child, and shall bring forth a son, and they shall call his name Emmanuel, which being interpreted is, God with us.”",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "emmanuel",
+     "title": "Emmanuel"
+    },
+    {
+     "kind": "bible",
+     "book": "Matt",
+     "chapter": 1,
+     "verse": 23
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 108,
+   "kind": "verse",
+   "q": "اشرح يوحنا 14: 6",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 1191,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "يوحنا 14: 6 — «قال له يسوع انا هو الطريق والحق والحياة. ليس احد يأتي الى الآب الا بي.» هو الطريق، نؤمن به فنثبت فيه وهو فينا لينطلق بنا إلى حضن الآب، وهو الحق بروحه ينير أعماقنا فنكتشف الأسرار الإلهية الفائقة المعرفة، وهو الحياة إذ نقبل حياته حياة ممنوحة لنا. بهذا نتمتع بالدخول إلى الآب والتعرف عليه والتمتع به. صحح السيد المسيح مفهوم توما، فأعلن له أنه هو الطريق الذي يقودهم إلى الآب وإلى معرفته. إ",
+   "text": "**يوحنا 14: 6** — «قال له يسوع انا هو الطريق والحق والحياة. ليس احد يأتي الى الآب الا بي.»\n\nهو الطريق، نؤمن به فنثبت فيه وهو فينا لينطلق بنا إلى حضن الآب، وهو الحق بروحه ينير أعماقنا فنكتشف الأسرار الإلهية الفائقة المعرفة، وهو الحياة إذ نقبل حياته حياة ممنوحة لنا. بهذا نتمتع بالدخول إلى الآب والتعرف عليه والتمتع به. صحح السيد المسيح مفهوم توما، فأعلن له أنه هو الطريق الذي يقودهم إلى الآب وإلى معرفته. إنه الطريق بتعاليمه (يو 6: 68)، وبمثاله (1 بط 2: 21)، وبذبيحته (عب 9: 8-9)، وبروحه (يو 16: 13). إنه الطريق الذي فيه تتحقق كل الوعود الإلهية (2 كو 1: 20). (القمص تادرس يعقوب ملطي، يوحنا 14: 6)\n\n**القمص أنطونيوس فكري · يوحنا 14: 1-31**\nالإيمان والثقة به هم لهم مكان في بيت أبيه وسيأتي ويأخذهم إليه هو الطريق والحق والحياة.\n\n**الموسوعة الكنسية · يوحنا 14: 6**\nوهو الحياة، فيتمتع به كل من يحيا معه على الأرض، ولا ينزعج من تقلبات العالم، حتى يصل إليه في السماء، فهو الحياة الأبدية \"وليس بأحد غيره الخلاص\" (أع 4: 12). † ليتنا نتعلم من توما أن نسأل الله ومرشدينا في الرب في كل ما نجهل، فيكشف لنا الله ما هو أبعد وأعمق مما كانت ستصل إليه عقولنا.",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "John",
+     "chapter": 14,
+     "verse": 6
+    },
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 14,
+     "why": "verse"
+    },
+    {
+     "author": "fekry",
+     "book": "John",
+     "chapter": 14,
+     "why": "verse"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "John",
+     "chapter": 14,
+     "why": "verse"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 109,
+   "kind": "fact",
+   "q": "Who was the mother of John the Baptist?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 381,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Elisabeth: God her oath, the mother of John the Baptist ( Luke 1:5 ). She was a descendant of Aaron. (Easton's Bible Dictionary: Elisabeth)",
+   "text": "**Elisabeth**: God her oath, the mother of John the Baptist ( Luke 1:5 ). She was a descendant of Aaron. (Easton's Bible Dictionary: Elisabeth)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "elisabeth",
+     "title": "Elisabeth"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 110,
+   "kind": "who/what",
+   "q": "من هو نيقوديموس؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 32,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "نِيقُودِيمُوس: اسم يوناني معناه \"المنتصر على الشعب\" وهو فريسي وعضو في السنهدريم، وكان واحدا من رؤساء اليهود، جاء إلى المسيح في الليل (حتى لا يراه أحد) ليشاوره ويباحثه في أمر الولادة الثانية الروحية. (قاموس الكتاب المقدس) يوحنا 3: 1 — «كان انسان من الفريسيين اسمه نيقوديموس رئيس لليهود.»",
+   "text": "**نِيقُودِيمُوس**: اسم يوناني معناه \"المنتصر على الشعب\" وهو فريسي وعضو في السنهدريم، وكان واحدا من رؤساء اليهود، جاء إلى المسيح في الليل (حتى لا يراه أحد) ليشاوره ويباحثه في أمر الولادة الثانية الروحية. (قاموس الكتاب المقدس)\n\n**يوحنا 3: 1** — «كان انسان من الفريسيين اسمه نيقوديموس رئيس لليهود.»",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "N_178",
+     "title": "نِيقُودِيمُوس"
+    },
+    {
+     "kind": "bible",
+     "book": "John",
+     "chapter": 3,
+     "verse": 1
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 111,
+   "kind": "chapter",
+   "q": "What is 1 Corinthians 13 about?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 80,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "1 Corinthians 13 — A praise of love Its parts: 1. Love controls all spiritual gifts 2. How exalted is love! This chapter is considered as the most amazing of what was written about “love”; as the Spirit reveals its concept, exaltation, and practical practice. This magnificent praise came in between the talk about the “spiritual gifts” and that of speaking in tongues. (Fr. Tadros Y. Malaty, 1 Corin",
+   "text": "**1 Corinthians 13 — A praise of love**\n\nIts parts:\n1. Love controls all spiritual gifts\n2. How exalted is love!\n\nThis chapter is considered as the most amazing of what was written about “love”; as the Spirit reveals its concept, exaltation, and practical practice. This magnificent praise came in between the talk about the “spiritual gifts” and that of speaking in tongues. (Fr. Tadros Y. Malaty, 1 Corinthians 13)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "1Cor",
+     "chapter": 13,
+     "why": "chapter"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 112,
+   "kind": "Coptic practice",
+   "q": "لماذا نرسم علامة الصليب؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 14010,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "الجسد يرشم بعلامة (الصليب) لكي تتقوى النفس. الجسد يظلل بوضع الأيدي لكي تستنير النفس بالروح (القدس)!]. (القمص تادرس يعقوب ملطي، العدد 19) من كتب الكنيسة: لا عجب إذن إن رأينا المسيحيين منذ فجر المسيحية يرسمون بعلامة الصليب على جباهم وصدورهم. جاء في قاموس الآثار المسيحية، أن رسم علامة الصليب منذ تاريخ المسيحية المبكر ارتبط بما ورد في (حزقيال 9: 4؛ رؤ7: 3؛ 9: 4؛ 14: 1) - ويشهد يوستينوس الشهيد باستعمال",
+   "text": "**الجسد يرشم بعلامة (الصليب) لكي تتقوى النفس. الجسد يظلل بوضع الأيدي لكي تستنير النفس بالروح (القدس)!].** (القمص تادرس يعقوب ملطي، العدد 19)\n\n**من كتب الكنيسة:** لا عجب إذن إن رأينا المسيحيين منذ فجر المسيحية يرسمون بعلامة الصليب على جباهم وصدورهم. جاء في قاموس الآثار المسيحية، أن رسم علامة الصليب منذ تاريخ المسيحية المبكر ارتبط بما ورد في (حزقيال 9: 4؛ رؤ7: 3؛ 9: 4؛ 14: 1) - ويشهد يوستينوس الشهيد باستعمال إشارة الصليب ورسمها على الإنسان المؤمن كقوة له...كان يستخدمها المسيحيون في كل حركة من حركاتهم منذ استيقاظهم من نومهم حتى يأوون إلى فراشهم... (الأنبا يوأنس أسقف الغربية، الكنيسة المسيحية في عصر الرسل، علامة الصليب)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Num",
+     "chapter": 19,
+     "why": "answer"
+    },
+    {
+     "kind": "library",
+     "lang": "ar",
+     "id": "apostolic-church-ff69d",
+     "n": 193,
+     "title": "علامة الصليب",
+     "by": "الأنبا يوأنس أسقف الغربية"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 113,
+   "kind": "Coptic practice",
+   "q": "Why do Orthodox Christians ask the saints to intercede for them?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 11128,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "(a) Asking the intercession of the saints implies belief in the life to come; belief that the departed are still living and have their work to perform; belief in the constant relationship between heaven and earth, and belief in venerating the saints who are venerated by God Himself. (H.H. Pope Shenouda III, Comparative Theology, The spirituality of asking the prayers of the saints)",
+   "text": "**(a) Asking the intercession of the saints implies belief in the life to come; belief that the departed are still living and have their work to perform; belief in the constant relationship between heaven and earth, and belief in venerating the saints who are venerated by God Himself.** (H.H. Pope Shenouda III, Comparative Theology, The spirituality of asking the prayers of the saints)",
+   "sources": [
+    {
+     "kind": "library",
+     "lang": "en",
+     "id": "comparative-theology-3ff2d",
+     "n": 31,
+     "title": "The spirituality of asking the prayers of the saints",
+     "by": "H.H. Pope Shenouda III"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 114,
+   "kind": "fact",
+   "q": "كم سنة تاه بنو إسرائيل في البرية؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 799,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "وقد تاه بنو إسرائيل في البرية أربعين سنة. وجرب المسيح أربعين يوما. (قاموس الكتاب المقدس: العَدد | الأعداد | الأرقام في الكتاب المقدس) العدد 32: 13 — «فحمي غضب الرب على اسرائيل واتاههم في البرية اربعين سنة حتى فني كل الجيل الذي فعل الشر في عيني الرب.» من التفسير: ع 6: وصل بنو إسرائيل إلى جبل حوريب في اليوم الأول من الشهر الثالث في السنة الأولى لخروجهم من مصر، وظلوا فيها مدة عام تقريبا استلموا خلاله",
+   "text": "وقد تاه بنو إسرائيل في البرية **أربعين** سنة. وجرب المسيح أربعين يوما. (قاموس الكتاب المقدس: العَدد | الأعداد | الأرقام في الكتاب المقدس)\n\n**العدد 32: 13** — «فحمي غضب الرب على اسرائيل واتاههم في البرية اربعين سنة حتى فني كل الجيل الذي فعل الشر في عيني الرب.»\n\n**من التفسير:** ع 6: وصل بنو إسرائيل إلى جبل حوريب في اليوم الأول من الشهر الثالث في السنة الأولى لخروجهم من مصر، وظلوا فيها مدة عام تقريبا استلموا خلالها الوصايا والشريعة وعملوا خيمة الاجتماع كما أمرهم الله، ولكنهم رفضوا دخول أرض الميعاد بعد ذلك، فأتاههم في برية سيناء 40 سنة. (الموسوعة الكنسية، التثنية 1)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "EN_064",
+     "title": "العَدد | الأعداد | الأرقام في الكتاب المقدس"
+    },
+    {
+     "kind": "bible",
+     "book": "Num",
+     "chapter": 32,
+     "verse": 13
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Deut",
+     "chapter": 1,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 115,
+   "kind": "fact",
+   "q": "Who killed Goliath?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 403,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Elah: (1.) Valley of, where the Israelites were encamped when David killed Goliath ( 1 Sam. 17:2, 19 ). It was near Shochoh of Judah and Azekah (17:1). (Easton's Bible Dictionary: Elah) 1 Samuel 21:9 — “And the priest said, The sword of Goliath the Philistine, whom thou slewest in the valley of Elah, behold, it is here wrapped in a cloth behind the ephod: if thou wilt take that, take it: for there",
+   "text": "Elah: (1.) Valley of, where the Israelites were encamped when **David** killed Goliath ( 1 Sam. 17:2, 19 ). It was near Shochoh of Judah and Azekah (17:1). (Easton's Bible Dictionary: Elah)\n\n**1 Samuel 21:9** — “And the priest said, The sword of Goliath the Philistine, whom thou slewest in the valley of Elah, behold, it is here wrapped in a cloth behind the ephod: if thou wilt take that, take it: for there is no other save that here. And David said, There is none like that; give it me.”\n\n**From the explanations:** Again there was a battle in Gob with the Philistines, where Elhanan Goliath the Gittite was killed (brother of Goliath who was killed by David) (1 Chronicles 20: 5). (Fr. Tadros Y. Malaty, 2 Samuel 21)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "elah",
+     "title": "Elah"
+    },
+    {
+     "kind": "bible",
+     "book": "1Sam",
+     "chapter": 21,
+     "verse": 9
+    },
+    {
+     "author": "malaty",
+     "book": "2Sam",
+     "chapter": 21,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 116,
+   "kind": "who/what",
+   "q": "ما معنى كلمة الإنجيل؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 132,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "الإِنْجيل: من اللفظ اليوناني أونجليون ومعناه \"خبر طيب\" وقد أوجز الإنجيل في ( يو 3: 16 ) في أن الله أرسل ابنه الوحيد لخلاص المؤمنين. والنقط الرئيسية في الإنجيل كما بشر به بولس هي: أن المسيح مات لأجل خطايانا، وأنه قام من بين الأموات ( 1 كو 15: 1 - 4 ). (قاموس الكتاب المقدس) كورنثوس الأولى 15: 1 — «واعرّفكم ايها الاخوة بالانجيل الذي بشرتكم به وقبلتموه وتقومون فيه»",
+   "text": "**الإِنْجيل**: من اللفظ اليوناني أونجليون ومعناه \"خبر طيب\" وقد أوجز الإنجيل في ( يو 3: 16 ) في أن الله أرسل ابنه الوحيد لخلاص المؤمنين. والنقط الرئيسية في الإنجيل كما بشر به بولس هي: أن المسيح مات لأجل خطايانا، وأنه قام من بين الأموات ( 1 كو 15: 1 - 4 ). (قاموس الكتاب المقدس)\n\n**كورنثوس الأولى 15: 1** — «واعرّفكم ايها الاخوة بالانجيل الذي بشرتكم به وقبلتموه وتقومون فيه»",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "A_421",
+     "title": "الإِنْجيل | الأناجيل"
+    },
+    {
+     "kind": "bible",
+     "book": "1Cor",
+     "chapter": 15,
+     "verse": 1
+    }
+   ],
+   "error": null
+  }
+ ]
+}

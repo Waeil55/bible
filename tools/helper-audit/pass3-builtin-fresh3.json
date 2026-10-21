@@ -1,0 +1,305 @@
+{
+ "engine": "builtin",
+ "set": "fresh3",
+ "at": "2026-10-21T15:40:52.988Z",
+ "rows": [
+  {
+   "id": 401,
+   "kind": "fact",
+   "q": "Who was the husband of Ruth?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 4444,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Boaz: (1.) The husband of Ruth, a wealthy Bethlehemite. By the “levirate law” the duty devolved on him of marrying Ruth the Moabitess ( Ruth 4:1-13 ). (Easton's Bible Dictionary: Boaz)",
+   "text": "**Boaz**: (1.) The husband of Ruth, a wealthy Bethlehemite. By the “levirate law” the duty devolved on him of marrying Ruth the Moabitess ( Ruth 4:1-13 ). (Easton's Bible Dictionary: Boaz)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "boaz",
+     "title": "Boaz"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 402,
+   "kind": "fact",
+   "q": "من هي زوجة إسحق؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 1957,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "وإرسال كبير بيت إبراهيم لإحضار رفقة زوجة لإسحق من مدينة ناحور بحاران فيشير إلى عمل الروح القدس الذي اجتذب الأمم من أرضهم الشريرة (عبادتهم للأوثان) ليقيمها لإسحق الحقيقي ربنا يسوع المسيح عروسا يتعزى بها عوضا عن أمه سارة = عوضا عن الأمة اليهودية التي رفضته وصلبته. (القمص أنطونيوس فكري، التكوين 24) التكوين 25: 20 — «وكان اسحق ابن اربعين سنة لما اتخذ لنفسه زوجة رفقة بنت بتوئيل الارامي اخت لابان الارام",
+   "text": "وإرسال كبير بيت إبراهيم لإحضار **رفقة** زوجة لإسحق من مدينة ناحور بحاران فيشير إلى عمل الروح القدس الذي اجتذب الأمم من أرضهم الشريرة (عبادتهم للأوثان) ليقيمها لإسحق الحقيقي ربنا يسوع المسيح عروسا يتعزى بها عوضا عن أمه سارة = عوضا عن الأمة اليهودية التي رفضته وصلبته. (القمص أنطونيوس فكري، التكوين 24)\n\n**التكوين 25: 20** — «وكان اسحق ابن اربعين سنة لما اتخذ لنفسه زوجة رفقة بنت بتوئيل الارامي اخت لابان الارامي من فدّان ارام.»",
+   "sources": [
+    {
+     "author": "fekry",
+     "book": "Gen",
+     "chapter": 24,
+     "why": "answer"
+    },
+    {
+     "kind": "bible",
+     "book": "Gen",
+     "chapter": 25,
+     "verse": 20
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 403,
+   "kind": "fact",
+   "q": "Where was Paul converted?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 261,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Luke: It is probable that he was a physician in Troas, and was there converted by Paul, to whom he attached himself. (Easton's Bible Dictionary: Luke)",
+   "text": "**Luke**: It is probable that he was a physician in Troas, and was there converted by Paul, to whom he attached himself. (Easton's Bible Dictionary: Luke)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "luke",
+     "title": "Luke"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 404,
+   "kind": "fact",
+   "q": "كم يوما ظهر المسيح لتلاميذه بعد القيامة؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 1217,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "متى 16: 21 — «من ذلك الوقت ابتدأ يسوع يظهر لتلاميذه انه ينبغي ان يذهب الى اورشليم ويتألم كثيرا من الشيوخ ورؤساء الكهنة والكتبة ويقتل وفي اليوم الثالث يقوم.»",
+   "text": "**متى 16: 21** — «من ذلك الوقت ابتدأ يسوع يظهر لتلاميذه انه ينبغي ان يذهب الى اورشليم ويتألم كثيرا من الشيوخ ورؤساء الكهنة والكتبة ويقتل وفي اليوم **الثالث** يقوم.»",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "Matt",
+     "chapter": 16,
+     "verse": 21
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 405,
+   "kind": "who/what",
+   "q": "Who was Barnabas?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 30,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Barnabas: Son of consolation, the surname of Joses, a Levite ( Acts 4:36 ). His name stands first on the list of prophets and teachers of the church at Antioch (13:1). Luke speaks of him as a “good man” (11:24). (Easton's Bible Dictionary) Acts 4:36 — “And Joses, who by the apostles was surnamed Barnabas, (which is, being interpreted, The son of consolation,) a Levite, and of the country of Cyprus",
+   "text": "**Barnabas**: Son of consolation, the surname of Joses, a Levite ( Acts 4:36 ). His name stands first on the list of prophets and teachers of the church at Antioch (13:1). Luke speaks of him as a “good man” (11:24). (Easton's Bible Dictionary)\n\n**Acts 4:36** — “And Joses, who by the apostles was surnamed Barnabas, (which is, being interpreted, The son of consolation,) a Levite, and of the country of Cyprus,”",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "barnabas",
+     "title": "Barnabas"
+    },
+    {
+     "kind": "bible",
+     "book": "Acts",
+     "chapter": 4,
+     "verse": 36
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 406,
+   "kind": "who/what",
+   "q": "من هو زكا؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 22,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "زَكَّا العَشَّار، رَئِيس الْعَشَّارِين: ربما كان اسم عبري اختصارا \" زكريا \" ( لو 19: 1-10 )، وهو رجل من أغنياء اليهود في أريحا ورئيس لجباة الضرائب هناك. كان اليهود يعتبرونه خاطئا باعتباره يخدم الحكام الرومان الوثنيين ويتعاون معهم. (قاموس الكتاب المقدس)",
+   "text": "**زَكَّا العَشَّار، رَئِيس الْعَشَّارِين**: ربما كان اسم عبري اختصارا \" زكريا \" ( لو 19: 1-10 )، وهو رجل من أغنياء اليهود في أريحا ورئيس لجباة الضرائب هناك. كان اليهود يعتبرونه خاطئا باعتباره يخدم الحكام الرومان الوثنيين ويتعاون معهم. (قاموس الكتاب المقدس)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "ar",
+     "id": "Z_40",
+     "title": "زَكَّا العَشَّار، رَئِيس الْعَشَّارِين"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 407,
+   "kind": "book fact",
+   "q": "من كاتب سفر الخروج؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 113,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "أ - كاتبه هو موسى النبي بدليل: أسلوبه: هو نفس أسلوب سفر التكوين وامتداد له، إذ يبدأ بواو العطف \"وهذه أسماء...\" (الموسوعة الكنسية، الخروج — مقدمة السفر)",
+   "text": "**أ - كاتبه هو موسى النبي بدليل: أسلوبه: هو نفس أسلوب سفر التكوين وامتداد له، إذ يبدأ بواو العطف \"وهذه أسماء...\"** (الموسوعة الكنسية، الخروج — مقدمة السفر)",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "Exod",
+     "chapter": 0,
+     "why": "book"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 408,
+   "kind": "book fact",
+   "q": "To whom was the Epistle to the Galatians written?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 152,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "This epistle was written for the purpose of counteracting this Judaizing tendency, and of recalling the Galatians to the simplicity of the gospel, and at the same time also of vindicating Paul’s claim to be a divinely-commissioned apostle. (Easton's Bible Dictionary: Galatians, Epistle to)",
+   "text": "**This epistle was written for the purpose of counteracting this Judaizing tendency, and of recalling the Galatians to the simplicity of the gospel, and at the same time also of vindicating Paul’s claim to be a divinely-commissioned apostle.** (Easton's Bible Dictionary: Galatians, Epistle to)",
+   "sources": [
+    {
+     "kind": "dict",
+     "lang": "en",
+     "id": "galatians-epistle-to",
+     "title": "Galatians, Epistle to"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 409,
+   "kind": "chapter",
+   "q": "What is Isaiah 53 about?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 38,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Isaiah 53 — The crucified Christ Its parts: 1. The cross as an exalted mystery 2. The cross as shame and disgrace 3. The cross as redemption and salvation This remarkable chapter has been always considered as one of the most beloved to believers, because it reveals the mystery of the cross and its power, as the Lord outstretched His arms in practical love to redeem humanity, according to His words",
+   "text": "**Isaiah 53 — The crucified Christ**\n\nIts parts:\n1. The cross as an exalted mystery\n2. The cross as shame and disgrace\n3. The cross as redemption and salvation\n\nThis remarkable chapter has been always considered as one of the most beloved to believers, because it reveals the mystery of the cross and its power, as the Lord outstretched His arms in practical love to redeem humanity, according to His words: “I will redeem you with an outstretched arm.” He talked about the appearance of the Savior, saying, “His visage was marred more than any man.” (Fr. Tadros Y. Malaty, Isaiah 53)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Isa",
+     "chapter": 53,
+     "why": "chapter"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 410,
+   "kind": "verse",
+   "q": "اشرح يوحنا 11: 25",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 1201,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "يوحنا 11: 25 — «قال لها يسوع انا هو القيامة والحياة. من آمن بي ولو مات فسيحيا.» والقيامة ممكنة في أي وقت بحسب مشيئته وقدرته، وليست في اليوم الأخير فقط كما هو في أذهان الناس، وكل من يموت بالجسد، مثل لعازر، ولكنه \"آمن\" به \"فسيحيا\"، أي تكون له الحياة الأبدية. فالموت الجسدي لا يمس الروح بشئ، ولكن موت الروح - بالخطية - يعتبر عدم إيمان بالمسيح. وبالتالي، لن تكون له قيامة الحياة، بل الدينونة الأبدية. † و",
+   "text": "**يوحنا 11: 25** — «قال لها يسوع انا هو القيامة والحياة. من آمن بي ولو مات فسيحيا.»\n\nوالقيامة ممكنة في أي وقت بحسب مشيئته وقدرته، وليست في اليوم الأخير فقط كما هو في أذهان الناس، وكل من يموت بالجسد، مثل لعازر، ولكنه \"آمن\" به \"فسيحيا\"، أي تكون له الحياة الأبدية. فالموت الجسدي لا يمس الروح بشئ، ولكن موت الروح - بالخطية - يعتبر عدم إيمان بالمسيح. وبالتالي، لن تكون له قيامة الحياة، بل الدينونة الأبدية. † وهذا الإيمان، يجعلنا ندرك سر عدم خوف آباؤنا الشهداء من الموت. فالموت من أجل اسم المسيح، اعتبروه بداية للحياة، وعربونا للقيامة الحقيقية. (الموسوعة الكنسية، يوحنا 11: 25)",
+   "sources": [
+    {
+     "kind": "bible",
+     "book": "John",
+     "chapter": 11,
+     "verse": 25
+    },
+    {
+     "author": "encyclopedia",
+     "book": "John",
+     "chapter": 11,
+     "why": "verse"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 411,
+   "kind": "Coptic practice",
+   "q": "لماذا نصوم صوم نينوى؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 9725,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "نحن الآن نتذكر صوم نينوى، ونعتبره صوم التوبة. فليتنا نتوب بأية طريقة، سواء طريقة أهل نينوى، أو طريقة ركاب السفينة أو طريقة يونان. (البابا شنوده الثالث، يونان 4) يونان 3: 5 — «فآمن اهل نينوى بالله ونادوا بصوم ولبسوا مسوحا من كبيرهم الى صغيرهم.» من كتب الكنيسة: هناك أصوام خاصة بالتوبة، مثل صوم أهل نينوى، ومثل أصوام التذلل التي تكلم عنها سفر يوئيل. وأصوام لإخراج الشياطين، كما قال الرب إن هذا الجنس لا",
+   "text": "**نحن الآن نتذكر صوم نينوى، ونعتبره صوم التوبة. فليتنا نتوب بأية طريقة، سواء طريقة أهل نينوى، أو طريقة ركاب السفينة أو طريقة يونان.** (البابا شنوده الثالث، يونان 4)\n\n**يونان 3: 5** — «فآمن اهل نينوى بالله ونادوا بصوم ولبسوا مسوحا من كبيرهم الى صغيرهم.»\n\n**من كتب الكنيسة:** هناك أصوام خاصة بالتوبة، مثل صوم أهل نينوى، ومثل أصوام التذلل التي تكلم عنها سفر يوئيل. وأصوام لإخراج الشياطين، كما قال الرب إن هذا الجنس لا يخرج بشيء إلا بالصلاة والصوم. (البابا شنوده الثالث، كلمة منفعة (4 أجزاء)، 98- صوم الرسل)",
+   "sources": [
+    {
+     "author": "shenouda",
+     "book": "Jonah",
+     "chapter": 4,
+     "why": "answer"
+    },
+    {
+     "kind": "bible",
+     "book": "Jonah",
+     "chapter": 3,
+     "verse": 5
+    },
+    {
+     "kind": "library",
+     "lang": "ar",
+     "id": "01-words-of-spiritual-benefit-po-59e71",
+     "n": 98,
+     "title": "98- صوم الرسل",
+     "by": "البابا شنوده الثالث"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 412,
+   "kind": "doctrine",
+   "q": "Why was Jesus baptized?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 5159,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "That is, for the Festival of the Epiphany or Theophany, when the Eastern Church commemorates especially the Baptism of our Lord. (St. Gregory of Nyssa, Oratorical Works, On the Baptism of Christ.) 1 Peter 3:21-22 — “The like figure whereunto even baptism doth also now save us (not the putting away of the filth of the flesh, but the answer of a good conscience toward God,) by the resurrection of Je",
+   "text": "**That is, for the Festival of the Epiphany or Theophany, when the Eastern Church commemorates especially the Baptism of our Lord.** (St. Gregory of Nyssa, Oratorical Works, On the Baptism of Christ.)\n\n**1 Peter 3:21-22** — “The like figure whereunto even baptism doth also now save us (not the putting away of the filth of the flesh, but the answer of a good conscience toward God,) by the resurrection of Jesus Christ: Who is gone into heaven, and is on the right hand of God; angels and authorities and powers being made subject unto him.”\n\n**From the explanations:** Therefore huge numbers came to be baptized not by the servant (John) but by his Master (the Lord Jesus Christ). (Fr. Tadros Y. Malaty, John 4:2)",
+   "sources": [
+    {
+     "kind": "library",
+     "lang": "en",
+     "id": "ecf205-13",
+     "n": 2,
+     "title": "On the Baptism of Christ.",
+     "by": "St. Gregory of Nyssa"
+    },
+    {
+     "kind": "bible",
+     "book": "1Pet",
+     "chapter": 3,
+     "verse": 21
+    },
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 4,
+     "why": "answer"
+    }
+   ],
+   "error": null
+  }
+ ]
+}

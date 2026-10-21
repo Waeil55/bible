@@ -19,7 +19,7 @@ Bible Helper write a fuller answer from those same texts.
 | Verse explanations | `verseIndex` inside each chapter file | Arabic: the verse anchors of the original pages (99% of chapters). English: the edition's chapter outline and quoted verses (`tools/index-en-verses.js`). `lib/verses.js` cuts out the explanation of one verse |
 | Search index | `data/search-index.json` | Built automatically from the Arabic and English explanations, refreshed when files change |
 | Fonts | `public/fonts` | Amiri, Noto Naskh Arabic, Crimson Pro, Cairo, stored locally (`node tools/fetch-fonts.js`) |
-| Server | `server.js`, `lib/` | Express API; Bible Helper: `lib/builtin.js` (offline answers), `lib/providers.js` (optional AI engines), `lib/ai.js` |
+| Server | `server.js`, `lib/` | Express API; Bible Helper: `lib/answer.js` + `lib/question.js` (offline answers, through `lib/builtin.js`), `lib/providers.js` (optional AI engines), `lib/ai.js`, `lib/cite-check.js` (checks an AI answer's Bible references) |
 | App | `public/` | Reader (Arabic or English), read mode, chapter and verse explanations with a follow-up chat under each one (answers start from the pastor being read), Bible Helper chat |
 | Sound | `public/speech.js`, `data/audio.json` | Human voices only, no computer speech. "I listen" plays human recordings: the Arabic Bible from St-Takla.org (one file per chapter, all 66 books), the English Bible from LibriVox (KJV read by Michael Armenta, public domain), the Arabic Agpeya from St-Takla.org. The verse being read is followed on the page (estimated from the length of each verse). Rebuild the list with `node tools/build-audio-map.js`. Questions can be asked by voice; answers are written. "I read" scrolls the page by itself |
 | Phone app | `public/ios.css`, `public/ios.js`, `manifest.webmanifest`, `sw.js` | Mobile-first, iOS-style: navigation bar, tab bar (Bible, Agpeya, Helper, Search, More), sheets, verse action sheet, mini player, swipe between chapters; side-by-side explanation on wide screens. Installable (Add to Home Screen) and opens offline once visited |
@@ -68,9 +68,13 @@ When a pastor explains several verses together, the panel says so ("explained to
 
 ## Bible Helper engines
 
-By default the helper answers on its own: it finds the verse or the passages that match the question and shows the
-pastors' own words, naming the pastor and chapter for each. Optionally, an AI engine can write a fuller answer from the
-same passages. Copy `.env.example` to `.env`, fill in one option, and restart:
+By default the helper answers on its own (`lib/answer.js`, `lib/question.js`): it reads what the question asks (who,
+how many, where, why, a verse, a chapter, a book, the meaning of a word) and gives the answer first, quoted from the
+Bible text, the Bible dictionary, the pastors' explanations or the church books, with where it comes from; a number or
+name that answers is in bold, and when nothing answers it the helper says so. Optionally, an AI engine writes the
+answer from the same texts; every Bible reference and quotation in it is checked against the Bible text before it is
+shown (`lib/cite-check.js`). The audit of the answers, with its questions and results, is in
+`tools/helper-audit/REPORT.md` (`npm run audit:helper`). Copy `.env.example` to `.env`, fill in one option, and restart:
 
 - **Google Gemini (free tier):** create a key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY`. Google sets the free limits and can change them.
 - **Ollama (free, offline):** set `AI_PROVIDER=ollama`. It needs a computer with a strong graphics card; on a processor alone answers can take many minutes. If the engine fails, the helper falls back to its built-in answer.
