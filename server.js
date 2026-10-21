@@ -21,6 +21,32 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
+// The phone app (mobile/) asks its questions here (EXPO_PUBLIC_HELPER_URL), so the AI key stays on this server.
+// Pages on other sites may call it only from this computer or the home network (the app's web preview), or from
+// the origins listed in ASK_ORIGINS. Each device may ask ASK_LIMIT questions per 10 minutes (default 30), so a
+// paid key cannot be run up by one caller.
+const ASK_ORIGINS = String(process.env.ASK_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/;
+app.use('/api/ask', (req, res, next) => {
+  const origin = req.get('origin');
+  if (origin && (LOCAL_ORIGIN.test(origin) || ASK_ORIGINS.includes(origin))) {
+    res.set({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type, x-gemini-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' });
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+const ASK_LIMIT = Number(process.env.ASK_LIMIT || 30);
+const asked = new Map(); // ip -> times of the last questions
+app.use('/api/ask', (req, res, next) => {
+  if (req.method !== 'POST') return next();
+  const now = Date.now(); const ip = req.ip || 'unknown';
+  const recent = (asked.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
+  if (recent.length >= ASK_LIMIT) return res.status(429).json({ error: 'too many questions, try again in a few minutes' });
+  recent.push(now); asked.set(ip, recent);
+  if (asked.size > 5000) asked.clear();
+  next();
+});
+
 function sse(res) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.flushHeaders && res.flushHeaders();
