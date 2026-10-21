@@ -116,6 +116,7 @@ function parseUsfm(text) {
     .replace(/\\f\s[\s\S]*?\\f\*/g, ' ').replace(/\\fe\s[\s\S]*?\\fe\*/g, ' ').replace(/\\x\s[\s\S]*?\\x\*/g, ' ')
     .replace(/\\(fig|rq|va|vp|ca|cat|jmp)\s[\s\S]*?\\\1\*/g, ' ')
     .replace(/\|[^\\\n]*?(?=\\\+?[a-z0-9]+\*)/g, '') // word attributes: \w word|strong="..."\w*
+    .replace(/'(?:l s="[^"'\n]*"|\/l|seg(?: type="[^"'\n]*")?|\/seg)'/g, '') // the Leningrad Codex's large, small and suspended letters, left as tags in quotes: 'l s="H8085"'שְׁמַ'seg type="x-large"'ע'seg''/l'
     .replace(/\\(c|v|d|s\d?|ms\d?|mr|r|cl|cp|sp|ip\w*|is\d?|io\d?|iot|imt\d?|mt\d?|h|toc\d|ide|rem|sts|periph)\b/g, '\n\\$1');
   const verses = [];
   let ch = 0, cur = null;
