@@ -8,7 +8,9 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "display_override": ["standalone"],
+  "orientation": "any",
+  "categories": ["books", "education", "lifestyle"],
   "background_color": "#2b1d0e",
   "theme_color": "#2b1d0e",
   "icons": [

@@ -16,7 +16,7 @@
       planIntro: 'اختر خطة، وسيحسب التطبيق قراءة كل يوم من تاريخ البدء.', planYear: 'الكتاب المقدس في سنة', planNT: 'العهد الجديد في 90 يومًا', planPs: 'المزامير والأمثال في شهر', planGospels: 'الأناجيل في 30 يومًا',
       startPlan: 'ابدأ الخطة', stopPlan: 'إنهاء الخطة', day: 'اليوم {d} من {n}', today: 'قراءة اليوم', done: 'تمت', progress: 'التقدم: {p}%', upcoming: 'الأيام التالية', behind: 'متأخر {n} يوم',
       sText: 'النص والخط', sArFont: 'الخط العربي', sEnFont: 'الخط الإنجليزي', sSize: 'حجم النص', sLine: 'تباعد الأسطر', sNums: 'أرقام الآيات', sLang: 'لغة التطبيق', sBibleLang: 'لغة الكتاب المقدس', pd: 'ملكية عامة', sBibles: 'نصوص الكتاب المقدس',
-      sLook: 'المظهر', sTheme: 'السمة', thParch: 'رق (نهار)', thNight: 'ليل', thAuto: 'تلقائي حسب الوقت', sBg: 'صورة الخلفية',
+      sLook: 'المظهر', sTheme: 'السمة', thParch: 'كلاسيكي (رق)', thLight: 'فاتح', thNight: 'داكن', thAuto: 'تلقائي حسب الوقت', sBg: 'صورة الخلفية',
       sVoice: 'الصوت', sRate: 'سرعة التسجيل', sMic: 'تكلّم أثناء الاستماع', sNext: 'الانتقال للأصحاح التالي تلقائيًا', sTest: 'اختبر الصوت', sVoices: 'التسجيلات', recordings: 'الكتاب المقدس بالعربية والأجبية: تسجيلات موقع الأنبا تكلا هيمانوت. الكتاب المقدس بالإنجليزية: تسجيلات LibriVox بصوت Michael Armenta.',
       sScroll: 'سرعة «أقرأ»', sExplain: 'التفاسير', sAuthor: 'الأب المفضل', sExLang: 'لغة التفسير', sHelper: 'المساعد', sEngine: 'محرك الإجابات', builtin: 'مدمج (يعمل بدون إنترنت)',
       sData: 'البيانات', export: 'تصدير المحفوظات', import: 'استيراد المحفوظات', reset: 'إعادة الإعدادات الافتراضية', resetDone: 'تمت إعادة الإعدادات.', imported: 'تم الاستيراد.',
@@ -41,7 +41,7 @@
       planIntro: 'Choose a plan; the app works out each day\'s reading from the start date.', planYear: 'The Bible in a year', planNT: 'The New Testament in 90 days', planPs: 'Psalms and Proverbs in a month', planGospels: 'The Gospels in 30 days',
       startPlan: 'Start plan', stopPlan: 'End plan', day: 'Day {d} of {n}', today: 'Today\'s reading', done: 'Done', progress: 'Progress: {p}%', upcoming: 'Next days', behind: '{n} days behind',
       sText: 'Text and fonts', sArFont: 'Arabic font', sEnFont: 'English font', sSize: 'Text size', sLine: 'Line spacing', sNums: 'Verse numbers', sLang: 'App language', sBibleLang: 'Bible language', pd: 'Public domain', sBibles: 'Bible texts',
-      sLook: 'Appearance', sTheme: 'Theme', thParch: 'Parchment (day)', thNight: 'Night', thAuto: 'Automatic by time', sBg: 'Background picture',
+      sLook: 'Appearance', sTheme: 'Theme', thParch: 'Classic (parchment)', thLight: 'Light', thNight: 'Dark', thAuto: 'Automatic by time', sBg: 'Background picture',
       sVoice: 'Voice', sRate: 'Recording speed', sMic: 'Talk while listening', sNext: 'Go on to the next chapter by itself', sTest: 'Test the voice', sVoices: 'Recordings', recordings: 'Arabic Bible and Agpeya: St-Takla.org recordings. English Bible: LibriVox, read by Michael Armenta.',
       sScroll: '"I read" speed', sExplain: 'Explanations', sAuthor: 'Preferred pastor', sExLang: 'Explanation language', sHelper: 'Helper', sEngine: 'Answer engine', builtin: 'Built-in (works offline)',
       sData: 'Data', export: 'Export saved items', import: 'Import saved items', reset: 'Reset settings', resetDone: 'Settings reset.', imported: 'Imported.',
@@ -163,7 +163,11 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeDialog(); } });
 
   function show(page, opts = {}) {
-    if (A.play.mode && !A.play.owner) A.stopModes(); // a hymn or sermon goes on from page to page
+    // what is heard (a chapter, an Agpeya hour, the readings, a hymn or sermon) goes on from page to page: the page
+    // it came from becomes its owner, and the bar and the lock screen follow it; "I read" stops
+    if (A.play.mode === 'read') A.stopModes();
+    else if (A.play.mode === 'listen' && !A.play.owner && page !== current) { A.play.owner = current; A.play.ownerTitle = current === 'bible' ? '' : $('#pvTitle').textContent; }
+    if (A.play.owner === page && page !== 'media') A.play.owner = null; // back on its own page
     if (srec.mode !== 'idle' && page !== 'synax') recCancel(); // leaving the page ends a recording in progress
     current = page; A.views.current = page;
     fromMore = !!opts.sub;
@@ -823,7 +827,7 @@
         <h4>${tt('sEnFont')}</h4><div class="font-grid">${fontCards('en')}</div>
       </section>
       <section><h3>${tt('sLook')}</h3>
-        ${row(tt('sTheme'), seg('setTheme', [['day', tt('thParch')], ['night', tt('thNight')], ['auto', tt('thAuto')]], set.theme === 'auto' ? 'auto' : (state.night ? 'night' : 'day')))}
+        ${row(tt('sTheme'), seg('setTheme', [['day', tt('thParch')], ['light', tt('thLight')], ['night', tt('thNight')], ['auto', tt('thAuto')]], set.theme === 'auto' ? 'auto' : (state.night ? 'night' : state.light ? 'light' : 'day')))}
         ${row(tt('sBg'), seg('setBg', [[1, tt('on')], [0, tt('off')]], set.bg ? 1 : 0))}
         ${row(tt('sNav'), seg('setNav', [['float', tt('navFloat')], ['menu', tt('navMenu')]], set.nav === 'menu' ? 'menu' : 'float'))}
       </section>
@@ -854,7 +858,7 @@
     rangeBind('setLineEn', v => { set.lineEn = v; saveSet(); applySettings(); }, v => Number(v).toFixed(2));
     segBind('setNums', v => { set.nums = v === '1'; saveSet(); applySettings(); });
     $$('.font-card').forEach(c => c.onclick = () => { if (c.dataset.which === 'ar') set.fontAr = c.dataset.font; else set.fontEn = c.dataset.font; saveSet(); applySettings(); $$(`.font-card[data-which="${c.dataset.which}"]`).forEach(x => x.classList.toggle('active', x === c)); });
-    segBind('setTheme', v => { set.theme = v === 'auto' ? 'auto' : 'manual'; if (v !== 'auto') { state.night = v === 'night'; A.save(); A.applyUi(); } saveSet(); applySettings(); });
+    segBind('setTheme', v => { set.theme = v === 'auto' ? 'auto' : 'manual'; if (v !== 'auto') A.setTheme(v === 'night' ? 'dark' : v === 'light' ? 'light' : 'classic'); saveSet(); applySettings(); });
     segBind('setBg', v => { set.bg = v === '1'; saveSet(); applySettings(); });
     segBind('setNav', v => { set.nav = v; saveSet(); applySettings(); });
     rangeBind('setRate', v => { p.rate = v; A.S.Player.setRate(v); A.savePrefs(); A.renderBar(); }, v => Number(v).toFixed(1) + '×');

@@ -6,7 +6,7 @@
   const I18N = {
     ar: { read: 'قراءة', explain: 'التفسير', ask: 'اسأل', helper: 'المساعد', prev: 'الأصحاح السابق', next: 'الأصحاح التالي', explainChapter: 'تفسير هذا الأصحاح',
       helperTitle: 'المساعد الكتابي', helperIntro: 'اسأل أي سؤال عن الكتاب المقدس، وستكون الإجابة مبنية على تفاسير آباء الكنيسة القبطية الأرثوذكسية المحفوظة في التطبيق، مع ذكر المرجع لكل نقطة.',
-      display: 'العرض', done: 'تم', language: 'لغة التطبيق', bibleLang: 'لغة الكتاب المقدس', textSize: 'حجم النص', nightMode: 'الوضع الليلي', allSettings: 'كل الإعدادات', books: 'الأسفار', chapters: 'الأصحاحات',
+      display: 'العرض', done: 'تم', language: 'لغة التطبيق', bibleLang: 'لغة الكتاب المقدس', textSize: 'حجم النص', nightMode: 'الوضع الليلي', theme: 'المظهر', thClassic: 'كلاسيكي', thLight: 'فاتح', thDark: 'داكن', allSettings: 'كل الإعدادات', books: 'الأسفار', chapters: 'الأصحاحات',
       tabBible: 'الكتاب', tabAgpeya: 'الأجبية', tabHelper: 'المساعد', tabSearch: 'البحث', tabSynax: 'السنكسار', tabAsk: 'اسأل الكتاب', tabMore: 'المزيد', ot: 'العهد القديم', nt: 'العهد الجديد', dc: 'الأسفار القانونية الثانية',
       iRead: 'أقرأ', iListen: 'أستمع', readMode: 'أقرأ', listenMode: 'أستمع', talkSage: 'تحدّث بالصوت', sageName: '',
       sageListening: '🎙', sageThinking: '…', sageSpeaking: '🔊',
@@ -23,7 +23,7 @@
       chips: ['ما الرسالة الرئيسية في هذا الأصحاح؟', 'ما الرموز المسيحية في هذا الأصحاح؟', 'كيف أطبق هذا الأصحاح في حياتي؟', 'ماذا يقول الآباء عن هذا الأصحاح؟'] },
     en: { read: 'Read', explain: 'Explanation', ask: 'Ask', helper: 'Bible Helper', prev: 'Previous chapter', next: 'Next chapter', explainChapter: 'Explain this chapter',
       helperTitle: 'Bible Helper', helperIntro: 'Ask anything about the Bible. Answers are built on the Coptic Orthodox pastors\' explanations stored in the app, with a citation for each point.',
-      display: 'Display', done: 'Done', language: 'App language', bibleLang: 'Bible language', textSize: 'Text size', nightMode: 'Dark mode', allSettings: 'All settings', books: 'Books', chapters: 'Chapters',
+      display: 'Display', done: 'Done', language: 'App language', bibleLang: 'Bible language', textSize: 'Text size', nightMode: 'Dark mode', theme: 'Look', thClassic: 'Classic', thLight: 'Light', thDark: 'Dark', allSettings: 'All settings', books: 'Books', chapters: 'Chapters',
       tabBible: 'Bible', tabAgpeya: 'Agpeya', tabHelper: 'Helper', tabSearch: 'Search', tabSynax: 'Synaxarium', tabAsk: 'Ask Bible', tabMore: 'More', ot: 'Old Testament', nt: 'New Testament', dc: 'Deuterocanon',
       iRead: 'I read', iListen: 'I listen', readMode: 'I read', listenMode: 'I listen', talkSage: 'Talk by voice', sageName: '',
       sageListening: '🎙', sageThinking: '…', sageSpeaking: '🔊',
@@ -43,7 +43,7 @@
   let AUTHORS = { malaty: { ar: 'القمص تادرس يعقوب ملطي', en: 'Fr. Tadros Y. Malaty' }, fekry: { ar: 'القمص أنطونيوس فكري', en: 'Fr. Antonious Fekry' } };
 
   const state = {
-    books: [], book: 'Gen', chapter: 1, lang: 'ar', text: null, fs: 1.25, night: false,
+    books: [], book: 'Gen', chapter: 1, lang: 'ar', text: null, fs: 1.25, night: false, light: false,
     panel: null, author: 'malaty', exLang: 'ar', commentary: [], verse: null,
     history: [], config: {},
     ...JSON.parse(localStorage.getItem('agape-bible') || '{}'),
@@ -52,7 +52,7 @@
   if (state.lang !== 'ar' && state.lang !== 'en') state.lang = 'ar'; // the mixed view was removed
   if (state.exLang !== 'ar' && state.exLang !== 'en') state.exLang = state.lang;
   if (!state.text) state.text = state.lang; // the language the Bible is read in (the app itself is Arabic or English)
-  const save = () => localStorage.setItem('agape-bible', JSON.stringify({ book: state.book, chapter: state.chapter, lang: state.lang, text: state.text, fs: state.fs, night: state.night, author: state.author, exLang: state.exLang }));
+  const save = () => localStorage.setItem('agape-bible', JSON.stringify({ book: state.book, chapter: state.chapter, lang: state.lang, text: state.text, fs: state.fs, night: state.night, light: state.light, author: state.author, exLang: state.exLang }));
   const uiLang = () => (state.lang === 'en' ? 'en' : 'ar');
   const t = (k) => I18N[uiLang()][k];
   const bookOf = (id) => state.books.find(b => b.id === id);
@@ -67,6 +67,9 @@
   const verseOf = (vs) => (!vs ? '' : readLang() === 'ar' ? vs.ar : readLang() === 'en' ? vs.en : (vs.tx != null ? vs.tx : vs[uiLang()]));
 
   // ---------- UI language / theme ----------
+  // three looks: classic (parchment), light (clean, white) and dark; the bar's day/night button keeps the chosen day look
+  const theme = () => (state.night ? 'dark' : state.light ? 'light' : 'classic');
+  function setTheme(v) { state.night = v === 'dark'; if (v !== 'dark') state.light = v === 'light'; save(); applyUi(); }
   function applyUi() {
     const lang = uiLang();
     document.documentElement.lang = lang;
@@ -77,6 +80,8 @@
     document.body.classList.remove('lang-ar', 'lang-en', 'lang-x');
     document.body.classList.add('lang-' + (rl === 'ar' || rl === 'en' ? rl : 'x'));
     document.body.classList.toggle('night', state.night);
+    document.body.classList.toggle('light', !state.night && !!state.light); // the clean light look (day); classic = parchment
+    $$('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.theme === theme()));
     document.documentElement.style.setProperty('--fs', state.fs + 'rem');
     $$('#langSeg button').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
     $$('#exLangSeg button').forEach(b => b.classList.toggle('active', b.dataset.exlang === state.exLang));
@@ -450,6 +455,8 @@
   $('#fontMinus').onclick = () => { state.fs = Math.max(0.9, +(state.fs - 0.1).toFixed(2)); save(); applyUi(); };
   $('#fontPlus').onclick = () => { state.fs = Math.min(2.2, +(state.fs + 0.1).toFixed(2)); save(); applyUi(); };
   $('#nightBtn').onclick = () => { state.night = !state.night; save(); applyUi(); };
+  // a look chosen by hand ends "automatic by time" (Settings)
+  $$('#themeSeg button').forEach(b => b.onclick = () => { const P = window.Pages; if (P && P.set && P.set.theme === 'auto') { P.set.theme = 'manual'; try { localStorage.setItem('agape-settings', JSON.stringify(P.set)); } catch {} } setTheme(b.dataset.theme); });
   $('#reader').addEventListener('scroll', hidePop, { passive: true });
 
   // Keep the reading area below the (wrapping) toolbar and the notice banner.
@@ -592,7 +599,7 @@
   }
   const verseText = (n) => { const v = chapterData && chapterData.verses[n - 1]; return v ? verseOf(v) : ''; };
   function voiceAfterLoad() {
-    if (listenHere() && play.playing) playChapter(1);
+    if (play.mode === 'listen' && (!play.owner || play.owner === 'bible') && play.playing) playChapter(1); // also while another page is shown
     if (play.mode === 'read' && play.playing) { S.AutoScroll.paused = false; }
   }
   function togglePlay() {
@@ -657,7 +664,7 @@
   const hooks = { chapter: [], ready: [], text: [] };
   window.App = {
     state, hooks, views, play, S, $, $$, esc, md, t, uiLang, readLang, langInfo, langName, verseOf, setText, bookText, save, savePrefs, bookOf, toast, stopModes, renderBar, clearSpeaking, viewApi,
-    applyUi, loadChapter, openPanel, closePanel, hidePop, ask, mainChat, layoutTop,
+    applyUi, theme, setTheme, loadChapter, openPanel, closePanel, hidePop, ask, mainChat, layoutTop,
     get chapterData() { return chapterData; }, get authors() { return AUTHORS; },
   };
 

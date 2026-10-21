@@ -169,7 +169,7 @@
   new MutationObserver(() => $('.pv-head').classList.toggle('scrolled', $('#pvBody').scrollTop > 4)).observe($('#pvBody'), { childList: true });
 
   // ---------- the phone's own status bar and toolbar take the colour of the bars ----------
-  const paintChrome = () => { $('#themeColor').setAttribute('content', document.body.classList.contains('night') ? '#18130e' : '#f4ecdc'); };
+  const paintChrome = () => { const c = document.body.classList; $('#themeColor').setAttribute('content', c.contains('night') ? '#18130e' : c.contains('light') ? '#ffffff' : '#f4ecdc'); };
   new MutationObserver(paintChrome).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   paintChrome();
   // a home-screen app on the iPhone keeps white status-bar text (black-translucent): #statusBand darkens what lies under it in day mode
@@ -378,14 +378,15 @@
   const onBible = () => A.views.current === 'bible';
   const scroller = () => (onBible() ? reader : pvBody);
   const pageApi = () => A.viewApi() || {}; // the page playing (A.play.owner), or the page shown
-  const fromPage = () => !!A.play.owner || !onBible();
+  // a Bible chapter may go on playing while another page is shown (A.play.owner === 'bible')
+  const fromPage = () => (A.play.owner ? A.play.owner !== 'bible' : !onBible());
   function nowTitle() {
-    if (fromPage()) return (pageApi().title && pageApi().title()) || pvTitle.textContent;
+    if (fromPage()) return (pageApi().title && pageApi().title()) || (A.play.owner && A.play.ownerTitle) || pvTitle.textContent;
     const bk = A.bookOf(state.book); return bk ? `${bk[L()]} ${state.chapter}` : '';
   }
   function nowText() {
     // the Bible only: elsewhere the part being read is an estimate
-    const el = onBible() ? $(`.verse.speaking .${L()}`) : null;
+    const el = !fromPage() ? $(`.verse.speaking .${L()}`) : null;
     if (!el) return '';
     return [...el.childNodes].filter(n => !(n.classList && n.classList.contains('n'))).map(n => n.textContent).join('').trim();
   }
@@ -475,7 +476,9 @@
   }
 
   // ---------- installable, works offline ----------
+  // relative to the page: the site may live in a folder (e.g. /bible/ on GitHub Pages), where /sw.js does not exist
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    const reg = () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
+    if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
   }
 })();

@@ -536,3 +536,37 @@ body.night .nb-theme svg { transform: rotate(180deg); }
   body.has-player .layout.panel-open .panel { padding-bottom: calc(var(--safe-b) + 82px); }
   body.has-player .layout.panel-open .ask-form { padding-bottom: 8px; }
 }
+
+/* ---------- Third look, "Light": clean white pages, near-black text, a deep Coptic wine red with gold; no paper, no picture.
+   (Classic = the parchment look above; Dark = body.night.) Chosen in Aa or Settings: body.light, never together with .night ---------- */
+body.light {
+  --ink: #1c1b1f; --ink-soft: #48464f; --ink-faint: #8a8791;
+  --paper: #ffffff; --paper-2: #f7f6f4; --paper-edge: #e6e3de;
+  --accent: #8e1b2b; --accent-2: #b5452f; --gold: #b58a2e;
+  --panel: #ffffff; --panel-edge: #e8e6e2;
+  --bar: rgba(255, 255, 255, .92); --bar-ink: #1c1b1f;
+  --chrome: rgba(255, 255, 255, .8); --chrome-ink: #1c1b1f; --hairline: rgba(20, 20, 30, .12);
+  --tint: #8e1b2b; --tint-soft: rgba(142, 27, 43, .09); --fill: rgba(118, 118, 128, .1); --row: #ffffff; --group-bg: #f3f2f7; --label-2: rgba(60, 60, 67, .6);
+  --surface: #f3f2f7; --card-shadow: 0 1px 2px rgba(20, 20, 30, .05), 0 8px 24px rgba(20, 20, 30, .06);
+  --glass-edge: inset 0 .5px 0 rgba(255, 255, 255, .9);
+  --sk1: rgba(20, 20, 30, .05); --sk2: rgba(20, 20, 30, .1);
+}
+html:has(> body.light) { background: #f3f2f7; }
+body.light .reader, body.light.has-bg .reader, body.light.no-bgpic.has-bg .reader { background: #ffffff; }
+body.light .reader::before, body.light .page-view::before { display: none; }
+body.light .page-view { background: #f3f2f7; }
+body.light .verse.speaking { background: rgba(142, 27, 43, .07); box-shadow: inset 3px 0 0 var(--tint); }
+body.light [dir="rtl"] .verse.speaking, body.light.lang-ar .verse.speaking { box-shadow: inset -3px 0 0 var(--tint); }
+body.light .speaking .w.w-now { background: rgba(181, 138, 46, .28); color: inherit; }
+body.light .chapter-head h1, body.light .chapter-head h2 { color: var(--accent); }
+body.light .nb-btn.on, body.light .pb-btn.main { box-shadow: 0 4px 12px rgba(142, 27, 43, .25); }
+body.light .hour-card.now { background: linear-gradient(135deg, #8e1b2b, #5e1220) !important; box-shadow: 0 12px 28px rgba(142, 27, 43, .28); }
+body.light .today { background: linear-gradient(140deg, #8e1b2b 0%, #4d0f19 80%); box-shadow: 0 14px 34px rgba(142, 27, 43, .25); }
+body.light .np-sheet { background: radial-gradient(120% 65% at 50% 0%, rgba(181, 138, 46, .22) 0%, transparent 70%), linear-gradient(180deg, #7a1726 0%, #3d0b13 70%, #22060b 100%); }
+body.light .navbar.scrolled, body.light .pv-head.scrolled { box-shadow: 0 6px 20px rgba(20, 20, 30, .05); }
+body.light .tabbar { box-shadow: var(--glass-edge), 0 12px 32px rgba(20, 20, 30, .1), 0 2px 6px rgba(20, 20, 30, .05); }
+body.light .play-bar { box-shadow: var(--glass-edge), 0 10px 30px rgba(20, 20, 30, .1), 0 1px 3px rgba(20, 20, 30, .06); }
+body.light .explain-content h3 { border-bottom-color: var(--panel-edge); }
+/* a home-screen iPhone app keeps the band under the status bar in the light look's red */
+body.light.standalone #statusBand { background: linear-gradient(180deg, #4d0f19 0%, #8e1b2b 100%); }
+@media (display-mode: standalone) { body.light #statusBand { background: linear-gradient(180deg, #4d0f19 0%, #8e1b2b 100%); } }

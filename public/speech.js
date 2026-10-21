@@ -6,25 +6,55 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
   // ---------- Player: a human recording, or a part of one (start..end seconds) ----------
+  // A dropped connection, a file that never starts or stalls is tried again (up to 4 times, a little later each time)
+  // from the place it had reached; only then does the page hear of an error.
   const Player = {
-    el: new Audio(), pre: new Audio(), gen: 0, seg: null, h: {}, rate: 1,
+    el: new Audio(), pre: new Audio(), gen: 0, seg: null, h: {}, rate: 1, tries: 0, last: null, tm: 0, stall: 0, next: null,
     get playing() { return !!this.seg && !this.el.paused; },
     get active() { return !!this.seg; },
     // seg: { url, start, end }; h: { ontime(frac, seconds), onend(), onerror(), onwait(bool) }; from: 0..1 inside the part
     play(seg, h = {}, from = 0) {
       const gen = ++this.gen; const el = this.el;
-      this.seg = seg; this.h = h;
+      this.seg = seg; this.h = h; this.tries = 0; this.last = null; this.next = null; this._clear();
       el.pause();
       el.preload = 'auto';
       if (el.dataset.url !== seg.url) { el.src = seg.url; el.dataset.url = seg.url; }
       el.playbackRate = this.rate; el.defaultPlaybackRate = this.rate; el.preservesPitch = true;
+      this._start(gen, () => { const len = (seg.end || el.duration || 0) - (seg.start || 0); return (seg.start || 0) + Math.max(0, len) * from; });
+    },
+    _clear() { clearTimeout(this.tm); clearTimeout(this.stall); this.tm = this.stall = 0; },
+    _start(gen, at) {
+      const el = this.el;
       const go = () => {
-        if (gen !== this.gen) return;
-        const len = (seg.end || el.duration || 0) - (seg.start || 0);
-        try { el.currentTime = (seg.start || 0) + Math.max(0, len) * from; } catch {}
-        el.play().catch(e => { if (gen === this.gen && e.name !== 'AbortError') h.onerror && h.onerror(e); });
+        if (gen !== this.gen) return; clearTimeout(this.tm);
+        try { el.currentTime = at(); } catch {}
+        el.play().catch(e => {
+          if (gen !== this.gen || e.name === 'AbortError') return;
+          if (e.name === 'NotAllowedError') { this.h.onerror && this.h.onerror(e); return; } // the phone wants a tap first
+          this._retry(gen);
+        });
       };
-      if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true });
+      if (el.readyState >= 1) go();
+      else { el.addEventListener('loadedmetadata', go, { once: true }); clearTimeout(this.tm); this.tm = setTimeout(() => this._retry(gen), 15000); }
+    },
+    _retry(gen) {
+      if (gen !== this.gen || !this.seg || this.retrying === gen) return; // one retry at a time (an error and a refused play() come together)
+      this._clear(); this.retrying = gen;
+      if (++this.tries > 4) { const h = this.h; h.onwait && h.onwait(false); h.onerror && h.onerror(this.el.error); return; }
+      this.h.onwait && this.h.onwait(true);
+      const s = this.seg, pos = this.last;
+      this.tm = setTimeout(() => {
+        this.retrying = null;
+        if (gen !== this.gen) return;
+        const el = this.el; el.src = s.url; el.dataset.url = s.url; // loads the file again
+        el.playbackRate = this.rate;
+        this._start(gen, () => (pos != null ? pos : s.start || 0));
+      }, 1500 * this.tries);
+    },
+    // waiting for data: if nothing comes for a while, the file is loaded again
+    _waiting(on) {
+      clearTimeout(this.stall); this.stall = 0;
+      if (on && this.seg) { const gen = this.gen; this.stall = setTimeout(() => { if (gen === this.gen && this.seg && !this.el.paused) this._retry(gen); }, 20000); }
     },
     frac() { const s = this.seg; if (!s) return 0; const el = this.el; const len = (s.end || el.duration || 1) - (s.start || 0); return Math.min(1, Math.max(0, (el.currentTime - (s.start || 0)) / (len || 1))); },
     seekFrac(f) { const s = this.seg; if (!s) return; const el = this.el; const len = (s.end || el.duration || 0) - (s.start || 0); el.currentTime = (s.start || 0) + len * Math.min(1, Math.max(0, f)); },
@@ -32,20 +62,25 @@
     pause() { this.el.pause(); },
     resume() { if (this.seg) this.el.play().catch(() => {}); },
     setRate(r) { this.rate = r; this.el.playbackRate = r; this.el.defaultPlaybackRate = r; },
-    stop() { this.gen++; this.seg = null; this.el.pause(); },
-    // the next chapter starts at once: its file is fetched while this one plays
-    prefetch(url) { if (url && this.pre.dataset.url !== url && this.el.dataset.url !== url) { this.pre.preload = 'auto'; this.pre.src = url; this.pre.dataset.url = url; } },
+    stop() { this.gen++; this.seg = null; this.next = null; this._clear(); this.el.pause(); },
+    // the next chapter starts at once: its file is fetched once this one is well under way (not at the start,
+    // where the two downloads would share a slow connection)
+    prefetch(url) { if (url && this.pre.dataset.url !== url && this.el.dataset.url !== url) this.next = url; },
+    _prefetchNow() { const url = this.next; this.next = null; if (url && this.pre.dataset.url !== url) { this.pre.preload = 'auto'; this.pre.src = url; this.pre.dataset.url = url; } },
   };
   const el = Player.el;
   el.addEventListener('timeupdate', () => {
     const s = Player.seg; if (!s) return;
     if (s.end && el.currentTime >= s.end) { const h = Player.h; Player.stop(); h.onend && h.onend(); return; }
+    if (el.currentTime > 0) { Player.last = el.currentTime; if (Player.tries && !el.paused) Player.tries = 0; }
+    if (Player.next && Player.frac() > 0.5) Player._prefetchNow();
     Player.h.ontime && Player.h.ontime(Player.frac(), el.currentTime);
   });
   el.addEventListener('ended', () => { if (!Player.seg) return; const h = Player.h; Player.stop(); h.onend && h.onend(); });
-  el.addEventListener('waiting', () => Player.h.onwait && Player.h.onwait(true));
-  el.addEventListener('playing', () => Player.h.onwait && Player.h.onwait(false));
-  el.addEventListener('error', () => { if (Player.seg && Player.h.onerror) Player.h.onerror(el.error); });
+  el.addEventListener('waiting', () => { Player._waiting(true); Player.h.onwait && Player.h.onwait(true); });
+  el.addEventListener('playing', () => { Player._waiting(false); Player.h.onwait && Player.h.onwait(false); });
+  el.addEventListener('pause', () => Player._waiting(false));
+  el.addEventListener('error', () => { if (Player.seg) Player._retry(Player.gen); });
 
   // ---------- Echo filter: is what the microphone heard just the recording playing? ----------
   const norm = (s) => s.toLowerCase().replace(/[ً-ٰٟ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N}\s]/gu, ' ');
