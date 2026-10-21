@@ -47,7 +47,8 @@ app.get('/api/verse/:book/:chapter/:verse', (req, res) => {
 app.get('/api/books', (req, res) => res.json(bible.publicBooks()));
 
 // The Bible in the other languages: the list (each by its own name), and one book's text in one of them.
-app.get('/api/bibles', (req, res) => res.json(languages.list()));
+// `audio`: how many chapters have a human recording (0: none in that language)
+app.get('/api/bibles', (req, res) => res.json(languages.list().map(l => ({ ...l, audio: pages.audioCount(l.code) }))));
 app.get('/api/text/:lang/:book', (req, res) => { const b = languages.book(req.params.lang, req.params.book); b ? res.json(b) : res.status(404).json({ error: 'not found' }); });
 
 app.get('/api/chapter/:book/:chapter', (req, res) => {

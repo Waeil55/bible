@@ -11,7 +11,7 @@
       iRead: 'أقرأ', iListen: 'أستمع', readMode: 'أقرأ', listenMode: 'أستمع', talkSage: 'تحدّث بالصوت', sageName: '',
       sageListening: '🎙', sageThinking: '…', sageSpeaking: '🔊',
       listenExplain: 'استمع إلى التفسير', stopListening: 'إيقاف القراءة', say: 'استمع',
-      micOff: 'الميكروفون غير متاح.', noRecording: 'لا يوجد تسجيل', 
+      micOff: 'الميكروفون غير متاح.', noRecording: 'لا يوجد تسجيل', noRecChapter: 'لا يوجد تسجيل لهذا الأصحاح', noRecIn: 'لا يوجد تسجيل باللغة', 
       exChatTitle: 'اسأل عن هذا التفسير', exPlaceholder: 'اسأل عن هذا التفسير…',
       askVerse: 'اسأل عن هذه الآية', copy: 'نسخ', nokey: 'لتفعيل المساعد: ضع مفتاح ANTHROPIC_API_KEY في ملف ‎.env‎ ثم أعد تشغيل الخادم.',
       intro: 'مقدمة السفر', chapter: 'أصحاح', noCommentary: 'لا يوجد تفسير لهذا الأصحاح عند هذا الأب.', source: 'المصدر',
@@ -28,7 +28,7 @@
       iRead: 'I read', iListen: 'I listen', readMode: 'I read', listenMode: 'I listen', talkSage: 'Talk by voice', sageName: '',
       sageListening: '🎙', sageThinking: '…', sageSpeaking: '🔊',
       listenExplain: 'Listen to this explanation', stopListening: 'Stop reading', say: 'Listen',
-      micOff: 'The microphone is not available.', noRecording: 'No recording', 
+      micOff: 'The microphone is not available.', noRecording: 'No recording', noRecChapter: 'No recording of this chapter', noRecIn: 'No recording in', 
       exChatTitle: 'Ask about this explanation', exPlaceholder: 'Ask about this explanation…',
       askVerse: 'Ask about this verse', copy: 'Copy', nokey: 'To enable the helper: put your ANTHROPIC_API_KEY in the .env file and restart the server.',
       intro: 'Book introduction', chapter: 'Chapter', noCommentary: 'This pastor has no commentary on this chapter.', source: 'Source',
@@ -61,8 +61,14 @@
   // a language's name in the app's language (the app shows no third language outside the verses)
   const langName = (l) => (l && (l[uiLang()] || l.name)) || '';
   const readLang = () => (state.text === 'ar' || state.text === 'en' || langInfo(state.text) ? state.text : state.lang);
-  // the human recordings are Arabic and English only
-  const audioLang = () => (readLang() === 'ar' || readLang() === 'en' ? readLang() : null);
+  // the human recordings are in the language read (Arabic, English, and some chapters of the others: a language's
+  // `audio` in /api/bibles says how many)
+  const audioLang = () => readLang();
+  // why nothing plays: the language has no recording at all, or this chapter has none
+  const noRecording = (lang) => {
+    if (lang === 'ar' || lang === 'en') return t('noRecording');
+    const l = langInfo(lang); return l && !l.audio ? `${t('noRecIn')} ${langName(l)}` : t('noRecChapter');
+  };
   // a verse in the language read (a verse that language lacks: in the app's own language)
   const verseOf = (vs) => (!vs ? '' : readLang() === 'ar' ? vs.ar : readLang() === 'en' ? vs.en : (vs.tx != null ? vs.tx : vs[uiLang()]));
 
@@ -491,7 +497,7 @@
     bar.classList.toggle('mode-read', play.mode === 'read');
     bar.classList.toggle('waiting', play.mode === 'listen' && play.wait);
     const pv = viewApi(); // a page may name who is heard (hymns and sermons)
-    $('#pbMode').textContent = play.mode === 'listen' ? (play.none ? t('noRecording') : (pv && pv.sub && pv.sub()) || t('listenMode')) : play.mode === 'read' ? t('readMode') : '';
+    $('#pbMode').textContent = play.mode === 'listen' ? (play.none ? (typeof play.none === 'string' ? play.none : t('noRecording')) : (pv && pv.sub && pv.sub()) || t('listenMode')) : play.mode === 'read' ? t('readMode') : '';
     $('#pbPlay').innerHTML = play.playing ? ICON.pause : ICON.play;
     $('#pbSpeed').textContent = (play.mode === 'read' ? play.scroll / 30 : play.rate).toFixed(1) + '×';
     $('#pbMic').classList.toggle('on', S.Sage.active && sageKey === 'listen');
@@ -544,10 +550,10 @@
     play.playing = true; play.none = false; renderBar();
     const info = await audioUrl(lang, state.book, state.chapter);
     if (play.mode !== 'listen' || key !== `${audioLang()}:${state.book}:${state.chapter}`) return;
-    if (!info) { play.playing = false; play.none = true; renderBar(); return; }
+    if (!info) { play.playing = false; play.none = noRecording(lang); renderBar(); return; }
     // the share of the recording each verse takes, by the length of its text
     const vs = chapterData.verses;
-    const w = vs.map(v => (lang === 'ar' ? v.ar : v.en).length + 14);
+    const w = vs.map(v => (lang === 'ar' ? v.ar : lang === 'en' ? v.en : v.tx || '').length + 14);
     const tot = w.reduce((a, b) => a + b, 0) || 1; let acc = 0;
     heard = { key, cum: w.map(x => (acc += x) / tot) };
     const from = fromVerse > 1 ? heard.cum[fromVerse - 2] : 0;
@@ -577,7 +583,6 @@
   }
   function startListen() {
     const v = viewApi();
-    if (!v && !audioLang()) return; // the Bible is heard in Arabic and English only
     stopModes(); hidePop();
     play.mode = 'listen';
     if (v) { play.playing = true; v.listen(); } else playChapter(state.verse || 1);

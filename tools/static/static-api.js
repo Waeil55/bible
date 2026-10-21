@@ -30,6 +30,8 @@
   const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
   const notFound = () => json({ error: 'not found' }, 404);
   const lng = (l) => (l === 'en' ? 'en' : 'ar');
+  // the Bible's recordings are in more languages ("de", "zh-Hans"): their own files, or none
+  const alng = (l) => (/^[a-z]{2,3}(-[A-Z][a-z]{3})?$/.test(String(l)) ? l : 'ar');
   const enc = encodeURIComponent;
 
   // ---------- the lib modules run here as they run on the server (bible, commentary, fs and path are stand-ins) ----------
@@ -274,7 +276,7 @@
     const seg = url.pathname.split('/').slice(2).map(decodeURIComponent); // after "/api/"
     const p = url.searchParams; const [r, a, b, c] = seg;
     if (method === 'POST' && r === 'ask') { let body = {}; try { body = JSON.parse(init.body || '{}'); } catch {} return askRoute(body, init.signal); }
-    if (method === 'PUT' && r === 'timing') { let t = null; try { t = JSON.parse(init.body || 'null'); } catch {} return saveTiming(a, lng(b), c, t); }
+    if (method === 'PUT' && r === 'timing') { let t = null; try { t = JSON.parse(init.body || 'null'); } catch {} return saveTiming(a, alng(b), c, t); }
     if (method !== 'GET' && method !== 'HEAD') return json({ error: 'not available on this site' }, 405);
     switch (r) {
       case 'config': return json(config);
@@ -295,13 +297,13 @@
         return json(await bibleSearch(q, p.get('lang') === 'en' ? 'en' : 'ar', Math.min(500, Number(p.get('limit')) || 100), ['OT', 'NT', 'DC'].includes(t) ? t : null));
       }
       case 'agpeya': { const x = await getJ(b ? `agpeya/${lng(a)}/${enc(b)}.json` : `agpeya/${lng(a)}.json`); return x ? json(x) : b ? notFound() : json([]); }
-      case 'audio': return json(await chapterAudio(lng(a), b, c));
+      case 'audio': return json(await chapterAudio(alng(a), b, c));
       case 'agpeya-audio': return json(await agpeyaAudio(lng(a), b));
       case 'media': { const x = await getJ(b ? `media/${lng(a)}/${enc(b)}.json` : `media/${lng(a)}.json`); return x ? json(x) : notFound(); }
       case 'katameros': return json(await katameros(a, p.get('date')));
       case 'synaxarium': { const s = await synaxarium(a, p); return s ? json(s) : notFound(); }
       case 'synaxarium-audio': return json(null); // no recordings are kept on this site
-      case 'timing': return json(localTiming(a, lng(b), c) || await getJ(`timing/${enc(a)}/${lng(b)}/${enc(c)}.json`));
+      case 'timing': return json(localTiming(a, alng(b), c) || await getJ(`timing/${enc(a)}/${alng(b)}/${enc(c)}.json`));
       case 'audio-proxy': {
         // no server to pass a recording through: read it directly where the recording's site allows it (archive.org does)
         // (www.archive.org redirects without allowing it, so go to archive.org itself; st-takla.org and anchor.fm do not allow it)

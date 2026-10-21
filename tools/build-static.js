@@ -84,7 +84,7 @@ step('chapters');
 
 // ---------- the Bible in the other languages: the list, and one file per book (read for the chapter shown, and for searching) ----------
 const languages = require('../lib/languages');
-writeJson('bibles.json', languages.list());
+writeJson('bibles.json', languages.list().map(l => ({ ...l, audio: pages.audioCount(l.code) })));
 for (const l of languages.list()) {
   if (l.code === 'ar' || l.code === 'en') continue;
   for (const id of l.books) { const b = languages.book(l.code, id); if (b) writeJson(`text/${l.code}/${id}.json`, b); }
@@ -127,14 +127,14 @@ writeJson('search/docs.json', { version: ix.version, shards: SHARDS, docs: ix.do
 step('search index');
 
 // ---------- recordings: where each chapter / Agpeya hour is, and the measured timings ----------
-for (const lang of ['ar', 'en']) {
+for (const lang of pages.audioLangs()) {
   for (const b of bible.books) for (let c = 1; c <= b.chapters; c++) {
     const a = pages.chapterAudio(lang, b.id, c);
     if (a) writeJson(`audio/${lang}/${b.id}/${c}.json`, a);
   }
 }
 const TIM = path.join(ROOT, 'data', 'timings');
-if (fs.existsSync(TIM)) for (const kind of fs.readdirSync(TIM)) for (const lang of ['ar', 'en']) {
+if (fs.existsSync(TIM)) for (const kind of fs.readdirSync(TIM)) for (const lang of fs.readdirSync(path.join(TIM, kind))) {
   const dir = path.join(TIM, kind, lang); if (!fs.existsSync(dir)) continue;
   for (const f of fs.readdirSync(dir)) if (f.endsWith('.json')) { const t = pages.getTiming(kind, lang, f.slice(0, -5)); if (t) writeJson(`timing/${kind}/${lang}/${f}`, t); }
 }
