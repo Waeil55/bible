@@ -1,6 +1,6 @@
 # Agape Bible: phone app (iOS and Android)
 
-The native version of the Agape Bible website, built with Expo (SDK 58) and React Native. It has the same content and
+The native version of the Agape Bible website, built with Expo (SDK 57, the version the App Store's Expo Go runs) and React Native. It has the same content and
 the same Bible Helper as the website:
 
 - **Bible.** Arabic or English, never mixed. Bookmarks, four highlight colours, notes, and listening to human recordings

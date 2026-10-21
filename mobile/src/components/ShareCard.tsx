@@ -2,7 +2,7 @@
 // "Download the Holy Bible app" with two small QR codes (App Store and Google Play).
 import { LinearGradient } from 'expo-linear-gradient';
 import { forwardRef } from 'react';
-import { type HostInstance, Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { CONFIG } from '../lib/config';
@@ -36,7 +36,7 @@ function fit(len: number, ar: boolean): number {
   return base - 9;
 }
 
-export const ShareCard = forwardRef<HostInstance, Props>(function ShareCard({ text, reference, lang, styleIndex }, ref) {
+export const ShareCard = forwardRef<View, Props>(function ShareCard({ text, reference, lang, styleIndex }, ref) {
   const s = CARD_STYLES[styleIndex % CARD_STYLES.length];
   const ar = lang === 'ar';
   const size = fit(text.length, ar);

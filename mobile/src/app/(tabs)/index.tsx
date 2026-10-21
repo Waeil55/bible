@@ -2,7 +2,7 @@
 // the verse being read followed on the page, and every verse's actions (explanation, share picture, ask…).
 import { router } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type ListViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
@@ -109,8 +109,8 @@ export default function BibleScreen() {
   useEffect(() => {
     chapterRef.current = data ? { book: data.book.id, chapter: data.chapter, count: data.verses.length } : null;
   }, [data]);
-  const onViewable = useCallback(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
-    const seen = viewableItems.map((x) => (x.item as Verse).n);
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: ViewToken<Verse>[] }) => {
+    const seen = viewableItems.map((x) => x.item.n);
     const last = seen.length ? Math.max(...seen) : 0;
     const ch = chapterRef.current;
     if (ch && last === ch.count) noteChapterRead(ch.book, ch.chapter);

@@ -3,10 +3,10 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
-import { Asset, requestPermissionsAsync } from 'expo-media-library';
+import { requestPermissionsAsync, saveToLibraryAsync } from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, type HostInstance, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { Icon, type IconName } from '@/components/Icon';
@@ -45,7 +45,7 @@ export default function ShareScreen() {
   const [cardLang, setCardLang] = useState<Lang>(readLang);
   const [busy, setBusy] = useState<Target | null>(null);
   const [message, setMessage] = useState('');
-  const card = useRef<HostInstance>(null);
+  const card = useRef<View>(null);
   const { width } = useWindowDimensions();
   const { data, error, loading, reload } = useAsync(() => loadChapter(book, chapter), [book, chapter]);
 
@@ -97,7 +97,7 @@ export default function ShareScreen() {
             Alert.alert(t('saveToPhotos'), t('photoPermission'), [{ text: t('cancel'), style: 'cancel' }, { text: t('settings'), onPress: () => void Linking.openSettings() }]);
             break;
           }
-          await Asset.create(await capture());
+          await saveToLibraryAsync(await capture());
           setMessage(t('savedToPhotos'));
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);
           break;

@@ -138,7 +138,13 @@ function segmentFor(rec, verse) {
   if (!hits.length) {
     // the verse is explained inside the section that starts with an earlier verse
     const before = spans.filter(e => Math.max(...e.v) < v);
-    if (!before.length) return null;
+    if (!before.length) {
+      // a verse before the first marked one (John 15:1 when only verses 2, 3, 14… are marked): the explanation
+      // opens with it, ahead of the first marker
+      const first = Math.min(...idx[0].v);
+      if (!(v < first) || idx[0].at < 200) return null;
+      return { html: rec.html.slice(0, idx[0].at), verses: [1, Math.max(1, first - 1)], exact: false };
+    }
     hits = [before[before.length - 1]];
     exact = false;
   }
@@ -1147,11 +1153,53 @@ function targetVerse({ question, book, chapter, verse }, refs) {
 }
 async function quotedVerse(a, list) {
   const m = a.question.match(/["“«']([^"”»']{8,120})["”»']/);
-  if (!m) return null;
+  if (!m) return unquotedVerse(a, list);
   const p = Q.flat(m[1]);
   if (p.trim().split(' ').length < 3) return null;
   const v = list.find(x => vflat(x).includes(p));
   return v ? { book: v.b, chapter: v.c, verse: v.v } : null;
+}
+// the same without quotation marks ("ما معنى أنا الكرمة الحقيقية؟", "explain I am the bread of life"): the words asked
+// about, when they are a phrase of one or two verses only (common words such as "the Holy Spirit" are in many)
+const ASK_LEAD = {
+  ar: /^(?:(?:ما|ماذا|ايه) (?:معني|تعني|يعني|المقصود ب|المقصود من|يقصد ب)|معني|(?:اشرح|فسر|وضح)(?: لي| لنا)?(?: ايه| اية| الايه| قول(?: المسيح| الرب| يسوع)?)?|تفسير(?: ايه| الايه| قول(?: المسيح| الرب| يسوع)?)?|شرح(?: ايه| الايه)?) /,
+  en: /^(?:what (?:does|do|did) |what is (?:meant by |the meaning of )|what is |explain (?:the verse |the words )?|the meaning of |meaning of |interpret )/,
+};
+const ASK_TAIL = { ar: / (?:يعني ايه|معناها ايه|معناه ايه|ماذا تعني|ماذا يعني)$/, en: / (?:mean|means|meant)$/ };
+// A follow-up with nothing of its own ("فسر", "اشرح أكثر", "explain", "tell me more"): the verse the conversation was
+// about, from the reader's earlier questions (newest first), or else the first verse the last answer cited.
+const FOLLOW_UP = {
+  ar: /^(?:(?:فسر|فسرها|فسره|اشرح|اشرحها|اشرحه|وضح|وضحها|وضحه|تفسير|التفسير|تفسيرها|تفسيره|شرح|الشرح|المزيد|زيدني|كمل|اكمل|يعني ايه|معناها ايه|ما معناها|ما معناه)(?: (?:اكثر|اكتر|لي|لنا|الايه|الايه دي|هذه الايه|ده|دي|هذا|هذه|بالتفصيل|من فضلك|لو سمحت))*)$/,
+  en: /^(?:(?:explain|interpret|elaborate|clarify)(?: (?:it|this|that|the verse|this verse|that verse|more|further|in detail|please))*|(?:tell me )?more(?: please)?|go on|continue|what does (?:it|that|this) mean|meaning|the meaning)$/,
+};
+async function followUpVerse(question, history, lang) {
+  const L = lang === 'en' ? 'en' : 'ar';
+  const q = Q.norm(question).replace(/[؟?!.,،:;«»"“”]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!FOLLOW_UP[L].test(q) || !Array.isArray(history) || !history.length) return null;
+  const past = history.filter(m => m && typeof m.content === 'string' && m.content.trim());
+  for (const m of [...past].reverse()) {
+    if (m.role !== 'user' || FOLLOW_UP.ar.test(Q.norm(m.content).trim()) || FOLLOW_UP.en.test(Q.norm(m.content).trim())) continue;
+    const ml = /[؀-ۿ]/.test(m.content) ? 'ar' : 'en';
+    const a = Q.read(m.content, { lang: ml });
+    const tv = targetVerse({ question: m.content }, a.refs) || (await quotedVerse(a, await src().verses(ml)));
+    if (tv) return tv;
+  }
+  const lastBot = [...past].reverse().find(m => m.role === 'assistant');
+  const ref = lastBot && __req('./refs').findRefs(lastBot.content).find(r => r.verse);
+  return ref ? { book: ref.book, chapter: ref.chapter, verse: ref.verse } : null;
+}
+// the question a follow-up stands for: "explain John 15:1" / "فسر يوحنا 15: 1"
+const followUpQuestion = (tv, lang) => (lang === 'en' ? 'explain ' : 'فسر ') + refText(tv.book, tv.chapter, tv.verse, null, lang === 'en' ? 'en' : 'ar');
+
+function unquotedVerse(a, list) {
+  const L = a.L === 'ar' ? 'ar' : 'en';
+  const q = Q.norm(a.question).replace(/[؟?!.,،:;«»"“”]/g, ' ').replace(/\s+/g, ' ').trim();
+  const rest = q.replace(ASK_LEAD[L], '').replace(ASK_TAIL[L], '').trim();
+  if (rest === q || rest.split(' ').length < 3) return null;
+  const p = Q.flat(rest);
+  const hits = [];
+  for (const x of list) { if (vflat(x).includes(p)) { hits.push(x); if (hits.length > 2) return null; } }
+  return hits.length ? { book: hits[0].b, chapter: hits[0].c, verse: hits[0].v } : null;
 }
 
 const SUMMARY_CUE = { en: /\b(about|summary|summari[sz]e|theme|main (idea|point|message|subject)|outline|subject|overview|happens|contents?|say|says|teach|teaches)\b/, ar: /(موضوع|ملخص|لخص|عن ماذا|عن ايه|يقول|بيقول|يتكلم|يتحدث|محور|فكره|اشرح|فسر|تفسير|مضمون|محتوي)/ };
@@ -1666,7 +1714,7 @@ async function evidence(params) {
   return { draft: r.kind === 'none' || r.kind === 'unsure' ? '' : r.text, items: collect, kind: r.kind };
 }
 
-module.exports = { answer, evidence, source: () => src(), setSource, targetVerse, plainOf, sentences, pure, entityAsked, isChapterQuestion, facetsOf, entryNamed };
+module.exports = { answer, evidence, source: () => src(), setSource, targetVerse, followUpVerse, followUpQuestion, plainOf, sentences, pure, entityAsked, isChapterQuestion, facetsOf, entryNamed };
 
 
   },
@@ -1892,10 +1940,13 @@ function verseNotes({ question, book, chapter, verse, lang, author }) {
 
 // The built-in answer. author: the pastor whose explanation the reader is asking about (his words come first).
 // voice: the answer is spoken, so it is only the answer, short, with no headings (the sources still come back with it).
-async function answer({ question, book, chapter, verse, lang, author, voice = false, trace }) {
+async function answer({ question, book, chapter, verse, lang, author, voice = false, trace, history = [] }) {
   const L = lang === 'en' ? 'en' : 'ar';
   const st = smallTalk(question, L);
   if (st) return { text: st, sources: [] };
+  // "فسر" / "explain more" after a question about a verse: that verse, explained in this message's language
+  const fu = await answerer.followUpVerse(question, history, L).catch(() => null);
+  if (fu) return answerer.answer({ question: answerer.followUpQuestion(fu, L), book: fu.book, chapter: fu.chapter, verse: fu.verse, lang: L, author, voice, trace });
   return answerer.answer({ question, book, chapter, verse, lang: L, author, voice, trace });
 }
 
@@ -2403,7 +2454,7 @@ async function answer({ question, book, chapter, verse, lang, author, voice = fa
   const qLang = lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
   const engine = await providers.active({ geminiKey });
   const builtinReply = async () => {
-    const r = await builtin.answer({ question, book, chapter, verse, lang: qLang, author, voice });
+    const r = await builtin.answer({ question, book, chapter, verse, lang: qLang, author, voice, history });
     if (onDelta) await typeOut(r.text, onDelta);
     return { text: r.text, sources: r.sources, model: 'built-in', engine: 'builtin' };
   };

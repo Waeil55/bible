@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { Chip } from '@/components/ui';
 import { ask, authorName, bookById, type HelperSource } from '@/engine';
-import { chips } from '@/lib/i18n';
+import { chips, t as translate } from '@/lib/i18n';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, useApp } from '@/lib/store';
 import type { Lang } from '@/lib/types';
@@ -163,7 +163,9 @@ export default function AskScreen() {
               {m.sources && m.sources.length ? (
                 <View style={styles.sources}>
                   {m.sources.slice(0, 8).map((s, i) => {
-                    const label = sourceLabel(s, lang, t('bookIntro'));
+                    // in the answer's own language (an English answer, English book names), never mixed
+                    const al: Lang = rtl(m.text) ? 'ar' : 'en';
+                    const label = sourceLabel(s, al, translate(al, 'bookIntro'));
                     if (!label) return null;
                     return (
                       <Pressable
