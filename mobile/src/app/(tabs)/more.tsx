@@ -1,0 +1,64 @@
+// "More": the profile, then every other page.
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Avatar } from '@/components/Avatar';
+import { Icon } from '@/components/Icon';
+import { Group, Page, Row, SectionTitle } from '@/components/ui';
+import { useLang, useT, useTheme } from '@/lib/hooks';
+import { useApp } from '@/lib/store';
+
+export default function MoreScreen() {
+  const c = useTheme();
+  const t = useT();
+  const lang = useLang();
+  const profile = useApp((s) => s.profile);
+  const session = useApp((s) => s.session);
+  const marks = useApp((s) => s.marks);
+  const read = useApp((s) => s.history.read);
+  const name = profile.name || session?.name || t('guest');
+  const saved = Object.keys(marks).length;
+  const readCount = Object.keys(read).length;
+
+  return (
+    <Page>
+      <Pressable onPress={() => router.push('/profile')} style={({ pressed }) => [styles.card, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.85 : 1, flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
+        <Avatar name={profile.name || session?.name || ''} />
+        <View style={[styles.flex, { alignItems: lang === 'ar' ? 'flex-end' : 'flex-start' }]}>
+          <Text style={[styles.name, { color: c.text }]}>{name}</Text>
+          <Text style={{ color: c.muted, fontSize: 13 }}>{session ? session.email : t('localProfile')}</Text>
+          <Text style={{ color: c.tint, fontSize: 13, marginTop: 4, fontWeight: '600' }}>
+            {readCount} {t('chaptersRead')} · {saved} {t('versesSaved')}
+          </Text>
+        </View>
+        <Icon name={lang === 'ar' ? 'left' : 'right'} color={c.muted} size={16} />
+      </Pressable>
+
+      <SectionTitle>{t('bible')}</SectionTitle>
+      <Group>
+        <Row icon="search" title={t('search')} onPress={() => router.push('/search')} />
+        <Row icon="saved" title={t('saved')} detail={saved ? String(saved) : undefined} onPress={() => router.push('/saved')} />
+        <Row icon="plan" title={t('plan')} onPress={() => router.push('/plan')} last />
+      </Group>
+
+      <SectionTitle>{t('library')}</SectionTitle>
+      <Group>
+        <Row icon="library" title={t('library')} onPress={() => router.push('/library')} />
+        <Row icon="dictionary" title={t('dictionary')} onPress={() => router.push('/dictionary')} last />
+      </Group>
+
+      <SectionTitle>{t('settings')}</SectionTitle>
+      <Group>
+        <Row icon="settings" title={t('settings')} onPress={() => router.push('/settings')} />
+        {session ? null : <Row icon="person" title={t('signIn')} onPress={() => router.push('/login')} />}
+        <Row icon="info" title={t('about')} onPress={() => router.push('/about')} last />
+      </Group>
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  card: { alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth },
+  name: { fontSize: 20, fontWeight: '800' },
+});

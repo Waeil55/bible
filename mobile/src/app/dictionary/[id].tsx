@@ -1,0 +1,37 @@
+// One dictionary entry. Verse links open the reader; links to other entries open them on top.
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { ScrollView, StyleSheet, Text } from 'react-native';
+
+import { Html } from '@/components/Html';
+import { ErrorView, Loading } from '@/components/ui';
+import { enc, getJSON } from '@/lib/api';
+import { useAsync, useT, useTheme } from '@/lib/hooks';
+import { openVerseRef } from '@/lib/refs';
+import type { DictionaryEntry, Lang } from '@/lib/types';
+
+export default function DictionaryEntryScreen() {
+  const c = useTheme();
+  const t = useT();
+  const { id, lang: l } = useLocalSearchParams<{ id: string; lang?: string }>();
+  const lang: Lang = l === 'en' ? 'en' : 'ar';
+  const { data, error, loading, reload } = useAsync(() => getJSON<DictionaryEntry>(`dictionary/${lang}/${enc(id)}.json`), [id, lang]);
+
+  if (loading && !data) return <Loading />;
+  if (error || !data) return <ErrorView error={error || new Error(t('offlineError'))} onRetry={reload} />;
+  const rtl = lang === 'ar';
+
+  return (
+    <>
+      <Stack.Screen options={{ title: data.t }} />
+      <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.pad}>
+        <Text selectable style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left', fontFamily: rtl ? 'Amiri_700Bold' : 'CrimsonPro_600SemiBold' }]}>{data.t}</Text>
+        <Html html={data.h} onRef={openVerseRef} onEntry={(e) => router.push({ pathname: '/dictionary/[id]', params: { id: e, lang } })} />
+      </ScrollView>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  pad: { padding: 18, paddingBottom: 60 },
+  title: { fontSize: 28, marginBottom: 10 },
+});

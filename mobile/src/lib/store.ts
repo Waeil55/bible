@@ -1,0 +1,265 @@
+// Everything the reader keeps: preferences, bookmarks / highlights / notes, the reading plan, history and profile.
+// Saved on the phone (AsyncStorage) and, when signed in, synced to the account (lib/auth.ts).
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getLocales } from 'expo-localization';
+import { useSyncExternalStore } from 'react';
+
+import * as auth from './auth';
+import type { HighlightColor, ThemeName } from './theme';
+import type { Lang } from './types';
+
+export interface Prefs {
+  uiLang: Lang;
+  readLang: Lang;
+  theme: ThemeName | 'system';
+  fontScale: number;
+  verseNumbers: boolean;
+  author: string;
+  exLang: Lang;
+  geminiKey: string;
+  cardStyle: number;
+}
+
+export interface Mark {
+  bm?: boolean;
+  hl?: HighlightColor | null;
+  note?: string | null;
+  t: number;
+}
+
+export interface Plan {
+  id: string | null;
+  start: string | null; // YYYY-MM-DD
+  done: Record<string, true>;
+  read: Record<string, true>;
+}
+
+export interface History {
+  last: { book: string; chapter: number };
+  chapters: { book: string; chapter: number; t: number }[];
+  readings: { date: string; t: number }[];
+  read: Record<string, number>; // "Gen:1" -> time first read to the end
+}
+
+export interface Profile {
+  name: string;
+  joined: number;
+}
+
+export interface AppState {
+  ready: boolean;
+  prefs: Prefs;
+  marks: Record<string, Mark>; // "Gen:1:1"
+  plan: Plan;
+  history: History;
+  profile: Profile;
+  session: auth.Session | null;
+  syncedAt: number | null;
+  /** A verse to show in the reader (set by search, readings, saved verses…); not saved. */
+  focus: { book: string; chapter: number; verse: number | null; t: number } | null;
+}
+
+const deviceLang = (): Lang => {
+  try {
+    return getLocales()[0]?.languageCode === 'ar' ? 'ar' : 'en';
+  } catch {
+    return 'en';
+  }
+};
+
+const initial = (): AppState => {
+  const lang = deviceLang();
+  return {
+    ready: false,
+    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0 },
+    marks: {},
+    plan: { id: null, start: null, done: {}, read: {} },
+    history: { last: { book: 'Gen', chapter: 1 }, chapters: [], readings: [], read: {} },
+    profile: { name: '', joined: Date.now() },
+    session: null,
+    syncedAt: null,
+    focus: null,
+  };
+};
+
+let state: AppState = initial();
+const listeners = new Set<() => void>();
+const KEYS = ['prefs', 'marks', 'plan', 'history', 'profile'] as const;
+type SavedKey = (typeof KEYS)[number];
+
+function emit() {
+  for (const l of listeners) l();
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let syncTimer: ReturnType<typeof setTimeout> | null = null;
+const dirty = new Set<SavedKey>();
+
+function scheduleSave(keys: SavedKey[]) {
+  keys.forEach((k) => dirty.add(k));
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const ks = [...dirty];
+    dirty.clear();
+    void AsyncStorage.multiSet(ks.map((k) => [`agape.${k}`, JSON.stringify(state[k])])).catch(() => undefined);
+  }, 300);
+  if (state.session) {
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => void syncUp(), 4000);
+  }
+}
+
+export function getState(): AppState {
+  return state;
+}
+
+/** Replaces part of the state; `keys` are the saved parts that changed. */
+export function setState(patch: Partial<AppState>, keys: SavedKey[] = []) {
+  state = { ...state, ...patch };
+  emit();
+  if (keys.length) scheduleSave(keys);
+}
+
+export function useApp<T>(select: (s: AppState) => T): T {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => select(state),
+    () => select(state),
+  );
+}
+
+export async function loadState(): Promise<void> {
+  try {
+    const pairs = await AsyncStorage.multiGet(KEYS.map((k) => `agape.${k}`));
+    const base = initial();
+    const next: AppState = { ...base };
+    for (const [k, v] of pairs) {
+      if (!v) continue;
+      const key = k.replace('agape.', '') as SavedKey;
+      try {
+        const parsed = JSON.parse(v);
+        (next as any)[key] = typeof parsed === 'object' && !Array.isArray(parsed) ? { ...(base as any)[key], ...parsed } : parsed;
+      } catch {
+        /* a damaged value: the default is used */
+      }
+    }
+    state = { ...next, session: await auth.restore(), ready: true };
+  } catch {
+    state = { ...state, ready: true };
+  }
+  emit();
+  if (state.session) void syncDown();
+}
+
+// ---------- marks ----------
+export const markKey = (book: string, chapter: number, verse: number) => `${book}:${chapter}:${verse}`;
+
+export function setMark(key: string, patch: Partial<Mark>) {
+  const cur = state.marks[key] || { t: Date.now() };
+  const m: Mark = { ...cur, ...patch, t: Date.now() };
+  const marks = { ...state.marks };
+  if (!m.bm && !m.hl && !m.note) delete marks[key];
+  else marks[key] = m;
+  setState({ marks }, ['marks']);
+}
+
+// ---------- prefs ----------
+export function setPrefs(patch: Partial<Prefs>) {
+  setState({ prefs: { ...state.prefs, ...patch } }, ['prefs']);
+}
+
+/** Opens a chapter (and a verse) in the reader; the caller then navigates to the Bible tab. */
+export function focusPassage(book: string, chapter: number, verse: number | null = null) {
+  const chapters = [{ book, chapter, t: Date.now() }, ...state.history.chapters.filter((c) => !(c.book === book && c.chapter === chapter))].slice(0, 60);
+  setState({ focus: { book, chapter, verse, t: Date.now() }, history: { ...state.history, last: { book, chapter }, chapters } }, ['history']);
+}
+
+// ---------- history ----------
+export function noteChapterOpened(book: string, chapter: number) {
+  const chapters = [{ book, chapter, t: Date.now() }, ...state.history.chapters.filter((c) => !(c.book === book && c.chapter === chapter))].slice(0, 60);
+  setState({ history: { ...state.history, last: { book, chapter }, chapters } }, ['history']);
+}
+export function noteChapterRead(book: string, chapter: number) {
+  const key = `${book}:${chapter}`;
+  const history = state.history.read[key] ? state.history : { ...state.history, read: { ...state.history.read, [key]: Date.now() } };
+  const plan = state.plan.id && !state.plan.read[key] ? { ...state.plan, read: { ...state.plan.read, [key]: true as const } } : state.plan;
+  if (history !== state.history || plan !== state.plan) setState({ history, plan }, ['history', 'plan']);
+}
+export function noteReadingsOpened(date: string) {
+  const readings = [{ date, t: Date.now() }, ...state.history.readings.filter((r) => r.date !== date)].slice(0, 60);
+  setState({ history: { ...state.history, readings } }, ['history']);
+}
+
+// ---------- plan ----------
+export function setPlan(plan: Plan) {
+  setState({ plan }, ['plan']);
+}
+
+// ---------- profile & account ----------
+export function setProfile(patch: Partial<Profile>) {
+  setState({ profile: { ...state.profile, ...patch } }, ['profile']);
+}
+
+type CloudData = Pick<AppState, 'prefs' | 'marks' | 'plan' | 'history' | 'profile'>;
+const cloudData = (): CloudData => ({ prefs: { ...state.prefs, geminiKey: '' }, marks: state.marks, plan: state.plan, history: state.history, profile: state.profile });
+
+/** Merges what the account holds with what this phone holds (newest mark wins; reading progress is joined). */
+function merge(remote: Partial<CloudData>) {
+  const marks = { ...(remote.marks || {}) };
+  for (const [k, m] of Object.entries(state.marks)) if (!marks[k] || marks[k].t < m.t) marks[k] = m;
+  const rp = remote.plan;
+  const plan = rp && rp.id && (!state.plan.id || rp.id === state.plan.id)
+    ? { ...rp, done: { ...rp.done, ...state.plan.done }, read: { ...rp.read, ...state.plan.read } }
+    : state.plan;
+  const rh = remote.history;
+  const history = rh
+    ? {
+        last: state.history.chapters[0] && rh.chapters?.[0] && rh.chapters[0].t > state.history.chapters[0].t ? rh.last : state.history.last,
+        chapters: [...state.history.chapters, ...(rh.chapters || [])].sort((a, b) => b.t - a.t).filter((c, i, a) => a.findIndex((x) => x.book === c.book && x.chapter === c.chapter) === i).slice(0, 60),
+        readings: [...state.history.readings, ...(rh.readings || [])].sort((a, b) => b.t - a.t).filter((r, i, a) => a.findIndex((x) => x.date === r.date) === i).slice(0, 60),
+        read: { ...(rh.read || {}), ...state.history.read },
+      }
+    : state.history;
+  const prefs = remote.prefs ? { ...state.prefs, ...remote.prefs, geminiKey: state.prefs.geminiKey } : state.prefs;
+  const profile = remote.profile ? { ...state.profile, ...remote.profile, name: state.profile.name || remote.profile.name || '' } : state.profile;
+  setState({ marks, plan, history, prefs, profile }, ['marks', 'plan', 'history', 'prefs', 'profile']);
+}
+
+export async function syncDown(): Promise<void> {
+  const s = state.session && (await auth.fresh(state.session));
+  if (!s) return setState({ session: null });
+  if (s !== state.session) setState({ session: s });
+  try {
+    const doc = await auth.pull<CloudData>(s);
+    if (doc) merge(doc.data);
+    await auth.push(s, cloudData());
+    setState({ syncedAt: Date.now() });
+  } catch {
+    /* offline: synced next time */
+  }
+}
+
+export async function syncUp(): Promise<void> {
+  const s = state.session && (await auth.fresh(state.session));
+  if (!s) return;
+  try {
+    await auth.push(s, cloudData());
+    setState({ syncedAt: Date.now() });
+  } catch {
+    /* offline: synced next time */
+  }
+}
+
+export async function signedIn(s: auth.Session) {
+  setState({ session: s });
+  if (!state.profile.name) setProfile({ name: s.name });
+  await syncDown();
+}
+
+export async function signOut() {
+  await auth.signOut(state.session);
+  setState({ session: null, syncedAt: null });
+}

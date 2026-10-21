@@ -1,0 +1,101 @@
+// Listening to a chapter: the website's human recordings (St-Takla.org for Arabic, LibriVox for English).
+// A recording may hold several chapters; start/end mark this chapter, and timing.starts the start of each verse,
+// so the verse being read is followed on the page.
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+
+import { enc, getJSON } from './api';
+import type { Lang } from './types';
+
+interface AudioInfo {
+  url: string;
+  start?: number;
+  end?: number;
+  timing?: { starts?: number[]; start?: number; end?: number };
+  credit?: { name: string; url: string };
+}
+
+let modeSet = false;
+
+export function useChapterAudio(book: string, chapter: number, lang: Lang, title: string, onEnded: () => void) {
+  const player = useAudioPlayer(null, { updateInterval: 250 });
+  const status = useAudioPlayerStatus(player);
+  const key = `${lang}/${book}/${chapter}`;
+  // what was loaded belongs to one chapter and language; another chapter starts empty (playing goes on only when asked)
+  const [loaded, setLoaded] = useState<{ key: string; info: AudioInfo | null; unavailable: boolean } | null>(null);
+  const info = loaded?.key === key ? loaded.info : null;
+  const unavailable = loaded?.key === key && loaded.unavailable;
+  const [active, setActive] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const onEnd = useEffectEvent(onEnded);
+  const keyRef = useRef(key);
+  useEffect(() => {
+    keyRef.current = key;
+  }, [key]);
+
+  const play = useCallback(async () => {
+    setLoading(true);
+    try {
+      if (!modeSet) {
+        await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => undefined);
+        modeSet = true;
+      }
+      const k = `${lang}/${book}/${chapter}`;
+      const a = await getJSON<AudioInfo>(`audio/${lang}/${enc(book)}/${chapter}.json`).catch(() => null);
+      if (k !== keyRef.current) return;
+      if (!a || !a.url) {
+        setLoaded({ key: k, info: null, unavailable: true });
+        return;
+      }
+      setLoaded({ key: k, info: a, unavailable: false });
+      player.replace({ uri: a.url });
+      await player.seekTo(a.start || 0).catch(() => undefined);
+      player.play();
+      try {
+        player.setActiveForLockScreen(true, { title, artist: a.credit?.name || 'Agape Bible' });
+      } catch {
+        /* lock screen controls are optional */
+      }
+      setActive(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [book, chapter, lang, player, title]);
+
+  const stop = useCallback(() => {
+    try {
+      player.pause();
+    } catch {
+      /* already stopped */
+    }
+    setActive(false);
+  }, [player]);
+
+  // the end of this chapter inside a longer recording, or the end of the file
+  useEffect(() => {
+    if (!active || !info) return;
+    const end = info.end || info.timing?.end;
+    const sub = player.addListener('playbackStatusUpdate', (s) => {
+      if ((end && s.currentTime >= end) || s.didJustFinish) {
+        stop();
+        onEnd();
+      }
+    });
+    return () => sub.remove();
+  }, [active, info, player, stop]);
+
+  useEffect(() => () => {
+    try {
+      player.pause();
+    } catch {
+      /* released */
+    }
+  }, [player]);
+
+  let verse = 0;
+  const starts = info?.timing?.starts;
+  if (active && starts && starts.length) {
+    for (let i = 0; i < starts.length; i++) if (starts[i] <= status.currentTime + 0.15) verse = i + 1;
+  }
+  return { play, stop, active: active && !!info, loading: loading || (active && status.isBuffering), playing: active && !!info && status.playing, verse, unavailable, credit: info?.credit };
+}

@@ -1,0 +1,120 @@
+// The reader's profile: account, activity, recent chapters and readings, saved verses, plan, preferences.
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Avatar } from '@/components/Avatar';
+import { Button, Field, Group, Page, Row, SectionTitle } from '@/components/ui';
+import { authorName, bookById } from '@/engine';
+import { cloudConfigured } from '@/lib/config';
+import { useLang, useT, useTheme } from '@/lib/hooks';
+import { focusPassage, setProfile, signOut, syncDown, useApp } from '@/lib/store';
+
+export default function ProfileScreen() {
+  const c = useTheme();
+  const t = useT();
+  const lang = useLang();
+  const profile = useApp((s) => s.profile);
+  const session = useApp((s) => s.session);
+  const syncedAt = useApp((s) => s.syncedAt);
+  const prefs = useApp((s) => s.prefs);
+  const history = useApp((s) => s.history);
+  const marks = useApp((s) => s.marks);
+  const plan = useApp((s) => s.plan);
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(profile.name);
+  const [syncing, setSyncing] = useState(false);
+  const rtl = lang === 'ar';
+
+  const stats = [
+    { n: Object.keys(history.read).length, label: t('chaptersRead') },
+    { n: Object.keys(marks).length, label: t('versesSaved') },
+    { n: history.readings.length, label: t('readingsOpened') },
+  ];
+  const locale = lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+  const joined = new Date(profile.joined).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+  const theme = { classic: t('thClassic'), light: t('thLight'), dark: t('thDark'), system: t('thSystem') }[prefs.theme];
+
+  return (
+    <Page>
+      <View style={styles.head}>
+        <Avatar name={profile.name || session?.name || ''} size={84} />
+        {editing ? (
+          <View style={styles.edit}>
+            <Field value={name} onChangeText={setName} placeholder={t('name')} autoFocus />
+            <Button title={t('save')} small onPress={() => { setProfile({ name: name.trim() }); setEditing(false); }} />
+          </View>
+        ) : (
+          <>
+            <Text style={[styles.name, { color: c.text }]}>{profile.name || session?.name || t('guest')}</Text>
+            <Text style={{ color: c.muted }}>{session ? session.email : t('joined', { d: joined })}</Text>
+            <Button title={t('editProfile')} small kind="soft" onPress={() => { setName(profile.name); setEditing(true); }} />
+          </>
+        )}
+      </View>
+
+      <View style={[styles.stats, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+        {stats.map((s) => (
+          <View key={s.label} style={[styles.stat, { backgroundColor: c.card, borderColor: c.border }]}>
+            <Text style={[styles.statN, { color: c.tint }]}>{s.n}</Text>
+            <Text style={[styles.statL, { color: c.muted }]}>{s.label}</Text>
+          </View>
+        ))}
+      </View>
+
+      <SectionTitle>{t('profile')}</SectionTitle>
+      <Group>
+        {session ? (
+          <>
+            <Row icon="sync" title={syncing ? t('loading') : t('syncNow')} detail={syncedAt ? `${t('synced')} · ${new Date(syncedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}` : t('cloudProfile')} onPress={async () => { setSyncing(true); await syncDown(); setSyncing(false); }} />
+            <Row icon="logout" title={t('signOut')} danger onPress={() => void signOut()} last />
+          </>
+        ) : (
+          <Row icon="person" title={t('signIn')} detail={cloudConfigured() ? t('localProfile') : t('cloudOff')} onPress={() => router.push('/login')} last />
+        )}
+      </Group>
+
+      <SectionTitle>{t('recentChapters')}</SectionTitle>
+      <Group>
+        {history.chapters.length ? history.chapters.slice(0, 8).map((h, i, a) => {
+          const bk = bookById(h.book);
+          return (
+            <Row key={`${h.book}${h.chapter}`} icon="history" title={`${bk ? bk[lang] : h.book} ${h.chapter}`} detail={new Date(h.t).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} last={i === a.length - 1} onPress={() => { focusPassage(h.book, h.chapter); router.navigate('/'); }} />
+          );
+        }) : <Row title="—" last />}
+      </Group>
+
+      <SectionTitle>{t('recentReadings')}</SectionTitle>
+      <Group>
+        {history.readings.length ? history.readings.slice(0, 6).map((r, i, a) => (
+          <Row key={r.date} icon="readings" title={new Date(r.date + 'T12:00:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })} last={i === a.length - 1} onPress={() => router.navigate('/readings')} />
+        )) : <Row title="—" last />}
+      </Group>
+
+      <SectionTitle>{t('saved')}</SectionTitle>
+      <Group>
+        <Row icon="saved" title={t('saved')} detail={String(Object.keys(marks).length)} onPress={() => router.push('/saved')} />
+        <Row icon="plan" title={t('plan')} detail={plan.id ? `${Object.keys(plan.read).length} ✓` : '—'} onPress={() => router.push('/plan')} last />
+      </Group>
+
+      <SectionTitle>{t('preferences')}</SectionTitle>
+      <Group>
+        <Row icon="globe" title={t('appLanguage')} detail={prefs.uiLang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/settings')} />
+        <Row icon="book" title={t('readLanguage')} detail={prefs.readLang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/settings')} />
+        <Row icon="moon" title={t('theme')} detail={theme} onPress={() => router.push('/settings')} />
+        <Row icon="textSize" title={t('textSize')} detail={`${Math.round(prefs.fontScale * 100)}%`} onPress={() => router.push('/settings')} />
+        <Row icon="sparkles" title={t('preferredPastor')} detail={authorName(prefs.author, lang)} onPress={() => router.push('/settings')} last />
+      </Group>
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: { alignItems: 'center', gap: 8, marginBottom: 10 },
+  edit: { width: '100%', gap: 10, alignItems: 'center' },
+  name: { fontSize: 24, fontWeight: '800' },
+  stats: { gap: 10, marginTop: 8 },
+  stat: { flex: 1, alignItems: 'center', paddingVertical: 14, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth },
+  statN: { fontSize: 24, fontWeight: '800' },
+  statL: { fontSize: 12, textAlign: 'center', marginTop: 2 },
+});

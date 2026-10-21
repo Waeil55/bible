@@ -40,6 +40,12 @@ npm start
 
 Open http://localhost:3000. No key or internet connection is needed.
 
+## Phone app (iOS and Android)
+
+`mobile/` holds the native app (Expo, React Native). It has the same content and Bible Helper as the website, plus
+accounts and a profile, and sharing verses as pictures with the app's QR codes. Test it with Expo Go: see
+[mobile/README.md](mobile/README.md).
+
 ## Website (GitHub Pages)
 
 Every push to `main` builds the static site and publishes it at https://waeil55.github.io/bible/ (`.github/workflows/pages.yml`).

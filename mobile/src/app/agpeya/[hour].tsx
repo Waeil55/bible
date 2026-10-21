@@ -1,0 +1,75 @@
+// One Agpeya hour, with a contents menu that jumps to each prayer.
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { Modal, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Html } from '@/components/Html';
+import { Icon } from '@/components/Icon';
+import { ErrorView, Loading } from '@/components/ui';
+import { enc, getJSON } from '@/lib/api';
+import { useAsync, useT, useTheme } from '@/lib/hooks';
+import { useApp } from '@/lib/store';
+import type { AgpeyaHour } from '@/lib/types';
+
+export default function AgpeyaHourScreen() {
+  const { hour } = useLocalSearchParams<{ hour: string }>();
+  const c = useTheme();
+  const t = useT();
+  const insets = useSafeAreaInsets();
+  const readLang = useApp((s) => s.prefs.readLang);
+  const { data, error, loading, reload } = useAsync(() => getJSON<AgpeyaHour>(`agpeya/${readLang}/${enc(String(hour))}.json`), [readLang, hour]);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const positions = useRef<number[]>([]);
+  const [menu, setMenu] = useState(false);
+
+  return (
+    <View style={[styles.flex, { backgroundColor: c.bg }]}>
+      <Stack.Screen
+        options={{
+          title: data?.title || t('agpeya'),
+          headerRight: () => (
+            <Pressable onPress={() => setMenu(true)} hitSlop={10} accessibilityLabel={t('contents')}>
+              <Icon name="more" color={c.tint} />
+            </Pressable>
+          ),
+        }}
+      />
+      {loading && !data ? <Loading /> : error ? <ErrorView error={error} onRetry={reload} /> : data ? (
+        <ScrollView ref={scroll} contentContainerStyle={styles.pad}>
+          <Html html={data.html} size={18} onHeading={(n, y) => { positions.current[n] = y; }} />
+        </ScrollView>
+      ) : null}
+
+      <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
+        <Pressable style={styles.shade} onPress={() => setMenu(false)} />
+        <View style={[styles.menu, { backgroundColor: c.card, paddingBottom: insets.bottom + 10 }]}>
+          <Text style={[styles.menuTitle, { color: c.text }]}>{t('contents')}</Text>
+          <ScrollView>
+            {(data?.sections || []).map((s, i) => (
+              <Pressable
+                key={i}
+                onPress={() => {
+                  setMenu(false);
+                  const y = positions.current[i];
+                  if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true });
+                }}
+                style={({ pressed }) => [styles.menuRow, { borderBottomColor: c.border, opacity: pressed ? 0.6 : 1 }]}>
+                <Text style={{ color: c.text, fontSize: 16, textAlign: readLang === 'ar' ? 'right' : 'left' }}>{s}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  pad: { padding: 18, paddingBottom: 60 },
+  shade: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
+  menu: { maxHeight: '70%', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 18, paddingTop: 14 },
+  menuTitle: { fontSize: 18, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
+  menuRow: { paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
+});

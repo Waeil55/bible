@@ -1,0 +1,365 @@
+// The phone's copy of the website's data layer (tools/static/static-api.js): it runs the server's own modules
+// (bundled by scripts/build-engine.js) over the data files, for the Bible Helper's answers, the verse explanations,
+// the daily readings of any date, the Synaxarium of any day and Bible search. No server is needed.
+import { enc, getJSON } from '../lib/api';
+import type { AppConfig, Book, Chapter, Lang, Readings, Synaxarium, VerseExplanation } from '../lib/types';
+import modules from './modules.generated';
+
+type Mod = Record<string, any>;
+
+const lng = (l: string | undefined): Lang => (l === 'en' ? 'en' : 'ar');
+
+let config: AppConfig | null = null;
+let books: Book[] | null = null;
+let booted: Promise<void> | null = null;
+const chapters = new Map<string, Chapter>();
+const comms = new Map<string, any>();
+let searchDocs: any = null;
+
+const plain = (html: string): string =>
+  html.replace(/<br>/g, '\n').replace(/<\/(p|h3)>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+
+const bibleStub = {
+  books: [] as Book[],
+  getBook: (id: string) => bibleStub.books.find((b) => b.id === id) || null,
+  getChapter: (id: string, c: number) => chapters.get(id + '.' + c) || null,
+  publicBooks: () => bibleStub.books,
+};
+const commStub = {
+  AUTHORS: {} as Record<string, unknown>,
+  read: (lang: string, author: string, book: string, c: number) => {
+    const m = comms.get(book + '.' + Number(c));
+    const r = m && m[author] && m[author][lng(lang)];
+    if (r && r.text == null) r.text = plain(r.html || '');
+    return r || null;
+  },
+  fingerprint: () => (searchDocs ? searchDocs.fingerprint : ''),
+  allArabic: function* () {},
+  allEnglish: function* () {},
+};
+const fsStub = {
+  existsSync: () => false,
+  readFileSync: () => {
+    throw new Error('no files here');
+  },
+  writeFileSync: () => {},
+  statSync: () => ({ mtimeMs: 0 }),
+  readdirSync: () => [],
+};
+class Anthropic {
+  static BadRequestError = class extends Error {};
+  constructor() {
+    throw Object.assign(new Error('Claude is not available in the app'), { code: 'NO_API_KEY' });
+  }
+}
+const processStub = { env: {} as Record<string, string | undefined> };
+const stubs: Record<string, unknown> = {
+  fs: fsStub,
+  path: { join: (...a: string[]) => a.join('/') },
+  './bible': bibleStub,
+  './commentary': commStub,
+  '@anthropic-ai/sdk': Anthropic,
+};
+const loaded: Record<string, { exports: unknown }> = {};
+function req(name: string): any {
+  if (name in stubs) return stubs[name];
+  if (!loaded[name]) {
+    const factory = modules[name];
+    if (!factory) throw new Error(`engine: module ${name} is not bundled`);
+    const m = { exports: {} as unknown };
+    loaded[name] = m;
+    factory(m, m.exports, req, '', processStub);
+  }
+  return loaded[name].exports;
+}
+
+async function commFile(book: string, c: number): Promise<any> {
+  const k = book + '.' + Number(c);
+  if (!comms.has(k)) {
+    const f = await getJSON<any>(`commentary/${enc(book)}/${Number(c)}.json`);
+    if (!f) return null;
+    comms.set(k, f);
+    if (comms.size > 60) {
+      const first = comms.keys().next().value;
+      if (first !== undefined) comms.delete(first);
+    }
+  }
+  return comms.get(k);
+}
+async function chapterFile(book: string, c: number): Promise<Chapter | null> {
+  const k = book + '.' + Number(c);
+  if (!chapters.has(k)) {
+    const f = await getJSON<Chapter>(`chapter/${enc(book)}/${Number(c)}.json`);
+    if (!f) return null;
+    chapters.set(k, f);
+    if (chapters.size > 80) {
+      const first = chapters.keys().next().value;
+      if (first !== undefined) chapters.delete(first);
+    }
+  }
+  return chapters.get(k) || null;
+}
+
+async function searchFor(q: string): Promise<Mod | null> {
+  if (!searchDocs) {
+    const docs = await getJSON<any>('search/docs.json');
+    if (!docs) return null;
+    docs.postings = {};
+    searchDocs = docs;
+    req('./search').__setIndex(searchDocs);
+  }
+  const s = req('./search');
+  const shardOf = (t: string) => {
+    let h = 0;
+    for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+    return h % searchDocs.shards;
+  };
+  const need = [...new Set((s.__queryTerms(q) as string[]).map(shardOf))];
+  const parts = await Promise.all(need.map((i) => getJSON<Record<string, unknown>>(`search/t/${i}.json`).catch(() => null)));
+  for (const p of parts) if (p) Object.assign(searchDocs.postings, p);
+  return s;
+}
+
+const verseLists: Record<string, Promise<{ b: string; c: number; v: number; t: string }[]>> = {};
+const answerSource = {
+  chapter: (b: string, c: number) => chapterFile(b, c),
+  verses: (l: string) =>
+    (verseLists[l] =
+      verseLists[l] ||
+      getJSON<[string, string, string[][]][]>(`bible-text/${lng(l)}.json`)
+        .then((all) => {
+          const out: { b: string; c: number; v: number; t: string }[] = [];
+          for (const [b, , chs] of all || []) chs.forEach((vs, ci) => vs.forEach((t, vi) => { if (t) out.push({ b, c: ci + 1, v: vi + 1, t }); }));
+          return out;
+        })
+        .catch(() => {
+          delete verseLists[l];
+          return [];
+        })),
+  commentary: async (l: string, a: string, b: string, c: number) => {
+    await commFile(b, c);
+    return commStub.read(l, a, b, c);
+  },
+  passages: async (q: string, o: any) => {
+    const s = await searchFor(q);
+    if (!s) return [];
+    const top = s.query(q, { limit: o.chapters || 6, lang: o.lang }) as { book: string; chapter: number }[];
+    await Promise.all(top.map((d) => commFile(d.book, d.chapter)));
+    return s.passages(q, { ...o, read: commStub.read });
+  },
+  dict: (l: string) => getJSON(`dictionary/${lng(l)}.json`),
+  dictEntry: (l: string, id: string) => getJSON(`dictionary/${lng(l)}/${enc(id)}.json`),
+  dictMeta: (l: string) => getJSON(`dictionary-index/${lng(l)}/meta.json`),
+  dictShard: (l: string, i: number) => getJSON(`dictionary-index/${lng(l)}/${i}.json`),
+  libCatalog: (l: string) => getJSON(`library/${lng(l)}/catalog.json`),
+  libMeta: (l: string) => getJSON(`library/${lng(l)}/index/meta.json`),
+  libShard: (l: string, i: number) => getJSON(`library/${lng(l)}/index/${i}.json`),
+  libBook: (l: string, id: string) => getJSON(`library/${lng(l)}/${enc(id)}/book.json`),
+  libChapter: (l: string, id: string, n: number) => getJSON(`library/${lng(l)}/${enc(id)}/${Number(n)}.json`),
+};
+
+/** Loads the book list and the pastors' names, then the modules (they build their book-name tables when loaded). */
+export function boot(): Promise<void> {
+  if (!booted) {
+    booted = (async () => {
+      const [cfg, bks] = await Promise.all([getJSON<AppConfig>('config.json'), getJSON<Book[]>('books.json')]);
+      if (!cfg || !bks) throw new Error('The Bible data could not be loaded. Check the connection and try again.');
+      config = cfg;
+      books = bks;
+      bibleStub.books.splice(0, bibleStub.books.length, ...bks);
+      Object.assign(commStub.AUTHORS, cfg.authors || {});
+      req('./answer').setSource(answerSource);
+    })().catch((e) => {
+      booted = null;
+      throw e;
+    });
+  }
+  return booted;
+}
+
+export const getBooks = (): Book[] => books || [];
+export const getConfig = (): AppConfig | null => config;
+export const bookById = (id: string): Book | undefined => (books || []).find((b) => b.id === id);
+export const authorName = (id: string, lang: Lang): string => {
+  const a = config?.authors?.[id];
+  return a ? (a.short ? a.short[lang] : a[lang]) : id;
+};
+
+export const loadChapter = (book: string, c: number) => chapterFile(book, c);
+
+/** Each pastor's explanation of one verse (the part of the chapter's explanation that covers it). */
+export async function verseExplanations(book: string, c: number, v: number): Promise<VerseExplanation[]> {
+  await boot();
+  const cm = await commFile(book, c);
+  if (!cm) return [];
+  const { segmentFor } = req('./verses');
+  return Object.keys(commStub.AUTHORS)
+    .filter((a) => cm[a])
+    .map((a) => {
+      const { ar, en } = cm[a];
+      return {
+        author: a,
+        source: ar ? ar.source : null,
+        ar: ar ? segmentFor(ar, v) : null,
+        en: en ? segmentFor(en, v) : null,
+        enSource: en ? { source: en.source, sourceName: en.sourceName } : null,
+        hasChapter: { ar: Boolean(ar), en: Boolean(en) },
+      };
+    });
+}
+
+/** Every pastor's explanation of a whole chapter (0 = the book's introduction). */
+export async function chapterExplanations(book: string, c: number) {
+  await boot();
+  const cm = await commFile(book, c);
+  if (!cm) return [];
+  return Object.keys(commStub.AUTHORS)
+    .filter((a) => cm[a] && cm[a].ar)
+    .map((a) => ({ author: a, ar: cm[a].ar, en: cm[a].en || null }));
+}
+
+/** Where a point of an answer comes from: a pastor's explanation, a Bible verse, a dictionary entry or a library book. */
+export type HelperSource =
+  | { kind?: undefined; author: string; book: string; chapter: number; verse?: number }
+  | { kind: 'bible'; book: string; chapter: number; verse?: number }
+  | { kind: 'dict'; lang: Lang; id: string; title: string }
+  | { kind: 'library'; lang: Lang; id: string; n?: number; title: string; by?: string };
+export interface HelperAnswer {
+  text: string;
+  sources: HelperSource[];
+  engine: string;
+}
+
+/** The Bible Helper: an answer from the pastors' stored explanations (offline), streamed through onDelta. */
+export async function ask(
+  q: { question: string; book?: string; chapter?: number; verse?: number | null; lang?: Lang; author?: string; history?: { role: string; content: string }[]; geminiKey?: string },
+  onDelta?: (text: string) => void,
+): Promise<HelperAnswer> {
+  await boot();
+  const question = q.question.trim().slice(0, 4000);
+  const lang: Lang = q.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
+  const builtin = req('./builtin');
+  if (q.book && q.chapter != null) await chapterFile(q.book, q.chapter).catch(() => null);
+  const tv = builtin.targetVerse({ question, book: q.book, chapter: q.chapter, verse: q.verse });
+  const want: [string, number][] = [];
+  if (q.book && q.chapter != null) want.push([q.book, Number(q.chapter)]);
+  if (tv) {
+    want.push([tv.book, tv.chapter]);
+    await chapterFile(tv.book, tv.chapter);
+  }
+  if (q.geminiKey) {
+    for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
+    const s = await searchFor(question);
+    if (s) for (const l of new Set(['ar', lang])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
+  }
+  await Promise.all(want.map(([b, c]) => commFile(b, c)));
+  let text = '';
+  const r = await req('./ai').answer(
+    { question, book: q.book, chapter: q.chapter, verse: q.verse, lang, author: q.author, voice: false, history: q.history || [], geminiKey: q.geminiKey || undefined },
+    (t: string) => {
+      text += t;
+      onDelta?.(text);
+    },
+  );
+  return { text: r.text || text, sources: r.sources || [], engine: r.engine || 'builtin' };
+}
+
+// ---------- Bible search (whole text, in Arabic or English) ----------
+const normAr = (s: string) => s.replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+const normEn = (s: string) => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+interface IxVerse { book: string; testament: string; chapter: number; verse: number; text: string; n: string }
+const verseIx: Record<string, Promise<IxVerse[]>> = {};
+function verseIndex(l: Lang): Promise<IxVerse[]> {
+  if (!verseIx[l]) {
+    verseIx[l] = getJSON<[string, string, string[][]][]>(`bible-text/${l}.json`).then((all) => {
+      const out: IxVerse[] = [];
+      const norm = l === 'ar' ? normAr : normEn;
+      for (const [book, testament, chs] of all || []) chs.forEach((vs, ci) => vs.forEach((text, vi) => out.push({ book, testament, chapter: ci + 1, verse: vi + 1, text, n: ' ' + norm(text || '') + ' ' })));
+      return out;
+    });
+    verseIx[l].catch(() => delete verseIx[l]);
+  }
+  return verseIx[l];
+}
+export interface SearchHit { book: string; chapter: number; verse: number; text: string }
+export async function searchBible(q: string, lang: Lang, testament: string | null, limit = 200): Promise<{ total: number; lang: Lang; results: SearchHit[] }> {
+  const isAr = /[؀-ۿ]/.test(q) || lang === 'ar';
+  const norm = isAr ? normAr : normEn;
+  const phrases = [...q.matchAll(/"([^"]+)"|«([^»]+)»/g)].map((m) => norm(m[1] || m[2]).trim()).filter(Boolean);
+  const words = norm(q.replace(/"[^"]+"|«[^»]+»/g, ' ')).split(/\s+/).filter((w) => w.length > 1);
+  const l: Lang = isAr ? 'ar' : 'en';
+  if (!words.length && !phrases.length) return { total: 0, lang: l, results: [] };
+  const results: SearchHit[] = [];
+  let total = 0;
+  for (const v of await verseIndex(l)) {
+    if (testament && v.testament !== testament) continue;
+    if (!words.every((w) => v.n.includes(w)) || !phrases.every((p) => v.n.includes(p))) continue;
+    total++;
+    if (results.length < limit) results.push({ book: v.book, chapter: v.chapter, verse: v.verse, text: v.text });
+  }
+  return { total, lang: l, results };
+}
+
+/** Explanations that best match a question or words (chapter level). */
+export async function searchExplanations(q: string, lang: Lang, limit = 20) {
+  await boot();
+  const s = await searchFor(q);
+  return s ? (s.query(q, { limit, lang }) as { author: string; book: string; chapter: number; score: number }[]) : [];
+}
+
+// ---------- Coptic calendar, daily readings, Synaxarium ----------
+const todayParts = () => {
+  const t = new Date();
+  return { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() };
+};
+export const coptic = () => req('./coptic');
+
+export async function readings(lang: Lang, date?: string): Promise<Readings> {
+  await boot();
+  const C = coptic();
+  const l = lng(lang);
+  const g = (date && C.parseIso(date)) || todayParts();
+  const iso: string = C.iso(g);
+  const idx = await getJSON<{ range: { from: string; to: string }; days: Record<string, { key: string; r: number }> }>(`katameros/${l}/index.json`);
+  if (idx && idx.days[iso]) {
+    const f = await getJSON<Readings>(`katameros/${l}/${iso}.json`);
+    if (f) return f;
+  }
+  const c = C.toCoptic(g);
+  const out: Readings = {
+    date: iso, weekday: C.weekday(g), coptic: { ...c, month: C.MONTHS[l][c.m - 1] },
+    prev: C.iso(C.addDays(g, -1)), next: C.iso(C.addDays(g, 1)), range: idx ? idx.range : null, approx: null, title: '', items: [],
+  };
+  if (!idx) return out;
+  // a date outside the downloaded years: the readings of the same Coptic day (the same weekday when possible)
+  const same = Object.keys(idx.days).filter((d) => d !== iso && idx.days[d].r && idx.days[d].key === C.key(c));
+  const from = same.find((d) => C.weekday(C.parseIso(d)) === C.weekday(g)) || same[0] || null;
+  const f = from ? await getJSON<Readings>(`katameros/${l}/${from}.json`) : null;
+  return f ? { ...out, approx: from, title: f.title, items: f.items } : out;
+}
+
+export async function synaxarium(lang: Lang, at: { date?: string; m?: number; d?: number }): Promise<Synaxarium | null> {
+  await boot();
+  const C = coptic();
+  const l = lng(lang);
+  const g = (at.date && C.parseIso(at.date)) || todayParts();
+  const c = at.m && at.d ? { m: at.m, d: at.d } : C.toCoptic(g);
+  const max = (mm: number) => (mm === 13 ? 6 : 30);
+  if (!(c.m >= 1 && c.m <= 13 && c.d >= 1 && c.d <= max(c.m))) return null;
+  const step = (k: number) => {
+    let mm = c.m;
+    let dd = c.d + k;
+    if (dd < 1) { mm = mm === 1 ? 13 : mm - 1; dd = max(mm); } else if (dd > max(mm)) { mm = mm === 13 ? 1 : mm + 1; dd = 1; }
+    return { m: mm, d: dd };
+  };
+  const s = await getJSON<{ heading: string; intro: string; saints: Synaxarium['saints'] }>(`synaxarium/${l}/${C.key(c)}.json`);
+  const y = C.toCoptic(g).y;
+  const civil = c.m === 13 && c.d > C.monthDays(y, 13) ? null : C.iso(C.fromCoptic({ y, ...c }));
+  const cc = civil ? { ...c, y } : c;
+  return {
+    coptic: { ...cc, month: C.MONTHS[l][cc.m - 1] }, date: civil, prev: step(-1), next: step(1), months: C.MONTHS[l],
+    heading: s ? s.heading : '', intro: s ? s.intro : '', saints: s ? s.saints : [],
+  };
+}
+
+export const todayIso = (): string => coptic().iso(todayParts());

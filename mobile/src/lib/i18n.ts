@@ -1,0 +1,103 @@
+import type { Lang } from './types';
+
+const ar = {
+  appName: 'الكتاب المقدس',
+  bible: 'الكتاب المقدس', bibleTab: 'الكتاب', readings: 'القراءات', agpeya: 'الأجبية', ask: 'اسأل', more: 'المزيد',
+  books: 'الأسفار', chapter: 'أصحاح', chapters: 'أصحاحات', ot: 'العهد القديم', nt: 'العهد الجديد', dc: 'الأسفار القانونية الثانية',
+  prev: 'السابق', next: 'التالي', today: 'اليوم', loading: 'جارٍ التحميل…', retry: 'إعادة المحاولة', close: 'إغلاق', cancel: 'إلغاء', save: 'حفظ', delete: 'حذف', done: 'تم',
+  offlineError: 'تعذر التحميل. تحقق من الاتصال ثم أعد المحاولة.',
+  // verse actions
+  explanation: 'التفسير', explainVerse: 'تفسير هذه الآية', wholeChapter: 'تفسير الأصحاح كله', share: 'مشاركة', copy: 'نسخ', copied: 'تم النسخ',
+  bookmark: 'علامة', bookmarked: 'محفوظة', highlight: 'تظليل', note: 'ملاحظة', notePh: 'اكتب ملاحظتك…', askVerse: 'اسأل عن هذه الآية', listen: 'استمع', stop: 'إيقاف',
+  noExplanation: 'لا يوجد تفسير منفصل لهذه الآية عند هذا الأب.', explainedWith: 'يشرح الأب هذه الآية مع الآيات {r}', arabicOnly: 'هذا التفسير منشور بالعربية فقط. النص العربي:',
+  bookIntro: 'مقدمة السفر', source: 'المصدر',
+  // readings
+  katameros: 'القراءات اليومية', synaxarium: 'السنكسار', copticEra: 'ش', approx: 'قراءات اليوم القبطي نفسه من سنة أخرى', noReadings: 'لا توجد قراءات لهذا اليوم.', noSaints: 'لا يوجد سنكسار لهذا اليوم.',
+  // agpeya
+  agpeyaSub: 'كتاب صلوات السواعي في الكنيسة القبطية الأرثوذكسية', nowHour: 'الصلاة المناسبة الآن', contents: 'المحتويات',
+  // helper
+  helperTitle: 'المساعد الكتابي', helperIntro: 'اسأل أي سؤال عن الكتاب المقدس. الإجابة من تفاسير الآباء المحفوظة في التطبيق، مع ذكر المرجع لكل نقطة، وتعمل بدون إنترنت.',
+  askPh: 'اكتب سؤالك…', thinking: 'يبحث في التفاسير…', send: 'إرسال', newChat: 'محادثة جديدة',
+  chips: ['ما معنى «أنا هو الكرمة الحقيقية»؟', 'كيف يشرح الآباء مثل الابن الضال؟', 'ما هي التطويبات في متى 5؟', 'لماذا قبل الله تقدمة هابيل؟'],
+  // more
+  search: 'البحث', saved: 'المحفوظات', plan: 'خطة القراءة', library: 'المكتبة', dictionary: 'قاموس الكتاب المقدس', settings: 'الإعدادات', profile: 'الملف الشخصي', about: 'عن التطبيق',
+  // search
+  searchPh: 'ابحث في الكتاب المقدس…', inBible: 'نص الكتاب', inExplanations: 'التفاسير', all: 'الكل', results: '{n} نتيجة', noResults: 'لا توجد نتائج.', searchHint: 'اكتب كلمات (كلها لازم تظهر في الآية)، أو عبارة بين علامتي «».',
+  // saved
+  bookmarks: 'العلامات', highlights: 'التظليلات', notes: 'الملاحظات', nothingSaved: 'لا يوجد شيء محفوظ بعد. اضغط على آية لتضع علامة أو تظليلًا أو ملاحظة.',
+  // plan
+  planIntro: 'اختر خطة، وسيحسب التطبيق قراءة كل يوم من تاريخ البدء.', planYear: 'الكتاب المقدس في سنة', planAll: 'الكتاب المقدس كاملًا مع الأسفار القانونية الثانية في سنة',
+  planNT: 'العهد الجديد في 90 يومًا', planGospels: 'الأناجيل في 30 يومًا', planPs: 'المزامير والأمثال في شهر', days: 'يومًا',
+  startDate: 'تاريخ البدء', progress: 'التقدم {p}%', readCount: '{r} من {n} أصحاحًا مقروءًا', behind: 'متأخر {n} يوم', todayReading: 'قراءة اليوم', missed: 'أيام فاتتك', upcoming: 'الأيام التالية',
+  dayOf: 'اليوم {d} من {n}', continueRead: 'تابع القراءة', allDays: 'كل أيام الخطة', planDone: 'أكملت الخطة! المجد لله.', restart: 'ابدأ من جديد', stopPlan: 'إنهاء الخطة',
+  autoNote: 'يُعلَّم الأصحاح كمقروء تلقائيًا عندما تصل إلى آخره.', week: 'الأسبوع {w}', startToday: 'اليوم', startTomorrow: 'غدًا', notStarted: 'تبدأ الخطة يوم {d}.',
+  // settings
+  appLanguage: 'لغة التطبيق', readLanguage: 'لغة القراءة', theme: 'المظهر', thClassic: 'كلاسيكي', thLight: 'فاتح', thDark: 'داكن', thSystem: 'حسب الجهاز',
+  textSize: 'حجم النص', verseNumbers: 'أرقام الآيات', preferredPastor: 'الأب المفضل للتفسير', explanationLang: 'لغة التفسير',
+  offline: 'القراءة بدون إنترنت', offlineSize: 'المحفوظ على الجهاز: {s}', downloadBible: 'تنزيل الكتاب المقدس كاملًا', downloading: 'جارٍ التنزيل {p}%', clearCache: 'مسح المحفوظ',
+  geminiKey: 'مفتاح Gemini (اختياري)', geminiNote: 'بدونه يجيب المساعد من التفاسير مباشرة. بمفتاح مجاني من Google AI Studio يكتب إجابة أوسع من نفس التفاسير.',
+  // profile & auth
+  signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', email: 'البريد الإلكتروني', password: 'كلمة المرور', name: 'الاسم',
+  guest: 'زائر', localProfile: 'ملفك محفوظ على هذا الجهاز.', cloudProfile: 'متزامن مع حسابك على كل أجهزتك.', cloudOff: 'المزامنة بين الأجهزة تحتاج إعداد خادم الحسابات (انظر mobile/README.md). حتى ذلك الحين يُحفظ كل شيء على هذا الجهاز.',
+  checkEmail: 'تم إنشاء الحساب. افتح الرسالة في بريدك لتأكيده ثم سجّل الدخول.', yourStats: 'نشاطك', chaptersRead: 'أصحاحات مقروءة', versesSaved: 'آيات محفوظة', readingsOpened: 'قراءات يومية',
+  recentChapters: 'آخر ما قرأت', recentReadings: 'آخر القراءات اليومية', preferences: 'التفضيلات', editProfile: 'تعديل الملف', syncNow: 'مزامنة الآن', synced: 'تمت المزامنة', joined: 'منذ {d}',
+  // share
+  shareVerse: 'مشاركة الآية', shareImage: 'مشاركة الصورة', saveToPhotos: 'حفظ في الصور', savedToPhotos: 'تم الحفظ في الصور', shareTo: 'شارك على', moreApps: 'تطبيقات أخرى',
+  downloadApp: 'حمّل تطبيق الكتاب المقدس', cardStyle: 'شكل البطاقة', photoPermission: 'اسمح للتطبيق بحفظ الصور من الإعدادات.', instagramHint: 'اختر Instagram أو TikTok من قائمة المشاركة.',
+  // library & dictionary
+  libraryIntro: 'كتب كنسية من موقع الأنبا تكلا هيمانوت.', filterPh: 'ابحث…', nChapters: '{n} فصل', openSource: 'المصدر الأصلي', entries: '{n} كلمة', dictPh: 'ابحث عن كلمة…',
+  // about
+  aboutText: 'الكتاب المقدس بالعربية والإنجليزية مع تفاسير آباء الكنيسة القبطية الأرثوذكسية المصرية لكل أصحاح وآية، والقراءات اليومية (القطمارس) والسنكسار والأجبية ومكتبة كنسية وقاموس الكتاب المقدس. المساعد يجيب من التفاسير المحفوظة في التطبيق فقط ويذكر مصدر كل نقطة.',
+  sources: 'المصادر', website: 'الموقع', version: 'الإصدار', notFound: 'هذه الصفحة غير موجودة.', goHome: 'الذهاب إلى الكتاب المقدس',
+};
+
+type Strings = typeof ar;
+
+const en: Strings = {
+  appName: 'Holy Bible',
+  bible: 'Bible', bibleTab: 'Bible', readings: 'Readings', agpeya: 'Agpeya', ask: 'Ask', more: 'More',
+  books: 'Books', chapter: 'Chapter', chapters: 'chapters', ot: 'Old Testament', nt: 'New Testament', dc: 'Deuterocanonical',
+  prev: 'Previous', next: 'Next', today: 'Today', loading: 'Loading…', retry: 'Try again', close: 'Close', cancel: 'Cancel', save: 'Save', delete: 'Delete', done: 'Done',
+  offlineError: 'Could not load. Check the connection and try again.',
+  explanation: 'Explanation', explainVerse: 'Explanation of this verse', wholeChapter: 'Whole chapter', share: 'Share', copy: 'Copy', copied: 'Copied',
+  bookmark: 'Bookmark', bookmarked: 'Bookmarked', highlight: 'Highlight', note: 'Note', notePh: 'Write your note…', askVerse: 'Ask about this verse', listen: 'Listen', stop: 'Stop',
+  noExplanation: 'This pastor has no separate explanation of this verse.', explainedWith: 'The pastor explains this verse together with verses {r}', arabicOnly: "This pastor's explanation is published in Arabic only. The Arabic text:",
+  bookIntro: 'Book introduction', source: 'Source',
+  katameros: 'Daily readings', synaxarium: 'Synaxarium', copticEra: 'A.M.', approx: 'Readings of the same Coptic day from another year', noReadings: 'No readings for this day.', noSaints: 'No Synaxarium for this day.',
+  agpeyaSub: 'The Coptic Orthodox book of hours', nowHour: 'The prayer for this hour', contents: 'Contents',
+  helperTitle: 'Bible Helper', helperIntro: "Ask anything about the Bible. Answers come from the pastors' explanations stored in the app, with a source for each point, and work offline.",
+  askPh: 'Ask anything…', thinking: 'Searching the explanations…', send: 'Send', newChat: 'New chat',
+  chips: ['What does "I am the true vine" mean?', 'How do the Fathers explain the prodigal son?', 'What are the Beatitudes in Matthew 5?', "Why did God accept Abel's offering?"],
+  search: 'Search', saved: 'Saved', plan: 'Reading plan', library: 'Library', dictionary: 'Bible Dictionary', settings: 'Settings', profile: 'Profile', about: 'About',
+  searchPh: 'Search the Bible…', inBible: 'Bible text', inExplanations: 'Explanations', all: 'All', results: '{n} results', noResults: 'No results.', searchHint: 'Type words (all must appear in the verse), or a phrase in quotes.',
+  bookmarks: 'Bookmarks', highlights: 'Highlights', notes: 'Notes', nothingSaved: 'Nothing saved yet. Tap a verse to bookmark, highlight or add a note.',
+  planIntro: "Choose a plan; the app works out each day's reading from the start date.", planYear: 'The Bible in a year', planAll: 'The whole Bible with the deuterocanon in a year',
+  planNT: 'The New Testament in 90 days', planGospels: 'The Gospels in 30 days', planPs: 'Psalms and Proverbs in a month', days: 'days',
+  startDate: 'Start date', progress: 'Progress {p}%', readCount: '{r} of {n} chapters read', behind: '{n} days behind', todayReading: "Today's reading", missed: 'Days you missed', upcoming: 'Next days',
+  dayOf: 'Day {d} of {n}', continueRead: 'Continue reading', allDays: 'All days of the plan', planDone: 'Plan complete! Glory to God.', restart: 'Start again', stopPlan: 'End plan',
+  autoNote: 'A chapter is ticked automatically when you reach its end.', week: 'Week {w}', startToday: 'Today', startTomorrow: 'Tomorrow', notStarted: 'The plan starts on {d}.',
+  appLanguage: 'App language', readLanguage: 'Reading language', theme: 'Theme', thClassic: 'Classic', thLight: 'Light', thDark: 'Dark', thSystem: 'Device',
+  textSize: 'Text size', verseNumbers: 'Verse numbers', preferredPastor: 'Preferred pastor', explanationLang: 'Explanation language',
+  offline: 'Offline reading', offlineSize: 'Kept on this phone: {s}', downloadBible: 'Download the whole Bible', downloading: 'Downloading {p}%', clearCache: 'Clear what is kept',
+  geminiKey: 'Gemini key (optional)', geminiNote: 'Without it the helper answers straight from the explanations. With a free Google AI Studio key it writes a fuller answer from the same explanations.',
+  signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', email: 'Email', password: 'Password', name: 'Name',
+  guest: 'Guest', localProfile: 'Your profile is kept on this phone.', cloudProfile: 'Synced with your account on all your devices.', cloudOff: 'Syncing between devices needs the accounts server set up (see mobile/README.md). Until then everything is kept on this phone.',
+  checkEmail: 'Account created. Open the email we sent to confirm it, then sign in.', yourStats: 'Your activity', chaptersRead: 'Chapters read', versesSaved: 'Verses saved', readingsOpened: 'Daily readings',
+  recentChapters: 'Recently read', recentReadings: 'Recent daily readings', preferences: 'Preferences', editProfile: 'Edit profile', syncNow: 'Sync now', synced: 'Synced', joined: 'Since {d}',
+  shareVerse: 'Share verse', shareImage: 'Share picture', saveToPhotos: 'Save to Photos', savedToPhotos: 'Saved to Photos', shareTo: 'Share to', moreApps: 'More apps',
+  downloadApp: 'Download the Holy Bible app', cardStyle: 'Card style', photoPermission: 'Allow the app to save photos in Settings.', instagramHint: 'Choose Instagram or TikTok in the share menu.',
+  libraryIntro: 'Church books from st-takla.org and the Church Fathers.', filterPh: 'Filter…', nChapters: '{n} chapters', openSource: 'Original source', entries: '{n} entries', dictPh: 'Find a word…',
+  aboutText: "The Holy Bible in Arabic and English with the explanations of Egyptian Coptic Orthodox pastors for every chapter and verse, the daily readings (Katameros), the Synaxarium, the Agpeya, a church library and a Bible dictionary. The helper answers only from the explanations stored in the app and names the source of every point.",
+  sources: 'Sources', website: 'Website', version: 'Version', notFound: 'This page does not exist.', goHome: 'Go to the Bible',
+};
+
+const STRINGS: Record<Lang, Strings> = { ar, en };
+export type StringKey = { [K in keyof Strings]: Strings[K] extends string ? K : never }[keyof Strings];
+
+export function t(lang: Lang, key: StringKey, vars?: Record<string, string | number>): string {
+  let s = STRINGS[lang][key] as string;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+  return s;
+}
+export const chips = (lang: Lang): string[] => STRINGS[lang].chips;
+export const isRTL = (lang: Lang) => lang === 'ar';
