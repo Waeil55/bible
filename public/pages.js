@@ -15,6 +15,9 @@
       noteTitle: 'ملاحظة على {ref}', notePh: 'اكتب ملاحظتك…', saveBtn: 'حفظ', cancel: 'إلغاء', deleteNote: 'حذف الملاحظة',
       planIntro: 'اختر خطة، وسيحسب التطبيق قراءة كل يوم من تاريخ البدء.', planYear: 'الكتاب المقدس في سنة', planNT: 'العهد الجديد في 90 يومًا', planPs: 'المزامير والأمثال في شهر', planGospels: 'الأناجيل في 30 يومًا',
       startPlan: 'ابدأ الخطة', stopPlan: 'إنهاء الخطة', day: 'اليوم {d} من {n}', today: 'قراءة اليوم', done: 'تمت', progress: 'التقدم: {p}%', upcoming: 'الأيام التالية', behind: 'متأخر {n} يوم',
+      planAll: 'الكتاب المقدس كاملًا مع الأسفار القانونية الثانية في سنة', startDate: 'تاريخ البدء', allDays: 'كل أيام الخطة', missed: 'أيام فاتتك',
+      planDone: 'أكملت الخطة! المجد لله.', restart: 'ابدأ من جديد', readCount: '{r} من {n} أصحاحًا مقروءًا', continueRead: 'تابع القراءة',
+      autoNote: 'يُعلَّم الأصحاح كمقروء تلقائيًا عندما تصل إلى آخره. علامة اليوم تعلّم كل أصحاحاته.', week: 'الأسبوع {w}', chapters: 'أصحاحًا', days: 'يومًا', notStarted: 'تبدأ الخطة يوم {d}.',
       sText: 'النص والخط', sArFont: 'الخط العربي', sEnFont: 'الخط الإنجليزي', sSize: 'حجم النص', sLine: 'تباعد الأسطر', sNums: 'أرقام الآيات', sLang: 'لغة التطبيق', sBibleLang: 'لغة الكتاب المقدس', pd: 'ملكية عامة', sBibles: 'نصوص الكتاب المقدس',
       sLook: 'المظهر', sTheme: 'السمة', thParch: 'كلاسيكي (رق)', thLight: 'فاتح', thNight: 'داكن', thAuto: 'تلقائي حسب الوقت', sBg: 'صورة الخلفية',
       sVoice: 'الصوت', sRate: 'سرعة التسجيل', sMic: 'تكلّم أثناء الاستماع', sNext: 'الانتقال للأصحاح التالي تلقائيًا', sTest: 'اختبر الصوت', sVoices: 'التسجيلات', recordings: 'الكتاب المقدس بالعربية والأجبية: تسجيلات موقع الأنبا تكلا هيمانوت. الكتاب المقدس بالإنجليزية: تسجيلات LibriVox بصوت Michael Armenta.',
@@ -40,6 +43,9 @@
       noteTitle: 'Note on {ref}', notePh: 'Write your note…', saveBtn: 'Save', cancel: 'Cancel', deleteNote: 'Delete note',
       planIntro: 'Choose a plan; the app works out each day\'s reading from the start date.', planYear: 'The Bible in a year', planNT: 'The New Testament in 90 days', planPs: 'Psalms and Proverbs in a month', planGospels: 'The Gospels in 30 days',
       startPlan: 'Start plan', stopPlan: 'End plan', day: 'Day {d} of {n}', today: 'Today\'s reading', done: 'Done', progress: 'Progress: {p}%', upcoming: 'Next days', behind: '{n} days behind',
+      planAll: 'The whole Bible with the deuterocanon in a year', startDate: 'Start date', allDays: 'All days of the plan', missed: 'Days you missed',
+      planDone: 'Plan complete! Glory to God.', restart: 'Start again', readCount: '{r} of {n} chapters read', continueRead: 'Continue reading',
+      autoNote: 'A chapter is ticked automatically when you reach its end. Ticking a day marks all its chapters.', week: 'Week {w}', chapters: 'chapters', days: 'days', notStarted: 'The plan starts on {d}.',
       sText: 'Text and fonts', sArFont: 'Arabic font', sEnFont: 'English font', sSize: 'Text size', sLine: 'Line spacing', sNums: 'Verse numbers', sLang: 'App language', sBibleLang: 'Bible language', pd: 'Public domain', sBibles: 'Bible texts',
       sLook: 'Appearance', sTheme: 'Theme', thParch: 'Classic (parchment)', thLight: 'Light', thNight: 'Dark', thAuto: 'Automatic by time', sBg: 'Background picture',
       sVoice: 'Voice', sRate: 'Recording speed', sMic: 'Talk while listening', sNext: 'Go on to the next chapter by itself', sTest: 'Test the voice', sVoices: 'Recordings', recordings: 'Arabic Bible and Agpeya: St-Takla.org recordings. English Bible: LibriVox, read by Michael Armenta.',
@@ -332,7 +338,8 @@
       + `<div class="kt-pick">${synSel}${s.date === isoToday() ? '' : `<button class="ghost" id="synToday">${tt('todayBtn')}</button>`}</div>`
       + `<div id="synRec" class="syn-rec"></div>`
       + `<article class="kt-body syn-body" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" lang="${lang}">`
-      + (s.heading ? `<h2 class="kt-day">${esc(s.heading)}</h2>` : '') + (s.intro ? `<p class="kt-note">${esc(s.intro)}</p>` : '')
+      // (the source's own heading often names the wrong day, e.g. "day 9" on 11 Babah; the date above and the intro are right)
+      + (s.heading && lang !== 'ar' ? `<h2 class="kt-day">${esc(s.heading)}</h2>` : '') + (s.intro ? `<p class="kt-note">${esc(s.intro)}</p>` : '')
       + (s.saints.length > 1 ? `<nav class="syn-toc">${s.saints.map((x, i) => `<button data-i="${i}">${esc(x.title)}</button>`).join('')}</nav>` : '')
       + (s.saints.length ? s.saints.map((x, i) => `<section class="syn-saint" id="syn${i}"><h3>${esc(x.title)}</h3>${x.paras.map(p => `<p>${esc(p)}</p>`).join('')}${x.end ? `<p class="kt-note">${esc(x.end)}</p>` : ''}</section>`).join('') : `<p class="pv-sub">${tt('noSynax')}</p>`)
       + `</article>` + (s.date ? `<p class="kt-more"><button class="ghost" id="synReadings">${ICONS.readings} ${tt('dayReadings')}</button></p>` : '')
@@ -779,42 +786,118 @@
   }
 
   // ---------- Reading plan ----------
-  const plan = load('agape-plan', { id: null, start: null, done: {} });
+  // plan: { id, start (date string), done: { dayIndex: true }, read: { 'Gen:1': true } }
+  const plan = load('agape-plan', { id: null, start: null, done: {}, read: {} });
+  if (!plan.read) plan.read = {};
   const savePlan = () => store('agape-plan', plan);
+  // books are in canonical order in state.books; testament OT / NT / DC (deuterocanon)
+  const PLAN_BOOKS = {
+    year: (b) => b.testament === 'OT' || b.testament === 'NT',
+    all: (b) => true,
+    nt: (b) => b.testament === 'NT',
+    gospels: (b) => ['Matt', 'Mark', 'Luke', 'John'].includes(b.id),
+    ps: (b) => ['Ps', 'Prov'].includes(b.id),
+  };
+  const PLAN_DAYS = { year: 365, all: 365, nt: 90, gospels: 30, ps: 31 };
+  const PLAN_NAME = { year: 'planYear', all: 'planAll', nt: 'planNT', gospels: 'planGospels', ps: 'planPs' };
   function planChapters(id) {
-    const ids = { year: (b) => b.index < 66, nt: (b) => b.testament === 'NT', gospels: (b) => ['Matt', 'Mark', 'Luke', 'John'].includes(b.id), ps: (b) => ['Ps', 'Prov'].includes(b.id) }[id];
-    const out = []; for (const b of state.books.filter(ids)) for (let c = 1; c <= b.chapters; c++) out.push([b.id, c]); return out;
+    const books = state.books.filter(PLAN_BOOKS[id] || (() => false));
+    // the deuterocanon sits after the Old Testament in the "whole Bible" plan
+    if (id === 'all') books.sort((a, b) => ({ OT: 0, DC: 1, NT: 2 }[a.testament] - { OT: 0, DC: 1, NT: 2 }[b.testament]));
+    const out = []; for (const b of books) for (let c = 1; c <= b.chapters; c++) out.push([b.id, c]); return out;
   }
-  const PLAN_DAYS = { year: 365, nt: 90, gospels: 30, ps: 31 };
   function planDays(id) {
     const ch = planChapters(id); const n = PLAN_DAYS[id]; const days = [];
     for (let d = 0; d < n; d++) days.push(ch.slice(Math.round(d * ch.length / n), Math.round((d + 1) * ch.length / n)));
     return days;
   }
+  const dayStart = (s) => { const d = new Date(s); d.setHours(0, 0, 0, 0); return d; };
+  const dateOf = (i) => { const d = dayStart(plan.start); d.setDate(d.getDate() + i); return d; };
+  const fmtDate = (d, long) => d.toLocaleDateString(L() === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', long ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
+  const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const chKey = (b, c) => `${b}:${c}`;
+  const dayDone = (days, i) => !!plan.done[i] || (days[i].length > 0 && days[i].every(([b, c]) => plan.read[chKey(b, c)]));
+  // a chapter of the plan counts as read when the reader reaches its last verse
+  let planWatch = null;
+  A.hooks.chapter.push((d) => {
+    if (!plan.id || !d || !d.book) return;
+    const key = chKey(d.book.id, d.chapter);
+    const inPlan = planChapters(plan.id).some(([b, c]) => chKey(b, c) === key);
+    const reader = $('#reader');
+    if (planWatch) reader.removeEventListener('scroll', planWatch);
+    planWatch = null;
+    if (!inPlan || plan.read[key]) return;
+    planWatch = () => {
+      const last = $(`#v${d.verses.length}`);
+      if (!last || state.book !== d.book.id || state.chapter !== d.chapter) return;
+      if (last.getBoundingClientRect().top < reader.getBoundingClientRect().bottom - 40) {
+        plan.read[key] = true; savePlan(); reader.removeEventListener('scroll', planWatch); planWatch = null;
+      }
+    };
+    reader.addEventListener('scroll', planWatch, { passive: true });
+    setTimeout(() => planWatch && planWatch(), 600); // a short chapter may fit on the screen
+  });
   const dayLabel = (list) => { if (!list.length) return ''; const groups = []; for (const [b, c] of list) { const g = groups[groups.length - 1]; if (g && g.b === b && g.to === c - 1) g.to = c; else groups.push({ b, from: c, to: c }); }
     return groups.map(g => `${A.bookOf(g.b)[L()]} ${g.from}${g.to > g.from ? '–' + g.to : ''}`).join('، '); };
+  let planShowAll = false;
   function renderPlan() {
     head(tt('plan'));
     const body = $('#pvBody');
     if (!plan.id) {
-      body.innerHTML = `<div class="pv-inner"><p class="pv-sub">${tt('planIntro')}</p><div class="hour-grid">${[['year', 'planYear'], ['nt', 'planNT'], ['gospels', 'planGospels'], ['ps', 'planPs']].map(([id, k]) => `<button class="hour-card" data-plan="${id}"><b>${tt(k)}</b><small>${planChapters(id).length} · ${PLAN_DAYS[id]}</small></button>`).join('')}</div></div>`;
-      $$('[data-plan]', body).forEach(b => b.onclick = () => { plan.id = b.dataset.plan; plan.start = new Date().toDateString(); plan.done = {}; savePlan(); renderPlan(); });
+      const today = isoDate(new Date());
+      body.innerHTML = `<div class="pv-inner"><p class="pv-sub">${tt('planIntro')}</p>`
+        + `<div class="ios-group"><label class="ios-row"><span>${tt('startDate')}</span><input type="date" id="planStartIn" value="${today}"></label></div>`
+        + `<div class="hour-grid">${['year', 'all', 'nt', 'gospels', 'ps'].map(id => `<button class="hour-card" data-plan="${id}"><b>${tt(PLAN_NAME[id])}</b><small>${planChapters(id).length} ${tt('chapters')} · ${PLAN_DAYS[id]} ${tt('days')}</small></button>`).join('')}</div></div>`;
+      $$('[data-plan]', body).forEach(b => b.onclick = () => {
+        const s = $('#planStartIn').value;
+        plan.id = b.dataset.plan; plan.start = (s ? new Date(s + 'T00:00:00') : new Date()).toDateString(); plan.done = {}; plan.read = {};
+        savePlan(); planShowAll = false; renderPlan();
+      });
       return;
     }
     const days = planDays(plan.id); const n = days.length;
-    const today = Math.min(n - 1, Math.floor((new Date(new Date().toDateString()) - new Date(plan.start)) / 864e5));
-    const doneCount = Object.keys(plan.done).length; const pct = Math.round(100 * doneCount / n);
-    const behind = Array.from({ length: today }, (_, i) => i).filter(i => !plan.done[i]).length;
-    const dayRow = (i, big) => `<div class="plan-day${plan.done[i] ? ' done' : ''}${big ? ' today' : ''}"><label><input type="checkbox" data-d="${i}" ${plan.done[i] ? 'checked' : ''}> ${tt('day', { d: i + 1, n })}</label><div class="plan-links">${days[i].map(([b, c]) => `<button data-b="${b}" data-c="${c}">${esc(A.bookOf(b)[L()])} ${c}</button>`).join('')}</div></div>`;
-    body.innerHTML = `<div class="pv-inner"><h3>${tt({ year: 'planYear', nt: 'planNT', gospels: 'planGospels', ps: 'planPs' }[plan.id])}</h3>`
-      + `<div class="progress"><div style="width:${pct}%"></div></div><p class="pv-sub">${tt('progress', { p: pct })}${behind ? ' · ' + tt('behind', { n: behind }) : ''}</p>`
-      + `<h3>${tt('today')}</h3>${dayRow(today, true)}`
-      + (behind ? Array.from({ length: today }, (_, i) => i).filter(i => !plan.done[i]).slice(-5).map(i => dayRow(i)).join('') : '')
-      + `<h3>${tt('upcoming')}</h3>${Array.from({ length: Math.min(5, n - today - 1) }, (_, k) => dayRow(today + 1 + k)).join('')}`
-      + `<p><button class="ghost" id="planStop">${tt('stopPlan')}</button></p></div>`;
-    $$('input[data-d]', body).forEach(cb => cb.onchange = () => { if (cb.checked) plan.done[cb.dataset.d] = true; else delete plan.done[cb.dataset.d]; savePlan(); renderPlan(); });
+    const raw = Math.floor((dayStart(new Date()) - dayStart(plan.start)) / 864e5);
+    const today = Math.max(0, Math.min(n - 1, raw));
+    const total = days.reduce((a, d) => a + d.length, 0);
+    const readCh = days.flat().filter(([b, c], k) => plan.read[chKey(b, c)]).length;
+    const doneDays = days.map((_, i) => dayDone(days, i));
+    const doneCount = doneDays.filter(Boolean).length; const pct = Math.round(100 * doneCount / n);
+    const missed = Array.from({ length: Math.min(raw, n) }, (_, i) => i).filter(i => !doneDays[i]);
+    const finished = doneCount === n;
+    const chapBtn = ([b, c]) => `<button data-b="${b}" data-c="${c}" class="${plan.read[chKey(b, c)] ? 'read' : ''}">${plan.read[chKey(b, c)] ? '✓ ' : ''}${esc(A.bookOf(b)[L()])} ${c}</button>`;
+    const dayRow = (i, big) => `<div class="plan-day${doneDays[i] ? ' done' : ''}${big ? ' today' : ''}" id="pd${i}"><label><input type="checkbox" data-d="${i}" ${doneDays[i] ? 'checked' : ''}> <span>${tt('day', { d: i + 1, n })} · <small>${fmtDate(dateOf(i))}</small></span></label><div class="plan-links">${days[i].map(chapBtn).join('')}</div></div>`;
+    // the first unread chapter, from the earliest unfinished day
+    const firstUnread = (() => { for (let i = 0; i < n; i++) if (!doneDays[i]) { const ch = days[i].find(([b, c]) => !plan.read[chKey(b, c)]); if (ch) return ch; } return null; })();
+    let html = `<div class="pv-inner"><h3>${tt(PLAN_NAME[plan.id])}</h3>`
+      + `<p class="pv-sub">${tt('startDate')}: ${fmtDate(dayStart(plan.start), true)}</p>`
+      + `<div class="progress"><div style="width:${pct}%"></div></div><p class="pv-sub">${tt('progress', { p: pct })} · ${tt('readCount', { r: readCh, n: total })}${missed.length ? ' · ' + tt('behind', { n: missed.length }) : ''}</p>`;
+    if (finished) html += `<div class="plan-day today"><b>${tt('planDone')}</b></div>`;
+    else {
+      if (raw < 0) html += `<p class="pv-sub">${tt('notStarted', { d: fmtDate(dayStart(plan.start), true) })}</p>`;
+      if (firstUnread) html += `<p><button class="cta" id="planContinue">${tt('continueRead')}: ${esc(A.bookOf(firstUnread[0])[L()])} ${firstUnread[1]}</button></p>`;
+      html += `<h3>${tt('today')}</h3>${dayRow(today, true)}`;
+      if (missed.length && !(missed.length === 1 && missed[0] === today)) html += `<h3>${tt('missed')}</h3>` + missed.filter(i => i !== today).slice(-7).map(i => dayRow(i)).join('');
+      if (today < n - 1) html += `<h3>${tt('upcoming')}</h3>${Array.from({ length: Math.min(5, n - today - 1) }, (_, k) => dayRow(today + 1 + k)).join('')}`;
+    }
+    html += `<p class="pv-sub">${tt('autoNote')}</p>`;
+    html += `<p><button class="ghost" id="planAllBtn">${tt('allDays')} (${n}) ${planShowAll ? '▴' : '▾'}</button></p>`;
+    if (planShowAll) for (let w = 0; w * 7 < n; w++) html += `<h4>${tt('week', { w: w + 1 })}</h4>` + Array.from({ length: Math.min(7, n - w * 7) }, (_, k) => dayRow(w * 7 + k, w * 7 + k === today && !finished)).join('');
+    html += `<div class="ios-group"><label class="ios-row"><span>${tt('startDate')}</span><input type="date" id="planStartEdit" value="${isoDate(dayStart(plan.start))}"></label></div>`;
+    html += `<p>${finished ? `<button class="cta" id="planRestart">${tt('restart')}</button> ` : ''}<button class="ghost" id="planStop">${tt('stopPlan')}</button></p></div>`;
+    body.innerHTML = html;
+    $$('input[data-d]', body).forEach(cb => cb.onchange = () => {
+      const i = Number(cb.dataset.d);
+      // ticking a day marks all its chapters read; unticking clears them
+      if (cb.checked) { plan.done[i] = true; for (const [b, c] of days[i]) plan.read[chKey(b, c)] = true; }
+      else { delete plan.done[i]; for (const [b, c] of days[i]) delete plan.read[chKey(b, c)]; }
+      savePlan(); renderPlan();
+    });
     $$('.plan-links button', body).forEach(b => b.onclick = () => goVerse(b.dataset.b, Number(b.dataset.c)));
-    $('#planStop').onclick = () => { plan.id = null; plan.done = {}; savePlan(); renderPlan(); };
+    const cont = $('#planContinue'); if (cont) cont.onclick = () => goVerse(firstUnread[0], firstUnread[1]);
+    $('#planAllBtn').onclick = () => { planShowAll = !planShowAll; renderPlan(); if (planShowAll) { const t = $('#pd' + today); if (t) t.scrollIntoView({ block: 'center' }); } };
+    $('#planStartEdit').onchange = (e) => { if (!e.target.value) return; plan.start = new Date(e.target.value + 'T00:00:00').toDateString(); savePlan(); renderPlan(); };
+    const rs = $('#planRestart'); if (rs) rs.onclick = () => { plan.start = new Date().toDateString(); plan.done = {}; plan.read = {}; savePlan(); renderPlan(); };
+    $('#planStop').onclick = () => { plan.id = null; plan.done = {}; plan.read = {}; savePlan(); renderPlan(); };
   }
 
   // ---------- Settings ----------

@@ -571,3 +571,11 @@ body.light .explain-content h3 { border-bottom-color: var(--panel-edge); }
 /* a home-screen iPhone app keeps the band under the status bar in the light look's red */
 body.light.standalone #statusBand { background: linear-gradient(180deg, #4d0f19 0%, #8e1b2b 100%); }
 @media (display-mode: standalone) { body.light #statusBand { background: linear-gradient(180deg, #4d0f19 0%, #8e1b2b 100%); } }
+
+/* ---------- reading plan: read chapters, continue button, start date ---------- */
+.plan-links button.read { background: color-mix(in srgb, var(--tint) 14%, transparent); color: var(--tint); }
+.plan-day.done .plan-links button { opacity: .8; }
+.plan-day label small { opacity: .7; font-weight: 400; }
+#pvBody .cta { display: inline-block; border: 0; border-radius: 12px; padding: 12px 18px; background: var(--tint); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+#pvBody .ios-row input[type="date"] { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--sep, rgba(0,0,0,.15)); background: transparent; color: inherit; }
+#pvBody h4 { margin: 18px 4px 6px; opacity: .75; font-size: 15px; }
