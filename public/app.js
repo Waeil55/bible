@@ -370,7 +370,13 @@
         else if (ev.type === 'done') {
           bot.innerHTML = md(buf) + sourcesHtml(ev.sources || []);
           hooks.onDone && hooks.onDone(buf);
-          $$('.srcs span', bot).forEach(s => s.onclick = () => { if (!bookOf(s.dataset.book)) return; loadChapter(s.dataset.book, Number(s.dataset.ch) || 1); openPanel('explain'); state.author = s.dataset.author; save(); renderAuthorSeg(); loadCommentary(Number(s.dataset.ch)); });
+          $$('.srcs span', bot).forEach(s => s.onclick = () => {
+            const P = window.Pages;
+            if (s.dataset.kind === 'bible') { if (P && P.goVerse && bookOf(s.dataset.book)) P.goVerse(s.dataset.book, Number(s.dataset.ch) || 1, Number(s.dataset.v) || undefined); return; }
+            if (s.dataset.kind === 'dict') { if (P && P.show) P.show('dictionary', { entry: s.dataset.id }); return; }
+            if (s.dataset.kind || !bookOf(s.dataset.book)) return;
+            loadChapter(s.dataset.book, Number(s.dataset.ch) || 1); openPanel('explain'); state.author = s.dataset.author; save(); renderAuthorSeg(); loadCommentary(Number(s.dataset.ch));
+          });
           chat.history.push({ role: 'user', content: question }, { role: 'assistant', content: buf });
         }
         else if (ev.type === 'error') throw new Error(ev.message);
@@ -385,7 +391,14 @@
     if (!sources.length) return '';
     const lang = uiLang();
     const extra = { Passion: { ar: 'آلام المسيح والقيامة', en: 'Passion Week' } };
-    return `<div class="srcs">` + sources.map(s => { const bk = bookOf(s.book); const name = bk ? bk[lang] : (extra[s.book]?.[lang] || s.book); return `<span data-book="${s.book}" data-ch="${s.chapter}" data-author="${s.author}">${AUTHORS[s.author]?.[lang] || s.author} · ${name} ${s.chapter === 0 ? t('intro') : s.chapter}</span>`; }).join('') + `</div>`;
+    return `<div class="srcs">` + sources.map(s => {
+      const bk = bookOf(s.book); const name = bk ? bk[lang] : (extra[s.book]?.[lang] || s.book);
+      // a verse, a Bible dictionary entry, a chapter of a church book (the Library), or a pastor's explanation
+      if (s.kind === 'bible') return bk ? `<span data-kind="bible" data-book="${esc(s.book)}" data-ch="${s.chapter}" data-v="${s.verse || ''}">${name} ${s.chapter}${s.verse ? ':' + s.verse : ''}</span>` : '';
+      if (s.kind === 'dict') return `<span data-kind="dict" data-id="${esc(s.id)}">${esc(String(s.title || '').split('|')[0].trim())}</span>`;
+      if (s.kind === 'library') return `<span data-kind="library">${esc([s.by, s.title].filter(Boolean).join(' · '))}</span>`;
+      return `<span data-book="${s.book}" data-ch="${s.chapter}" data-author="${s.author}">${AUTHORS[s.author]?.[lang] || s.author} · ${name} ${s.chapter === 0 ? t('intro') : s.chapter}</span>`;
+    }).join('') + `</div>`;
   }
   function addMsg(kind, text, chat = mainChat) {
     const el = document.createElement('div'); el.className = 'msg ' + kind; el.textContent = text;

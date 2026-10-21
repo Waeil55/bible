@@ -1,0 +1,423 @@
+{
+  "about": "Verdicts read by a person on the built-in (no key) answers in before-*.json and after-*.json. ✓ the opening answers the question correctly; ◐ the answer is there but not first, or only partly; ✗ wrong, or not answered.",
+  "before": {
+    "1": [
+      "◐",
+      "Fr. Malaty's section on the writer, but the opening only says the theologians' views are summarized"
+    ],
+    "2": [
+      "✗",
+      "1 Peter's introduction (a scholar's view on style), with English words in the Arabic"
+    ],
+    "3": [
+      "✗",
+      "a passage about Joseph's tomb"
+    ],
+    "4": [
+      "◐",
+      "Luke 4 passage on the fast; no number in the opening"
+    ],
+    "5": [
+      "✗",
+      "John 3 on the new birth"
+    ],
+    "6": [
+      "◐",
+      "Hebrews 7 passage comparing Christ and Melchizedek; not who he was"
+    ],
+    "7": [
+      "✗",
+      "Pul, the first king of Assyria"
+    ],
+    "8": [
+      "✗",
+      "Luke 12 passage; no number"
+    ],
+    "9": [
+      "◐",
+      "Matthew 3: people baptized by John; Jesus' baptism not stated"
+    ],
+    "10": [
+      "✓",
+      "Fr. Fekry: the first miracle was water into wine"
+    ],
+    "11": [
+      "✗",
+      "Romans 9 passage on election"
+    ],
+    "12": [
+      "◐",
+      "Mark 14 asks why Peter denied three times"
+    ],
+    "13": [
+      "✗",
+      "Joshua 16: the tribe of Ephraim"
+    ],
+    "14": [
+      "◐",
+      "the quotation of Genesis 5 includes 969 but opens with Enoch"
+    ],
+    "15": [
+      "◐",
+      "Mark 14 on Gethsemane; Judas further on"
+    ],
+    "16": [
+      "◐",
+      "the verse, then the explanation of verse 14 (the bronze serpent)"
+    ],
+    "17": [
+      "◐",
+      "the verse, then the verses of the section quoted again"
+    ],
+    "18": [
+      "✗",
+      "John 6 on the miracle of the loaves; not the saying"
+    ],
+    "19": [
+      "✓",
+      "poverty in spirit is the life of humility"
+    ],
+    "20": [
+      "✗",
+      "Acts 22"
+    ],
+    "21": [
+      "✗",
+      "Luke 3 (\"the fifteenth year of Tiberius\")"
+    ],
+    "22": [
+      "✗",
+      "Job's commemoration on Wednesday of Holy Week"
+    ],
+    "23": [
+      "✓",
+      "David prayed seven times a day; the Church arranged the seven hours"
+    ],
+    "24": [
+      "✗",
+      "James 3 on teaching"
+    ],
+    "25": [
+      "✓",
+      "Fr. Fekry: infant baptism, all have sinned (Rom 3:12)"
+    ],
+    "26": [
+      "✗",
+      "Luke 1, St. Cyril praising the Virgin; not why Theotokos"
+    ],
+    "27": [
+      "◐",
+      "Jude's introduction mentions the Father, Son and Holy Spirit in practical life"
+    ],
+    "28": [
+      "◐",
+      "Matthew 12: the Pharisees blasphemed; the sin not explained in the opening"
+    ],
+    "29": [
+      "✓",
+      "Fr. Fekry: the Son became incarnate to restore the image"
+    ],
+    "30": [
+      "✗",
+      "the difficulty of the Book of Revelation"
+    ],
+    "101": [
+      "✗",
+      "Deuteronomy 33 blessings"
+    ],
+    "102": [
+      "✗",
+      "Mark 9, Christ takes a child"
+    ],
+    "103": [
+      "◐",
+      "Genesis 7: \"the figure 40 refers to the days of our life\""
+    ],
+    "104": [
+      "✓",
+      "Fr. Lamey: St. Luke wrote the Gospel and Acts"
+    ],
+    "105": [
+      "✓",
+      "the lions' den where Daniel was thrown"
+    ],
+    "106": [
+      "◐",
+      "1 Chronicles 7, the tribes listed; no number"
+    ],
+    "107": [
+      "✗",
+      "2 Kings 16, Ahaz"
+    ],
+    "108": [
+      "✓",
+      "the verse and Fr. Malaty's explanation"
+    ],
+    "109": [
+      "◐",
+      "Luke 7, John leaped in his mother's womb; her name not given"
+    ],
+    "110": [
+      "◐",
+      "John 3 introduction about Nicodemus' visit"
+    ],
+    "111": [
+      "✗",
+      "2 Corinthians' introduction"
+    ],
+    "112": [
+      "◐",
+      "\"let us sign the cross…\" (how, not why)"
+    ],
+    "113": [
+      "✗",
+      "Genesis 18, Abraham's intercession"
+    ],
+    "114": [
+      "✗",
+      "Deuteronomy 1: they stayed in Kadesh many days"
+    ],
+    "115": [
+      "✗",
+      "David becomes Saul's son-in-law"
+    ],
+    "116": [
+      "✗",
+      "Mark 1, \"repent and believe the Gospel\""
+    ]
+  },
+  "after": {
+    "1": [
+      "✓",
+      "St. Paul is the writer (Fr. Malaty, introduction)"
+    ],
+    "2": [
+      "✓",
+      "بولس الرسول (Church Encyclopedia, introduction)"
+    ],
+    "3": [
+      "✗",
+      "says it cannot find a direct answer; the nearest passages shown are off the point"
+    ],
+    "4": [
+      "✓",
+      "40 days, in bold (Fr. Fekry, Luke 4)"
+    ],
+    "5": [
+      "✓",
+      "Bethlehem, in bold (Matthew 2:1)"
+    ],
+    "6": [
+      "✓",
+      "the dictionary: king of Salem and priest of God Most High; Genesis 14:18"
+    ],
+    "7": [
+      "✓",
+      "Saul, in bold (Fr. Malaty, 1 Kings introduction)"
+    ],
+    "8": [
+      "✓",
+      "the twelve, in bold (John 6:67)"
+    ],
+    "9": [
+      "✓",
+      "John, in bold (Matthew 3:13)"
+    ],
+    "10": [
+      "✓",
+      "water into wine (Fr. Fekry, John 2)"
+    ],
+    "11": [
+      "✓",
+      "an hundred years, in bold (Genesis 21:5)"
+    ],
+    "12": [
+      "✓",
+      "Peter, in bold (Fr. Malaty, John 21), then Matthew 26:75"
+    ],
+    "13": [
+      "✓",
+      "Galatians 5:22-23, the whole list"
+    ],
+    "14": [
+      "✓",
+      "969 years, in bold (Genesis 5:27)"
+    ],
+    "15": [
+      "✓",
+      "Judas (the dictionary), then John 18:5"
+    ],
+    "16": [
+      "✓",
+      "the verse, then \"not because of weakness … but because God loved the world\""
+    ],
+    "17": [
+      "✓",
+      "the verse, then \"in the beginning\" before creation: the Word is eternal"
+    ],
+    "18": [
+      "✓",
+      "John 6:35, then Fr. Malaty: not bodily bread; the life given through His holy Body"
+    ],
+    "19": [
+      "✓",
+      "the verse, then humility is the entrance to the Kingdom"
+    ],
+    "20": [
+      "✓",
+      "title and parts of the chapter (Fr. Malaty)"
+    ],
+    "21": [
+      "✓",
+      "the three parables, with their verses (Church Encyclopedia)"
+    ],
+    "22": [
+      "◐",
+      "the days of the betrayal and of the burial (a note in the Didache); Friday as the Crucifixion not said"
+    ],
+    "23": [
+      "✓",
+      "\"seven times a day do I praise thee\" (Ps 119:164), the Church's order of the hours"
+    ],
+    "24": [
+      "◐",
+      "St. Augustine in Fr. Malaty: the sanctified food is body and blood; right, but the sentence is broken by the edition’s line breaks"
+    ],
+    "25": [
+      "✓",
+      "the Church received from the Apostles the tradition of baptizing little children, because of the stain of sin in everyone"
+    ],
+    "26": [
+      "◐",
+      "St. John Cassian: she is Theotokos, Mother of God, not only Mother of Christ; the reason (her Son is God) is the chapter's title, not the opening"
+    ],
+    "27": [
+      "◐",
+      "praying to each Person of the Holy Trinity (Pope Shenouda); not a definition"
+    ],
+    "28": [
+      "✓",
+      "obstinate rejection of the Gospel, unpardonable (the dictionary), Mark 3:29"
+    ],
+    "29": [
+      "✓",
+      "to restore the image as God willed it, and gather believers into one Body (Fr. Fekry, Colossians 1)"
+    ],
+    "30": [
+      "✓",
+      "St. John the Evangelist; Patmos, in exile (1:9); about A.D. 95"
+    ],
+    "101": [
+      "✓",
+      "Aaron, born three years before his brother Moses (the dictionary)"
+    ],
+    "102": [
+      "✓",
+      "بيت لحم, in bold (Matthew 2:1)"
+    ],
+    "103": [
+      "✓",
+      "forty days and forty nights (Genesis 7:12)"
+    ],
+    "104": [
+      "✓",
+      "St. Luke (Church Encyclopedia, introduction)"
+    ],
+    "105": [
+      "✓",
+      "Daniel, in bold"
+    ],
+    "106": [
+      "✓",
+      "twelve, in bold (Joshua 3:12), and the dictionary"
+    ],
+    "107": [
+      "✓",
+      "God with us (the dictionary), Matthew 1:23"
+    ],
+    "108": [
+      "✓",
+      "the verse, then Fr. Malaty: He is the way, the truth and the life"
+    ],
+    "109": [
+      "✓",
+      "Elisabeth (the dictionary)"
+    ],
+    "110": [
+      "✓",
+      "a Pharisee, a member of the Sanhedrin (the dictionary), John 3:1"
+    ],
+    "111": [
+      "✓",
+      "a praise of love, and its parts (Fr. Malaty)"
+    ],
+    "112": [
+      "◐",
+      "St. Cyril: sign the cross boldly on everything (how and when, the why only implied)"
+    ],
+    "113": [
+      "✓",
+      "it rests on belief in the life to come and the communion of heaven and earth (Pope Shenouda)"
+    ],
+    "114": [
+      "✓",
+      "forty years, in bold (the dictionary), Numbers 32:13"
+    ],
+    "115": [
+      "✓",
+      "David, in bold (the dictionary), 1 Samuel 21:9"
+    ],
+    "116": [
+      "✓",
+      "from the Greek \"good news\" (the dictionary)"
+    ],
+    "201": [
+      "✗",
+      "Mark 6:14, Herod hears of John; Zacharias not named"
+    ],
+    "202": [
+      "✗",
+      "Genesis 34:25, two of the sons of Jacob"
+    ],
+    "203": [
+      "✓",
+      "Cana of Galilee (John 4:46)"
+    ],
+    "204": [
+      "◐",
+      "three men called James (Fr. Malaty, introduction); which one wrote it is not said first"
+    ],
+    "205": [
+      "✓",
+      "the psalm of the Shepherd, and its parts (Fr. Malaty)"
+    ],
+    "206": [
+      "✗",
+      "a note from a Church history on Adoptionism"
+    ],
+    "207": [
+      "✓",
+      "حنة, wife of Elkanah (the dictionary)"
+    ],
+    "208": [
+      "✗",
+      "he was 40 when he left Pharaoh’s house; 120 (Deut 34:7) not found"
+    ],
+    "209": [
+      "✗",
+      "a passage on the Jews in North Africa"
+    ],
+    "210": [
+      "✓",
+      "يوحنا الحبيب (Church Encyclopedia, introduction)"
+    ],
+    "211": [
+      "✓",
+      "a Hebrew phrase meaning \"praise Yah\" (the dictionary)"
+    ],
+    "212": [
+      "✓",
+      "it is \"our Lord’s fast\": our Lord Jesus Christ fasted it (forty days)"
+    ]
+  }
+}

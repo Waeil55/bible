@@ -1,0 +1,979 @@
+{
+ "engine": "builtin",
+ "set": "dev",
+ "at": "2026-10-21T11:41:33.245Z",
+ "rows": [
+  {
+   "id": 1,
+   "kind": "book fact",
+   "q": "Who wrote the Epistle to the Hebrews?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 123250,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · Hebrews (introduction) THE WRITER OF THE BOOKWe can summarize the view of the theologians concerning who wrote the epistle, as thus: Fr. Tadros Y. Malaty · James (introduction) The reply to this is that St. James most probably wrote the epistle before the meeting of the assembly mentioned in the Book of Acts (ch. 15). However being the one responsible of the church of Jerusa",
+   "text": "**Fr. Tadros Y. Malaty · Hebrews (introduction)**\n**THE WRITER OF THE BOOKWe can summarize the view of the theologians concerning who wrote the epistle, as thus:**\n\n**Fr. Tadros Y. Malaty · James (introduction)**\nThe reply to this is that St. James most probably wrote the epistle before the meeting of the assembly mentioned in the Book of Acts (ch. 15). However being the one responsible of the church of Jerusalem representing the church of Jewish origin he refrained from interfering in such a dispute. Specially that it seems he inclined to be nice to the Jews at first, not because he was convinced of the importance of circumcision and other matters, but to gain their side and not to stumble thousands of them. Thus, he had his role of the purification of Paul and his entry into the temple according to the Jewish rites so as not to stumble them. (Acts 21: 17-26) We notice that once when some people came from James to St. Peter, the saint separated himself from the Gentiles in fear of the circumcised (Gal.2: 11,12) this matter aroused St. Paul who resisted and confronted him.\n\n**Fr. Tadros Y. Malaty · Colossians (introduction)**\n**The author of this epistle:**\n(2) If we compare this epistle, to Paul’s epistle to Philemon, in which he wrote the straightforward phrase: “I, Paul, am writing with my own hand…” (Philemon verse 19); we shall find some common features, like the names of the apostle’s fellow-laborers: Epaphras, Mark, Aristarchus, Demas, and Luke. Beside the fact that the epistle to Philemon was written by Onesimus, while Onesimus and Tychicus delivered the epistle to Colosse (4: 7). The two epistles were written while the apostle was in prison in Rome (4: 18; 1: 24).",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Heb",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Jas",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Col",
+     "chapter": 0,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 2,
+   "kind": "book fact",
+   "q": "من كاتب الرسالة إلى العبرانيين؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 410,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "القمص تادرس يعقوب ملطي · بطرس الأولى (مقدمة السفر) أولًا: من الجانب اللغوي: يرى رودولف كنوبف (12)Rudolf Knopf أن لوقا وكاتب الرسالة إلى العبرانيّين وحدهما يمكن مقارنتهما بكاتب هذه الرسالة من جهة الطابع اليوناني. القمص تادرس يعقوب ملطي · اللاويين (مقدمة السفر) سماته: 2. تعتبر الرسالة إلى العبرانيين خير مفسر موحي به لهذا السفر، إذ تكشف لنا عن الطريق الحقيقي للاقتراب نحو الله خلال النعمة بينما يتحدث ",
+   "text": "**القمص تادرس يعقوب ملطي · بطرس الأولى (مقدمة السفر)**\n**أولًا: من الجانب اللغوي:**\nيرى رودولف كنوبف **(12)**Rudolf Knopf أن لوقا وكاتب الرسالة إلى العبرانيّين وحدهما يمكن مقارنتهما بكاتب هذه الرسالة من جهة الطابع اليوناني.\n\n**القمص تادرس يعقوب ملطي · اللاويين (مقدمة السفر)**\n**سماته:**\n2. تعتبر الرسالة إلى العبرانيين خير مفسر موحي به لهذا السفر، إذ تكشف لنا عن الطريق الحقيقي للاقتراب نحو الله خلال النعمة بينما يتحدث سفر اللاويين عن طريق الاقتراب من الله في ظل الناموس. الرسالة إلى العبرانيين تعلن عن ذبيحة السيد المسيح التي قُدمت مرة واحدة وتبقى عاملة واهبة حياة قادرة على رفع خطايا العالم، أما الذبائح الواردة في سفر اللاويين فلا تستطيع أن ترفع الخطية من الضمير الداخلي والقلب إذ تتحول هي عينها إلى رماد يحتاج إلى رفعه عن المذبح. هذا وقد قارنت الرسالة إلى العبرانيين بين الكهنوت اللاوي وكهنوت السيد المسيح الذي على رتبة ملكي صادق (عب 7).\n\n**الأنبا مكاريوس · يهوديت 10**\n**عمل يهوديت التاريخيبِنْتٌ لِلعِبرانِيِّينَ**: عرف اليهود بالعبرانيين منذ إبراهيم، ربما بسبب أن إبراهيم من نسل عابر وربما بسبب ارتحال اليهود كثيرًا وعبورهم من مكان لآخر (تك 10: 21 - 24) فعندما عثرت الجارية الرية على الصفط الذي فيه موسى وكان طفلًا جميلًا أيضًا قالت \"هذا من أولاد العبرانيين\" (خر 2: 6). وظل جيران إسرائيل يلقبونهم بالعبرانيين ثم بعد ذلك ببني إسرائيل ومنذ السبي بدأ يطلق على العبرانيين لقب اليهود نسبة ط يهوذا في المملكة الجنوبية، ولكن مع ذلك يكتب بولس الرسول إلى اليهود معنونًا الرسالة إلى العبرانيين وربما تكون للغة دور في استمرار تلقيب اليهود بالعبرانيين.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "1Pet",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Lev",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "makarios",
+     "book": "Jdt",
+     "chapter": 10,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 3,
+   "kind": "fact",
+   "q": "How many days was Jesus in the tomb?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 78,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · Matthew 27 St. Joseph had hewn a tomb for himself in the rock. If he had preferred himself to his Master, then this tomb would have become, in the Jewish eyes, a place to represent fifth as all other tombs. He who draws close to it becomes defiled all day long till he is cleansed. Because the tomb turns into a place that contains rotten and corrupted bones, no one alive live",
+   "text": "**Fr. Tadros Y. Malaty · Matthew 27**\nSt. Joseph had hewn a tomb for himself in the rock. If he had preferred himself to his Master, then this tomb would have become, in the Jewish eyes, a place to represent fifth as all other tombs. He who draws close to it becomes defiled all day long till he is cleansed. Because the tomb turns into a place that contains rotten and corrupted bones, no one alive lives there, unless those overpowered by the evil spirits, or have been inflicted with leprosy. But because he offered this tomb to the Lord Jesus ‘the real Rock’ it has become a sanctified church, to which pilgrims go, believers from all over the world, throughout of the power and joy of the resurrection.\n\n**Fr. Tadros Y. Malaty · John 19**\nMary Magdalene came to the tomb at the beginning of the week. That is, she came as soon as the Sabbath of the Old Testament was over. According to the literal application of the law, it would have been incorrect to visit the tomb until the new Sabbath day - the first Sabbath of the New Testament- when the Lord arose from the dead. Mary Magdalene, in this context, has become a representative of the Church that fulfills the law of the Lord Jesus Christ. She celebrates the new Sabbath as she hurries to the Lord’s tomb in order to enjoy fellowship in His resurrection. The Gospel here begins with the first day in the new week. It opens before us a totally new age. It proclaims, in that new age, a new resurrected life and a new world. Since that time, Christians have designated Sunday as the day of rest: it is celebrated in memory of the Lord Jesus Christ, and it is called ‘the Lord’s day’ (Rev 1:10).\n\n**Fr. Tadros Y. Malaty · Mark 15**\n**13- BURIAL OF LORD JESUS**\n“Joseph of Arimathea, a prominent council member, who was himself waiting for the kingdom of God, coming and taking courage, went in to Pilate and asked for the body of Jesus. Pilate marveled that He was already dead; and summoning the centurion, he asked him if He had been dead for some time. And when he found out from the centurion, he granted the body to Joseph. Then He (Joseph) brought fine linen, took Him down, and wrapped Him in the linen. And he laid Him in a tomb which had been hewn out of the rock, and rolled a stone against the door of the tomb. And Mary Magdalene, and Mary the mother of Jose observed where He was laid.” (s 43 - 47)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Matt",
+     "chapter": 27,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 19,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 15,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 4,
+   "kind": "fact",
+   "q": "كم يومًا صام السيد المسيح في البرية؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 125,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "القمص تادرس يعقوب ملطي · لوقا 4 2. يسوع في الجليل لم يحمل السيِّد المسيح \"قوَّة الروح\" كقوَّة جديدة لم تكن فيه من قبل، وإنما إذ ترك المدن واعتزل في البرِّيَّة وصام هناك وجُرِّب من إبليس وغلبه بعدما اعتمد، عاد إلى مدن الجليل ليُقدِّم ما فعله باسم البشريَّة، فتحمل به \"قوَّة الروح\". بمعنى آخر ما صنعه ربَّنا يسوع من انطلاق إلى البرِّيَّة وممارسة للصوم وغلبة على إبليس، هو رصيد يتمتَّع به كل من يوَد الت",
+   "text": "**القمص تادرس يعقوب ملطي · لوقا 4**\n**2. يسوع في الجليل**\nلم يحمل السيِّد المسيح \"**قوَّة الروح\"** كقوَّة جديدة لم تكن فيه من قبل، وإنما إذ ترك المدن واعتزل في البرِّيَّة وصام هناك وجُرِّب من إبليس وغلبه بعدما اعتمد، عاد إلى مدن الجليل ليُقدِّم ما فعله باسم البشريَّة، فتحمل به \"قوَّة الروح\". بمعنى آخر ما صنعه ربَّنا يسوع من انطلاق إلى البرِّيَّة وممارسة للصوم وغلبة على إبليس، هو رصيد يتمتَّع به كل من يوَد التلمذة له، فلا يليق أن ينطلق أحد للخدمة بغير هذا الرصيد من الغلبة والنصرة في الرب.\n\n**القمص تادرس يعقوب ملطي · متى 4**\n**خامسًا: ارتباط الصوم بالتجربة**\nبدأت الحرب مع بدء الصوم الأربعيني كقول الإنجيلي لوقا: **\"كان يُقتاد بالروح في البرّيّة أربعين يومًا يُجَرَّب من إبليس\"** (لو 4: 1-2). وقد اشتدّت عندما جاع، فكان الجوع بمثابة استدراج الشيطان لمنازلته، وفي نفس الوقت كان الصوم هو السلاح الذي يقدّمه السيّد لمؤمنيه لكي يتذرّعوا به أثناء الحرب الروحيّة ممتزجًا بالصلاة. لم يكن السيّد محتاجًا للصوم، إذ لم يكن يوجد فيه موضع للخطيّة، إنّما صام ليقدّس أصوامنا بصومه، مشجعًا إيّانا عليه كالأم التي تتذوّق الدواء أمام طفلها المريض حتى يشرب منه.\n\n**القمص تادرس يعقوب ملطي · التثنية 8**\nفي وسط البرية لم يغير الشعب طعامه، بل كان يأكل أشبه بوجبةٍ واحدةٍ في الصباح والظهيرة والمساء، ودامت كل هذه السنوات، ولم يستبدل الرجال أو النساء أو الأطفال ثيابهم، وسار الكل في طريق قفر جاف، لكنه كان يشبعهم بعنايته الفائقة. هذا كله ليؤكد أن شبعنا الحقيقي وسعادتنا ليست في الأكل والشرب والملابس والزينة والحياة المترفة، بل في الدخول إلى حب الله والتمتع بأبوته الفائقة. وكما يوصينا السيِّد المسيح: \"اطْلُبُوا.. مَلَكُوتَ اللهِ وَبِرَّهُ، وَهذِهِ كُلُّهَا تُزَادُ لَكُمْ\" (مت 6: 33). وكما أوصى تلاميذه: \"لا تهتموا لحياتكم بما تأكلون وبما تشربون، ولا لأجسادكم بما تلبسون. أليست الحياة أفضل من الطعام؟! والجسد أفضل من اللباس؟!\" (مت 6: 25). وقال لرسله: \"حين أرسلتكم بلا كيس ولا مزود ولا أحذية هل أعوزكم شيء؟!\" (لو 22: 35).",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Luke",
+     "chapter": 4,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Matt",
+     "chapter": 4,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Deut",
+     "chapter": 8,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 5,
+   "kind": "fact",
+   "q": "Where was Jesus born?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 115,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · John 3 THE TEACHER AND GIVER OF THE NEW BIRTH! None of the chapters of the New Testament is as difficult as chapter three in the Gospel according to St. John. In spite of that, it has attracted many unbelievers to convert into the Christian faith. Those who are serious in their search for salvation find themselves reading the words of this chapter and standing with Nicodemus",
+   "text": "**Fr. Tadros Y. Malaty · John 3**\n**THE TEACHER AND GIVER OF THE NEW BIRTH!**\nNone of the chapters of the New Testament is as difficult as chapter three in the Gospel according to St. John. In spite of that, it has attracted many unbelievers to convert into the Christian faith. Those who are serious in their search for salvation find themselves reading the words of this chapter and standing with Nicodemus seeking to hold a secret conversation with the Lord Jesus Christ. When they learn of the new possibilities granted to them, they worship the Lord and pray to be united with Him as they desire to enjoy His Holy Spirit, and get renewed and born a second time through baptism.\n\n**Fr. Tadros Y. Malaty · 1 John 3**\nHowever, we question why didn’t the Lord Jesus, in His talk with Nicodemus, say that after someone is baptized by water, he is not born by the Spirit, but He said, “Whoever is born of the water and of the spirit,” without separating them. The spirit never mentioned it in the Holy Bible nor in the history of the church nor with the apostles nor their successors that they used to baptize by water and then baptize.\n\n**Fr. Tadros Y. Malaty · Luke 2**\nThe word ‘First’ is added to the born, to mean that the virgin had no son except for Jesus the Son of God, according to the inspiration saying: “Also I will make Him My Firstborn; the Highest of the kings of the earth” (Psalm 89: 27); and the apostle Paul says: “When He again brings the firstborn into the world, He says: ‘Let all the angels of God worship Him’” (Hebrew 1: 6).",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1John",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Luke",
+     "chapter": 2,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 6,
+   "kind": "who/what",
+   "q": "من هو ملكي صادق؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 72,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "القمص تادرس يعقوب ملطي · العبرانيين 7 المسيح وملكي صادق إذ تحدث الرسول بولس مع المسيحيين من أصل عبراني لا ليواسيهم فيما فقدوه من امتيازات بقبولهم الإيمان المسيحي إنما ليعلن لهم ما قد تمتعوا به على مستوى فائق، مقارنًا بين السيد المسيح في شخصه وخدمته بالملائكة وخدمتهم للآباء القدامى، وبينه وبين موسى النبي وأيضًا يشوع ثم هرون، أراد أن يقارن بينه وبين إبراهيم رجل الإيمان وأب الآباء، مقتطفًا جزءًا من ح",
+   "text": "**القمص تادرس يعقوب ملطي · العبرانيين 7**\n**المسيح وملكي صادق**\nإذ تحدث الرسول بولس مع المسيحيين من أصل عبراني لا ليواسيهم فيما فقدوه من امتيازات بقبولهم الإيمان المسيحي إنما ليعلن لهم ما قد تمتعوا به على مستوى فائق، مقارنًا بين السيد المسيح في شخصه وخدمته بالملائكة وخدمتهم للآباء القدامى، وبينه وبين موسى النبي وأيضًا يشوع ثم هرون، أراد أن يقارن بينه وبين إبراهيم رجل الإيمان وأب الآباء، مقتطفًا جزءًا من حياته يبدو لكل يهودي بلا معنى، غامضًا تمامًا وهو لقاؤه مع ملكي صادق وخضوعه له وتقديم العشور له. إن كان إبراهيم قد حمل في صلبه كل أمة اليهود بما فيها سبط لاوي الذي منه تخرج هرون والكهنة، فإنه قد تصاغر جدًا أمام ملكي صادق، الذي لم يكن إلاَّ رمزًا للسيد المسيح.\n\n**القمص أنطونيوس فكري · العبرانيين 7**\n**عبرانيين 7 - تفسير رسالة العبرانيين**\nولكن ملكي صادق لم يكن له نسب مع إبراهيم. وبالتالي لا صلة نسب مع لاوي ومع هذا أخذ الأعشار من إبراهيم وبارك إبراهيم.\n\n**القمص أنطونيوس فكري · التكوين 14**\n**ملكي صادق**\nقصة لقاء إبراهيم مع ملكي صادق تمثل لغزًا عند اليهود لا يعرفون له تفسيرًا (عب 11:5) وقالوا أنه عسر التفسير. إذ كيف يقدم إبراهيم أب الآباء الذي في صلبه كهنوت لاوي العشور لرجل غريب ولماذا ظهر هذا الرجل في الكتاب فجأة واختفى فجأة ولا يعرف أحد أباه أو أمه أو نسبه ولماذا لم يقدم ذبيحة دموية كما كانت عادة ذلك الزمان. وقد قال اليهود كمحاولة للتفسير أن ملكي صادق هو سام ابن نوح؟!! لكن ما الذي غير اسمه وماذا أتى به إلى كنعان!! هناك أسئلة كثيرة لا يجد لها اليهود حلًا. وقد كشف السر بولس الرسول في رسالة العبرانيين وقال إن ملكي صادق هو رمز للسيد المسيح. ونجد هنا لفظ كاهن ولفظ الله العلي لأول مرة في الكتاب فالمسيح هو العلي الذي سيقدم نفسه ذبيحة ككاهن. وهو ملك وابن داود.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Heb",
+     "chapter": 7,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "Heb",
+     "chapter": 7,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "Gen",
+     "chapter": 14,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 7,
+   "kind": "fact",
+   "q": "Who was the first king of Israel?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 51,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · 2 Kings 15 7- MENEHEM BRIBES THE KING OF ASSYRIA: + The holy history says that ‘Pul’, in the days of Menehem king of Israel, was the first king of Assyria to rob the ten tribes of Israel (2 kings 15: 17-21). Fr. Tadros Y. Malaty · 1 Kings (introduction) God is the true unseen King of a people, who enjoy His covenant, and ought to abide to it. God commanded the prophet Samuel",
+   "text": "**Fr. Tadros Y. Malaty · 2 Kings 15**\n**7- MENEHEM BRIBES THE KING OF ASSYRIA:**\n+ The holy history says that ‘Pul’, in the days of Menehem king of Israel, was the first king of Assyria to rob the ten tribes of Israel (2 kings 15: 17-21).\n\n**Fr. Tadros Y. Malaty · 1 Kings (introduction)**\nGod is the true unseen King of a people, who enjoy His covenant, and ought to abide to it. God commanded the prophet Samuel to anoint Saul the first king over Israel; then to anoint David a king in his place, on account of he that “he was a man after God’s own heart”. … God sent the prophet Nathan to king David with a divine promise “to establish the throne of his kingdom forever” (2 Samuel 7: 13). And when David committed iniquity, Nathan came to threaten him with punishment from the Lord; Yet, when David confessed his sin and repented, he proclaimed the divine forgiveness and blessings (2 Samuel 12: 1-15; 24: 11-19)…. And through the prophet Nathan, Solomon was chosen a successor of his father David on the throne (2 Samuel 12: 25); and had a role in resisting Adonijah, Solomon’s eldest son, who attempted to take the throne by force (2 Kings 1). “The Lord is King forever and ever; The nations have perished out of His land” (Psalm 10: 16).\n\n**Fr. Tadros Y. Malaty · 1 Chronicles (introduction)**\nThe book referred to the person of ‘Saul’ as the first king of Israel; who started successfully and with the spirit of humility; But, having got exalted conquests, he fell into pride; envied the successful, godly, and brave young man ‘David’, and intended to get rid of him at any price, even at the expense of the whole nation; to become a serious example of what the believer should not be, particularly he who is in the position of leadership.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "2Kgs",
+     "chapter": 15,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Kgs",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Chr",
+     "chapter": 0,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 8,
+   "kind": "fact",
+   "q": "كم عدد تلاميذ السيد المسيح؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 91,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "القمص أنطونيوس فكري · متى 10 جئت لألقي نارًا على الأرض= سبق وفهمنا من إنجيل متى أن النار هي نار الإضطهاد والآلام. وهنا معنى جديد أن السيد سيرسل روحه الناري ليعزي المتألمين ويعطي حكمة لأولاد الله الذين هم وكلاء. فماذا أريد لو إضطرمت= في ترجمة أخرى \"كم وددت لو إضطرمت\". عمومًا فالتفسيرين متكاملين فكلما تضطرم نار الروح القدس في المؤمنين تثور ضدهم نار الإضطهاد. والعكس كلما تثور نار الإضطهاد يُسرِعْ الس",
+   "text": "**القمص أنطونيوس فكري · متى 10**\nجئت لألقي نارًا على الأرض= سبق وفهمنا من إنجيل متى أن النار هي نار الإضطهاد والآلام. وهنا معنى جديد أن السيد سيرسل روحه الناري ليعزي المتألمين ويعطي حكمة لأولاد الله الذين هم وكلاء. **فماذا أريد لو إضطرمت=** في ترجمة أخرى \"كم وددت لو إضطرمت\". عمومًا فالتفسيرين متكاملين فكلما تضطرم نار الروح القدس في المؤمنين تثور ضدهم نار الإضطهاد. والعكس كلما تثور نار الإضطهاد يُسرِعْ السيد المسيح ويملأ المؤمنين به من نار الروح القدس، لتعطيهم حكمة يجيبوا بها السلاطين، وبها يمتلئوا تعزية وصبر. لذلك كم يود المسيح أن نمتلئ من نار الروح القدس المطهرة والمعزية والتي تعطي حكمة. وهذه الطبيعة النارية التي تحرق الخطية، طبيعة الروح القدس، قد ظهرت حين حل على التلاميذ على هيئة ألسنة نار. والمعمودية هي بالروح القدس ونار (مت 11:3) ، فهي لها فعل الإحراق والتطهير. عمومًا نار الله التي يلقيها، هي للشرير حريق. وللبار تطهير وتزكية وإشعال لنار الحب في قلبه والغيرة على كنيسته ومجده وانتشار مجده كنار. **ولي صبغة أصطبغها=** الصِبغة تأتي بغمر الشيء في الصَبغة. وهذه الكلمة تشير للمعمودية. لأن المعمد يبقى تحت الماء فترة وجيزة من الزمن مغمورًا تمامًا إشارة لموته مع المسيح، وكما أن المسيح بقى في القبر مماتًا في الجسد لفترة قليلة، هكذا يبقى المعمد فترة قليلة تحت الماء. ولكن السيد المسيح لم يصطبغ بغمره في الماء، بل بموته على ا\n\n[…]\n\n**القمص تادرس يعقوب ملطي · أعمال الرسل 1**\nما ورد هنا جاء في المزمور 69: 25، 28؛ 109: 8. لم يذكره القديس بطرس كإدانة ليهوذا، ولا تشهيرًا به، وإنما يتحدث من باب الشعور بالمسئولية كقول السيد المسيح له: \"وأنت متى رجعت ثبت إخوتك\" (لو 22: 32)، فشعر بالتزام تكملة عدد التلاميذ الاثني عشر مقابل عدد أسباط العهد القديم (لو 22: 29-30) \"وأنا أجعل لكم كما جعل لي أبي ملكوتًا، لتأكلوا وتشربوا على مائدتي في ملكوتي، وتجلسوا على كراسي تدينون أسباط إسرائيل الاثني عشر\".\n\n**القمص تادرس يعقوب ملطي · مرقس 8**\n**المسيح المشبع**\nجاءت الأصحاحات **(مر 8-10)** تحمل أسئلة كثيرة، منها أسئلة قدمها السيد نفسه، وبعضها التلاميذ، وأحيانًا الشعب أو المقاومون له. كلها كشفت بالأكثر عن شخص السيد المسيح العامل لحساب البشرية موضوع حبه.",
+   "sources": [
+    {
+     "author": "fekry",
+     "book": "Matt",
+     "chapter": 10,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Acts",
+     "chapter": 1,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 8,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 9,
+   "kind": "fact",
+   "q": "Who baptized Jesus?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 60,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · Matthew 3 (Matt. 3:6) “ And they were baptized by him in the river Jordan, confessing their sins.” John the Baptist preached repentance, and so the multitudes came to him to baptize them, confessing their sins. The Jews knew other baptisms such as the ‘intervention Jewish baptism.’ As for John’s baptism it was a symbol of the Christian baptism; it was begun by St. John the B",
+   "text": "**Fr. Tadros Y. Malaty · Matthew 3**\n(Matt. 3:6) “ And they were baptized by him in the river Jordan, confessing their sins.” John the Baptist preached repentance, and so the multitudes came to him to baptize them, confessing their sins. The Jews knew other baptisms such as the ‘intervention Jewish baptism.’ As for John’s baptism it was a symbol of the Christian baptism; it was begun by St. John the Baptist to prepare the way for the New Testament baptism. John’s baptism could not grant becoming God’s children. This was an issue solely granted by the Christian baptism for the entering of the Lord Jesus ‘the only begotten Son’ to it. In its essence it didn’t have the ability for the forgiveness of sins or for sanctification. It had the power extended as a symbol from the power of what is symbolized, just as the copper serpent had the power of healing through the cross that it symbolized.\n\n**Fr. Tadros Y. Malaty · 1 John 3**\n**1. GOD’S LOVE GRANTED US THE ADOPTION**\nWe, as believers, were baptized in His name and became members in His Mysterious Body, thus we were transferred to the adoption of God. St. Paul said, “For you are all sons of God through faith in Christ Jesus. For as many of you were baptized into Christ have put on Christ.” (Gal. 3:26,27)\n\n**Fr. Tadros Y. Malaty · 1 Corinthians 1**\n**CSEL 81: 44.**\nHe says: “I do not know whether I baptized any other”. All what preoccupied his mind was to preach the gospel of Christ, and to draw every heart to the crucified Christ, risen from the dead; and not the number of persons he baptized; he cared for the salvation of people, and not for censuses. “Jesus Himself did not baptize, but His disciples” (John 4: 2).",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Matt",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1John",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Cor",
+     "chapter": 1,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 10,
+   "kind": "fact",
+   "q": "ما هي أول معجزة صنعها السيد المسيح؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 62,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "القمص أنطونيوس فكري · يوحنا 2 ونلاحظ أن أول معجزة صنعها المسيح تحويل الماء إلى خمر وآخر آية صنعها هي تحويل الخمر إلى دمه. الموسوعة الكنسية · يوحنا 2 (3) المسيح ينبئ عن موته (ع 19-25): ع 23- 25: بالرغم من إيمان الكثيرين نتيجة المعجزات التي صنعها السيد، ولا نعرف عددها (راجع يو 21: 25)، ولكن المسيح لم يأتمنهم على نفسه. وهذامعناه أنه عرف ما في قلوب من حوله... فهو يعرف أن هذا ليس إيمانا ثابتا، بل إيمان",
+   "text": "**القمص أنطونيوس فكري · يوحنا 2**\nونلاحظ أن أول معجزة صنعها المسيح تحويل الماء إلى خمر وآخر آية صنعها هي تحويل الخمر إلى دمه.\n\n**الموسوعة الكنسية · يوحنا 2**\n**(3) المسيح ينبئ عن موته (ع 19-25):**\n ع 23- 25: بالرغم من إيمان الكثيرين نتيجة المعجزات التي صنعها السيد، ولا نعرف عددها (راجع يو 21: 25)، ولكن المسيح لم يأتمنهم على نفسه. وهذامعناه أنه عرف ما في قلوب من حوله... فهو يعرف أن هذا ليس إيمانا ثابتا، بل إيمان يقوده الانبهار، وهو إيمان وقتى سطحى لا يدوم. وتعبير **\"لأنه علم ما كان في الإنسان\"،** إشارة قوية للاهوته‘ وهو ما أكده أيضًا في قدرته على إقامة جسده بعد الموت.\n\n**القمص تادرس يعقوب ملطي · مرقس 8**\nد. بعد المعجزة الأولى شفى السيد المسيح الرجل الأصم الأعقد، أما بعد الثانية فشفى الأعمى. وكأن السيد مشبع النفوس قد جاء ليفتح أذاننا الروحية لسماع كلمته، ولساننا لتمجيده، وأعيننا لمعاينة بهاء مجده.",
+   "sources": [
+    {
+     "author": "fekry",
+     "book": "John",
+     "chapter": 2,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "John",
+     "chapter": 2,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 8,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 11,
+   "kind": "fact",
+   "q": "How old was Abraham when Isaac was born?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 42,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · Romans 9 2- God’s Election of the Fathers: First: The wisdom of St Paul and the distinctions which he makes. St John Chrysostom comments that the Apostle presents ‘Isaac’ as an example of a child of Abraham. Although he was Abraham’s true son, yet he was not born according to the strength of the body or according to the laws of nature: the father was old and the mother was b",
+   "text": "**Fr. Tadros Y. Malaty · Romans 9**\n**2- God’s Election of the Fathers:**\nFirst: The wisdom of St Paul and the distinctions which he makes. St John Chrysostom comments that the Apostle presents ‘Isaac’ as an example of a child of Abraham. Although he was Abraham’s true son, yet he was not born according to the strength of the body or according to the laws of nature: the father was old and the mother was barren. Indeed, the child was born according to the power of the divine promise. Therefore, the descendants of Abraham are those who are blessed with birth according to their faith and who spiritually hold on to the promises of God, and not those who have been born according to the flesh.\n\n**Fr. Tadros Y. Malaty · Genesis 21**\n**4- THE SON OF THE INHERITANCE AND THE SON OF THE FLESH**\nThere is no doubt that Abraham’s heart got attached to his son, whom, for a long time saw as his only begotten. So when Isaac was born, it was not easy for him to cast the firstborn out. Yet, the divine command came that he is not to inherit. The apostle Paul interpreted for us what that command carried of a symbolic prophecy. The firstborn and older son came according to the flesh, while the second one came according to God’s promise, so represents children by spirit. The first refers to the Jews who held fast to the literality and formalities of the Law, and lived according to the flesh and not to the spirit, so they were cast out. The Church of the New Testament coming as the fruit of divine grace has the right to inheritance. Clearly, the apostle says: “He who was of the bondwoman was born according to the flesh, and he of the freewoman through promise; which things are symbolic. For these are the two In Gen. hom 7:1.\n\n**Fr. Tadros Y. Malaty · Galatians 4**\n1. Sarah was a free woman and her son Isaac was born through promise -a word used earlier to refer to the gospel [3:8, 14, 16-18]. Hagar was a slave and her son was born according to the flesh (nature).",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Rom",
+     "chapter": 9,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Gen",
+     "chapter": 21,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Gal",
+     "chapter": 4,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 12,
+   "kind": "fact",
+   "q": "من الذي أنكر المسيح ثلاث مرات؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 102,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "القمص تادرس يعقوب ملطي · مرقس 14 7. إعلانه عن شك التلاميذ فيه ما هو هذا الديك الذي صاح مرتين؟ ولماذا أنكر بطرس ثلاث مرات؟ لعل الديك يشير إلى الروح القدس الذي \"يبكت العالم على الخطية\" (يو 16: 8)، صاح في العهد القديم ولم يستجب أحد لصيحته، وصاح في العهد الجديد فبكت شعوبًا وأممًا لترجع إلى الرب الذي أنكرته. أما إنكار بطرس ثلاث مرات فعلامة ما فعله العالم بالله، إذ جحده ثلاث مرات، أي جحود بالفكر كما بال",
+   "text": "**القمص تادرس يعقوب ملطي · مرقس 14**\n**7. إعلانه عن شك التلاميذ فيه**\nما هو هذا الديك الذي صاح مرتين؟ ولماذا أنكر بطرس ثلاث مرات؟ لعل الديك يشير إلى الروح القدس الذي **\"يبكت العالم على الخطية\"** (يو 16: 8)، صاح في العهد القديم ولم يستجب أحد لصيحته، وصاح في العهد الجديد فبكت شعوبًا وأممًا لترجع إلى الرب الذي أنكرته. أما إنكار بطرس ثلاث مرات فعلامة ما فعله العالم بالله، إذ جحده ثلاث مرات، أي جحود بالفكر كما بالقول والعمل، جحودًا عن إصرار ومعرفة، ومع ذلك يستطيع الروح القدس أن يرده عن جحوده، ويلتقي به مع نظرات السيد المسيح، فينسحق القلب في الداخل ليبكي الإنسان مع بطرس بكاءً مرًا.\n\n**القمص تادرس يعقوب ملطي · يوحنا 21**\nمع أن القديس بطرس قد أنكر السيد المسيح ثلاث مرات، لكنه إذ قدم دموع التوبة شعر بدالة حب وصداقة لن يقدر الزمن أن ينزعها. إذ عرف أنه الرب لم تستطع السفينة أن تحتمله ولم يستطع هو أن ينتظر حتى تبلغ الشاطئ، بل ألقى بنفسه في البحر ليسرع باللقاء مع محبوبه.\n\n**الموسوعة الكنسية · لوقا 22**\nع 34: نادى المسيح سمعان بإسمه هذا رغم أنه أسماه بصخرة أي بطرس، ولكنه سيضعف وينكره ثلاث مرات، وأعطاه علامة وهي صياح الديك بعد هذا الإنكار. فالديك يعترف باسم الله بصوته المعروف، أما بطرس الإنسان فينكر المسيح ويقول لا أعرفه. وقد نبه المسيح أيضًا بطرس لعدم الإنكار قائلًا أنت تعرفنى فاحترس أن تقول أنك لا تعرفنى، ومع هذا التحذير أنكره بطرس.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 14,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 21,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Luke",
+     "chapter": 22,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 13,
+   "kind": "fact",
+   "q": "What are the fruits of the Spirit?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 33,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · Joshua 16 1- The border of the children of Ephraim according to their families: The word ‘Ephraim’ means (the increasing fruits); as though that tribe embraces the congregation of believers, who receive the gift of Christ, His Holy Spirit, to dwell in them, and to grant them His increasing fruits. These indeed, are worthy of being connected with their brothers, the children ",
+   "text": "**Fr. Tadros Y. Malaty · Joshua 16**\n**1- The border of the children of Ephraim according to their families:**\nThe word ‘Ephraim’ means (the increasing fruits); as though that tribe embraces the congregation of believers, who receive the gift of Christ, His Holy Spirit, to dwell in them, and to grant them His increasing fruits. These indeed, are worthy of being connected with their brothers, the children of Judah; For, if Judah refers to the enjoyment of the union with the Lord Christ, who came from this tribe, and the reference to Him; the children of Ephraim, represent the increasing fruits in Jesus Christ, by His Holy Spirit, Who “takes of what is His, and declares to us” (John 16: 14); who grants us the features of the Lord Christ Himself: the love of Christ, His joy, peace, long-suffering, kindness, goodness, etc.... (Galatians 5: 22); all that through bringing us into abidance in Christ, or our union with and in Him. Hence, the fruits of the spirit are inseparable from the union with God the Father in Jesus Christ. It is as though Ephraim has to be accompanied by, and attached to Judah. In other words, I wish every believer, referred to Ephraim, and has got the fruits of the Holy Spirit, would set forth, through\n\n[…]\n\n**Fr. Tadros Y. Malaty · John 15**\nThe Lord Jesus Christ is the vine planted in the soil, for He is the Word that became flesh. With the spirit of prophecy, Isaiah the prophet saw Him without form or beauty (Is 53:2). The fruit of the vine cheers God and man (Judges 9:13). The fruit of wisdom (the Lord Jesus Christ) is better than gold and fine gold (Prov 8:19). He is the vine of Judah that makes Judah rich with the blood of grapes (Gen 49:11). He is also the vine of Joseph whose branches run over the wall (Gen 49:22). And He is the vine of Israel and under Him Israel dwells safely (1 Kings 4:25).\n\n**Fr. Tadros Y. Malaty · Leviticus 26**\n(4) “Your threshing shall last till the time of vintage, and the vintage shall last till the time of sowing; You shall eat your bread to the full” (5). He means to say that, because of the abundance of the crop, the season of threshing the grains will last till the time of plucking the fruit from the trees; and this in turn will last till the time of reaping the harvest…. It is as though the believer’s life will turn into an endless abundance; he will spend his whole life gathering new fruits every day, and enjoying an unceasing harvest. Hence it is said: “The poor shall eat and be satisfied” (Psalm 22: 26).About that, the scholar Origen says: [We shall have no void in our life… “For he who sows to the Spirit will of the Spirit reap everlasting life” (Galatians 6: 8)]. He also says: [I do not understand the saying: “You shall eat your bread to the full” (5), to mean a physical blessing, as though he who keeps the law of the Lord will enjoy the regular bread to the full; for even the atheist and the criminals eat it, not only to the full but also with lust! … But let us look at Him who says: “I am the living bread who came down from heaven. If anyone eats from this bread, he will li\n\n[…]",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Josh",
+     "chapter": 16,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 15,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Lev",
+     "chapter": 26,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 14,
+   "kind": "fact",
+   "q": "كم سنة عاش متوشالح؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 60,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "القمص تادرس يعقوب ملطي · أخبار الأيام الأول 1 قيل في سفر التكوين: \"عاش أخنوخ خمسًا وستين سنة وولد متوشالح، وسار أخنوخ مع الله بعد ما ولد متوشالح ثلاث مئة سنة، وولد بنين وبنات، وعاش متوشالح مئة وسبعًا وثمانين سنة وولد لامك، وعاش متوشالح بعد ما ولد لامك سبع مئة واثنتين وثمانين سنة، وولد بنين وبنات، فكانت كل أيام متوشالح تسع مئة وتسعًا وستين سنة ومات\" (تك 5: 21-22، 25-27). الموسوعة الكنسية · التكوين ",
+   "text": "**القمص تادرس يعقوب ملطي · أخبار الأيام الأول 1**\nقيل في سفر التكوين: \"عاش أخنوخ خمسًا وستين سنة وولد **متوشالح**، وسار أخنوخ مع الله بعد ما ولد متوشالح ثلاث مئة سنة، وولد بنين وبنات، وعاش متوشالح مئة وسبعًا وثمانين سنة وولد **لامك**، وعاش متوشالح بعد ما ولد لامك سبع مئة واثنتين وثمانين سنة، وولد بنين وبنات، فكانت كل أيام متوشالح تسع مئة وتسعًا وستين سنة ومات\" (تك 5: 21-22، 25-27).\n\n**الموسوعة الكنسية · التكوين 5**\n**(2) أخنوخ (ع21-24):**\n21 وَعَاشَ أَخْنُوخُ خَمْسًا وَسِتِّينَ سَنَةً وَوَلَدَ مَتُوشَالَحَ. 22 وَسَارَ أَخْنُوخُ مَعَ اللهِ بَعْدَ مَا وَلَدَ مَتُوشَالَحَ ثَلاَثَ مِئَةِ سَنَةٍ وَوَلَدَ بَنِينَ وَبَنَاتٍ. 23 فَكَانَتْ كُلُّ أَيَّامِ أَخْنُوخَ ثَلاَثَ مِئَةٍ وَخَمْسًا وَسِتِّينَ سَنَةً. 24 وَسَارَ أَخْنُوخُ مَعَ اللهِ وَلَمْ يُوجَدْ لأَنَّ اللهَ أَخَذَهُ.\n\n**القمص تادرس يعقوب ملطي · التكوين 5**\n**2. أخنوخ البار:21 وَعَاشَ أَخْنُوخُ خَمْسًا وَسِتِّينَ سَنَةً، وَوَلَدَ مَتُوشَالَحَ. 22 وَسَارَ أَخْنُوخُ مَعَ اللهِ بَعْدَ مَا وَلَدَ مَتُوشَالَحَ ثَلاَثَ مِئَةِ سَنَةٍ، وَوَلَدَ بَنِينَ وَبَنَاتٍ. 23 فَكَانَتْ كُلُّ أَيَّامِ أَخْنُوخَ ثَلاَثَ مِئَةٍ وَخَمْسًا وَسِتِّينَ سَنَةً. 24 وَسَارَ أَخْنُوخُ مَعَ اللهِ، وَلَمْ يُوجَدْ لأَنَّ اللهَ أَخَذَهُ.**",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "1Chr",
+     "chapter": 1,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Gen",
+     "chapter": 5,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Gen",
+     "chapter": 5,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 15,
+   "kind": "fact",
+   "q": "Who betrayed Jesus?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 44,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · Mark 14 8- HEADING TO GETHSEMANE: ‘Gethsemane’ is an Aramaic word that means ‘oil presser,’(Mt 26: 36) It was a garden of Olive trees, and a presser to press oil. That garden was located east of Jerusalem, to the west of the Mount of Olives (Lk 22: 39) ,over the Brook Kidron (Jn. 18: 1). “And Judas, who betrayed Him, also knew the place, for Jesus often met there with His di",
+   "text": "**Fr. Tadros Y. Malaty · Mark 14**\n**8- HEADING TO GETHSEMANE:**\n‘Gethsemane’ is an Aramaic word that means ‘oil presser,’(Mt 26: 36) It was a garden of Olive trees, and a presser to press oil. That garden was located east of Jerusalem, to the west of the Mount of Olives (Lk 22: 39) ,over the Brook Kidron (Jn. 18: 1). “And Judas, who betrayed Him, also knew the place, for Jesus often met there with His disciples” (Jn. 18:2; Lk. 22:39)\n\n**Fr. Tadros Y. Malaty · Matthew 26**\nSecondly: The Passover, according to the Jewish custom was carried out on a family level. Every family would slaughter he Passover sheep. If the family could not afford that, they could join another family in performing this ritual. But the Lord Jesus provided a new concept for the new Passover. The family that celebrates it, has the head of Jesus Christ Himself, and the members are related on a spiritual basis in Christ, and through any blood relation. (Matt 26:20-21) “ When evening had come, He sat down with the twelve, now as they were eating, He said, ‘Assuredly I say to you, one of you will betray Me.’ “ What is surprising is that the Lord spoke of His betrayer in the midst of them all, without pointing at him. The Lord was concerned about His own salvation, without hurting the betrayer’s feelings. But when the Lord saw they were truly sorrowful, and each of them asked Him, (Matt 26:22) “Lord, is it I?” The Lord got concerned about them lest they be disturbed and die in their despair, and therefore He had to point at him.\n\n**Fr. Tadros Y. Malaty · 2 Samuel 15**\nThe name ‘Absalom’ is interpreted in Latin, as ‘Patris Pax,’ meaning, (Peace of his father). It is difficult to see the (Peace of his father), neither in the history of kings in the Old Testament, when Absalom made war against his father; nor in the New Testament, when Judas betrayed the Lord Jesus. But who reads carefully, will realize that David was in peace with his son even during their war; having said when he died: “O my son Absalom-my son, my son Absalom-If only I had died in your place! “ (2 Samuel 18: 33). And in the history of the New Testament, through His amazing long-suffering, the Lord bore with Judas, as though he was a good man; Although he was aware of his thoughts, He let him join the last supper ..., and finally he received his kiss at the climax of his treason. We can easily understand how the Lord Christ showed peace toward His betrayer",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 14,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Matt",
+     "chapter": 26,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "2Sam",
+     "chapter": 15,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 16,
+   "kind": "verse",
+   "q": "Explain John 3:16",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 7,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "John 3:16 — For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life. Fr. Tadros Y. Malaty · John 3:14-17 2- The New Birth and the Offering on the Cross “An as Moses lifted up the serpent in the wilderness, even so must the Son of Man be lifted up…” [14]. Here the Lord states the purpose for which He has descended ",
+   "text": "**John 3:16** — For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.\n\n**Fr. Tadros Y. Malaty · John 3:14-17**\n2- The New Birth and the Offering on the Cross\n\n“An as Moses lifted up the serpent in the wilderness, even so must the Son of\n\nMan be lifted up…” [14].\n\nHere the Lord states the purpose for which He has descended from the heavens: so that He might be lifted up on the Cross and grant mankind redemption.\n\nThe last miracle that Moses performed before his death was the lifting up of the bronze serpent in the desert t and healing the nation from the bites of the serpents (Ex.21:6-9). In the same manner, it is through the Cross that our Lord redeems us from the curse of the Law which we have broken and which consequently became as the fiery and deadly snake bites. The Lord’s offering on the Cross is the balm in Gilead which heals from deadly diseases (Jer.8:22, 46:11).\n\n\n[…]",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 3,
+     "why": "verse"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 17,
+   "kind": "verse",
+   "q": "ما معنى «في البدء كان الكلمة» (يو 1: 1)؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 21,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "يوحنا 1:1 — في البدء كان الكلمة والكلمة كان عند الله وكان الكلمة الله. القمص تادرس يعقوب ملطي · يوحنا 1:1 1. الكلمة الإلهي1 فِي الْبَدْءِ كَانَ الْكَلِمَةُ، وَالْكَلِمَةُ كَانَ عِنْدَ اللهِ، وَكَانَ الْكَلِمَةُ اللهَ. 2 هذَا كَانَ فِي الْبَدْءِ عِنْدَ اللهِ. 3 كُلُّ شَيْءٍ بِهِ كَانَ، وَبِغَيْرِهِ لَمْ يَكُنْ شَيْءٌ مِمَّا كَانَ. 4 فِيهِ كَانَتِ الْحَيَاةُ، وَالْحَيَاةُ كَانَتْ نُورَ النَّاسِ، 5 و",
+   "text": "**يوحنا 1:1** — في البدء كان الكلمة والكلمة كان عند الله وكان الكلمة الله.\n\n**القمص تادرس يعقوب ملطي · يوحنا 1:1**\n**1. الكلمة الإلهي1 فِي الْبَدْءِ كَانَ الْكَلِمَةُ، وَالْكَلِمَةُ كَانَ عِنْدَ اللهِ، وَكَانَ الْكَلِمَةُ اللهَ. 2 هذَا كَانَ فِي الْبَدْءِ عِنْدَ اللهِ. 3 كُلُّ شَيْءٍ بِهِ كَانَ، وَبِغَيْرِهِ لَمْ يَكُنْ شَيْءٌ مِمَّا كَانَ. 4 فِيهِ كَانَتِ الْحَيَاةُ، وَالْحَيَاةُ كَانَتْ نُورَ النَّاسِ، 5 وَالنُّورُ يُضِيءُ فِي الظُّلْمَةِ، وَالظُّلْمَةُ لَمْ تُدْرِكْهُ. 6 كَانَ إِنْسَانٌ مُرْسَلٌ مِنَ اللهِ اسْمُهُ يُوحَنَّا. 7 هذَا جَاءَ لِلشَّهَادَةِ لِيَشْهَدَ لِلنُّورِ، لِكَيْ يُؤْمِنَ الْكُلُّ بِوَاسِطَتِهِ. 8 لَمْ يَكُنْ هُوَ النُّورَ، بَلْ لِيَشْهَدَ لِلنُّورِ. 9 كَانَ النُّورُ الْحَقِيقِيُّ الَّذِي يُنِيرُ كُلَّ إِنْسَانٍ آتِيًا إِلَى الْعَالَمِ. 10 كَانَ فِي الْعَالَمِ، وَكُوِّنَ الْعَالَمُ بِهِ، وَلَمْ يَعْرِفْهُ الْعَالَمُ. 11 إِلَى خَاصَّتِهِ جَاءَ، وَخَاصَّتُهُ لَمْ تَقْبَلْهُ. 12 وَأَمَّا كُلُّ الَّذِينَ قَبِلُوهُ فَأَعْطَاهُمْ سُلْطَانًا أَنْ يَصِيرُوا أَوْلاَدَ اللهِ، أَيِ الْمُؤْمِنُونَ بِاسْمِهِ. 13 اَلَّذِينَ وُلِدُوا لَيْسَ مِنْ دَمٍ، وَلاَ مِنْ مَشِيئَةِ جَسَدٍ، وَلاَ مِنْ مَشِيئَةِ رَجُل، بَلْ مِنَ اللهِ.**\n\n\n[…]\n\n**الموسوعة الكنسية · يوحنا 1:1-2**\nع 1- 2: بينما اهتم البشيرين لوقا ومتى بأحداث الميلاد الزمنية، اهتم يوحنا بإبراز الميلاد الأزلي للسيد المسيح، لأن شاغله الأول كان إثبات لاهوت المسيح، في وسط التشكيكات التي شنها اليهود على شخص المسيح. ولا توجد آية أقوى من: **\"وكان الكلمة الله\".**ولهذا، نجد أن جماعة مثل شهود يهوه، الناكرين للمسيحية ولاهوت المسيح، يغيّرون في كتابهم منطوق هذه الآية إلى: \"وكان الكلمة كإله\". والمقصود بالكلمة: العقل الإلهي، أي الأقنوم الثاني، لأن الكلمة تعبّر عن العقل، وتصدر منه، وتساويه.\n\n تؤكد الآية الثانية، بوضوح أكثر، أزلية الوجود للآب والابن، فلم تكن هناك لحظة -بحسب لغة البشر- كان فيها الآب سابقًا أو منفردًا؛ فالميلاد الأزلي للابن مرتبط بالكلية بوجود الآب، مثلما نقول: تزامن ظهور قرص الشمس مرتبط بخروج الشعاع الضوئى منه.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 1,
+     "why": "verse"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "John",
+     "chapter": 1,
+     "why": "verse"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 18,
+   "kind": "verse",
+   "q": "What does \"I am the bread of life\" mean?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 51,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · John 6 Moreover, the evangelist was careful to mention this miracle so that He may report the long discourse, related to it, about Christ's offer of Himself as the bread comin down from heaven so that we may be filled with Him who is the divine Word. He also offers His Body and Blood, a sacrifice for us for remission of sins and eternal life. Fr. Tadros Y. Malaty · Exodus 16",
+   "text": "**Fr. Tadros Y. Malaty · John 6**\nMoreover, the evangelist was careful to mention this miracle so that He may report the long discourse, related to it, about Christ's offer of Himself as the bread comin down from heaven so that we may be filled with Him who is the divine Word. He also offers His Body and Blood, a sacrifice for us for remission of sins and eternal life.\n\n**Fr. Tadros Y. Malaty · Exodus 16**\ndown from heaven and gives life to the world ... Your fathers ate the manna in the wilderness, and are dead. This is the bread, which comes down from heaven, that one may eat of it and not die. I am the living bread, which came down from heaven. If anyone eats of this bread, he will live forever; and the bread that I shall give is my flesh, which I shall give for the life of the world” (John 6.32-33, 49-51).\n\n**Fr. Tadros Y. Malaty · Mark 8**\n(2) The bread presented by the Lord to the multitude after they had been with Him for three days with nothing to eat ( 2) could be none other than His Holy Body, risen from the dead on the third day! Whoever shares His passion, carries His Cross, and is buried with Him, would be like someone, who having fasted from the world, is being given by the Lord His own Body as life-giving Bread, the Body risen from the dead.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 6,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Exod",
+     "chapter": 16,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 8,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 19,
+   "kind": "verse",
+   "q": "اشرح متى 5: 3 «طوبى للمساكين بالروح»",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 14,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "متى 5:3 — طوبى للمساكين بالروح. لان لهم ملكوت السموات. القمص تادرس يعقوب ملطي · متى 5:3 أ. طوبى للمساكين بالروح ما هي \"المسكنة بالروح\" إلا حياة التواضع، خلالها يدرك الإنسان أنه بدون الله يكون كلا شيء، فينفتح قلبه بانسحاق لينعم ببركاته. فإن كانت خطيّة آدم الأولى هي استغناءه عن إرادة الله بتحقيق إرادته الذاتيّة، لذلك جاء كلمة الله الغني بحق مفتقرًا من أجلنا، ليس بالإخلاء عن أمجاده فحسب، وإنما بإخلائ",
+   "text": "**متى 5:3** — طوبى للمساكين بالروح. لان لهم ملكوت السموات.\n\n**القمص تادرس يعقوب ملطي · متى 5:3**\n**أ. طوبى للمساكين بالروح**\n ما هي \"المسكنة بالروح\" إلا حياة التواضع، خلالها يدرك الإنسان أنه بدون الله يكون كلا شيء، فينفتح قلبه بانسحاق لينعم ببركاته. فإن كانت خطيّة آدم الأولى هي استغناءه عن إرادة الله بتحقيق إرادته الذاتيّة، لذلك جاء كلمة الله الغني بحق مفتقرًا من أجلنا، ليس بالإخلاء عن أمجاده فحسب، وإنما بإخلائه أيضًا عن إرادته التي هي واحدة مع إرادة أبيه. كنائبٍ عنّا افتقر ليتقبّل غنى إرادة أبيه الصالح، قائلًا: **\"لتكن لا إرادتي بل إرادتك\"**.\n\n إن كان الكبرياء هو أساس كل سقطة فينا، فإن التواضع أو مسكنة الروح هو مدخلنا للملكوت: \"**طوبى للمساكين بالروح لأن لهم ملكوت السماوات\" [3].**\n\n * كما أن الكبرياء هو ينبوع كل الشرور هكذا التواضع هو أساس كل ضبط للنفس**(154)**.\n\n **القدّيس يوحنا الذهبي الفم*** بالحق ليس للتطويبات أن تبدأ بغير هذه البداية، ما دامت موضوعة لأجل بلوغ الحكمة العالية **\"**رأس الحكمة مخافة الرب\" (مز 111: 10)، ومن الناحية الأخرى \"الكبرياء أول الخطايا**\"** (حكمة يشوع 10: 15). إذن ليبحث المتكبّر عن الممالك الأرضيّة ويحبّها، ولكن**\"طوبى للمساكين بالروح لأن لهم ملكوت السماوات\".**\n\n القديس أغسطينوس\n\n\n[…]\n\n**القمص أنطونيوس فكري · متى 5:3**\n**آية ( 3):-«طُوبَى لِلْمَسَاكِينِ بِالرُّوحِ، لأَنَّ لَهُمْ مَلَكُوتَ السَّمَاوَاتِ.طوبى =** أي البركة والسعادة لهؤلاء. ونلاحظ أن المسيح لم يبدأ تعليمه بأن يتحدث عن الممنوعات، بل هو يبدأ بالجانب الإيجابي، والحياة الفاضلة كاشفًا عن مكافأتها ليحثهم عليها. والصفات التي طوبها المسيح في هذه الآية والآيات التالية ليست صفات منفصلة بل متكاملة، فالمسكين بالروح هو بلا شك وديع، وصانعو السلام بلا شك هم رحماء والذين يجوعون ويعطشون للبر والملكوت يكشف جوعهم وعطشهم عن قلب نقي بلا جدال والمضطهدون من أجل البر هم باكون حتمًا وبالنهاية يتعزون بالضرورة.\n\n **المساكين بالروح =** ليسوا هم المعتازين ماديًا ولكن هم من يشعرون بفقرهم الشديد بدون الله، ويشعرون بحاجتهم لله، وأنه كل شيء لهم لذلك فهم يطلبونه بانسحاق شديد، وهذا هو مفهوم الاتضاع، وهؤلاء يرفعهم الله لملكوته ويسكن عندهم فيصيروا سماءً، فالله يسكن السموات (أش 15:57). الكبرياء يُسقِطنا من الملكوت كما أسقط أبونا آدم، أما الاتضاع يرفعنا إليه. والاتضاع والمسكنة بالروح ضد مفاهيم الفريسيين. فالمسيح يُغَيِّر هنا المفاهيم الخاطئة. المسكين بالروح يشعر في داخله أنه لا يستحق شيئًا وأنه ضعيف وخاطئ، وقلبه مثل لسانه أي لا يدَّعي هذا. وهذا ما جعل بطرس يقول للسيد أخرج \n\n[…]\n\n**الموسوعة الكنسية · متى 5:3**\nع 3: بدأ المسيح حديثه بتشجيع أولاده ومدحهم، ليجاهدوا في حياتهم الروحية، فأظهر لهم المكافأة، ليتحمسوا للعمل الروحي.\n\n وأول مدح كان **\"المساكين بالروح\"،**أي المتضعين، لأن الاتضاع هو أساس كل فضيلة، كما أن الكبرياء هو الخطية الأولى التي أسقطت آدم، وأيضا الشيطان. وبالتالي، فالمتضع يضمن ملكوت السماوات الأبدي بحلول الله في قلبه بملكوته الروحي، فيفرح ويتمتع كل حين.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Matt",
+     "chapter": 5,
+     "why": "verse"
+    },
+    {
+     "author": "fekry",
+     "book": "Matt",
+     "chapter": 5,
+     "why": "verse"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Matt",
+     "chapter": 5,
+     "why": "verse"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 20,
+   "kind": "chapter",
+   "q": "What is Romans 8 about?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 53,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · Acts 22 1- A ZEALOUS JEW Like the multitude who found comfort in listening to him, the Roman commander also did. Hearing him speaking fluently in Greek and common Hebrew, he could not be then, that Egyptian who sometime ago caused an insurrection. Fr. Tadros Y. Malaty · Acts 25 PAUL APPEALING TO CAESAR The apostle Paul spent two years in prison with no trial, as a favor to t",
+   "text": "**Fr. Tadros Y. Malaty · Acts 22**\n**1- A ZEALOUS JEW**\nLike the multitude who found comfort in listening to him, the Roman commander also did. Hearing him speaking fluently in Greek and common Hebrew, he could not be then, that Egyptian who sometime ago caused an insurrection.\n\n**Fr. Tadros Y. Malaty · Acts 25**\n**PAUL APPEALING TO CAESAR**\nThe apostle Paul spent two years in prison with no trial, as a favor to the Jews. The relationship between the Jewish leaderships and Felix the Roman governor was characterized by so many troubles, that he tried hard to please them, even after he was removed from his job. And now Festos came to replace him; and he probably marveled why someone could be kept in prison all that time without trial.\n\n**Fr. Tadros Y. Malaty · Acts 16**\n When St. Paul wrote to the Romans: “I often planned to come to you” (Rom 1: 13), he",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Acts",
+     "chapter": 22,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Acts",
+     "chapter": 25,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Acts",
+     "chapter": 16,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 21,
+   "kind": "chapter",
+   "q": "ما موضوع الأصحاح الخامس عشر من إنجيل لوقا؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 65,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "القمص أنطونيوس فكري · لوقا 3 لوقا 3 - تفسير إنجيل لوقا هنا نجد لوقا الطبيب الرجل العلمي يحدد الميعاد بالسنة. السَّنَةِ الْخَامِسَةِ عَشْرَةَ مِنْ سَلْطَنَةِ طِيبَارِيُوسَ قَيْصَرَ =كان طيباريوس قيصر مشاركًا لأغسطس قيصر في حكم الإمبراطورية الرومانية لمدة سنتين قبل وفاة أغسطس. وبهذا تكون السنة الخامسة عشرة لطيباريوس هي سنة 26 م. أي والمسيح عمره 30 عامًا فالمسيح ولد سنة 4 ق.م. وكَانَ بِيلاَطُسُ الْبُ",
+   "text": "**القمص أنطونيوس فكري · لوقا 3**\n**لوقا 3 - تفسير إنجيل لوقا**\nهنا نجد لوقا الطبيب الرجل العلمي يحدد الميعاد بالسنة. **السَّنَةِ الْخَامِسَةِ عَشْرَةَ مِنْ سَلْطَنَةِ طِيبَارِيُوسَ قَيْصَرَ =**كان طيباريوس قيصر مشاركًا لأغسطس قيصر في حكم الإمبراطورية الرومانية لمدة سنتين قبل وفاة أغسطس. وبهذا تكون السنة الخامسة عشرة لطيباريوس هي سنة 26 م. أي والمسيح عمره 30 عامًا فالمسيح ولد سنة 4 ق.م. **وكَانَ بِيلاَطُسُ الْبُنْطِيُّ وَالِيًا عَلَى الْيَهُودِيَّةِ =**فبعد موت هيرودس الكبير انقسمت مملكته إلى أرباع. **هِيرُودُسُ**أنتيباس **رَئِيسَ رُبْعٍ عَلَى الْجَلِيلِ** (هيرودس شهرته أنتيباس) **وَفِيلُبُّسُ أَخُوهُ**(هيرودس وفيلبس ابنا هيرودس الكبير)**رَئِيسَ رُبْعٍ عَلَى إِيطُورِيَّةَ..**وكان بعد موت هيرودس الكبير مباشرة أن ابنه أرخيلاوس كان نصيبه اليهودية والسامرة وملك سنوات بسيطة ولشروره أقاله قيصر روما وعيَّن على اليهودية واليًا رومانيًا. وصارت اليهودية تتبع روما مباشرة عن طريق والٍ روماني، وكان في هذه الأيام هو بيلاطس البنطي. **وَلِيسَانِيُوسُ رَئِيسَ رُبْعٍ عَلَى الأَبِلِيَّةِ** كان ليسانيوس هذا يحكم قسمًا إداريًا صغيرًا بين دمشق وجبل حرمون. والإبلية مدينة واقعة شمال غرب دمشق. **وإِيطُورِيَّةَ**هي شرق الأردن وبحر الجليل ولأن مملكة هيرودس انقسمت إلى أربعة أجزاء جاء من هنا لفظ رئيس ربع. **فِي أَيَّامِ رَئِيسِ الْكَهَنَةِ حَن\n\n[…]\n\n**القمص تادرس يعقوب ملطي · لوقا (مقدمة السفر)**\n**نسبة السفْر إليه**\n2. بجانب هذه الأدلة الخارجية، السفر نفسه يحمل دلائل على أن كاتبه هو معلمنا لوقا. فمنها أن هذا السفر موجّه إلى \"ثيؤفيلس\" نفس الشخص الذي وُجّه إليه سفر أعمال الرسل، بل وجاءت مقدمة سفر الأعمال تكمل خاتمة إنجيل لوقا، فالكاتب واحد. والسفران متشابهان في اللغة والأسلوب والأفكار**(9)**. هذا والتعبيرات الدقيقة التي استخدمها في وصف الأمراض التي شفاها السيد المسيح تدل على أن الكاتب طبيب**(10)**، فكطبيب احترامًا منه لمهنة الطب لم يقل ما ذكره مرقس الرسول عن نازفة الدم: \"قد تألمت كثيرًا من أطباء كثيرين وأنفقت كل ما عندها، ولم تنتفع شيئًا، بل صارت إلى حال أردأ\" (مر 5: 26)، إنما اكتفى بالقول: \"قد أنفقت كل معيشتها للأطباء، ولم تقدر أن تُشفي من أحد\" (لو 8: 43).\n\n**القمص تادرس يعقوب ملطي · أعمال الرسل (مقدمة السفر)**\n**الكنز المخفي!**\nإن كانت الأناجيل تسحب قلوبنا بالشوق نحو الالتقاء بالسيد المسيح المصلوب، الملك الروحي (إنجيل متى)، وخادم البشرية (إنجيل مرقس)، وصديقها (إنجيل لوقا)، ابن الله الوحيد الجنس القادر وحده أن يخبرنا عن الآب ويكشف لنا الأسرار الإلهية (إنجيل يوحنا)، فقد **جاء سفر الأعمال ليقدم لنا روحه القدوس الذي قاد البشرية في أورشليم واليهودية والسامرة وإلى أقصى الأرض**. نراه يلهب القلوب ويجتذبها نحو المخلص، يعمل في الرسل، كما في الشعوب، ليشَّكل كنيسة المسيح الحاملة أيقونة عريسها السماوي، ويهيئها للعرس الأبدي.",
+   "sources": [
+    {
+     "author": "fekry",
+     "book": "Luke",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Luke",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Acts",
+     "chapter": 0,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 22,
+   "kind": "Coptic practice",
+   "q": "Why do Coptic Orthodox Christians fast on Wednesdays and Fridays?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 36,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · Job (introduction) fasting and prayers, God showed compassion on His servant ‘Job’, and cured him.  The commemoration of ‘Job’ on Wednesday of the holy Bascha, known as Fr. Tadros Y. Malaty · Leviticus 23 Fasting and grief were not only utterly forbidden in it, but the Jews used to enjoy in it the kinds of clothing and food befitting for a joyful feast. In it, it was allowe",
+   "text": "**Fr. Tadros Y. Malaty · Job (introduction)**\nfasting and prayers, God showed compassion on His servant ‘Job’, and cured him.  The commemoration of ‘Job’ on Wednesday of the holy Bascha, known as\n\n**Fr. Tadros Y. Malaty · Leviticus 23**\nFasting and grief were not only utterly forbidden in it, but the Jews used to enjoy in it the kinds of clothing and food befitting for a joyful feast. In it, it was allowed to have the food of the Passover; and in it the priests used to practice their work in the temple, and kindle the fire; … etc. It was as though they were encountering, not a day of physical rest, but the Lord Christ Himself through the symbol, adorn themselves for Him, and rejoice without fasting nor grief; on account of that the Groom was with them; and used to practice the divine works especially in the temple; As by the Lord Christ our life sets forth to practice the exalted divine works. (2) The Sabbath starts from the sunset of Friday, and continues until the sunset of Saturday; The time of sunset differed, not only according to\n\n**Fr. Tadros Y. Malaty · Leviticus 15**\n**THE FOURTH SECTION THE GREAT DAY OF ATONEMENT**\nFor the importance and reputation of that day to the Jews, the scholars of the Telmud called it “The Day” (Hebrew 7: 27), and “The Fast” (Acts 27: 9); as it is in no need for recognition. The Jews could have looked at it the way we look at “The Great Friday”, being the great day of atonement; in which we see our greatest High Priest intercedes by His precious blood for the whole world, to bring His believers among them to the heaven of heavens, to have a place in the bosom of His heavenly Father. Or it may represent to us the day of “The Theophany”, in which the Lord Christ brought us forth to enjoy the open heaven, through our union with the Father in His Son, buried in the waters of baptism, and risen from the dead; and to enjoy the sonhood by His Holy Spirit.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Job",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Lev",
+     "chapter": 23,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Lev",
+     "chapter": 15,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 23,
+   "kind": "Coptic practice",
+   "q": "لماذا نصلي الأجبية سبع مرات في اليوم؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 79,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "الموسوعة الكنسية · المزامير (مقدمة السفر) سابعًا: المزامير في الطقس: + ذكر داود أنه كان يصلي سبع مرات كل يوم مرددًا هذه المزامير؛ ولذا اهتمت الكنيسة بعد ذلك بترتيب صلوات الأجبية السبع على مدى النهار والليل. القمص أنطونيوس فكري · المزامير 119 وصيتك فواسعة جدًا= في الآية السابقة نجد المرنم قد اكتشف أن الوصية تكشف له خداعات الشياطين فينجو، لقد اكتشف في كلام الله كنزًا ثمينًا، فهو يعزيه ويشدده ويكشف ل",
+   "text": "**الموسوعة الكنسية · المزامير (مقدمة السفر)**\n**سابعًا: المزامير في الطقس:**\n+ ذكر داود أنه كان يصلي سبع مرات كل يوم مرددًا هذه المزامير؛ ولذا اهتمت الكنيسة بعد ذلك بترتيب صلوات الأجبية السبع على مدى النهار والليل.\n\n**القمص أنطونيوس فكري · المزامير 119**\n**وصيتك فواسعة جدًا**= في الآية السابقة نجد المرنم قد اكتشف أن الوصية تكشف له خداعات الشياطين فينجو، لقد اكتشف في كلام الله كنزًا ثمينًا، فهو يعزيه ويشدده ويكشف له خداعات إبليس. وهذه طبيعة كلمة الله، فكل يوم نجد فيها غذاء جديد وشفاء جديد. ربما نفس الآية نقرأها على فترات وفي كل مرة نجد فيها معنى جديد مشبع ومعزي، ونجد أنها تكشف لنا معنى جديد لحب الله بل تكشف لنا عن المسيح نفسه ويكون هذا سر تعزيتنا وفرحنا الحقيقي أننا نعرفه. أما أي كمال آخر في العالم فمهما كان فهو محدود. وهذا ما علم به المسيح أن نبني بيتنا على الصخر وليس على الرمال (مت 7: 24-27). مزمور 119 (118 في الأجبية) - قطعة م - تفسير سفر المزاميرقطعة (م) الوصية لذيذة وتعطي للإنسان حكمة**\n آية ( 97):\"كَمْ أَحْبَبْتُ شَرِيعَتَكَ! الْيَوْمَ كُلَّهُ هِيَ لَهَجِي.\"**\n\n**الموسوعة الكنسية · المزامير 119**\nقد أخذت الكنيسة نظام صلواتها في الأجبية من هذه الآية، فتصلي سبع صلوات، كما رتبها القديس باسيليوس في القرن الرابع، بعد تعلمه، وتلمذته من الآباء الرهبان في براري مصر.",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "Ps",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "Ps",
+     "chapter": 119,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Ps",
+     "chapter": 119,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 24,
+   "kind": "doctrine",
+   "q": "What does the Church teach about the Eucharist in John 6?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 49,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · James 3 1. LOVE OF TEACHING Dead faith without works drives one to appear in the form of a teacher, so one increases his talk and rebukes others without any inner contrition. That is why the Church obliges even all the clergy to have fathers of confession, so they would not forget their spiritual growth during their ministry. The apostle is advising his disciple Timothy, “Ta",
+   "text": "**Fr. Tadros Y. Malaty · James 3**\n**1. LOVE OF TEACHING**\nDead faith without works drives one to appear in the form of a teacher, so one increases his talk and rebukes others without any inner contrition. That is why the Church obliges even all the clergy to have fathers of confession, so they would not forget their spiritual growth during their ministry. The apostle is advising his disciple Timothy, “Take heed to yourself and to the doctrine.” (1 Tim. 4: 16) During the Divine Liturgy of the Eucharist, the Church teaches us that the priest prays for his sins before being concerned with the sins of the people  As stewards of God, we guard you, but we also would like God to guard us. Since we\n\n**Fr. Tadros Y. Malaty · John 6**\nJohn the evangelist links this miracle with the Passover by saying, \"Now the Passover, a feast of the Jews, was near.\" [4] The true Passover is the offering of Christ's body as a sacrifice on the cross, and this is the very same Eucharist that we enjoy on the altar. This miracle was an introduction for the acceptance of the world of believers of the Flesh and Blood of the Lord sacrificed to give spiritual satisfaction and everlasting life that will not be conquered by time or death.\n\n**Fr. Tadros Y. Malaty · Mark 14**\nThe evangelist ends His talk about the sacrament of the Eucharist by saying: “And when they had sung a hymn, they went out to the Mount of Olives.” (26)",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Jas",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 6,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 14,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 25,
+   "kind": "Coptic practice",
+   "q": "لماذا تعمد الكنيسة الأطفال؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 61,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "القمص أنطونيوس فكري · رومية 5 16. معمودية الأطفال: يقول بولس الرسول \"ٱلْجَمِيعُ زَاغُوا وَفَسَدُوا مَعًا. لَيْسَ مَنْ يَعْمَلُ صَلَاحًا لَيْسَ وَلَا وَاحِدٌ\" (رو12:3) ولم يستثنى بولس الرسول الأطفال المولودين حديثا الذين لم يفعلوا خطايا، لكنهم وارثين لخطية آدم. ولذلك تقوم الكنيسة بتعميد الأطفال. ولماذا تعمد الكنيسة الأطفال مع أنهم لم يخطئوا بعد؟ هذا راجع لقول بولس الرسول \"لَكِنْ قَدْ مَلَكَ ٱلْمَوْ",
+   "text": "**القمص أنطونيوس فكري · رومية 5**\n16. **معمودية الأطفال**: يقول بولس الرسول \"ٱلْجَمِيعُ زَاغُوا وَفَسَدُوا مَعًا. لَيْسَ مَنْ يَعْمَلُ صَلَاحًا لَيْسَ وَلَا وَاحِدٌ\" (رو12:3) ولم يستثنى بولس الرسول الأطفال المولودين حديثا الذين لم يفعلوا خطايا، لكنهم وارثين لخطية آدم. ولذلك تقوم الكنيسة بتعميد الأطفال. **ولماذا تعمد الكنيسة الأطفال مع أنهم لم يخطئوا بعد؟** هذا راجع لقول بولس الرسول \"لَكِنْ قَدْ مَلَكَ ٱلْمَوْتُ مِنْ آدَمَ إِلَى مُوسَى، وَذَلِكَ عَلَى ٱلَّذِينَ لَمْ يُخْطِئُوا عَلَى شِبْهِ تَعَدِّي آدَمَ\" (رو14:5). وأيضاً قول الرسول \"فَإِذًا كَمَا بِخَطِيَّةٍ وَاحِدَةٍ صَارَ ٱلْحُكْمُ إِلَى جَمِيعِ ٱلنَّاسِ لِلدَّيْنُونَةِ\" (رو18:5). فنفهم من كل هذا أن الأطفال \"ٱلَّذِينَ لَمْ يُخْطِئُوا عَلَى شِبْهِ تَعَدِّي آدَمَ\" بل كل البشر قد ملك عليهم الموت. والموت هو عقوبة على الخطية. فإن كان الأطفال لم يخطئوا بعد، فأية خطية يُعاقبون عليها بالموت إلا الخطية الموروثة من آدم.\n\n**القمص أنطونيوس فكري · العدد 3**\nولأن اللاويين كانوا فداء لباقي الأسباط (أي أبكار باقي الأسباط)، وكان هؤلاء الأبكار يوجد منهم من كل عمر، فكان يجب أن اللاويين يمثلون كل الأعمار، ويُضاف لذلك أن البكر كان يُفْدَى إذا كان عمره شهرًا (عد 18: 15-16)، ولذلك فالكنيسة الأرثوذكسية تعمد الأطفال وتناولهم.\n\n**القمص أنطونيوس فكري · متى 19**\n**(مت 13:19-15 + مر 13:10-16 + لو 15:18-17&zwnj;) المسيح يبارك الأولاد:-فَقَدَّمُوا إِلَيْهِ الأَطْفَالَ أَيْضًا لِيَلْمِسَهُمْ، فَلَمَّا رَآهُمُ التَّلاَمِيذُ انْتَهَرُوهُمْ. أَمَّا يَسُوعُ فَدَعَاهُمْ وَقَالَ: «دَعُوا الأَوْلاَدَ يَأْتُونَ إِلَيَّ وَلاَ تَمْنَعُوهُمْ، لأَنَّ لِمِثْلِ هؤُلاَءِ مَلَكُوتَ اللهِ. اَلْحَقَّ أَقُولُ لَكُمْ: مَنْ لاَ يَقْبَلُ مَلَكُوتَ اللهِ مِثْلَ وَلَدٍ فَلَنْ يَدْخُلَهُ».**",
+   "sources": [
+    {
+     "author": "fekry",
+     "book": "Rom",
+     "chapter": 5,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "Num",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "Matt",
+     "chapter": 19,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 26,
+   "kind": "doctrine",
+   "q": "Why is the Virgin Mary called Theotokos?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 105,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · Luke 1 And according to St. Cyril the Great: [Let us glorify Mary the perpetual virgin who, herself is the holy Church, by the hymns of joy] (4)The Evangelist proclaims the name of the town to which the angel came to encounter the virgin St. Mary, as “Nazareth”, a town in Galilee 88 miles north of Jerusalem; and 15 miles south-east of xxxxxx, where St. Joseph and St. Mary li",
+   "text": "**Fr. Tadros Y. Malaty · Luke 1**\nAnd according to St. Cyril the Great: [Let us glorify Mary the perpetual virgin who, herself is the holy Church, by the hymns of joy] (4)The Evangelist proclaims the name of the town to which the angel came to encounter the virgin St. Mary, as “Nazareth”, a town in Galilee 88 miles north of Jerusalem; and 15 miles south-east of xxxxxx, where St. Joseph and St. Mary lived, and where the Lord Christ spent the greater portion of the first thirty years of His life (Luke 3: 23; Mark 1: 9); hence called “Jesus of Nazareth” (Matthew 12: 11; Mark 1: 24). Starting His mission, its people rejected Him twice (Luke 4: 28-31; Matthew 4: 13; 13: 54-58; Mark 6: 1-6). ……Located on a hill (4: 29), Nazareth had no importance whatsoever, not to be mentioned by the Old Testament, nor by any document of the greater nations before the coming of Christ, or by the Jewish Historian Josephus.\n\n**Fr. Tadros Y. Malaty · 1 Chronicles 15**\nIn that assembly, or spiritual procession, as for every task, there were spiritual touches of order; a special group was appointed to carry the ark of the covenant, or as doorkeepers (18), to guard the gates (23, 24), among whom was ObedEdom, who considered it a great honor and a reward for his care for the ark of the covenant in his own house. According to some fathers, the presence of the ark in his house for a period of three months, was a symbol and a reference to the stay of the mental ark (the virgin Mary the mother of God) in the house of Zechariah and Elizabeth, for a period of three months. (Luke 1: 56)\n\n**Fr. Tadros Y. Malaty · John 19**\nsays that the Virgin Mary lived eleven years in the house of John in Jerusalem. Some say that she went with him to Ephesus.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Luke",
+     "chapter": 1,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Chr",
+     "chapter": 15,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 19,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 27,
+   "kind": "doctrine",
+   "q": "ما معنى الثالوث القدوس؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 67,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "القمص تادرس يعقوب ملطي · يهوذا (مقدمة السفر) 1. تكشف عن الإيمان الثالوثي: فقد تحدث الكاتب عن الآب والابن والروح القدس، لا بلغة الفلسفة النظرية، وإنما بلغة الحياة العملية، حيث يختبر المؤمن عمل الثالوث القدوس، ويدرك إمكانياته فيه. القمص أنطونيوس فكري · متى 3 معمودية يوحنا المعمدان يوم العماد (الغطاس) يسمى عيد الظهور الإلهي، ففيه ظهر الثالوث القدوس، صوت الآب من السماء، والابن في الماء، والروح القدس ع",
+   "text": "**القمص تادرس يعقوب ملطي · يهوذا (مقدمة السفر)**\n**1. تكشف عن الإيمان الثالوثي:**\nفقد تحدث الكاتب عن الآب والابن والروح القدس، لا بلغة الفلسفة النظرية، وإنما بلغة الحياة العملية، حيث يختبر المؤمن عمل الثالوث القدوس، ويدرك إمكانياته فيه.\n\n**القمص أنطونيوس فكري · متى 3**\n**معمودية يوحنا المعمدان**\nيوم العماد (الغطاس) يسمى عيد الظهور الإلهي، ففيه ظهر الثالوث القدوس، صوت الآب من السماء، والابن في الماء، والروح القدس على شكل حمامة يحل على المسيح. وهناك سؤال.. لماذا ظهر الثالوث يوم عماد المسيح بالذات، ولم يظهر مثلًا يوم التجلي؟\n\n**القمص تادرس يعقوب ملطي · أخبار الأيام الثاني 26**\n**عُزِّيا الملك وإشعياء النبي**\nإذ قام إشعياء النبي بعمله النبوي في أيام عُزِّيا ويوثام وآحاز وحزقيا ملوك يهوذا (إش 1:1)، يربط القديس مار يعقوب السروجي في ميمره 163 بين تصرُّفات عُزِّيا الملك ورسالة إشعياء النبي. جاء ميمره بمقدمة طويلة عن الثالوث القدوس، لأن إشعياء في رؤياه في سنة وفاة عُزِّيا رأى السيد جالسًا على كرسي عالٍ وأذياله تملأ الهيكل، وشاهد السيرافيم كل واحدٍ ينادي الآخر مُسَبِّحًا الثالوث القدوس، بقوله: قدوس، قدوس، قدوس... (إش 3:6). كما رَكَّز على نبوات إشعياء عن السيد المسيح والقديسة مريم، ثم تحدَّث عن رفض ابنة إبراهيم (اليهود) لسرِّ الثالوث القدوس وتَعَبُّدها للأصنام.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Jude",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "Matt",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "2Chr",
+     "chapter": 26,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 28,
+   "kind": "doctrine",
+   "q": "What is the blasphemy against the Holy Spirit?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 40,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · Matthew 12 The multitudes saw by this miracle a declaration of the Messiah Kingdom, the Son of David’s Kingdom. But at the same time the Pharisees blasphemed against him, saying, (Matt 12:24-33) “Now when the Pharisees heard it they said ‘This fellow does not cast out demons except by Beelzebub, the ruler of the demons! But Jesus knew their thoughts, and said to the, ‘every ",
+   "text": "**Fr. Tadros Y. Malaty · Matthew 12**\nThe multitudes saw by this miracle a declaration of the Messiah Kingdom, the Son of David’s Kingdom. But at the same time the Pharisees blasphemed against him, saying, (Matt 12:24-33) “Now when the Pharisees heard it they said ‘This fellow does not cast out demons except by Beelzebub, the ruler of the demons! But Jesus knew their thoughts, and said to the, ‘every kingdom divided against itself is brought to desolation, and every city or house divided against itself will not stand. If Satan casts out Satan, he is divided against himself. How then will his kingdom stand? And if I cast out demons by Beelzebub, by whom do your sons cast them out? Therefore they shall be your judges. But if I cast out demons by the Spirit of God, surely the kingdom of God has come upon you. Or how can one enter a strong man’s house and plunder his goods, unless he first binds the strong man? And then he will plunder his house. He who is not with me is against me, and he who does not gather with me scatters abroad. Therefore I say to you, every sin and blasphemy will be forgiven men, but the blasphemy against the Spirit will not be forgiven men. Anyone who speaks a word against the Son of Man, it will be\n\n[…]\n\n**Fr. Tadros Y. Malaty · Acts 7**\nWhile the rulers condemned him to be stoned, charging him of blasphemy against the temple, they heard him saying that he was seeing God, the God of their fathers, opening to him the temple of heaven, to behold the Messiah standing at the right hand of glory, waiting to encounter him face to face. It is actually a bold and living heavenly testimony, that the glory of God, having departed from their temple, is filling the souls of believers with its splendor, and setting by His Holy Spirit His temple inside them.\n\n**Fr. Tadros Y. Malaty · Acts 6**\n**4- STEPHEN BEFORE THE SANHEDRIN**\nThey realized the danger of Stephen’s preaching on the law, having been preparing the listeners to be liberated from its literality, to practice it spiritually. This, according to them, constituted a blasphemy against the law.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Matt",
+     "chapter": 12,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Acts",
+     "chapter": 7,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Acts",
+     "chapter": 6,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 29,
+   "kind": "doctrine",
+   "q": "لماذا تجسد ابن الله؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 50,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "القمص أنطونيوس فكري · كولوسي 1 وَلَهُ قَدْ خُلِقَ = وتجسد ابن الله ليعيد الصورة كما أرادها الله، وليتمجد اسم الله . وكان أن تجسد المسيح ليجمع من قبلوه في جسد واحد هو رأسه، وهذا الجسد أي الكنيسة تقدم الخضوع لله (1كو15: 28). القمص أنطونيوس فكري · يوحنا الأولى (مقدمة السفر) تفسير رسالة يوحنا الأولى - المقدمة 4. وقد تجسد ابن الله الأزلى في ملء الزمان. ولقد رأيناه بجسده ولمسناه وسمعناه = \"اَلَّذِي كَان",
+   "text": "**القمص أنطونيوس فكري · كولوسي 1**\nوَلَهُ قَدْ خُلِقَ = وتجسد ابن الله ليعيد الصورة كما أرادها الله، وليتمجد اسم الله . وكان أن تجسد المسيح ليجمع من قبلوه في جسد واحد هو رأسه، وهذا الجسد أي الكنيسة تقدم الخضوع لله (1كو15: 28).\n\n**القمص أنطونيوس فكري · يوحنا الأولى (مقدمة السفر)**\n**تفسير رسالة يوحنا الأولى - المقدمة**\n4. وقد تجسد ابن الله الأزلى في ملء الزمان. ولقد رأيناه بجسده ولمسناه وسمعناه = \"اَلَّذِي كَانَ **مِنَ ٱلْبَدْءِ**، ٱلَّذِي سَمِعْنَاهُ، ٱلَّذِي رَأَيْنَاهُ بِعُيُونِنَا، ٱلَّذِي شَاهَدْنَاهُ، وَلَمَسَتْهُ أَيْدِينَا، مِنْ جِهَةِ كَلِمَةِ ٱلْحَيَاةِ. فَإِنَّ ٱلْحَيَاةَ أُظْهِرَتْ\" (1يو2،1:1).\n\n**الموسوعة الكنسية · العبرانيين 2**\nاتضاع المسيح بتجسده، الذي جعله لفترة صغيرة أقل من الملائكة، أعطاه أن يشارك المؤمنين به في الجسد، واتحد معهم في الأصل، وهو آدم، فصار إنسانًا مثلهم، وكذلك اتحد معهم في البنوة لله ولكن مع الفارق، إذ أن المسيح ابن الله بالطبع والجوهر أما البشر فبالتبنى. وإذ اشترك في الإنسانية مع البشر، فلا يخجل رغم عظمته الإلهية غير المحدودة أن يدعو المؤمنين به إخوة. وبهذا رفع كل المؤمنين إلى بنوة الله رغم أنهم مجرد خلقته، ولكن بالتجسد صاروا إخوة للمسيح وأبناء لله.",
+   "sources": [
+    {
+     "author": "fekry",
+     "book": "Col",
+     "chapter": 1,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "1John",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Heb",
+     "chapter": 2,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 30,
+   "kind": "book fact",
+   "q": "Who wrote the book of Revelation, and where was he when he wrote it?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 29,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · Revelation (introduction) THE DIFFICULTY OF THE BOOK wrote to Fr. Paulinus, bishop of Nola, saying: [The secrets of the Book of Revelation are as numerous as its words, each word bears a secret. Still this is little compared to the high honor of this book, that in fact every praise is counted insignificant, because every word carries many meanings. In this book I praise what",
+   "text": "**Fr. Tadros Y. Malaty · Revelation (introduction)**\n**THE DIFFICULTY OF THE BOOK**\nwrote to Fr. Paulinus, bishop of Nola, saying: [The secrets of the Book of Revelation are as numerous as its words, each word bears a secret. Still this is little compared to the high honor of this book, that in fact every praise is counted insignificant, because every word carries many meanings. In this book I praise what I understand and what I do not understand.]\n\n**Fr. Tadros Y. Malaty · Daniel (introduction)**\n5. We know from Josephus that since the days of Christ, the Jews knew that Daniel wrote the book and that it is a legal book. Josephus\n\n**Fr. Tadros Y. Malaty · Revelation 1**\nThe first opinion: that they are the seven angels assigned to serve the seven churches mentioned in the Book of Revelation, as they are spirits in the service of them who shall be heirs of salvation. The Holy Bible and the writings of the Fathers witness that God sends His angels to everybody to serve him and guard him.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Rev",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Dan",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Rev",
+     "chapter": 1,
+     "why": "search"
+    }
+   ],
+   "error": null
+  }
+ ]
+}

@@ -168,4 +168,6 @@ app.listen(PORT, async () => {
   // Warm the search index in the background.
   setTimeout(() => { try { const s = search.status(); console.log(`search index: ${s.docs} commentary chapters, ${s.terms} terms`); } catch (e) { console.warn('index:', e.message); } }, 50);
   setTimeout(() => { try { for (const l of ['ar', 'en']) console.log(`library index (${l}): ${library.index(l).meta.docs.length} chapters`); } catch (e) { console.warn('library index:', e.message); } }, 100);
+  // the Bible Helper's word index of the dictionary entries
+  setTimeout(() => { try { for (const l of ['ar', 'en']) dictionary.textIndex(l); } catch (e) { console.warn('dictionary index:', e.message); } }, 150);
 });

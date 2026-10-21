@@ -1,0 +1,715 @@
+{
+ "about": "Questions for checking the Bible Helper's answers (node tools/helper-audit/run.js). 'expect': groups of words; the answer's opening must hold one word of every group (any spelling listed). 'dev' are the 30 questions the helper was tuned on; 'heldout' were written at the same time; they were run before the change and once midway, and the general faults they showed were fixed, so they are not a clean test. 'fresh' were written after the work was done and run once, with nothing changed after.",
+ "dev": [
+  {
+   "id": 1,
+   "kind": "book fact",
+   "q": "Who wrote the Epistle to the Hebrews?",
+   "expect": [
+    [
+     "Paul"
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "kind": "book fact",
+   "q": "من كاتب الرسالة إلى العبرانيين؟",
+   "expect": [
+    [
+     "بولس"
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "kind": "fact",
+   "q": "How many days was Jesus in the tomb?",
+   "expect": [
+    [
+     "three days",
+     "third day"
+    ]
+   ]
+  },
+  {
+   "id": 4,
+   "kind": "fact",
+   "q": "كم يومًا صام السيد المسيح في البرية؟",
+   "expect": [
+    [
+     "اربعين",
+     "أربعين",
+     "40"
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "kind": "fact",
+   "q": "Where was Jesus born?",
+   "expect": [
+    [
+     "Bethlehem"
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "kind": "who/what",
+   "q": "من هو ملكي صادق؟",
+   "expect": [
+    [
+     "ساليم",
+     "شاليم"
+    ],
+    [
+     "كاهن"
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "kind": "fact",
+   "q": "Who was the first king of Israel?",
+   "expect": [
+    [
+     "Saul"
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "kind": "fact",
+   "q": "كم عدد تلاميذ السيد المسيح؟",
+   "expect": [
+    [
+     "اثني عشر",
+     "الاثني عشر",
+     "اثنا عشر",
+     "الاثنا عشر",
+     "12"
+    ]
+   ]
+  },
+  {
+   "id": 9,
+   "kind": "fact",
+   "q": "Who baptized Jesus?",
+   "expect": [
+    [
+     "John"
+    ]
+   ]
+  },
+  {
+   "id": 10,
+   "kind": "fact",
+   "q": "ما هي أول معجزة صنعها السيد المسيح؟",
+   "expect": [
+    [
+     "قانا",
+     "خمر",
+     "خمرا"
+    ]
+   ]
+  },
+  {
+   "id": 11,
+   "kind": "fact",
+   "q": "How old was Abraham when Isaac was born?",
+   "expect": [
+    [
+     "hundred",
+     "100"
+    ]
+   ]
+  },
+  {
+   "id": 12,
+   "kind": "fact",
+   "q": "من الذي أنكر المسيح ثلاث مرات؟",
+   "expect": [
+    [
+     "بطرس"
+    ]
+   ]
+  },
+  {
+   "id": 13,
+   "kind": "fact",
+   "q": "What are the fruits of the Spirit?",
+   "expect": [
+    [
+     "love"
+    ],
+    [
+     "joy"
+    ],
+    [
+     "peace"
+    ]
+   ]
+  },
+  {
+   "id": 14,
+   "kind": "fact",
+   "q": "كم سنة عاش متوشالح؟",
+   "expect": [
+    [
+     "تسع مئة وتسعا وستين",
+     "969",
+     "تسعمائة وتسع وستين",
+     "تسع مئة وتسع وستين"
+    ]
+   ]
+  },
+  {
+   "id": 15,
+   "kind": "fact",
+   "q": "Who betrayed Jesus?",
+   "expect": [
+    [
+     "Judas"
+    ]
+   ]
+  },
+  {
+   "id": 16,
+   "kind": "verse",
+   "q": "Explain John 3:16",
+   "expect": [
+    [
+     "so loved the world"
+    ],
+    [
+     "love"
+    ]
+   ]
+  },
+  {
+   "id": 17,
+   "kind": "verse",
+   "q": "ما معنى «في البدء كان الكلمة» (يو 1: 1)؟",
+   "expect": [
+    [
+     "في البدء كان الكلمة"
+    ],
+    [
+     "الابن",
+     "اللوغوس",
+     "أقنوم",
+     "اقنوم"
+    ]
+   ]
+  },
+  {
+   "id": 18,
+   "kind": "verse",
+   "q": "What does \"I am the bread of life\" mean?",
+   "expect": [
+    [
+     "bread of life"
+    ],
+    [
+     "John 6"
+    ]
+   ]
+  },
+  {
+   "id": 19,
+   "kind": "verse",
+   "q": "اشرح متى 5: 3 «طوبى للمساكين بالروح»",
+   "expect": [
+    [
+     "للمساكين بالروح"
+    ],
+    [
+     "اتضاع",
+     "الاتضاع",
+     "متضع",
+     "المتضع",
+     "المتواضع",
+     "التواضع"
+    ]
+   ]
+  },
+  {
+   "id": 20,
+   "kind": "chapter",
+   "q": "What is Romans 8 about?",
+   "expect": [
+    [
+     "Spirit"
+    ]
+   ]
+  },
+  {
+   "id": 21,
+   "kind": "chapter",
+   "q": "ما موضوع الأصحاح الخامس عشر من إنجيل لوقا؟",
+   "expect": [
+    [
+     "الخروف الضال",
+     "الخروف"
+    ],
+    [
+     "الدرهم"
+    ],
+    [
+     "الابن الضال",
+     "الابن"
+    ]
+   ]
+  },
+  {
+   "id": 22,
+   "kind": "Coptic practice",
+   "q": "Why do Coptic Orthodox Christians fast on Wednesdays and Fridays?",
+   "expect": [
+    [
+     "betray",
+     "Judas",
+     "counsel"
+    ],
+    [
+     "crucif",
+     "cross"
+    ]
+   ]
+  },
+  {
+   "id": 23,
+   "kind": "Coptic practice",
+   "q": "لماذا نصلي الأجبية سبع مرات في اليوم؟",
+   "expect": [
+    [
+     "سبع مرات في النهار",
+     "سبع مرات"
+    ]
+   ]
+  },
+  {
+   "id": 24,
+   "kind": "doctrine",
+   "q": "What does the Church teach about the Eucharist in John 6?",
+   "expect": [
+    [
+     "body",
+     "flesh"
+    ],
+    [
+     "blood"
+    ]
+   ]
+  },
+  {
+   "id": 25,
+   "kind": "Coptic practice",
+   "q": "لماذا تعمد الكنيسة الأطفال؟",
+   "expect": [
+    [
+     "بيته",
+     "بيتها",
+     "الماء والروح",
+     "الأطفال",
+     "اطفال",
+     "الاطفال"
+    ]
+   ]
+  },
+  {
+   "id": 26,
+   "kind": "doctrine",
+   "q": "Why is the Virgin Mary called Theotokos?",
+   "expect": [
+    [
+     "Mother of God",
+     "God-bearer",
+     "Bearer of God",
+     "Birth-giver of God"
+    ]
+   ]
+  },
+  {
+   "id": 27,
+   "kind": "doctrine",
+   "q": "ما معنى الثالوث القدوس؟",
+   "expect": [
+    [
+     "إله واحد",
+     "اله واحد",
+     "الإله الواحد",
+     "الاله الواحد"
+    ],
+    [
+     "الآب",
+     "الاب"
+    ]
+   ]
+  },
+  {
+   "id": 28,
+   "kind": "doctrine",
+   "q": "What is the blasphemy against the Holy Spirit?",
+   "expect": [
+    [
+     "repent",
+     "reject",
+     "resist"
+    ]
+   ]
+  },
+  {
+   "id": 29,
+   "kind": "doctrine",
+   "q": "لماذا تجسد ابن الله؟",
+   "expect": [
+    [
+     "خلاص",
+     "يخلص",
+     "لخلاص",
+     "الفداء",
+     "يفدي",
+     "فداء",
+     "الموت"
+    ]
+   ]
+  },
+  {
+   "id": 30,
+   "kind": "book fact",
+   "q": "Who wrote the book of Revelation, and where was he when he wrote it?",
+   "expect": [
+    [
+     "John"
+    ],
+    [
+     "Patmos"
+    ]
+   ]
+  }
+ ],
+ "heldout": [
+  {
+   "id": 101,
+   "kind": "fact",
+   "q": "Who was Moses' brother?",
+   "expect": [
+    [
+     "Aaron"
+    ]
+   ]
+  },
+  {
+   "id": 102,
+   "kind": "fact",
+   "q": "أين ولد السيد المسيح؟",
+   "expect": [
+    [
+     "بيت لحم"
+    ]
+   ]
+  },
+  {
+   "id": 103,
+   "kind": "fact",
+   "q": "How many days did it rain in the flood?",
+   "expect": [
+    [
+     "forty days"
+    ]
+   ]
+  },
+  {
+   "id": 104,
+   "kind": "book fact",
+   "q": "من هو كاتب سفر أعمال الرسل؟",
+   "expect": [
+    [
+     "لوقا"
+    ]
+   ]
+  },
+  {
+   "id": 105,
+   "kind": "fact",
+   "q": "Who was thrown into the lions' den?",
+   "expect": [
+    [
+     "Daniel"
+    ]
+   ]
+  },
+  {
+   "id": 106,
+   "kind": "fact",
+   "q": "كم عدد أسباط إسرائيل؟",
+   "expect": [
+    [
+     "اثني عشر",
+     "اثنا عشر",
+     "الاثني عشر",
+     "الاثنا عشر",
+     "12"
+    ]
+   ]
+  },
+  {
+   "id": 107,
+   "kind": "who/what",
+   "q": "What is the meaning of Emmanuel?",
+   "expect": [
+    [
+     "God with us"
+    ]
+   ]
+  },
+  {
+   "id": 108,
+   "kind": "verse",
+   "q": "اشرح يوحنا 14: 6",
+   "expect": [
+    [
+     "أنا هو الطريق",
+     "انا هو الطريق"
+    ]
+   ]
+  },
+  {
+   "id": 109,
+   "kind": "fact",
+   "q": "Who was the mother of John the Baptist?",
+   "expect": [
+    [
+     "Elisabeth",
+     "Elizabeth"
+    ]
+   ]
+  },
+  {
+   "id": 110,
+   "kind": "who/what",
+   "q": "من هو نيقوديموس؟",
+   "expect": [
+    [
+     "فريسي",
+     "الفريسيين",
+     "رئيس"
+    ]
+   ]
+  },
+  {
+   "id": 111,
+   "kind": "chapter",
+   "q": "What is 1 Corinthians 13 about?",
+   "expect": [
+    [
+     "love",
+     "charity"
+    ]
+   ]
+  },
+  {
+   "id": 112,
+   "kind": "Coptic practice",
+   "q": "لماذا نرسم علامة الصليب؟",
+   "expect": [
+    [
+     "الصليب"
+    ]
+   ]
+  },
+  {
+   "id": 113,
+   "kind": "Coptic practice",
+   "q": "Why do Orthodox Christians ask the saints to intercede for them?",
+   "expect": [
+    [
+     "interce",
+     "pray"
+    ]
+   ]
+  },
+  {
+   "id": 114,
+   "kind": "fact",
+   "q": "كم سنة تاه بنو إسرائيل في البرية؟",
+   "expect": [
+    [
+     "أربعين سنة",
+     "اربعين سنة",
+     "40"
+    ]
+   ]
+  },
+  {
+   "id": 115,
+   "kind": "fact",
+   "q": "Who killed Goliath?",
+   "expect": [
+    [
+     "David"
+    ]
+   ]
+  },
+  {
+   "id": 116,
+   "kind": "who/what",
+   "q": "ما معنى كلمة الإنجيل؟",
+   "expect": [
+    [
+     "البشارة",
+     "بشارة",
+     "الخبر",
+     "السارة",
+     "المفرح",
+     "المفرحة"
+    ]
+   ]
+  }
+ ],
+ "fresh": [
+  {
+   "id": 201,
+   "kind": "fact",
+   "q": "Who was the father of John the Baptist?",
+   "expect": [
+    [
+     "Zacharias",
+     "Zechariah",
+     "Zacharia"
+    ]
+   ]
+  },
+  {
+   "id": 202,
+   "kind": "fact",
+   "q": "How many sons did Jacob have?",
+   "expect": [
+    [
+     "twelve",
+     "12"
+    ]
+   ]
+  },
+  {
+   "id": 203,
+   "kind": "fact",
+   "q": "Where did Jesus turn water into wine?",
+   "expect": [
+    [
+     "Cana"
+    ]
+   ]
+  },
+  {
+   "id": 204,
+   "kind": "book fact",
+   "q": "Who wrote the Epistle of James?",
+   "expect": [
+    [
+     "James"
+    ]
+   ]
+  },
+  {
+   "id": 205,
+   "kind": "chapter",
+   "q": "What is Psalm 23 about?",
+   "expect": [
+    [
+     "shepherd"
+    ]
+   ]
+  },
+  {
+   "id": 206,
+   "kind": "doctrine",
+   "q": "Why did Jesus weep at the tomb of Lazarus?",
+   "expect": [
+    [
+     "love",
+     "compassion",
+     "human",
+     "sympath",
+     "tears"
+    ]
+   ]
+  },
+  {
+   "id": 207,
+   "kind": "fact",
+   "q": "من هي أم صموئيل النبي؟",
+   "expect": [
+    [
+     "حنة",
+     "حنه"
+    ]
+   ]
+  },
+  {
+   "id": 208,
+   "kind": "fact",
+   "q": "كم كان عمر موسى عندما مات؟",
+   "expect": [
+    [
+     "مئة وعشرين",
+     "مائة وعشرين",
+     "120"
+    ]
+   ]
+  },
+  {
+   "id": 209,
+   "kind": "fact",
+   "q": "أين صلب السيد المسيح؟",
+   "expect": [
+    [
+     "الجلجثة",
+     "جلجثة",
+     "الجمجمة",
+     "جمجمة"
+    ]
+   ]
+  },
+  {
+   "id": 210,
+   "kind": "book fact",
+   "q": "من هو كاتب سفر الرؤيا؟",
+   "expect": [
+    [
+     "يوحنا"
+    ]
+   ]
+  },
+  {
+   "id": 211,
+   "kind": "who/what",
+   "q": "ما معنى كلمة هللويا؟",
+   "expect": [
+    [
+     "سبحوا",
+     "هللوا"
+    ]
+   ]
+  },
+  {
+   "id": 212,
+   "kind": "Coptic practice",
+   "q": "لماذا نصوم الصوم الكبير أربعين يوما؟",
+   "expect": [
+    [
+     "المسيح",
+     "الرب يسوع",
+     "السيد"
+    ],
+    [
+     "أربعين",
+     "اربعين",
+     "40"
+    ]
+   ]
+  }
+ ]
+}

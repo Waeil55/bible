@@ -1,0 +1,535 @@
+{
+ "engine": "builtin",
+ "set": "heldout",
+ "at": "2026-10-21T11:41:53.063Z",
+ "rows": [
+  {
+   "id": 101,
+   "kind": "fact",
+   "q": "Who was Moses' brother?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 5198,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · Deuteronomy 33 Reaching up to the enjoyment of the holy will, as the greatest of blessings, Moses says: “Let the blessing come on the head of Joseph, and on the crown of the head of him who was separate from his brothers” (16). Fr. Tadros Y. Malaty · 1 Chronicles 23 God raised Aarons household above the rest of the people, as a reward for his denial of himself. For while mak",
+   "text": "**Fr. Tadros Y. Malaty · Deuteronomy 33**\nReaching up to the enjoyment of the holy will, as the greatest of blessings, Moses says: “Let the blessing come on the head of Joseph, and on the crown of the head of him who was separate from his brothers” (16).\n\n**Fr. Tadros Y. Malaty · 1 Chronicles 23**\nGod raised Aarons household above the rest of the people, as a reward for his denial of himself. For while making his younger brother a god to Pharaoh, he (Aaron) was made just a prophet and spokesperson, to look after his younger brother, and to do according to his commands. We never heard that Aaron opposed Moses; nor sought the right of the firstborn, but accepted with pleasure what God assigned him to do. He submitted to Moses, and sometimes even called him ‘his lord’. Having submitted himself to his younger brother according to the will of God, God raised his household above that of Moses. …. Those who are content to condescend to a lower level than their own, would have the chance to rise.\n\n**Fr. Tadros Y. Malaty · Exodus 4**\n**MOSES ENCOUNTERING WITH HIS PEOPLE**\nWhen Moses encountered with God through the burning bush, the prophet had to leave Midian to encounter with his brother Aaron and with his people in Egypt.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Deut",
+     "chapter": 33,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Chr",
+     "chapter": 23,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Exod",
+     "chapter": 4,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 102,
+   "kind": "fact",
+   "q": "أين ولد السيد المسيح؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 355,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "الموسوعة الكنسية · مرقس 9 (4) الإنباء بموته وحديث عن العظمة (ع 30-37): ع 36- 37: في حنان، أخذ السيد المسيح طفلا وضمه إلى صدره وهو لا يزال موجها حديثه لتلاميذه، قائلًا: إن من قدّم عملا مهما كان صغيرا - كتقديم الحنان لولد باسم المسيح - يعتبره المسيح عملا مقدما له شخصيا وللآب الذي أرسله؛ فالمهم هو الخدمة والبذل من أجل الآخرين، وليس منظر الرئاسة أو العظمة الخارجي. القمص تادرس يعقوب ملطي · متى 1 2. شجر",
+   "text": "**الموسوعة الكنسية · مرقس 9**\n**(4) الإنباء بموته وحديث عن العظمة (ع 30-37):**\nع 36- 37: في حنان، أخذ السيد المسيح طفلا وضمه إلى صدره وهو لا يزال موجها حديثه لتلاميذه، قائلًا: إن من قدّم عملا مهما كان صغيرا - كتقديم الحنان لولد باسم المسيح - يعتبره المسيح عملا مقدما له شخصيا وللآب الذي أرسله؛ فالمهم هو الخدمة والبذل من أجل الآخرين، وليس منظر الرئاسة أو العظمة الخارجي.\n\n**القمص تادرس يعقوب ملطي · متى 1**\n**2. شجرة الأنسابأولًا:** جاء النسب هنا في ترتيب تنازلي يبدأ بإبراهيم وينتهي بيوسف رجل مريم الذي وُلد منها يسوع الذي يُدعى المسيح، أمّا في إنجيل معلّمنا لوقا فجاء النسب في ترتيب تصاعدي من يسوع الذي على ما كان يظن ابن يوسف (لو 3: 23) إلى آدم ابن الله. يتحدّث الأول قبل أحداث الميلاد ليُعلن أن كلمة الله المتجسّد هذا وإن كان بلا خطيّة وحدث لكنّه جاء من نسل خاطئ ليحمل عنّا الخطايا التي ورثناها أبًا عن جد، لذا جاء الترتيب تنازليًا... كأن الخطايا تنحدر من جيل إلى جيل ليحملها السيّد على كتفيه. أمّا الإنجيل الآخر فيلتزم بالترتيب التصاعدي إذ يأتي بعد المعموديّة معلنًا عطيّة الرب خلالها، يرفعنا حتى يردنا إلى حالتنا الأولى **\"آدم ابن الله\"**(لو3: 38). فالإنجيلي متّى يُعلن المسيّا حامل خطايانا، والإنجيلي لوقا يُعلن تمتّعنا بالبنوّة لله فيه**(51)**.\n\n**القمص أنطونيوس فكري · متى 1**\n**متى 1 - تفسير إنجيل متى**\n← انظر الشرح في: ميلاد السيد المسيح: 2- ولادة المسيح بالجسد، دراسة في سلسلة أنساب السيد المسيح.",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "Mark",
+     "chapter": 9,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Matt",
+     "chapter": 1,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "Matt",
+     "chapter": 1,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 103,
+   "kind": "fact",
+   "q": "How many days did it rain in the flood?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 40,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · Genesis 7 , we saw that the figure 40 refers to the days of our life on earth; as though that as long as we are living on earth, we ought to be hidden in the ark from the waters of the great flood to remain protected in the Church of Christ by faith, so we do not perish. If the great flood refers to Baptism, then the old man would have been destroyed, and we wouldn’t enjoy t",
+   "text": "**Fr. Tadros Y. Malaty · Genesis 7**\n, we saw that the figure 40 refers to the days of our life on earth; as though that as long as we are living on earth, we ought to be hidden in the ark from the waters of the great flood to remain protected in the Church of Christ by faith, so we do not perish. If the great flood refers to Baptism, then the old man would have been destroyed, and we wouldn’t enjoy the new man. The pouring of rain for a duration of 40 days and 40 nights, refers to the commitment of the believer to remain all his life on earth reacting with the blessings of Baptism, through continuous repentance, in order to practice the renewed life, not all at once for a limited time, but for a lifetime, with no end. His outer man perishing every day, while his inner man is renewed, setting forth stronger and stronger, and from glory to glory!\n\n**Fr. Tadros Y. Malaty · 2 Kings 3**\n**BURNT OFFERING:**\nIt is amazing how Israel were indignant when they saw how the king of Moab publicly offered his own firstborn son a sacrifice; how, counting his action as abomination, they departed and returned to their own land. … They did not think about removing the idol-worship from their land! When God flooded the three armies with ditches full of water with no wind or rain, from which the three armies quenched their thirst; no one thought of offering God a sacrifice of thanksgiving, or to praise God who cared for them. While the pagan king, on the other hand, having been afflicted, and his city was put under siege, he hastened to offer his firstborn a sacrifice to his idol.\n\n**Fr. Tadros Y. Malaty · Leviticus 26**\n**2- THE BLESSINGS OF OBEDIENCE TO THE HOLY GOD:**\nLet us, therefore, receive the word of the Lord as heavenly rain to water our inner earth, to make it produce an increase of fruit; and to turn our depths into a joyful paradise. Such rain “will fall in its season”, not that sometimes it will be given, and in other times it will not; but this rain will be given to the believers according to their possibilities and readiness; Some of them will receive it light, and others will receive it as torrent flood. The word of God is sometimes given as “milk to babes” (1 Corinthians 3: 2), and other times, “they are abundantly satisfied with the fullness of Your house” (Psalm 36: 8). Saying “in its season” probably refers to the rich flow of the gift of the Holy Spirit which dwelt upon the church as dense rain after the crucifixion, resurrection, and ascension of the Lord Christ.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Gen",
+     "chapter": 7,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "2Kgs",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Lev",
+     "chapter": 26,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 104,
+   "kind": "book fact",
+   "q": "من هو كاتب سفر أعمال الرسل؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 54,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "القمص داود لمعي · أعمال الرسل (مقدمة السفر) القديس لوقا كاتب إنجيل لوقا وسفر الأعمال:القديس لوقا الطبيب اليوناني، المدقق، المؤرخ، الفنان، هو كاتب إنجيل لوقا وسفر أعمال الرسل. القمص تادرس يعقوب ملطي · أعمال الرسل (مقدمة السفر) غاية السفر * يبدو أعمال الرسل أنه يروي قصة غير مزخرفة تصف ببساطة طفولة الكنيسة الحديثة الولادة، لكن إذ نتحقق أن كاتبها لوقا الطبيب يمتدحه الإنجيل، نرى أن كل كلماته هي دواء لل",
+   "text": "**القمص داود لمعي · أعمال الرسل (مقدمة السفر)**\n**القديس لوقا كاتب إنجيل لوقا وسفر الأعمال:القديس لوقا الطبيب اليوناني، المدقق، المؤرخ، الفنان، هو كاتب إنجيل لوقا وسفر أعمال الرسل.**\n\n**القمص تادرس يعقوب ملطي · أعمال الرسل (مقدمة السفر)**\n**غاية السفر**\n* يبدو أعمال الرسل أنه يروي قصة غير مزخرفة تصف ببساطة طفولة الكنيسة الحديثة الولادة، لكن إذ نتحقق أن كاتبها لوقا الطبيب يمتدحه الإنجيل، نرى أن كل كلماته هي دواء للنفس المريضة[22].\n\n**الموسوعة الكنسية · متى (مقدمة السفر)**\n**أَسْفَارُ الْعَهْدِ الْجَدِيدِ(2) السفر التاريخى:** هو سفر أعمال الرسل، وهو تاريخ الكنيسة في بداية العصر الرسولي.",
+   "sources": [
+    {
+     "author": "lamey",
+     "book": "Acts",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Acts",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Matt",
+     "chapter": 0,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 105,
+   "kind": "fact",
+   "q": "Who was thrown into the lions' den?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 30,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · Daniel (introduction) DANIEL AND ARCHEOLOGY 5. Some remnants of the lions’ den, where Daniel was thrown, were found with this inscription: “This is the place where the wild beasts kill those who do not obey the king.” Fr. Tadros Y. Malaty · Jonah (introduction) d. As to the feasibility of the survival of a person inside the belly of a whale for three days and his offering th",
+   "text": "**Fr. Tadros Y. Malaty · Daniel (introduction)**\n**DANIEL AND ARCHEOLOGY**\n5. Some remnants of the lions’ den, where Daniel was thrown, were found with this inscription: “This is the place where the wild beasts kill those who do not obey the king.”\n\n**Fr. Tadros Y. Malaty · Jonah (introduction)**\nd. As to the feasibility of the survival of a person inside the belly of a whale for three days and his offering thanks in there, that was, also objected to during the time of St. Jerome thus he defends that by saying, [Are these people believers or unbelievers? If they have the faith then they should believe what is told to them, how was it feasible for three young men to be thrown in the fire and the fire did not touch their clothes or make them smell of smoke? (Jer. 3:29) How did the waters separate and the sea become dry land and it firmed a wall on each side so that the people would cross? (Exod. 14:22-29). How could a hungry lion refrain from touching his victim (Daniel) who was thrown with him in his den?]\n\n**Fr. Tadros Y. Malaty · Daniel 3**\n**2. COMPLAINT AGAINST THE THREE YOUTHS**\nSt. Clement of Rome said: [You cannot find in the church books saints expelling righteous, but we find evil people persecuting righteous, ungodly people arresting good people. The righteous people endured all that with glory. What shall I say? Did men who fear God throw Daniel into the lion’s den? Were Hananiah, Azariah, and Mishael thrown in the fiery furnace by righteous peoples whom worshiped God? God forbid!",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Dan",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Jonah",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Dan",
+     "chapter": 3,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 106,
+   "kind": "fact",
+   "q": "كم عدد أسباط إسرائيل؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 26,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "الموسوعة الكنسية · أخبار الأيام الأول 7 نسل أسباط يساكر وبنيامين ونفتالي ومنسى وأفرايم وأشير يعرض هذا الأصحاح (1 أخ 7) بسرعة نسل باقي أسباط إسرائيل ويغفل سبطين، هما دان وزبولون لكثرة خطاياهم. وإهمال الكاتب لنسل هذه الأسباط يرجع إلى أنها كانت في المملكة الشمالية، التي انفصلت عن عبادة الله في أورشليم. وعندما ذهبت للسبى اختلطت بالأمم ولم يعد منها بعد السبي إلى عبادة الله في أورشليم إلا عدد قليل، وذلك",
+   "text": "**الموسوعة الكنسية · أخبار الأيام الأول 7**\n**نسل أسباط يساكر وبنيامين ونفتالي ومنسى وأفرايم وأشير**\nيعرض هذا الأصحاح (1 أخ 7) بسرعة نسل باقي أسباط إسرائيل ويغفل سبطين، هما دان وزبولون لكثرة خطاياهم. وإهمال الكاتب لنسل هذه الأسباط يرجع إلى أنها كانت في المملكة الشمالية، التي انفصلت عن عبادة الله في أورشليم. وعندما ذهبت للسبى اختلطت بالأمم ولم يعد منها بعد السبي إلى عبادة الله في أورشليم إلا عدد قليل، وذلك لأن الله يقبل كل من يرجع إليه، حتى لو رفض معظم من حوله الله، بل يهتم بهذه القلة؛ لمحبتها له.\n\n**الموسوعة الكنسية · العدد 1**\n**(1) حصر الشعب وتعيين رؤساء من الأسباط (ع1-16):**\n1 وكلم الرَّبُّ لِمُوسَى فِي بَرِّيَّةِ سِينَاءَ فِي خَيْمَةِ الاِجْتِمَاعِ فِي أَوَّلِ الشَّهْرِ الثَّانِي فِي السَّنَةِ الثَّانِيَةِ لِخُرُوجِهِمْ مِنْ أَرْضِ مِصْرَ قائلًا: 2«أَحْصُوا كُل جَمَاعَةِ بَنِي إِسْرَائِيل بِعَشَائِرِهِمْ وَبُيُوتِ آبَائِهِمْ بِعَدَدِ الأَسْمَاءِ كُل ذَكَرٍ بِرَأْسِهِ 3 مِنِ ابْنِ عِشْرِينَ سَنَةً فَصَاعِدًا كُل خَارِجٍ لِلحَرْبِ فِي إِسْرَائِيل. تَحْسِبُهُمْ أَنْتَ وَهَارُونُ حَسَبَ أَجْنَادِهِمْ. 4 وَيَكُونُ مَعَكُمَا رَجُلٌ لِكُلِّ سِبْطٍ هُوَ رَأْسٌ لِبَيْتِ آبَائِهِ. 5 وَهَذِهِ أَسْمَاءُ الرِّجَالِ الذِينَ يَقِفُونَ مَعَكُمَا. لِرَأُوبَيْنَ أَلِيصُورُ بْنُ شَدَيْئُورَ. 6 لِشَمْعُونَ شَلُومِيئِيلُ بْنُ صُورِيشَدَّاي. 7 لِيَهُوذَا نَحْشُونُ بْنُ عَمِّينَادَابَ. 8 لِيَسَّاكَرَ نَثَنَائِيلُ بْنُ صُوغَرَ. 9 لِزَبُولُونَ أَلِيآبُ بْنُ حِيلُونَ. 10 لاِبْنَيْ يُوسُفَ: لأَفْرَايِمَ أَلِيشَمَعُ بْنُ عَمِّيهُودَ وَلِمَنَسَّى جَمْلِيئِيلُ بْنُ فَدَهْصُورَ. 11 لِبِنْيَامِينَ أَبِيدَنُ بْنُ جِدْعُونِي. 12 لِدَانَ أَخِيعَزَرُ بْنُ عَمِّيشَدَّاي. 13 لأَشِيرَ فَجْعِيئِيلُ بْنُ عُكْرَنَ. 14 لِجَادَ أَلِيَاسَافُ بْنُ دَعُوئِيل. 15 لِنَفْتَالِي أَخِيرَعُ بْنُ عِينَنَ». 16 هَؤُلاءِ هُمْ مَشَاهِيرُ الجَمَاعَةِ رُؤَسَاء\n\n[…]\n\n**الموسوعة الكنسية · العدد 2**\nتكون خيمة الاجتماع في وسط أسباط إسرائيل عند الإقامة أو الارتحال للمحافظة عليها.",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "1Chr",
+     "chapter": 7,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Num",
+     "chapter": 1,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Num",
+     "chapter": 2,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 107,
+   "kind": "who/what",
+   "q": "What is the meaning of Emmanuel?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 25,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · 2 Kings 16 Ahaz, in this, was a symbol of the Jews, who, because of their denial, rejected the divine salvation; rejected the sign, the Lord Himself presented to them; and counted Emmanuel the chief of the demons.. They were inflicted by ignorance and lack of understanding, despite the appearance of the divine Truth so strongly. … What the pagan Magi accepted through the pre",
+   "text": "**Fr. Tadros Y. Malaty · 2 Kings 16**\nAhaz, in this, was a symbol of the Jews, who, because of their denial, rejected the divine salvation; rejected the sign, the Lord Himself presented to them; and counted Emmanuel the chief of the demons.. They were inflicted by ignorance and lack of understanding, despite the appearance of the divine Truth so strongly. … What the pagan Magi accepted through the preaching of a star of heaven, the children of Abraham rejected the preaching of the prophets along the generations.\n\n**Fr. Tadros Y. Malaty · Isaiah (introduction)**\n**THE HOLY CHASTISER**\nCHAPTER 6: The vision of Isaiah and his call 107 A vision in the temple; Consecrating Isaiah’s mouth; Mission of the prophet Isaiah CHAPTER 7: Salvation of king Ahaz and the messianic salvation A pact between Rezin, king of Syria, and Pekah, king of Israel, against Ahaz; Ahaz got frightened; Isaiah assures Ahaz; Ahaz refrains from asking for a sign; Emmanuel; Assyria, the ally, turns into an enemy.\n\n**Fr. Tadros Y. Malaty · Psalms 5**\nThe scholar, Daniel El-Salhy, says: [the spirit of sonship informs us of great heavenly secrets through the tongue of the blessed David. After having called Emmanuel \"a fruitful tree\" in psalm one, David calls Him \"the eternal one\" on psalm 2, and in psalm 3 \"Lord, God, and Savior;\" then in psalm four, he calls Him \"the righteous one and the light of God's face.\" In psalm five, David pleads to escape the night of the law and prophetically invokes the coming of the bright day that is the eternal Word of God itself David wishes to teach us that Emmanuel is called the \"morning\" because He is the true light that is untouched by darkness and He has come after the dark night of the law. He is the morning named by John: \"The true Light that shines for all men in the world,\" for the darkness of the law could not touch Him similarly, Our Lord came one morning as the true light and after the world was immersed in the darkness of sin. The light of life said: I am the light of the world; then He added: \"He who follows me, shall not stay in darkness but shall see the light of life.\"",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "2Kgs",
+     "chapter": 16,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Isa",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Ps",
+     "chapter": 5,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 108,
+   "kind": "verse",
+   "q": "اشرح يوحنا 14: 6",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 22,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "يوحنا 14:6 — قال له يسوع انا هو الطريق والحق والحياة. ليس احد يأتي الى الآب الا بي. القمص تادرس يعقوب ملطي · يوحنا 14:6 \"قال له يسوع:أنا هو الطريق والحق والحياة،ليس أحد يأتي إلى الآب إلا بي\". [6] جال فكر توما هنا وهناك لعله يدرك إلى أين يذهب يسوع، كما جال فكر مرثا إلى اليوم الأخير عندما أخبرها السيد أن أخاها يقوم. وفي الحالتين، كما في أغلب المواقف إن لم يكن جميعها يسحب السيد المسيح أنظار السامعين ",
+   "text": "**يوحنا 14:6** — قال له يسوع انا هو الطريق والحق والحياة. ليس احد يأتي الى الآب الا بي.\n\n**القمص تادرس يعقوب ملطي · يوحنا 14:6**\n**\"قال له يسوع:أنا هو الطريق والحق والحياة،ليس أحد يأتي إلى الآب إلا بي\". [6]**\n\n جال فكر توما هنا وهناك لعله يدرك إلى أين يذهب يسوع، كما جال فكر مرثا إلى اليوم الأخير عندما أخبرها السيد أن أخاها يقوم. وفي الحالتين، كما في أغلب المواقف إن لم يكن جميعها يسحب السيد المسيح أنظار السامعين إلى شخصه، قائلًا: \"**أنا هو**\". فهو الطريق والحق والحياة والقيامة والراعي والباب والخبز النازل من السماء، فيه كل كفايتنا. فالطريق ليس خارجًا عنه، والحق ليس له وجود بدونه، والحياة ليست إلاَّ فيه.\n\n هو الطريق الذي إذ ندخله ندخل إلى الآب دون أن نخرج من الابن، لأن الابن في الآب، هكذا باتحادنا مع الابن ننعم بالاتحاد مع الآب.\n\n إذ يقدم نفسه الطريق والحق والحياة لا يفصل بينهم، لأنه هو الكل لنا. هو الطريق، نؤمن به فنثبت فيه وهو فينا لينطلق بنا إلى حضن الآب، وهو الحق بروحه ينير أعماقنا فنكتشف الأسرار الإلهية الفائقة المعرفة، وهو الحياة إذ نقبل حياته حياة ممنوحة لنا. بهذا نتمتع بالدخول إلى الآب والتعرف عليه والتمتع به.\n\n\n[…]\n\n**القمص أنطونيوس فكري · يوحنا 14:1-31**\n**-خطب المسيح الوداعية:[يوحنا 31:13 - 33:16]**يوم الخميس من أحداث أسبوع الآلام: 2- خطب المسيح الوداعية**\n آية (30): \"فَقَالَ لَهُ يَسُوعُ: «الْحَقَّ أَقُولُ لَكَ: إِنَّكَ الْيَوْمَ فِي هذِهِ اللَّيْلَةِ، قَبْلَ أَنْ يَصِيحَ الدِّيكُ مَرَّتَيْنِ، تُنْكِرُنِي ثَلاَثَ مَرَّاتٍ».\"**\n\n لم يذكر متى عدد مرات صياح الديك ولكن مرقس يذكر أنه يصيح مرتين ويقول كثير من الدارسين أن بطرس أنكر مرة ثم صاح الديك (هذه كانت كإنذار لتذكره ولم يتذكر) ثم أنكر بطرس مرتين ثم صاح الديك للمرة الثانية.\n\n **(لو31:22-37)الآيات (31-33): \"وَقَالَ الرَّبُّ: «سِمْعَانُ، سِمْعَانُ، هُوَذَا الشَّيْطَانُ طَلَبَكُمْ لِكَيْ يُغَرْبِلَكُمْ كَالْحِنْطَةِ! وَلكِنِّي طَلَبْتُ مِنْ أَجْلِكَ لِكَيْ لاَ يَفْنَى إِيمَانُكَ. وَأَنْتَ مَتَى رَجَعْتَ ثَبِّتْ إِخْوَتَكَ». فَقَالَ لَهُ: «يَا رَبُّ، إِنِّي مُسْتَعِدٌّ أَنْ أَمْضِيَ مَعَكَ حَتَّى إِلَى السِّجْنِ وَإِلَى الْمَوْتِ!»\"سمعان سمعان=** المسيح يناديه باسمه القديم (وليس بطرس الصخرة) ليظهر ضعفه بدون المسيح. إبليس ليس له سلطان أن يجرب أحد إلاّ بسماح من الله، وإبليس كانت إرادته أن يتفرقوا ويتبددوا كما حذرهم السيد المسيح بنبوة زكريا، ولكن الله سمح لإبليس بتجربتهم ليظهر الحنطة من الز\n\n[…]\n\n**الموسوعة الكنسية · يوحنا 14:6**\nع 6: كالعادة، يجيب السيد المسيح على سؤال زمني ومكانى محدود بإجابة روحية عميقة، فهو **الطريق** لكل تائه في غربة العالم متخبط في خطاياه، وهو **الحق،** أي كل ما عداه وخارج الإيمان به هو باطل؟ وهو **الحياة**، فيتمتع به كل من يحيا معه على الأرض، ولا ينزعج من تقلبات العالم، حتى يصل إليه في السماء، فهو الحياة الأبدية \"وليس بأحد غيره الخلاص\" (أع 4: 12).\n\n **†**ليتنا نتعلم من توما أن نسأل الله ومرشدينا في الرب في كل ما نجهل، فيكشف لنا الله ما هو أبعد وأعمق مما كانت ستصل إليه عقولنا.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 14,
+     "why": "verse"
+    },
+    {
+     "author": "fekry",
+     "book": "John",
+     "chapter": 14,
+     "why": "verse"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "John",
+     "chapter": 14,
+     "why": "verse"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 109,
+   "kind": "fact",
+   "q": "Who was the mother of John the Baptist?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 84,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · Luke 7 3- JOHN THE BAPTIST’S DELEGATION TO THE LORD CHRIST: John the Baptist who has previously leaped in his mother’s womb exulted by the visit of the Savior while still in the Virgin’s womb;……….. who proclaimed His eternity (John 1: 30), and His mission as the Lamb of God who takes away the sin of the world (John 1: 29);………who saw the Spirit come down on Him, and heard the",
+   "text": "**Fr. Tadros Y. Malaty · Luke 7**\n**3- JOHN THE BAPTIST’S DELEGATION TO THE LORD CHRIST:**\nJohn the Baptist who has previously leaped in his mother’s womb exulted by the visit of the Savior while still in the Virgin’s womb;……….. who proclaimed His eternity (John 1: 30), and His mission as the Lamb of God who takes away the sin of the world (John 1: 29);………who saw the Spirit come down on Him, and heard the Father testify to Him during His Baptism;……. Now sends a delegation to the lord Christ, to ask Him:\n\n**Fr. Tadros Y. Malaty · Mark 1**\nb- St. Jerome sees in John the Baptist a living image of the ascetic life. Although his mother was pious and his father a priest, he was not moved by the emotion of his mother nor by the position of his father to go into the wilderness, seeking Christ with the vision of faith, rejecting everything else\n\n**Fr. Tadros Y. Malaty · Luke 3**\n**2- AN EXHORTATION TO REPENTANCE:**\na- Coming out in such great number for baptism, did not bring joy to the heart of John the Baptist, nor he counted it as success of his ministry; for it should have been bound to practical repentance according to true faith. In Christianity, as well, Baptism is bound to practical faith; When a child is presented for Baptism, his god-father or god-mother (in most cases the parents), pledge to raise the child in the practical and true faith.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Luke",
+     "chapter": 7,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 1,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Luke",
+     "chapter": 3,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 110,
+   "kind": "who/what",
+   "q": "من هو نيقوديموس؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 60,
+   "leadOk": false,
+   "anyOk": true,
+   "lead": "القمص أنطونيوس فكري · يوحنا 3 مقدمة الإصحاح الثالث ونجد المسيح هو فاحص القلوب والكلى، لم يَرُد على تحية نيقوديموس بالتحيات، ولا أجابه عن إرشاده لمزيد من الأعمال ليعملها، بل فتح معه موضوعًا لم يفهمه نيقوديموس. وجدنا المسيح يتكلم عن لزوم الولادة الجديدة من الماء والروح، حتى يتجدد الإنسان تجديدًا شاملًا ويصبح خليقة جديدة. فالمسيح لا يبحث عن وضع رُقعة جديدة في ثوب عتيق، بل هو يريد أن يكون الكل جديدًا ",
+   "text": "**القمص أنطونيوس فكري · يوحنا 3**\n**مقدمة الإصحاح الثالث**\nونجد المسيح هو فاحص القلوب والكلى، لم يَرُد على تحية نيقوديموس بالتحيات، ولا أجابه عن إرشاده لمزيد من الأعمال ليعملها، بل فتح معه موضوعًا لم يفهمه نيقوديموس. وجدنا المسيح يتكلم عن لزوم الولادة الجديدة من الماء والروح، حتى يتجدد الإنسان تجديدًا شاملًا ويصبح خليقة جديدة. فالمسيح لا يبحث عن وضع رُقعة جديدة في ثوب عتيق، بل هو يريد أن يكون الكل جديدًا (2كو17:5). فلأن الخليقة الأولى أفسدتها الخطية، فالحل هو الخليقة الجديدة وهذا معنى (أر 18-19). والمعمودية هي المدخل للحياة الجديدة بعد أن سمعنا عن خمر جديدة وهيكل جديد نسمع هنا عن ولادة جديدة. ومن أين تكتسب المعمودية قوتها؟ نجد المسيح يشرح هذا بفكرة أنه كما رفع موسى الحية النحاسية هكذا سيرفع ابن الإنسان على الصليب ويموت. والمعمودية هي موت مع المسيح وقيامة مع المسيح متحدين به (رو3:6-5). المعمودية هي نعمة من الله، ولكن كل نعمة نحصل عليها هي شيء قابل لأن يزداد بجهادنا أو يضمحل وينقص بتكاسلنا.\n\n**القمص تادرس يعقوب ملطي · يوحنا 3**\n**نيقوديموس والميلاد الجديد المعلم واهب الميلاد الجديد!**\nليس من أصحاح في العهد الجديد يبدو في صعوبة هذا الأصحاح، ومع هذا فقد جذب كثيرين من غير المؤمنين إلى الإيمان المسيحي. فعنده تقف نفس غير المؤمن الجادة في طلب خلاصها لتجد نفسها محتاجة مع نيقوديموس أن تدخل في حوار سري مع السيد المسيح، وإذ تتعرف على الإمكانيات الجديدة الموهوبة لها. تنحني أمامه تطلب الاتحاد معه لتتمتع بروحه القدوس بالميلاد الثاني الجديد خلال العماد.\n\n**الموسوعة الكنسية · يوحنا 3**\n**(1) سر المعمودية (ع 1-8):**\n1 كَانَ إِنْسَانٌ مِنَ الْفَرِّيسِيِّينَ اسْمُهُ نِيقُودِيمُوسُ، رَئِيسٌ لِلْيَهُودِ. 2 هذَا جَاءَ إِلَى يَسُوعَ لَيْلًا وَقَالَ لَهُ: «يَا مُعَلِّمُ، نَعْلَمُ أَنَّكَ قَدْ أَتَيْتَ مِنَ اللهِ مُعَلِّمًا، لأَنْ لَيْسَ أَحَدٌ يَقْدِرُ أَنْ يَعْمَلَ هذِهِ الآيَاتِ الَّتِي أَنْتَ تَعْمَلُ إِنْ لَمْ يَكُنِ اللهُ مَعَهُ». 3 أَجَابَ يَسُوعُ وَقَالَ لَهُ: «الْحَقَّ الْحَقَّ أَقُولُ لَكَ: إِنْ كَانَ أَحَدٌ لاَ يُولَدُ مِنْ فَوْقُ لاَ يَقْدِرُ أَنْ يَرَى مَلَكُوتَ اللهِ». 4 قَالَ لَهُ نِيقُودِيمُوسُ: «كَيْفَ يُمْكِنُ الإِنْسَانَ أَنْ يُولَدَ وَهُوَ شَيْخٌ؟ أَلَعَلَّهُ يَقْدِرُ أَنْ يَدْخُلَ بَطْنَ أُمِّهِ ثَانِيَةً وَيُولَدَ؟» 5 أَجَابَ يَسُوعُ: «الْحَقَّ الْحَقَّ أَقُولُ لَكَ: إِنْ كَانَ أَحَدٌ لاَ يُولَدُ مِنَ الْمَاءِ وَالرُّوحِ لاَ يَقْدِرُ أَنْ يَدْخُلَ مَلَكُوتَ اللهِ. 6 اَلْمَوْلُودُ مِنَ الْجَسَدِ جَسَدٌ هُوَ، وَالْمَوْلُودُ مِنَ الرُّوحِ هُوَ رُوحٌ. 7 لاَ تَتَعَجَّبْ أَنِّي قُلْتُ لَكَ: يَنْبَغِي أَنْ تُولَدُوا مِنْ فَوْقُ. 8 اَلرِّيحُ تَهُبُّ حَيْثُ تَشَاءُ، وَتَسْمَعُ صَوْتَهَا، لكِنَّكَ لاَ تَعْلَمُ مِنْ أَيْنَ تَأْتِي وَلاَ إِلَى أَيْنَ تَذْهَبُ. هكَذَا كُلُّ مَنْ وُلِدَ مِنَ الرُّوحِ».",
+   "sources": [
+    {
+     "author": "fekry",
+     "book": "John",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 3,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "John",
+     "chapter": 3,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 111,
+   "kind": "chapter",
+   "q": "What is 1 Corinthians 13 about?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 32,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "Fr. Tadros Y. Malaty · 2 Corinthians (introduction) The subject of this epistle: Despite the multitude of difficulties and problems that confronted the apostle in Corinth, the subject of this epistle came to deal with “The triumphant canonical ministry”. “Thanks be to God who always leads us in Triumph in Christ” (2 Corinthians 2: 14). Fr. Tadros Y. Malaty · 1 Corinthians 16 1- THE COLLECTION FOR ",
+   "text": "**Fr. Tadros Y. Malaty · 2 Corinthians (introduction)**\n**The subject of this epistle:**\nDespite the multitude of difficulties and problems that confronted the apostle in Corinth, the subject of this epistle came to deal with “The triumphant canonical ministry”. “Thanks be to God who always leads us in Triumph in Christ” (2 Corinthians 2: 14).\n\n**Fr. Tadros Y. Malaty · 1 Corinthians 16**\n**1- THE COLLECTION FOR THE SAINTS:**\nIt is obvious from the text that he has already drawn their attention to this issue; that is why he tells them here the way to do it. Saying “I have given the orders”, does not mean that he issues a committing command, as that would turn the collection into some kind of tax; but he let it be an optional contribution, given with joy in all churches (Romans 15: 26-27; 2 Corinthians 9: 2). The apostle never claimed to have the authority to give a command to make a collection of alms.\n\n**Fr. Tadros Y. Malaty · 1 Corinthians (introduction)**\n**CORINTH**\nCorinth was famed is a center for arts, and in particular architecture. The Phoenicians who settled down there since a very early time, left their finger prints on certain industrial arts like dying and textiles; as well as on matters of religion and legends. It was also famed for its ‘Corinthian bronze and pottery.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "2Cor",
+     "chapter": 0,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Cor",
+     "chapter": 16,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Cor",
+     "chapter": 0,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 112,
+   "kind": "Coptic practice",
+   "q": "لماذا نرسم علامة الصليب؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 70,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "القمص تادرس يعقوب ملطي · المزامير 74 لنرسم علامة الصليب ختمنا بشجاعة، بأصابعنا على جباهنا وعلى كل شيءٍ: على الخبز الذي نأكله، وعلى الكأس التي نشربها، في دخولنا وفي خروجنا، قبل النوم وعندما نركض وعندما نستيقظ، في الطريق وحيثما حللنا. القمص أنطونيوس فكري · أفسس 6 3. في وقت هجوم الشيطان الفكري علينا، أي حينما تهاجمنا أفكار خاطئة من أي نوع. هنا لا بد من 1*الصراخ لله لكي يبعده عنا، ومعنى الصراخ هو أن ي",
+   "text": "**القمص تادرس يعقوب ملطي · المزامير 74**\nلنرسم علامة الصليب ختمنا بشجاعة، بأصابعنا على جباهنا وعلى كل شيءٍ: على الخبز الذي نأكله، وعلى الكأس التي نشربها، في دخولنا وفي خروجنا، قبل النوم وعندما نركض وعندما نستيقظ، في الطريق وحيثما حللنا.\n\n**القمص أنطونيوس فكري · أفسس 6**\n3. في وقت هجوم الشيطان الفكري علينا، أي حينما تهاجمنا أفكار خاطئة من أي نوع. هنا لا بد من 1*الصراخ لله لكي يبعده عنا، ومعنى الصراخ هو أن يكون من القلب، ويكون الصراخ باسم الرب يسوع الذي اسمه يرعب الشياطين. 2*ونرسم علامة الصليب. 3*ونتشفع بالقديسين.\n\n**القمص أنطونيوس فكري · إرميا 50**\nفي (33) يشير للظلم الذي وقع من بابل ضد يهوذا أو من إبليس ضد شعب الله (آدم ونسله). ولكن الله كان يَرَى ذُلَّ شعبه إسرائيل ويهوذا من بابل، وأنهم في ضعفهم ما كانوا قادرين أن يُخلِّصوا أنفسهم. ولكن (34) **وليهم قوي** = هو الذي سيفكهم من الأقوياء الذين سبوهم (بابل أو الشياطين) وكانوا يرفضون تمامًا فكهم. وهذا الولي الذي سيدفع الدين هو المسيح الذي إشترانا بدمه. وهذا الكلام ينطبق على كل المسبيين للخطية ويشتكون من ضعفهم ولكن المسيح المخلص يحرر. **يريح الأرضويزعج سكان بابل.** ومن (35-40) وصف للخراب القادم على بابل لخطاياها وهي الوثنية والإضطهاد لشعب الله ورفض تحريرهم . وفي (38) كانوا يعشقون أوثانهم = **بالأصنام تجن** فهم أعطوا مجد الله لآخرين. كانوا لا يهتمون بأي تكلفة في عبادتهم فبابل هي أم الزواني وأصل الوثنية (رؤ5:17). وهنا سيف الله سيأتي على الجميع \"الرؤساء والمخادعين\" وهم كهنة الأوثان الذين يستشيرون الكواكب. وإذا كان السيف يشير للصليب فلنرى فاعلية الصليب، الصليب قادر على سحق وهزيمة كل قوات وخداعات الشيطان آيات (35 – 38). ويكونكـ:**حَرٌّ عَلَى مِيَاهِهَا فَتَنْشَفُ** = مياه بابل هي ملذات هذا العالم والتي هي كاللآلئ، ومن يمتلئ بالروح القدس الناري ويتذوق محبة المسيح الجوهرة كثيرة الثمن يبيع كل لآلئ وملذات العالم (يبيع هنا = **تنشف**) أي تفقد قيمتها في نظره. ولاحظ أن الصليب ليس فقط مجرد علا\n\n[…]",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Ps",
+     "chapter": 74,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "Eph",
+     "chapter": 6,
+     "why": "search"
+    },
+    {
+     "author": "fekry",
+     "book": "Jer",
+     "chapter": 50,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 113,
+   "kind": "Coptic practice",
+   "q": "Why do Orthodox Christians ask the saints to intercede for them?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 63,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · Genesis 18 He did not speak with God about himself or his wife, concerning God’s promise to grant them a child, but all his feelings were absorbed in what was going to happen to those prone to doom. So he tried to intercede on their behalf! It is a living portrait of mature love of man toward his brothers, asking for them more than he does for himself, even if they are wicke",
+   "text": "**Fr. Tadros Y. Malaty · Genesis 18**\nHe did not speak with God about himself or his wife, concerning God’s promise to grant them a child, but all his feelings were absorbed in what was going to happen to those prone to doom. So he tried to intercede on their behalf! It is a living portrait of mature love of man toward his brothers, asking for them more than he does for himself, even if they are wicked and deserve death. And as St. John Chrysostom says: [Abraham truly looked as if he was asking for the righteous, although he was in fact asking for all. The souls of saints are very tender and loving, for the sake of their own salvation, as well as of others\n\n**Fr. Tadros Y. Malaty · 1 Timothy 2**\n**1- PRAYER FOR ALL HUMANITY**\nelaborates on the distinction among these forms of prayer and gives examples for them: Supplications are pleadings made in the hope of receiving something that a person needs. For example the supplication of Zechariah, the priest, and the words of the angel to him: “Do not be afraid, Zechariah, for your prayer is heard: and your wife Elizabeth will bear you a son, and you shall call his name John” (Luke 1:13). Prayer is the expression of worship filled with praise and offered to God alone. According to Origen, it is possible to offer the three other forms to any body - as when one person asks something of another person, or intercedes between one person and his brother, or thanks someone he did him a favor. As for prayer, it can be offered to God only. An example of prayer is found in (1 Sam. 1:10), where Hannah, the wife of Elkanah “prayed to the Lord and wept in anguish.” Concerning intercessions, Origen finds that these constitute the request for specific matters presented to God by someone who has great and unusual hope. A unique example of intercession is the work of the Holy Spirit. This is expressed in the words of the apostle: “but the Spirit \n\n[…]\n\n**Fr. Tadros Y. Malaty · Exodus 32**\nThrough that action, Moses has become a living model for love, meekness and patience, as St. John Chrysostom believed that his appearance, together with Elijah, on the day of transfiguration of the Lord Christ before His disciples, was a manifestation of how the disciples should be, to have the meekness and humility of Moses, that made God forgive the sin of the people, and the firmness and zeal of Elijah, who asked God for three and a half years of famine for the sake of chastisement. As to the effectiveness of Moses’ intercession on behalf of his people, St. John Chrysostom says, “For it is true, the prayers of the saints have the greatest power; on condition however of our repentance and amendment. Since even Moses, who had rescued his own brother and six hundred thousand men from the wrath that was then coming upon them from God, had no power to deliver his sister.”",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Gen",
+     "chapter": 18,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Tim",
+     "chapter": 2,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Exod",
+     "chapter": 32,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 114,
+   "kind": "fact",
+   "q": "كم سنة تاه بنو إسرائيل في البرية؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 70,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "الموسوعة الكنسية · التثنية 1 ع 46: ظل بنو إسرائيل في قادش وقلوبهم مملوءة بالحزن على انكسارهم أمام الأعداء وذلك لمدة أيام كثيرة يظن البعض أنها أربعون يومًا، كالمدة التي قضوها في قادش انتظارًا لرجوع الجواسيس من مهمتهم في تجسس أرض الميعاد. وبعد ذلك ارتحلوا في البرية مدة حوالي 38 سنة في تيه حتى مات كل الشعب المتذمر ثم عادوا ثانية إلى قادش ليدخل الأبناء أرض الميعاد. الموسوعة الكنسية · الخروج 23 ع 29: ت",
+   "text": "**الموسوعة الكنسية · التثنية 1**\nع 46: ظل بنو إسرائيل في قادش وقلوبهم مملوءة بالحزن على انكسارهم أمام الأعداء وذلك لمدة أيام كثيرة يظن البعض أنها أربعون يومًا، كالمدة التي قضوها في قادش انتظارًا لرجوع الجواسيس من مهمتهم في تجسس أرض الميعاد. وبعد ذلك ارتحلوا في البرية مدة حوالي 38 سنة في تيه حتى مات كل الشعب المتذمر ثم عادوا ثانية إلى قادش ليدخل الأبناء أرض الميعاد.\n\n**الموسوعة الكنسية · الخروج 23**\nع 29: تظهر هنا حكمة الله في طرد الأعداء تدريجيًا حتى تكون هناك فرصة لبني إسرائيل أن يعمروا المدن مكانهم. ولكن إن طردهم سريعًا تأتى وحوش البرية وتسكن مدنهم المهجورة فلا يستطيع بنو إسرائيل الدخول إليها، وفى نفس الوقف طرد الشعوب تدريجيًا كانت فرصة لهذه الشعوب أن تتوب ويرجع ولو بعض أفرادها إلى الله (حك12: 10-27).\n\n**القمص تادرس يعقوب ملطي · إشعياء 21**\n**1. انهيار بابل:1 وَحْيٌ مِنْ جِهَةِ بَرِّيَّةِ الْبَحْرِ: كَزَوَابعَ فِي الْجَنُوبِ عَاصِفَةٍ، يَأْتِي مِنَ الْبَرِّيَّةِ مِنْ أَرْضٍ مَخُوفَةٍ. 2 قَدْ أُعْلِنَتْ لِي رُؤْيَا قَاسِيَةٌ: النَّاهِبُ نَاهِبًا وَالْمُخْرِبُ مُخْرِبًا. اِصْعَدِي يَا عِيلاَمُ. حَاصِرِي يَا مَادِي. قَدْ أَبْطَلْتُ كُلَّ أَنِينِهَا. 3 لِذلِكَ امْتَلأَتْ حَقْوَايَ وَجَعًا، وَأَخَذَنِي مَخَاضٌ كَمَخَاضِ الْوَالِدَةِ. تَلَوَّيْتُ حَتَّى لاَ أَسْمَعُ. اَنْدَهَشْتُ حَتَّى لاَ أَنْظُرُ. 4 تَاهَ قَلْبِي. بَغَتَنِي رُعْبٌ. لَيْلَةُ لَذَّتِي جَعَلَهَا لِي رِعْدَةً. 5 يُرَتِّبُونَ الْمَائِدَةَ، يَحْرُسُونَ الْحِرَاسَةَ، يَأْكُلُونَ. يَشْرَبُونَ - قُومُوا أَيُّهَا الرُّؤَسَاءُ امْسَحُوا الْمِجَنَّ! 6 لأَنَّهُ هكَذَا قَالَ لِي السَّيِّدُ: «اذْهَبْ أَقِمِ الْحَارِسَ. لِيُخْبِرْ بِمَا يَرَى». 7 فَرَأَى رُكَّابًا أَزْوَاجَ فُرْسَانٍ. رُكَّابَ حَمِيرٍ. رُكَّابَ جِمَال. فَأَصْغَى إِصْغَاءً شَدِيدًا، 8 ثُمَّ صَرَخَ كَأَسَدٍ: «أَيُّهَا السَّيِّدُ، أَنَا قَائِمٌ عَلَى الْمَرْصَدِ دَائِمًا فِي النَّهَارِ، وَأَنَا وَاقِفٌ عَلَى الْمَحْرَسِ كُلَّ اللَّيَالِي. 9 وَهُوَذَا رُكَّابٌ مِنَ الرِّجَالِ. أَزْوَاجٌ مِنَ الْفُرْسَانِ». فَأَجَابَ وَقَالَ: «سَقَطَتْ، سَقَطَتْ بَابِلُ، وَجَمِيعُ تَمَاثِيلِ آلِهَتِهَا الْمَنْحُوتَةِ كَسَّرَ\n\n[…]",
+   "sources": [
+    {
+     "author": "encyclopedia",
+     "book": "Deut",
+     "chapter": 1,
+     "why": "search"
+    },
+    {
+     "author": "encyclopedia",
+     "book": "Exod",
+     "chapter": 23,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "Isa",
+     "chapter": 21,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 115,
+   "kind": "fact",
+   "q": "Who killed Goliath?",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 65,
+   "leadOk": true,
+   "anyOk": true,
+   "lead": "Fr. Tadros Y. Malaty · 1 Samuel 18 4- DAVID BECOMES SAUL’S SON-IN-LAW According to Saul’s promise, it was David’s right to marry his older daughter ‘Merab’; But Saul asked him, as a condition, to fight the Lord’s battles; namely, the battles commanded by the Lord; He thought, “Let my hand not be against him, but let the hands of the Philistines be against him” (1 Samuel 18: 17, 18). To this David ",
+   "text": "**Fr. Tadros Y. Malaty · 1 Samuel 18**\n**4- DAVID BECOMES SAUL’S SON-IN-LAW**\nAccording to Saul’s promise, it was David’s right to marry his older daughter ‘Merab’; But Saul asked him, as a condition, to fight the Lord’s battles; namely, the battles commanded by the Lord; He thought, “Let my hand not be against him, but let the hands of the Philistines be against him” (1 Samuel 18: 17, 18). To this David humbly said to Saul: “Who am I, and what is my life or my father’s family in Israel, that I should be son- in-law to the king?” (1 Samuel 18: 18).He tried by that to quench the fire of envy in Saul’s heart; although David, who was anointed a king by the prophet Samuel, secretly among his brothers, could boast to Saul that he has killed Goliath, and saved the people of God.\n\n**Fr. Tadros Y. Malaty · 1 Samuel 17**\n**1- GOLIATH TERRIFIES SAUL**\nThe two armies stood on two facing hills with a valley in between; while Goliath who was more than 6 cubits tall (A Hebrew cubit is about one and a half foot), namely about 9 3/4 feet had a bronze helmet on his head, and was armed with a coat of nail, weighing about 33 pounds, bronze greaves on his legs, and a bronze javelin between his shoulders... He kept on defying the armies of Israel, and challenging anyone to fight him, crying out: “Choose a man for yourselves, and let him come down to me. If he is able to fight me and kill me, then we will be your servants; but if I prevail against him and kill him, then you shall be our servants and serve us” (1 Samuel 17: 8, 9)\n\n**Fr. Tadros Y. Malaty · 1 Samuel 21**\nWhen David asked Alimalech if he had any weapon on the premises, he gave him the sword of Goliath, whom David killed in the valley of Elah, that had been wrapped in a cloth (probably the robe of Goliath), behind the ephod, fore safe keeping. David said to the priest: “There is none like it, give it to me” (1 Samuel 21: 9). Seeing that sword, gave assurance to the soul of David; He remembered how he, as a boy, confronted the mighty Goliath with all his armor, with nothing more than a sling and five smooth stones from the valley, defeating him by the name of the Lord.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "1Sam",
+     "chapter": 18,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Sam",
+     "chapter": 17,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Sam",
+     "chapter": 21,
+     "why": "search"
+    }
+   ],
+   "error": null
+  },
+  {
+   "id": 116,
+   "kind": "who/what",
+   "q": "ما معنى كلمة الإنجيل؟",
+   "engine": "builtin",
+   "model": "built-in",
+   "ms": 116,
+   "leadOk": false,
+   "anyOk": false,
+   "lead": "القمص تادرس يعقوب ملطي · مرقس 1 د. من جانب الله كملت النبوات وحلّ ملكوته واقترب جدًا من كل نفس، بقى من جانب الإنسان التوبة وقبول كلمة الإنجيل: \"فتوبوا وآمنوا بالإنجيل\". يحدثنا القديس يوحنا سابا عن فاعلية التوبة فيقول: [من ذا الذي لا يحبك أيتها التوبة، يا حاملة جميع التطويبات إلا الشيطان، لأنك غنمت غناه وأضعت قناياه(51).] القمص تادرس يعقوب ملطي · تسالونيكي الأولى 2 1. أبوة الرسول إذ أراد الرسول أن ",
+   "text": "**القمص تادرس يعقوب ملطي · مرقس 1**\nد. من جانب الله كملت النبوات وحلّ ملكوته واقترب جدًا من كل نفس، بقى من جانب الإنسان التوبة وقبول كلمة الإنجيل: **\"فتوبوا وآمنوا بالإنجيل**\". يحدثنا **القديس يوحنا سابا** عن فاعلية التوبة فيقول: [من ذا الذي لا يحبك أيتها التوبة، يا حاملة جميع التطويبات إلا الشيطان، لأنك غنمت غناه وأضعت قناياه**(51)**.]\n\n**القمص تادرس يعقوب ملطي · تسالونيكي الأولى 2**\n**1. أبوة الرسول**\nإذ أراد الرسول أن يكشف عن صدق أبوته لهم في المسيح يسوع أكد لهم أنه لا ينطق بكلمات جوفاء للتملق، إنما ينطلق من أتعابٍ إلى أتعابٍ جديدةٍ، من أجل المجاهرة بكلمة الإنجيل في كل موضع في أبوة روحية صادقة، قائلًا: \"لأنكم أنتم أيها الإخوة تعلمون دخولنا إليكم أنه لم يكن باطلًا، بل بعدما تألمنا قبلًا، وبُغي علينا كما تعلمون في فيلبي، جاهرنا في إلهنا أن نكلمكم بإنجيل الله في جهادٍ كثيرٍ**\" [1-2].** وكأنه يعود بذاكرتهم إلى خدمته في فيلبي قبل مجيئه إليهم (أع 16) حيث احتمل تمزيق ثيابه والضرب بالعصي وإلقاءه في السجن الداخلي وربط رجليه في المقطرة (أع 16 :24)، وكان يمكنه أن يدافع عن نفسه بكونه رومانيًا، لكنه فضل أن يحتمل من أجل المناداة بالإنجيل. فكرز لحافظ السجن وبيته. وحينما التزم بالمجيء إليهم لم يكن ذلك هروبًا من الضيق الذي حلّ به في فيلبي، وإنما جاء ليجاهر بكلمة الإنجيل **\"في جهادٍ كثيرٍ\".**\n\n**القمص تادرس يعقوب ملطي · يوحنا (مقدمة السفر)**\n**غاية الكتابة**\nأ. جاءت كلمة \"تؤمنوا\" في اليونانية pioteonte وذلك في النسخ السينائية والفاتيكانية وKoredethi في صيغة الحاضر لا الماضي، لتعني أن الإنجيل كتب لتثبيت إيمان قائم فعلًا**(25)**. فهو لم يقدم إيمانًا جديدًا، إنما أراد تثبيت إيمان الكنيسة الذي تعيشه حتى لا ينحرف أحد عنه.",
+   "sources": [
+    {
+     "author": "malaty",
+     "book": "Mark",
+     "chapter": 1,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "1Thess",
+     "chapter": 2,
+     "why": "search"
+    },
+    {
+     "author": "malaty",
+     "book": "John",
+     "chapter": 0,
+     "why": "search"
+    }
+   ],
+   "error": null
+  }
+ ]
+}
