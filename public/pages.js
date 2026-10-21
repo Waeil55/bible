@@ -1469,5 +1469,5 @@
   A.hooks.ready.push(() => { renderDrawer(); applySettings(); });
   // another file's page: listed in "More" before the page named in `before` (or at the end)
   function add(id, def) { EXTRA[id] = def; if (def.icon) ICONS[id] = def.icon; const i = def.before ? PAGES.indexOf(def.before) : -1; if (!PAGES.includes(id)) PAGES.splice(i < 0 ? PAGES.length : i, 0, id); A.views.api[id] = { scroller: () => $('#pvBody'), listen: () => A.stopModes(), step: () => {} }; renderDrawer(); }
-  window.Pages = { show, marks, set, sync: Sync, add, goVerse, current: () => current };
+  window.Pages = { show, marks, set, sync: Sync, add, goVerse, current: () => current, drawer: renderDrawer };
 })();
