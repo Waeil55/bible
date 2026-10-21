@@ -58,6 +58,38 @@ for phones (Hermes), bundle it:
 npx expo export --platform ios --platform android --output-dir dist
 ```
 
+## AI answers (the helper server)
+
+On its own, the phone answers questions by matching the stored explanations. For accurate, complete answers, the
+Bible Helper's AI writes them from the same explanations and verses, and every reference it gives is checked against
+the Bible text.
+
+The AI key lives only in the project's server, never in the app. Anything built into an app can be read by anyone who
+has it, and a paid key could then be run up.
+
+1. Put the key in the `.env` of the folder above, for example `OPENAI_API_KEY=…` with `AI_PROVIDER=openai`.
+2. Start the server from that folder:
+
+   ```bash
+   npm start
+   ```
+
+3. Point the app at the server: in `mobile/.env.local`, set `EXPO_PUBLIC_HELPER_URL`. While testing at home, use
+   this computer's address on the Wi-Fi, for example `http://192.168.1.20:3000`. Then restart Expo:
+
+   ```bash
+   npx expo start --clear
+   ```
+
+How the server behaves:
+- Each device may ask 30 questions per 10 minutes (`ASK_LIMIT` in the server's `.env`).
+- Web pages from other sites are refused, except those listed in `ASK_ORIGINS`.
+- When the server can't be reached (offline, or the computer is off), the phone answers from the stored explanations
+  by itself.
+
+For readers outside your home, host the server (the folder above, with its `.env`) on any Node host. Then set
+`EXPO_PUBLIC_HELPER_URL` to its `https://` address before building the app.
+
 ## Accounts and sync (optional)
 
 Without any setup, the profile, bookmarks, notes, plan and history are kept on the phone. To let readers sign in and

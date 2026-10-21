@@ -1,7 +1,10 @@
 // The phone's copy of the website's data layer (tools/static/static-api.js): it runs the server's own modules
 // (bundled by scripts/build-engine.js) over the data files, for the Bible Helper's answers, the verse explanations,
 // the daily readings of any date, the Synaxarium of any day and Bible search. No server is needed.
+import { fetch as expoFetch } from 'expo/fetch';
+
 import { enc, getJSON } from '../lib/api';
+import { CONFIG } from '../lib/config';
 import type { AppConfig, Book, Chapter, Lang, Readings, Synaxarium, VerseExplanation } from '../lib/types';
 import modules from './modules.generated';
 
@@ -230,11 +233,66 @@ export interface HelperAnswer {
   engine: string;
 }
 
-/** The Bible Helper: an answer from the pastors' stored explanations (offline), streamed through onDelta. */
-export async function ask(
-  q: { question: string; book?: string; chapter?: number; verse?: number | null; lang?: Lang; author?: string; history?: { role: string; content: string }[]; geminiKey?: string },
-  onDelta?: (text: string) => void,
-): Promise<HelperAnswer> {
+type AskInput = { question: string; book?: string; chapter?: number; verse?: number | null; lang?: Lang; author?: string; history?: { role: string; content: string }[]; geminiKey?: string };
+
+/**
+ * The answer written by the AI on the helper server (server.js /api/ask, EXPO_PUBLIC_HELPER_URL), whose key never
+ * leaves that server. null when the server cannot be reached or does not answer, so the phone answers by itself.
+ */
+async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise<HelperAnswer | null> {
+  if (!CONFIG.helperUrl) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 120000);
+  try {
+    const res = await expoFetch(`${CONFIG.helperUrl}/api/ask`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(q.geminiKey ? { 'x-gemini-key': q.geminiKey } : {}) },
+      body: JSON.stringify({ question: q.question, book: q.book, chapter: q.chapter, verse: q.verse, lang: q.lang, author: q.author, history: q.history || [] }),
+      signal: ctrl.signal,
+    });
+    if (!res.ok || !res.body) return null;
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    let text = '';
+    let done: { sources?: HelperSource[]; engine?: string } | null = null;
+    const take = (line: string) => {
+      if (!line.startsWith('data:')) return;
+      const ev = JSON.parse(line.slice(5));
+      if (ev.type === 'delta') {
+        text += ev.text;
+        onDelta?.(text);
+      } else if (ev.type === 'done') done = ev;
+      else if (ev.type === 'error') throw new Error(ev.message || 'helper server error');
+    };
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      if (end) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        take(buf.slice(0, i).trim());
+        buf = buf.slice(i + 1);
+      }
+    }
+    take(buf.trim());
+    const fin = done as { sources?: HelperSource[]; engine?: string } | null;
+    return fin && text.trim() ? { text: text.trim(), sources: fin.sources || [], engine: fin.engine || 'server' } : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * The Bible Helper. With a helper server set up, its AI writes the answer from the stored explanations and verses;
+ * otherwise (or offline) the answer comes from the stored explanations on the phone. Streamed through onDelta.
+ */
+export async function ask(q: AskInput, onDelta?: (text: string) => void): Promise<HelperAnswer> {
+  const remote = await askServer(q, onDelta);
+  if (remote) return remote;
+  onDelta?.('');
   await boot();
   const question = q.question.trim().slice(0, 4000);
   const lang: Lang = q.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
