@@ -132,6 +132,41 @@ function mode(values) {
   return [...c.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
+// Remove the footnotes printed at the bottom of each page (the patristic references such as
+// "In Gen. 121." or "Cain and Abel, 1:7."), which would otherwise land in the middle of a sentence.
+// A footnote block starts with a small bare note number and is followed only by text smaller than the
+// page's own text, down to the end of the page. Sizes are compared with each page's own text size,
+// because some volumes change the size of their body text part-way through.
+const PRESENTATION_FORMS = /[ﭐ-﷿ﹰ-﻿]/g;
+function dropFootnotes(lines) {
+  const byPage = new Map();
+  lines.forEach((l, i) => { if (!byPage.has(l.p)) byPage.set(l.p, []); byPage.get(l.p).push(i); });
+  const drop = new Set();
+  const isMark = (l) => /^\s*\d{1,3}\s*\.?\s*$/.test(l.s);
+  for (const idx of byPage.values()) {
+    const text = idx.map(i => lines[i]).filter(l => l.s.length > 40 && !/coptic-treasures/i.test(l.s));
+    if (!text.length) continue;
+    const body = mode(text.map(l => l.size));
+    const real = idx.filter(i => !/coptic-treasures/i.test(lines[i].s));
+    // the footnote block: the earliest small note number after which every line is smaller than the page's text
+    let start = -1;
+    for (let k = real.length - 1; k >= 0; k--) {
+      const l = lines[real[k]];
+      if (l.size >= body - 0.5 && !isMark(l)) break;      // reached the page's own text
+      if (isMark(l) && l.size < body - 1) start = k;
+    }
+    if (start >= 0) for (let k = start; k < real.length; k++) drop.add(real[k]);
+    // note numbers left between lines of text (superscripts that fell on their own line)
+    for (const i of real) if (isMark(lines[i]) && lines[i].size < body - 1) drop.add(i);
+  }
+  return lines.filter((l, i) => {
+    if (drop.has(i)) return false;
+    // references written in Arabic presentation forms (unreadable in this text) are footnote debris
+    const pf = (l.s.match(PRESENTATION_FORMS) || []).length;
+    return !(pf >= 3 && pf / l.s.replace(/\s/g, '').length > 0.4);
+  });
+}
+
 // Remove watermarks, page numbers and running headers/footers.
 function cleanLines(lines, pages) {
   const perText = new Map();
@@ -243,7 +278,7 @@ async function buildBook(book) {
   const file = path.join(PDF_DIR, `${book.id}.pdf`);
   if (!fs.existsSync(file)) return null;
   const { lines: raw, pages } = await readLines(file);
-  const lines = cleanLines(raw, pages);
+  const lines = cleanLines(dropFootnotes(raw), pages);
   const { chain, body } = findChapters(lines, book);
   // Cut off a trailing table of contents (only after the last chapter heading).
   const isContents = (t) => /^(table of )?contents[.:]?$/i.test(t) || /^index[.:]?$/i.test(t);
