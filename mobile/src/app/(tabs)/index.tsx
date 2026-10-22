@@ -1,250 +1,258 @@
-// The Bible reader: one chapter in Arabic or English, highlights / bookmarks / notes on the verses, listening with
-// the verse being read followed on the page, and every verse's actions (explanation, share picture, ask…).
+// Today: the first page. The date (civil and Coptic), the reading streak, the verse of the day, carry on reading,
+// today's part of the reading plan, the day's readings and saint, the Agpeya prayer of the hour, something to
+// listen to, and a question for the Bible Helper.
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type ViewToken } from 'react-native';
+import { useMemo, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon } from '@/components/Icon';
-import { ErrorView, Loading } from '@/components/ui';
-import { VerseSheet } from '@/components/VerseSheet';
-import { bookById, getBooks, loadChapter } from '@/engine';
-import { useChapterAudio } from '@/lib/audio';
+import { Icon, type IconName } from '@/components/Icon';
+import { MediaArt } from '@/components/MediaArt';
+import { bookById, getBooks, loadChapter, readings, synaxarium, todayIso } from '@/engine';
+import { hourAt } from '@/lib/agpeya';
+import { getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
-import { markKey, noteChapterOpened, noteChapterRead, setPrefs, setState, useApp, type Mark } from '@/lib/store';
-import type { Palette } from '@/lib/theme';
-import type { Lang, Verse } from '@/lib/types';
+import { dayLabel, isPlanId, planDays, planStatus, streak } from '@/lib/plans';
+import { playAlbum, toggle, usePlayer } from '@/lib/player';
+import { openPassage } from '@/lib/refs';
+import { useApp } from '@/lib/store';
+import type { AgpeyaHourInfo, MediaAlbum, MediaIndex } from '@/lib/types';
+import { dayNumber, verseOfTheDay } from '@/lib/votd';
 
-export default function BibleScreen() {
+export default function TodayScreen() {
   const c = useTheme();
   const t = useT();
   const lang = useLang();
+  const rtl = lang === 'ar';
   const insets = useSafeAreaInsets();
-  const last = useApp((s) => s.history.last);
-  const focus = useApp((s) => s.focus);
+  const { width } = useWindowDimensions();
   const readLang = useApp((s) => s.prefs.readLang);
-  const scale = useApp((s) => s.prefs.fontScale);
-  const showNums = useApp((s) => s.prefs.verseNumbers);
-  const marks = useApp((s) => s.marks);
-  const { book, chapter } = last;
-  const bk = bookById(book);
-  const list = useRef<FlatList<Verse>>(null);
-  const [selected, setSelected] = useState<Verse | null>(null);
-  const [flash, setFlash] = useState<number | null>(null);
-  const continueListening = useRef(false);
+  const history = useApp((s) => s.history);
+  const plan = useApp((s) => s.plan);
+  const name = useApp((s) => s.profile.name);
+  const date = todayIso();
+  const align = rtl ? 'right' : 'left';
+  const row = rtl ? 'row-reverse' : 'row';
+  const ar = readLang === 'ar';
 
-  const { data: loaded, error, loading, reload } = useAsync(() => loadChapter(book, chapter), [book, chapter]);
-  // only the chapter on screen counts (the previous one is still held while the next loads)
-  const data = loaded && loaded.book.id === book && loaded.chapter === chapter ? loaded : null;
+  const votd = useMemo(() => verseOfTheDay(), []);
+  const verse = useAsync(() => loadChapter(votd.book, votd.chapter), [votd.book, votd.chapter]);
+  const day = useAsync(() => readings(lang, date), [lang, date]);
+  const saint = useAsync(() => synaxarium(lang, { date }), [lang, date]);
+  const hours = useAsync(() => getJSON<AgpeyaHourInfo[]>(`agpeya/${readLang}.json`), [readLang]);
+  const media = useAsync(() => getJSON<MediaIndex>(`media/${lang}.json`), [lang]);
+  const album = usePlayer((s) => s.album);
+  const track = usePlayer((s) => s.queue[s.index]);
+  const playing = usePlayer((s) => s.playing);
 
-  const go = useCallback((delta: number) => {
-    const books = getBooks();
-    const i = books.findIndex((b) => b.id === book);
-    const cur = books[i];
-    if (!cur) return;
-    let b = cur;
-    let ch = chapter + delta;
-    if (ch < 1) {
-      if (i <= 0) return;
-      b = books[i - 1];
-      ch = b.chapters;
-    } else if (ch > cur.chapters) {
-      if (i >= books.length - 1) return;
-      b = books[i + 1];
-      ch = 1;
+  const vText = verse.data?.verses[votd.verse - 1]?.[ar ? 'ar' : 'en'] || '';
+  const vRef = `${bookById(votd.book)?.[readLang] || votd.book} ${votd.chapter}${ar ? ': ' : ':'}${votd.verse}`;
+  const days = streak(history.days);
+  const hourId = hourAt();
+  const hour = hours.data?.find((h) => h.id === hourId);
+  const featured = useMemo(() => {
+    const all = media.data?.categories.flatMap((k) => k.albums.map((a) => ({ ...a, cat: k.id }))) || [];
+    return all.length ? all[dayNumber() % all.length] : null;
+  }, [media.data]);
+  const planInfo = useMemo(() => {
+    if (!isPlanId(plan.id)) return null;
+    const ds = planDays(plan.id, getBooks());
+    return { ds, st: planStatus(plan, ds) };
+  }, [plan]);
+  const lessons = useMemo(() => {
+    const out: { head: string; ref: string }[] = [];
+    let head = '';
+    for (const it of day.data?.items || []) {
+      if (it.k === 'h') head = it.t;
+      else if (it.k === 'r') out.push({ head, ref: it.ref });
     }
-    noteChapterOpened(b.id, ch);
-  }, [book, chapter]);
-
-  const title = bk ? `${bk[lang]} ${chapter}` : '';
-  const audio = useChapterAudio(book, chapter, readLang, title, () => {
-    continueListening.current = true;
-    go(1);
-  });
-
-  // after a chapter's recording ends, the next chapter goes on playing
-  useEffect(() => {
-    if (continueListening.current && data && data.book.id === book && data.chapter === chapter) {
-      continueListening.current = false;
-      void audio.play();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
-
-  useEffect(() => {
-    list.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [book, chapter]);
-
-  // a verse to show (from search, readings, saved verses, the helper's sources)
-  useEffect(() => {
-    if (!focus || !data || focus.book !== book || focus.chapter !== chapter) return;
-    const v = focus.verse;
-    setState({ focus: null });
-    if (!v) return;
-    setTimeout(() => {
-      try {
-        list.current?.scrollToIndex({ index: Math.max(0, v - 1), animated: true, viewPosition: 0.3 });
-      } catch {
-        /* the list measures the row first; onScrollToIndexFailed retries */
-      }
-      setFlash(v);
-      setTimeout(() => setFlash(null), 2200);
-    }, 250);
-  }, [focus, data, book, chapter]);
-
-  // the verse being read aloud stays in view
-  useEffect(() => {
-    if (audio.verse > 0) {
-      try {
-        list.current?.scrollToIndex({ index: audio.verse - 1, animated: true, viewPosition: 0.35 });
-      } catch {
-        /* not measured yet */
-      }
-    }
-  }, [audio.verse]);
-
-  // reaching the last verse counts the chapter as read (history, reading plan)
-  // (FlatList needs this callback to stay the same, so it reads the chapter from a ref)
-  const chapterRef = useRef<{ book: string; chapter: number; count: number } | null>(null);
-  useEffect(() => {
-    chapterRef.current = data ? { book: data.book.id, chapter: data.chapter, count: data.verses.length } : null;
-  }, [data]);
-  const onViewable = useCallback(({ viewableItems }: { viewableItems: ViewToken<Verse>[] }) => {
-    const seen = viewableItems.map((x) => x.item.n);
-    const last = seen.length ? Math.max(...seen) : 0;
-    const ch = chapterRef.current;
-    if (ch && last === ch.count) noteChapterRead(ch.book, ch.chapter);
-  }, []);
-
-  const renderItem = useCallback(
-    ({ item }: { item: Verse }) => (
-      <VerseRow
-        verse={item}
-        lang={readLang}
-        scale={scale}
-        showNum={showNums}
-        mark={marks[markKey(book, chapter, item.n)]}
-        speaking={audio.verse === item.n}
-        flash={flash === item.n}
-        palette={c}
-        onPress={setSelected}
-      />
-    ),
-    [readLang, scale, showNums, marks, book, chapter, audio.verse, flash, c],
-  );
-
-  const header = useMemo(
-    () => (
-      <View style={styles.head}>
-        <Text style={[styles.headTitle, { color: c.tint, fontFamily: lang === 'ar' ? 'Amiri_700Bold' : 'CrimsonPro_600SemiBold' }]}>{title}</Text>
-        <Text style={[styles.ornament, { color: c.gold }]}>✦ ✦ ✦</Text>
-      </View>
-    ),
-    [c, lang, title],
-  );
-
-  const footer = useMemo(
-    () => (
-      <View style={styles.foot}>
-        <Pressable onPress={() => router.push({ pathname: '/explain/[book]/[chapter]', params: { book, chapter: String(chapter) } })} style={[styles.footBtn, { borderColor: c.tint }]}>
-          <Icon name="sparkles" color={c.tint} size={18} />
-          <Text style={{ color: c.tint, fontWeight: '700' }}>{t('wholeChapter')}</Text>
-        </Pressable>
-        <View style={styles.footNav}>
-          <Pressable onPress={() => go(lang === 'ar' ? 1 : -1)} style={[styles.navBtn, { backgroundColor: c.chip }]} accessibilityLabel={lang === 'ar' ? t('next') : t('prev')}>
-            <Icon name="left" color={c.tint} size={18} />
-            <Text style={{ color: c.tint, fontWeight: '600' }}>{lang === 'ar' ? t('next') : t('prev')}</Text>
-          </Pressable>
-          <Pressable onPress={() => go(lang === 'ar' ? -1 : 1)} style={[styles.navBtn, { backgroundColor: c.chip }]} accessibilityLabel={lang === 'ar' ? t('prev') : t('next')}>
-            <Text style={{ color: c.tint, fontWeight: '600' }}>{lang === 'ar' ? t('prev') : t('next')}</Text>
-            <Icon name="right" color={c.tint} size={18} />
-          </Pressable>
-        </View>
-        {audio.credit ? <Text style={[styles.credit, { color: c.muted }]}>♪ {audio.credit.name}</Text> : null}
-      </View>
-    ),
-    [c, t, lang, go, book, chapter, audio.credit],
-  );
+    return out;
+  }, [day.data]);
+  const civil = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const copt = day.data?.coptic ? `${day.data.coptic.d} ${day.data.coptic.month}${day.data.coptic.y ? ` ${day.data.coptic.y} ${t('copticEra')}` : ''}` : '';
+  const wide = Math.min(width, 760);
 
   return (
-    <View style={[styles.flex, { backgroundColor: c.bg }]}>
-      <View style={[styles.bar, { paddingTop: insets.top + 6, backgroundColor: c.bg, borderBottomColor: c.border }]}>
-        <Pressable onPress={() => router.push('/search')} style={styles.barBtn} accessibilityLabel={t('search')}>
-          <Icon name="search" color={c.tint} />
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, { paddingTop: insets.top + 14, width: wide, alignSelf: 'center' }]}>
+      <View style={[styles.head, { flexDirection: row }]}>
+        <View style={styles.flex}>
+          <Text style={[styles.hello, { color: c.text, textAlign: align }]}>{name ? t('greetingName', { name }) : t('greeting')}</Text>
+          <Text style={[styles.date, { color: c.muted, textAlign: align }]}>{civil}</Text>
+          {copt ? <Text style={[styles.date, { color: c.gold, textAlign: align }]}>{copt}</Text> : null}
+        </View>
+        <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel={t('profile')} style={[styles.streak, { backgroundColor: c.chip }]}>
+          <Icon name="flame" size={18} color={days ? '#e0702a' : c.muted} />
+          <Text style={{ color: c.text, fontWeight: '800' }}>{days}</Text>
         </Pressable>
-        <Pressable onPress={() => router.push('/books')} style={[styles.pill, { backgroundColor: c.chip }]} accessibilityLabel={t('books')}>
-          <Text numberOfLines={1} style={[styles.pillText, { color: c.text }]}>{title}</Text>
-          <Icon name="down" color={c.muted} size={14} />
-        </Pressable>
-        <View style={styles.barRight}>
-          <Pressable onPress={() => setPrefs({ readLang: readLang === 'ar' ? 'en' : 'ar' })} style={[styles.langBtn, { borderColor: c.border }]} accessibilityLabel={t('readLanguage')}>
-            <Text style={{ color: c.tint, fontWeight: '800', fontSize: 13 }}>{readLang === 'ar' ? 'EN' : 'ع'}</Text>
-          </Pressable>
-          <Pressable onPress={() => (audio.active ? audio.stop() : void audio.play())} style={styles.barBtn} accessibilityLabel={audio.active ? t('stop') : t('listen')}>
-            {audio.loading ? <ActivityIndicator color={c.tint} /> : <Icon name={audio.active ? 'stop' : 'play'} color={audio.unavailable ? c.muted : c.tint} />}
-          </Pressable>
+      </View>
+      <Text style={[styles.streakText, { color: c.muted, textAlign: align }]}>{days ? t('streakDays', { n: days }) : t('noStreak')}</Text>
+
+      {/* verse of the day */}
+      <View style={styles.votd}>
+        <LinearGradient colors={c.dark ? ['#3a2412', '#1d140c'] : ['#7a2e12', '#b8892b']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <View style={[styles.votdHead, { flexDirection: row }]}>
+          <Icon name="quote" size={18} color="rgba(255,255,255,0.85)" />
+          <Text style={styles.votdLabel}>{t('verseOfDay')}</Text>
+        </View>
+        <Text style={[styles.votdText, { textAlign: ar ? 'right' : 'left', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{vText || '…'}</Text>
+        <Text style={[styles.votdRef, { textAlign: ar ? 'right' : 'left' }]}>{vRef}</Text>
+        <View style={[styles.votdBtns, { flexDirection: row }]}>
+          <Pill icon="book" label={t('read')} onPress={() => openPassage(votd.book, votd.chapter, votd.verse)} />
+          <Pill icon="sparkles" label={t('explain')} onPress={() => router.push({ pathname: '/verse/[book]/[chapter]/[verse]', params: { book: votd.book, chapter: String(votd.chapter), verse: String(votd.verse) } })} />
+          <Pill icon="share" label={t('share')} onPress={() => router.push({ pathname: '/share', params: { book: votd.book, chapter: String(votd.chapter), verse: String(votd.verse) } })} />
         </View>
       </View>
 
-      {loading && !data ? (
-        <Loading />
-      ) : error && !data ? (
-        <ErrorView error={error} onRetry={reload} />
-      ) : data ? (
-        <FlatList
-          ref={list}
-          data={data.verses}
-          keyExtractor={(v) => String(v.n)}
-          renderItem={renderItem}
-          ListHeaderComponent={header}
-          ListFooterComponent={footer}
-          contentContainerStyle={styles.listPad}
-          onViewableItemsChanged={onViewable}
-          viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
-          onScrollToIndexFailed={(e) => setTimeout(() => list.current?.scrollToIndex({ index: e.index, animated: true, viewPosition: 0.3 }), 300)}
-          initialNumToRender={30}
-          windowSize={11}
-        />
+      {/* carry on reading */}
+      <Card icon="book" title={t('continueRead')} onPress={() => openPassage(history.last.book, history.last.chapter)}>
+        <Text style={[styles.big, { color: c.text, textAlign: align }]}>{`${bookById(history.last.book)?.[lang] || history.last.book} ${history.last.chapter}`}</Text>
+      </Card>
+
+      {/* reading plan */}
+      {planInfo ? (
+        <Card icon="plan" title={t('plan')} onPress={() => router.push('/plan')}>
+          {planInfo.st.finished ? (
+            <Text style={[styles.body, { color: c.tint, textAlign: align }]}>{t('planDone')}</Text>
+          ) : (
+            <>
+              <Text style={[styles.body, { color: c.text, textAlign: align }]}>
+                {`${t('dayOf', { d: planInfo.st.today + 1, n: planInfo.st.n })}: ${dayLabel(planInfo.ds[planInfo.st.today], lang, (b) => bookById(b)?.[lang] || b)}`}
+              </Text>
+              <View style={[styles.bar, { backgroundColor: c.chip }]}>
+                <View style={{ height: 6, borderRadius: 3, width: `${planInfo.st.pct}%`, backgroundColor: c.tint, alignSelf: rtl ? 'flex-end' : 'flex-start' }} />
+              </View>
+              <Text style={[styles.small, { color: c.muted, textAlign: align }]}>{t('progress', { p: planInfo.st.pct })}</Text>
+            </>
+          )}
+        </Card>
+      ) : (
+        <Card icon="plan" title={t('plan')} onPress={() => router.push('/plan')}>
+          <Text style={[styles.body, { color: c.tint, textAlign: align }]}>{t('choosePlan')}</Text>
+        </Card>
+      )}
+
+      {/* the day's readings */}
+      <Card icon="readings" title={t('todaysReadings')} onPress={() => router.push('/readings')}>
+        {lessons.length ? (
+          lessons.slice(0, 6).map((l, i) => (
+            <View key={i} style={[styles.lesson, { flexDirection: row }]}>
+              <Text numberOfLines={1} style={[styles.small, styles.flex, { color: c.muted, textAlign: align }]}>{l.head}</Text>
+              <Text numberOfLines={1} style={[styles.small, { color: c.text, fontWeight: '600' }]}>{l.ref}</Text>
+            </View>
+          ))
+        ) : (
+          <Text style={[styles.small, { color: c.muted, textAlign: align }]}>{day.loading ? t('loading') : t('noReadings')}</Text>
+        )}
+      </Card>
+
+      {/* saint of the day */}
+      {saint.data?.saints?.length ? (
+        <Card icon="saint" title={t('saintOfDay')} onPress={() => router.push({ pathname: '/readings', params: { tab: 'syn' } })}>
+          {saint.data.saints.slice(0, 3).map((s, i) => (
+            <Text key={i} numberOfLines={2} style={[styles.body, { color: c.text, textAlign: align }]}>{s.title}</Text>
+          ))}
+        </Card>
       ) : null}
 
-      <VerseSheet book={book} chapter={chapter} verse={selected} onClose={() => setSelected(null)} />
-    </View>
+      {/* the Agpeya hour */}
+      <Card icon="agpeya" title={t('nowHour')} onPress={() => router.push({ pathname: '/agpeya/[hour]', params: { hour: hourId } })}>
+        <Text style={[styles.big, { color: c.text, textAlign: align }]}>{hour?.title || t('agpeya')}</Text>
+      </Card>
+
+      {/* listen */}
+      {album && track ? (
+        <Card icon="listen" title={playing ? t('nowPlaying') : t('carryOn')} onPress={() => router.push('/player')}>
+          <View style={[styles.mediaRow, { flexDirection: row }]}>
+            <MediaArt id={album.id} size={52} radius={12} />
+            <View style={styles.flex}>
+              <Text numberOfLines={1} style={[styles.body, { color: c.text, fontWeight: '700', textAlign: align }]}>{track.title}</Text>
+              <Text numberOfLines={1} style={[styles.small, { color: c.muted, textAlign: align }]}>{album.title}</Text>
+            </View>
+            <Pressable onPress={() => void toggle()} hitSlop={10} accessibilityLabel={playing ? t('pause') : t('play')}>
+              <Icon name={playing ? 'pause' : 'play'} size={28} color={c.tint} />
+            </Pressable>
+          </View>
+        </Card>
+      ) : featured ? (
+        <Card icon="listen" title={t('listenNow')} onPress={() => router.push({ pathname: '/media/[id]', params: { id: featured.id } })}>
+          <View style={[styles.mediaRow, { flexDirection: row }]}>
+            <MediaArt id={featured.id} cat={featured.cat} size={52} radius={12} />
+            <View style={styles.flex}>
+              <Text numberOfLines={1} style={[styles.body, { color: c.text, fontWeight: '700', textAlign: align }]}>{featured.title}</Text>
+              <Text numberOfLines={1} style={[styles.small, { color: c.muted, textAlign: align }]}>{featured.by}</Text>
+            </View>
+            <Pressable
+              hitSlop={10}
+              accessibilityLabel={t('playAll')}
+              onPress={async () => {
+                const a = await getJSON<MediaAlbum>(`media/${lang}/${encodeURIComponent(featured.id)}.json`);
+                if (a) void playAlbum({ id: a.id, title: a.title, by: a.by, lang: a.lang }, a.tracks.map((x) => ({ n: x.n, title: x.title, url: x.url, d: x.d, by: x.by })));
+              }}>
+              <Icon name="play" size={28} color={c.tint} />
+            </Pressable>
+          </View>
+        </Card>
+      ) : null}
+
+      {/* ask */}
+      <Pressable onPress={() => router.push('/ask')} accessibilityRole="button" style={({ pressed }) => [styles.ask, { backgroundColor: c.card, borderColor: c.border, flexDirection: row, opacity: pressed ? 0.8 : 1 }]}>
+        <Icon name="ask" size={20} color={c.tint} />
+        <Text style={[styles.flex, { color: c.muted, fontSize: 16, textAlign: align }]}>{t('askPh')}</Text>
+      </Pressable>
+    </ScrollView>
   );
 }
 
-const VerseRow = memo(function VerseRow({ verse, lang, scale, showNum, mark, speaking, flash, palette: c, onPress }: { verse: Verse; lang: Lang; scale: number; showNum: boolean; mark?: Mark; speaking: boolean; flash: boolean; palette: Palette; onPress: (v: Verse) => void }) {
-  const ar = lang === 'ar';
-  const text = ar ? verse.ar : verse.en;
-  const fs = (ar ? 21 : 19) * scale;
-  const bg = speaking || flash ? c.chip : mark?.hl ? c.highlight[mark.hl] : 'transparent';
+function Card({ icon, title, onPress, children }: { icon: IconName; title: string; onPress: () => void; children: ReactNode }) {
+  const c = useTheme();
+  const rtl = useLang() === 'ar';
   return (
-    <Pressable onPress={() => onPress(verse)} style={({ pressed }) => [styles.verse, { backgroundColor: bg, opacity: pressed ? 0.7 : 1, borderColor: speaking ? c.tint : 'transparent' }]}>
-      <Text style={{ color: c.text, fontSize: fs, lineHeight: fs * (ar ? 1.9 : 1.6), textAlign: ar ? 'right' : 'left', writingDirection: ar ? 'rtl' : 'ltr', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }}>
-        {showNum ? <Text style={{ color: c.verseNum, fontSize: fs * 0.62, fontWeight: '700' }}>{verse.n} </Text> : null}
-        {text || '—'}
-        {mark?.bm ? <Text style={{ color: c.tint, fontSize: fs * 0.7 }}>  ★</Text> : null}
-        {mark?.note ? <Text style={{ color: c.gold, fontSize: fs * 0.7 }}>  ✎</Text> : null}
-      </Text>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={({ pressed }) => [styles.card, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.85 : 1 }]}>
+      <View style={[styles.cardHead, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+        <Icon name={icon} size={17} color={c.tint} />
+        <Text style={[styles.cardTitle, { color: c.tint }]}>{title}</Text>
+        <View style={styles.flex} />
+        <Icon name={rtl ? 'left' : 'right'} size={13} color={c.muted} />
+      </View>
+      {children}
     </Pressable>
   );
-});
+}
+
+function Pill({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.pill, { opacity: pressed ? 0.7 : 1 }]}>
+      <Icon name={icon} size={15} color="#fff" />
+      <Text style={styles.pillText}>{label}</Text>
+    </Pressable>
+  );
+}
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, gap: 6 },
-  barBtn: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
-  barRight: { flexDirection: 'row', alignItems: 'center' },
-  pill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999 },
-  pillText: { fontSize: 16, fontWeight: '700', flexShrink: 1 },
-  langBtn: { minWidth: 34, height: 30, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  listPad: { paddingHorizontal: 14, paddingBottom: 40 },
-  head: { alignItems: 'center', paddingTop: 22, paddingBottom: 14 },
-  headTitle: { fontSize: 30 },
-  ornament: { letterSpacing: 6, marginTop: 4 },
-  verse: { paddingVertical: 6, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1.5, marginVertical: 1 },
-  foot: { paddingTop: 26, gap: 14 },
-  footBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderRadius: 12, paddingVertical: 12 },
-  footNav: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  navBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 12 },
-  credit: { textAlign: 'center', fontSize: 12 },
+  pad: { paddingHorizontal: 16, paddingBottom: 30, gap: 14 },
+  head: { alignItems: 'flex-start', gap: 12 },
+  hello: { fontSize: 30, fontWeight: '800' },
+  date: { fontSize: 14, marginTop: 2 },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20 },
+  streakText: { fontSize: 13, marginTop: -6 },
+  votd: { borderRadius: 24, padding: 20, overflow: 'hidden', gap: 10 },
+  votdHead: { alignItems: 'center', gap: 8 },
+  votdLabel: { color: 'rgba(255,255,255,0.9)', fontWeight: '800', fontSize: 13, letterSpacing: 0.4 },
+  votdText: { color: '#fff', fontSize: 22, lineHeight: 36 },
+  votdRef: { color: 'rgba(255,255,255,0.85)', fontSize: 15, fontWeight: '700' },
+  votdBtns: { gap: 8, flexWrap: 'wrap', marginTop: 4 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 },
+  pillText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  card: { borderRadius: 20, padding: 16, borderWidth: StyleSheet.hairlineWidth, gap: 8 },
+  cardHead: { alignItems: 'center', gap: 8 },
+  cardTitle: { fontSize: 13, fontWeight: '800', letterSpacing: 0.3 },
+  big: { fontSize: 20, fontWeight: '700' },
+  body: { fontSize: 16, lineHeight: 23 },
+  small: { fontSize: 13 },
+  bar: { height: 6, borderRadius: 3, overflow: 'hidden', marginTop: 2 },
+  lesson: { gap: 10, alignItems: 'center' },
+  mediaRow: { alignItems: 'center', gap: 12 },
+  ask: { alignItems: 'center', gap: 10, padding: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
 });

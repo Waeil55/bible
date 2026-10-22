@@ -5,6 +5,7 @@ import { getLocales } from 'expo-localization';
 import { useSyncExternalStore } from 'react';
 
 import * as auth from './auth';
+import { iso } from './plans';
 import type { HighlightColor, ThemeName } from './theme';
 import type { Lang } from './types';
 
@@ -39,6 +40,8 @@ export interface History {
   chapters: { book: string; chapter: number; t: number }[];
   readings: { date: string; t: number }[];
   read: Record<string, number>; // "Gen:1" -> time first read to the end
+  /** "2026-10-22" -> chapters read to the end that day (and the day's readings), for the reading streak */
+  days?: Record<string, number>;
 }
 
 export interface Profile {
@@ -182,15 +185,29 @@ export function noteChapterOpened(book: string, chapter: number) {
   const chapters = [{ book, chapter, t: Date.now() }, ...state.history.chapters.filter((c) => !(c.book === book && c.chapter === chapter))].slice(0, 60);
   setState({ history: { ...state.history, last: { book, chapter }, chapters } }, ['history']);
 }
+// a chapter or a day's readings counts once a day towards the streak
+const countedToday = new Set<string>();
+function countDay(what: string, h: History): History {
+  const day = iso(new Date());
+  if (countedToday.has(day + what)) return h;
+  countedToday.add(day + what);
+  const days = { ...(h.days || {}) };
+  days[day] = (days[day] || 0) + 1;
+  // keep a year and a bit
+  const keep = Object.keys(days).sort().slice(-400);
+  return { ...h, days: Object.fromEntries(keep.map((k) => [k, days[k]])) };
+}
+
 export function noteChapterRead(book: string, chapter: number) {
   const key = `${book}:${chapter}`;
-  const history = state.history.read[key] ? state.history : { ...state.history, read: { ...state.history.read, [key]: Date.now() } };
+  const counted = countDay(key, state.history);
+  const history = counted.read[key] ? counted : { ...counted, read: { ...counted.read, [key]: Date.now() } };
   const plan = state.plan.id && !state.plan.read[key] ? { ...state.plan, read: { ...state.plan.read, [key]: true as const } } : state.plan;
   if (history !== state.history || plan !== state.plan) setState({ history, plan }, ['history', 'plan']);
 }
 export function noteReadingsOpened(date: string) {
   const readings = [{ date, t: Date.now() }, ...state.history.readings.filter((r) => r.date !== date)].slice(0, 60);
-  setState({ history: { ...state.history, readings } }, ['history']);
+  setState({ history: countDay('readings', { ...state.history, readings }) }, ['history']);
 }
 
 // ---------- plan ----------
@@ -205,6 +222,13 @@ export function setProfile(patch: Partial<Profile>) {
 
 type CloudData = Pick<AppState, 'prefs' | 'marks' | 'plan' | 'history' | 'profile'>;
 const cloudData = (): CloudData => ({ prefs: { ...state.prefs, geminiKey: '' }, marks: state.marks, plan: state.plan, history: state.history, profile: state.profile });
+
+/** Two devices' reading days: each day's larger count. */
+export function mergeDays(a: Record<string, number> | undefined, b: Record<string, number> | undefined): Record<string, number> {
+  const out: Record<string, number> = { ...(a || {}) };
+  for (const [k, v] of Object.entries(b || {})) out[k] = Math.max(out[k] || 0, v);
+  return out;
+}
 
 /** Merges what the account holds with what this phone holds (newest mark wins; reading progress is joined). */
 function merge(remote: Partial<CloudData>) {
@@ -221,6 +245,7 @@ function merge(remote: Partial<CloudData>) {
         chapters: [...state.history.chapters, ...(rh.chapters || [])].sort((a, b) => b.t - a.t).filter((c, i, a) => a.findIndex((x) => x.book === c.book && x.chapter === c.chapter) === i).slice(0, 60),
         readings: [...state.history.readings, ...(rh.readings || [])].sort((a, b) => b.t - a.t).filter((r, i, a) => a.findIndex((x) => x.date === r.date) === i).slice(0, 60),
         read: { ...(rh.read || {}), ...state.history.read },
+        days: mergeDays(rh.days, state.history.days),
       }
     : state.history;
   const prefs = remote.prefs ? { ...state.prefs, ...remote.prefs, geminiKey: state.prefs.geminiKey } : state.prefs;

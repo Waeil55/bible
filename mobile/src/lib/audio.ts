@@ -5,6 +5,7 @@ import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-au
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { enc, getJSON } from './api';
+import { claimAudio } from './player';
 import type { Lang } from './types';
 
 interface AudioInfo {
@@ -50,6 +51,15 @@ export function useChapterAudio(book: string, chapter: number, lang: Lang, title
       setLoaded({ key: k, info: a, unavailable: false });
       player.replace({ uri: a.url });
       await player.seekTo(a.start || 0).catch(() => undefined);
+      // the hymns and sermons player stops; and this stops if they start
+      claimAudio('chapter', () => {
+        try {
+          player.pause();
+        } catch {
+          /* released */
+        }
+        setActive(false);
+      });
       player.play();
       try {
         player.setActiveForLockScreen(true, { title, artist: a.credit?.name || 'Agape Bible' });

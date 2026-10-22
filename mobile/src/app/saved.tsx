@@ -44,7 +44,7 @@ export default function SavedScreen() {
         const bk = bookById(item.book);
         return (
           <View style={[styles.item, { backgroundColor: item.what === 'hl' && item.mark.hl ? c.highlight[item.mark.hl] : c.card, borderColor: c.border, flexDirection: rtl ? 'row-reverse' : 'row' }]}>
-            <Pressable style={styles.flex} onPress={() => { focusPassage(item.book, item.chapter, item.verse); router.navigate('/'); }}>
+            <Pressable style={styles.flex} onPress={() => { focusPassage(item.book, item.chapter, item.verse); router.navigate('/bible'); }}>
               <Text style={[styles.ref, { color: c.tint, textAlign: rtl ? 'right' : 'left' }]}>{`${bk ? bk[lang] : item.book} ${item.chapter}:${item.verse}`}</Text>
               {item.what === 'note' && item.mark.note ? <Text style={[styles.note, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{item.mark.note}</Text> : null}
             </Pressable>

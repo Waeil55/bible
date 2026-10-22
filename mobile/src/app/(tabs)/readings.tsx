@@ -1,5 +1,5 @@
 // The day's readings (Katameros) and the Synaxarium, for any date.
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,7 +22,9 @@ export default function ReadingsScreen() {
   const lang = useLang();
   const insets = useSafeAreaInsets();
   const readLang = useApp((s) => s.prefs.readLang);
-  const [tab, setTab] = useState<Tab>('katameros');
+  // (?tab=syn opens on the Synaxarium, from the Today page)
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<Tab>(params.tab === 'syn' ? 'synaxarium' : 'katameros');
   const [date, setDate] = useState<string>(() => todayIso());
   const [syn, setSyn] = useState<{ m: number; d: number } | null>(null);
   const tabs: { value: Tab; label: string }[] = [{ value: 'katameros', label: t('katameros') }, { value: 'synaxarium', label: t('synaxarium') }];
@@ -95,7 +97,7 @@ function Katameros({ date, setDate, lang }: { date: string; setDate: (d: string)
             if (it.k === 'n') return <Text key={i} style={[styles.note, { color: c.muted, textAlign: align }]}>{it.t}</Text>;
             return (
               <View key={i} style={[styles.reading, { backgroundColor: c.card, borderColor: c.border }]}>
-                <Pressable onPress={() => { focusPassage(it.book, it.c, it.v); router.navigate('/'); }} style={[styles.refRow, { flexDirection: ar ? 'row-reverse' : 'row' }]}>
+                <Pressable onPress={() => { focusPassage(it.book, it.c, it.v); router.navigate('/bible'); }} style={[styles.refRow, { flexDirection: ar ? 'row-reverse' : 'row' }]}>
                   <Text style={[styles.ref, { color: c.tint }]}>{it.ref}</Text>
                   <Icon name="book" color={c.tint} size={16} />
                 </Pressable>

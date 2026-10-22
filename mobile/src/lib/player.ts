@@ -1,0 +1,220 @@
+// The app's one media player (hymns and sermons): a queue played through an album, on the lock screen and in the
+// background, with speed, ±15 s, a sleep timer and "carry on where I stopped". Chapter listening (lib/audio.ts) has
+// its own player; whichever starts makes the other stop (claimAudio).
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from 'expo-audio';
+import { useSyncExternalStore } from 'react';
+
+export interface Track {
+  n: number;
+  title: string;
+  url: string;
+  d: number | null;
+  by: string;
+}
+export interface QueueAlbum {
+  id: string;
+  title: string;
+  by: string;
+  lang: string;
+}
+export type Sleep = { kind: 'off' } | { kind: 'at'; at: number; minutes: number } | { kind: 'end' };
+
+export interface PlayerState {
+  album: QueueAlbum | null;
+  queue: Track[];
+  index: number;
+  playing: boolean;
+  buffering: boolean;
+  position: number;
+  duration: number;
+  rate: number;
+  sleep: Sleep;
+  /** minutes left on the sleep timer (kept up to date here, so screens never read the clock) */
+  sleepLeft: number;
+  error: string | null;
+}
+
+const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
+export const PLAYBACK_RATES: readonly number[] = RATES;
+const RESUME_KEY = 'agape.player';
+
+let state: PlayerState = { album: null, queue: [], index: 0, playing: false, buffering: false, position: 0, duration: 0, rate: 1, sleep: { kind: 'off' }, sleepLeft: 0, error: null };
+const listeners = new Set<() => void>();
+const set = (patch: Partial<PlayerState>) => {
+  state = { ...state, ...patch };
+  for (const l of listeners) l();
+};
+export const getPlayer = () => state;
+export function usePlayer<T>(select: (s: PlayerState) => T): T {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => select(state),
+    () => select(state),
+  );
+}
+
+// ---------- one sound at a time ----------
+type Owner = 'media' | 'chapter';
+const stoppers = new Map<Owner, () => void>();
+/** The owner starts playing: every other owner stops. */
+export function claimAudio(owner: Owner, stop: () => void) {
+  stoppers.set(owner, stop);
+  for (const [o, s] of stoppers) if (o !== owner) s();
+}
+
+// ---------- the player ----------
+let player: AudioPlayer | null = null;
+let modeSet = false;
+let sleepTimer: ReturnType<typeof setTimeout> | null = null;
+let sleepTick: ReturnType<typeof setInterval> | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+async function ensure(): Promise<AudioPlayer> {
+  if (!modeSet) {
+    modeSet = true;
+    await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => undefined);
+  }
+  if (!player) {
+    player = createAudioPlayer(null, { updateInterval: 500 });
+    player.addListener('playbackStatusUpdate', onStatus);
+  }
+  return player;
+}
+
+function onStatus(s: AudioStatus) {
+  const patch: Partial<PlayerState> = { playing: s.playing, buffering: s.isBuffering, position: s.currentTime || 0, duration: s.duration || state.queue[state.index]?.d || 0 };
+  set(patch);
+  if (s.didJustFinish) {
+    if (state.sleep.kind === 'end') {
+      setSleep({ kind: 'off' });
+      return;
+    }
+    if (state.index < state.queue.length - 1) void playIndex(state.index + 1);
+    else set({ playing: false, position: 0 });
+  }
+  scheduleSave();
+}
+
+function scheduleSave() {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    if (!state.album) return;
+    void AsyncStorage.setItem(RESUME_KEY, JSON.stringify({ album: state.album, queue: state.queue, index: state.index, position: Math.floor(state.position), rate: state.rate })).catch(() => undefined);
+  }, 3000);
+}
+
+async function playIndex(i: number, at = 0) {
+  const p = await ensure();
+  const t = state.queue[i];
+  if (!t) return;
+  claimAudio('media', pause);
+  set({ index: i, position: at, duration: t.d || 0, error: null, buffering: true });
+  try {
+    p.replace({ uri: t.url });
+    if (at > 0) await p.seekTo(at).catch(() => undefined);
+    p.setPlaybackRate(state.rate);
+    p.play();
+    try {
+      p.setActiveForLockScreen(true, { title: t.title, artist: t.by || state.album?.by || 'Agape Bible', albumTitle: state.album?.title }, { showSeekBackward: true, showSeekForward: true });
+    } catch {
+      /* lock screen controls are optional */
+    }
+  } catch (e) {
+    set({ error: e instanceof Error ? e.message : String(e), playing: false, buffering: false });
+  }
+}
+
+/** Plays an album from one of its tracks. */
+export async function playAlbum(album: QueueAlbum, tracks: Track[], index = 0) {
+  set({ album, queue: tracks });
+  await playIndex(Math.max(0, Math.min(index, tracks.length - 1)));
+}
+export function pause() {
+  try {
+    player?.pause();
+  } catch {
+    /* not loaded */
+  }
+  set({ playing: false });
+}
+export async function toggle() {
+  if (!state.album) return;
+  if (state.playing) return pause();
+  const p = await ensure();
+  claimAudio('media', pause);
+  if (!p.isLoaded) return playIndex(state.index, state.position);
+  p.play();
+}
+export const next = () => (state.index < state.queue.length - 1 ? playIndex(state.index + 1) : undefined);
+export const previous = () => (state.position > 5 || state.index === 0 ? seek(0) : playIndex(state.index - 1));
+export async function seek(seconds: number) {
+  const p = await ensure();
+  const to = Math.max(0, Math.min(seconds, state.duration || seconds));
+  set({ position: to });
+  await p.seekTo(to).catch(() => undefined);
+}
+export const skip = (delta: number) => seek(state.position + delta);
+export function setRate(rate: number) {
+  set({ rate });
+  try {
+    player?.setPlaybackRate(rate);
+  } catch {
+    /* applied at the next track */
+  }
+}
+/** Sleep timer: stop after some minutes, or at the end of this track. */
+export function setSleep(s: Sleep | { kind: 'minutes'; minutes: number }) {
+  if (sleepTimer) clearTimeout(sleepTimer);
+  if (sleepTick) clearInterval(sleepTick);
+  sleepTimer = null;
+  sleepTick = null;
+  if (s.kind === 'minutes') {
+    const at = Date.now() + s.minutes * 60000;
+    sleepTimer = setTimeout(() => {
+      pause();
+      if (sleepTick) clearInterval(sleepTick);
+      set({ sleep: { kind: 'off' }, sleepLeft: 0 });
+    }, s.minutes * 60000);
+    sleepTick = setInterval(() => set({ sleepLeft: Math.max(1, Math.ceil((at - Date.now()) / 60000)) }), 15000);
+    set({ sleep: { kind: 'at', at, minutes: s.minutes }, sleepLeft: s.minutes });
+    return;
+  }
+  set({ sleep: s, sleepLeft: 0 });
+}
+export function stop() {
+  pause();
+  try {
+    player?.clearLockScreenControls();
+  } catch {
+    /* none */
+  }
+  set({ album: null, queue: [], index: 0, position: 0, duration: 0 });
+  void AsyncStorage.removeItem(RESUME_KEY).catch(() => undefined);
+}
+
+/** What was playing last time (for "carry on listening"), without starting it. */
+export async function loadResume(): Promise<void> {
+  if (state.album) return;
+  try {
+    const raw = await AsyncStorage.getItem(RESUME_KEY);
+    if (!raw) return;
+    const r = JSON.parse(raw) as { album: QueueAlbum; queue: Track[]; index: number; position: number; rate?: number };
+    if (r && r.album && Array.isArray(r.queue) && r.queue[r.index]) set({ album: r.album, queue: r.queue, index: r.index, position: r.position || 0, duration: r.queue[r.index].d || 0, rate: r.rate || 1 });
+  } catch {
+    /* nothing to carry on */
+  }
+}
+
+/** 0:42 / 1:02:05 */
+export function clock(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}

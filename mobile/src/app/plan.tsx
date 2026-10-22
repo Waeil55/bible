@@ -88,7 +88,7 @@ function ActivePlan({ plan, id }: { plan: Plan; id: PlanId }) {
   const days = useMemo(() => planDays(id, getBooks()), [id]);
   const { n, start, raw, today, total, doneDays, readCh, pct, missed, finished, firstUnread } = planStatus(plan, days);
 
-  const open = ([b, ch]: Ch) => { focusPassage(b, ch); router.navigate('/'); };
+  const open = ([b, ch]: Ch) => { focusPassage(b, ch); router.navigate('/bible'); };
   const toggleDay = (i: number) => {
     const done = { ...plan.done };
     const read = { ...plan.read };

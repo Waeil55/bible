@@ -43,6 +43,13 @@ const ar = {
   recentChapters: 'آخر ما قرأت', recentReadings: 'آخر القراءات اليومية', preferences: 'التفضيلات', editProfile: 'تعديل الملف', syncNow: 'مزامنة الآن', synced: 'تمت المزامنة', joined: 'منذ {d}',
   // share
   shareVerse: 'مشاركة الآية', shareImage: 'مشاركة الصورة', saveToPhotos: 'حفظ في الصور', savedToPhotos: 'تم الحفظ في الصور', shareTo: 'شارك على', moreApps: 'تطبيقات أخرى',
+  // today
+  greeting: 'سلام ونعمة', greetingName: 'سلام ونعمة يا {name}', verseOfDay: 'آية اليوم', read: 'اقرأ', explain: 'التفسير', streakDays: 'قرأت {n} يوم متتالي', noStreak: 'ابدأ سلسلة القراءة اليوم',
+  choosePlan: 'اختر خطة قراءة', todaysReadings: 'قراءات اليوم', saintOfDay: 'سنكسار اليوم', carryOn: 'تابع الاستماع', listenNow: 'استمع الآن',
+  // listen
+  listenTab: 'استمع', media: 'الألحان والعظات', mediaSub: 'ألحان الكنيسة القبطية وعظات آبائها', tracks: '{n} مقطع', playAll: 'تشغيل الكل', shuffle: 'عشوائي',
+  nowPlaying: 'يُشغَّل الآن', speed: 'السرعة', sleepTimer: 'إيقاف تلقائي', sleepOff: 'بدون', sleepEnd: 'نهاية المقطع', minutesN: '{n} دقيقة',
+  upNext: 'التالي', play: 'تشغيل', pause: 'إيقاف مؤقت', licence: 'الترخيص', cantPlay: 'تعذر تشغيل هذا التسجيل.', langCop: 'قبطي', langAr: 'عربي', langEn: 'إنجليزي',
   downloadApp: 'حمّل تطبيق الكتاب المقدس', cardStyle: 'شكل البطاقة', photoPermission: 'اسمح للتطبيق بحفظ الصور من الإعدادات.', instagramHint: 'اختر Instagram أو TikTok من قائمة المشاركة.',
   // library & dictionary
   libraryIntro: 'كتب كنسية من موقع الأنبا تكلا هيمانوت.', filterPh: 'ابحث…', nChapters: '{n} فصل', openSource: 'المصدر الأصلي', entries: '{n} كلمة', dictPh: 'ابحث عن كلمة…',
@@ -85,6 +92,11 @@ const en: Strings = {
   checkEmail: 'Account created. Open the email we sent to confirm it, then sign in.', yourStats: 'Your activity', chaptersRead: 'Chapters read', versesSaved: 'Verses saved', readingsOpened: 'Daily readings',
   recentChapters: 'Recently read', recentReadings: 'Recent daily readings', preferences: 'Preferences', editProfile: 'Edit profile', syncNow: 'Sync now', synced: 'Synced', joined: 'Since {d}',
   shareVerse: 'Share verse', shareImage: 'Share picture', saveToPhotos: 'Save to Photos', savedToPhotos: 'Saved to Photos', shareTo: 'Share to', moreApps: 'More apps',
+  greeting: 'Grace and peace', greetingName: 'Grace and peace, {name}', verseOfDay: 'Verse of the day', read: 'Read', explain: 'Explanation', streakDays: '{n}-day reading streak', noStreak: 'Start a reading streak today',
+  choosePlan: 'Choose a reading plan', todaysReadings: "Today's readings", saintOfDay: "Today's Synaxarium", carryOn: 'Carry on listening', listenNow: 'Listen now',
+  listenTab: 'Listen', media: 'Hymns and sermons', mediaSub: 'Coptic Church hymns and sermons of her Fathers', tracks: '{n} tracks', playAll: 'Play all', shuffle: 'Shuffle',
+  nowPlaying: 'Now playing', speed: 'Speed', sleepTimer: 'Sleep timer', sleepOff: 'Off', sleepEnd: 'End of track', minutesN: '{n} min',
+  upNext: 'Up next', play: 'Play', pause: 'Pause', licence: 'Licence', cantPlay: 'This recording could not be played.', langCop: 'Coptic', langAr: 'Arabic', langEn: 'English',
   downloadApp: 'Download the Holy Bible app', cardStyle: 'Card style', photoPermission: 'Allow the app to save photos in Settings.', instagramHint: 'Choose Instagram or TikTok in the share menu.',
   libraryIntro: 'Church books from st-takla.org and the Church Fathers.', filterPh: 'Filter…', nChapters: '{n} chapters', openSource: 'Original source', entries: '{n} entries', dictPh: 'Find a word…',
   aboutText: "The Holy Bible in Arabic and English with the explanations of Egyptian Coptic Orthodox pastors for every chapter and verse, the daily readings (Katameros), the Synaxarium, the Agpeya, a church library and a Bible dictionary. The helper answers only from the explanations stored in the app and names the source of every point.",

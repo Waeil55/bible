@@ -40,7 +40,7 @@ function openSource(s: HelperSource) {
     else router.push({ pathname: '/library/[id]', params: { id: s.id, lang: s.lang } });
   } else if (s.kind === 'bible') {
     focusPassage(s.book, s.chapter, s.verse ?? null);
-    router.navigate('/');
+    router.navigate('/bible');
   } else if (s.verse) router.push({ pathname: '/verse/[book]/[chapter]/[verse]', params: { book: s.book, chapter: String(s.chapter), verse: String(s.verse), author: s.author } });
   else router.push({ pathname: '/explain/[book]/[chapter]', params: { book: s.book, chapter: String(s.chapter), author: s.author } });
 }

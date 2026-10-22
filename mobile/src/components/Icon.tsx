@@ -45,6 +45,23 @@ const ICONS = {
   link: { ios: 'link', android: 'link', web: 'link' },
   saint: { ios: 'sun.max', android: 'brightness_7', web: 'brightness_7' },
   history: { ios: 'clock.arrow.circlepath', android: 'history', web: 'history' },
+  home: { ios: 'house', android: 'home', web: 'home' },
+  listen: { ios: 'headphones', android: 'headphones', web: 'headphones' },
+  music: { ios: 'music.note', android: 'music_note', web: 'music_note' },
+  flame: { ios: 'flame.fill', android: 'local_fire_department', web: 'local_fire_department' },
+  shuffle: { ios: 'shuffle', android: 'shuffle', web: 'shuffle' },
+  next: { ios: 'forward.end.fill', android: 'skip_next', web: 'skip_next' },
+  previous: { ios: 'backward.end.fill', android: 'skip_previous', web: 'skip_previous' },
+  back15: { ios: 'gobackward.15', android: 'fast_rewind', web: 'fast_rewind' },
+  forward15: { ios: 'goforward.15', android: 'fast_forward', web: 'fast_forward' },
+  speed: { ios: 'speedometer', android: 'speed', web: 'speed' },
+  timer: { ios: 'timer', android: 'timer', web: 'timer' },
+  waveform: { ios: 'waveform', android: 'graphic_eq', web: 'graphic_eq' },
+  quote: { ios: 'quote.opening', android: 'format_quote', web: 'format_quote' },
+  lock: { ios: 'lock.fill', android: 'lock', web: 'lock' },
+  eye: { ios: 'eye', android: 'visibility', web: 'visibility' },
+  fullscreen: { ios: 'arrow.up.left.and.arrow.down.right', android: 'fullscreen', web: 'fullscreen' },
+  scroll: { ios: 'arrow.down.doc', android: 'vertical_align_bottom', web: 'vertical_align_bottom' },
 } satisfies Record<string, Name>;
 
 export type IconName = keyof typeof ICONS;

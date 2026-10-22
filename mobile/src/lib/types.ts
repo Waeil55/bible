@@ -135,3 +135,28 @@ export interface DictionaryEntry {
   t: string;
   h: string;
 }
+
+/** Hymns and sermons (the website's media catalogue, api/media/<lang>.json and api/media/<lang>/<album>.json). */
+export interface MediaAlbumInfo {
+  id: string;
+  title: string;
+  by: string;
+  group: string | null;
+  lang: string;
+  count: number;
+  duration: number;
+}
+export interface MediaIndex {
+  categories: { id: string; title: string; albums: MediaAlbumInfo[] }[];
+}
+export interface MediaAlbum {
+  id: string;
+  cat: string;
+  catTitle: string;
+  title: string;
+  by: string;
+  lang: string;
+  duration: number;
+  source: { name: string; url: string; licence: string };
+  tracks: { n: number; title: string; url: string; d: number | null; by: string }[];
+}

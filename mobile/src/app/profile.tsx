@@ -79,7 +79,7 @@ export default function ProfileScreen() {
         {history.chapters.length ? history.chapters.slice(0, 8).map((h, i, a) => {
           const bk = bookById(h.book);
           return (
-            <Row key={`${h.book}${h.chapter}`} icon="history" title={`${bk ? bk[lang] : h.book} ${h.chapter}`} detail={new Date(h.t).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} last={i === a.length - 1} onPress={() => { focusPassage(h.book, h.chapter); router.navigate('/'); }} />
+            <Row key={`${h.book}${h.chapter}`} icon="history" title={`${bk ? bk[lang] : h.book} ${h.chapter}`} detail={new Date(h.t).toLocaleDateString(locale, { day: 'numeric', month: 'short' })} last={i === a.length - 1} onPress={() => { focusPassage(h.book, h.chapter); router.navigate('/bible'); }} />
           );
         }) : <Row title="—" last />}
       </Group>

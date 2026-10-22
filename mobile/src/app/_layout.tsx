@@ -14,6 +14,7 @@ import { ErrorView } from '@/components/ui';
 import { boot } from '@/engine';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { loadState, useApp } from '@/lib/store';
+import { loadResume } from '@/lib/player';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -30,6 +31,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     void loadState();
+    // what was playing last time, ready to carry on (not started)
+    void loadResume();
   }, []);
 
   useEffect(() => {
@@ -92,6 +95,8 @@ function Nav() {
         <Stack.Screen name="profile" options={{ title: t('profile') }} />
         <Stack.Screen name="login" options={{ presentation: 'modal', title: t('signIn') }} />
         <Stack.Screen name="about" options={{ title: t('about') }} />
+        <Stack.Screen name="media/[id]" options={{ title: t('media') }} />
+        <Stack.Screen name="player" options={{ presentation: 'modal', title: t('nowPlaying') }} />
         <Stack.Screen name="+not-found" options={{ title: '' }} />
       </Stack>
     </ThemeProvider>

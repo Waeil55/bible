@@ -79,7 +79,7 @@ export default function SearchScreen() {
           if ('verse' in h) {
             const ar = /[؀-ۿ]/.test(h.text);
             return (
-              <Pressable onPress={() => { focusPassage(h.book, h.chapter, h.verse); router.navigate('/'); }} style={({ pressed }) => [styles.item, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.7 : 1 }]}>
+              <Pressable onPress={() => { focusPassage(h.book, h.chapter, h.verse); router.navigate('/bible'); }} style={({ pressed }) => [styles.item, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.7 : 1 }]}>
                 <Text style={[styles.ref, { color: c.tint, textAlign: rtl ? 'right' : 'left' }]}>{`${bk ? bk[lang] : h.book} ${h.chapter}:${h.verse}`}</Text>
                 <Text style={{ color: c.text, fontSize: 16, lineHeight: ar ? 28 : 23, textAlign: ar ? 'right' : 'left', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }}>{h.text}</Text>
               </Pressable>

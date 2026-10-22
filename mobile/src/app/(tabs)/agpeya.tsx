@@ -4,16 +4,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { ErrorView, Loading, Page, Title } from '@/components/ui';
+import { hourAt } from '@/lib/agpeya';
 import { getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { useApp } from '@/lib/store';
 import type { AgpeyaHourInfo } from '@/lib/types';
 
-const HOUR_TIME: Record<string, [number, number]> = { prime: [6, 9], terce: [9, 12], sext: [12, 15], none: [15, 17], vespers: [17, 18], compline: [18, 21], veil: [21, 24], midnight: [0, 6] };
-const nowHour = () => {
-  const h = new Date().getHours();
-  return Object.keys(HOUR_TIME).find((k) => h >= HOUR_TIME[k][0] && h < HOUR_TIME[k][1]) || 'prime';
-};
 
 export default function AgpeyaScreen() {
   const c = useTheme();
@@ -21,7 +17,7 @@ export default function AgpeyaScreen() {
   const lang = useLang();
   const readLang = useApp((s) => s.prefs.readLang);
   const { data, error, loading, reload } = useAsync(() => getJSON<AgpeyaHourInfo[]>(`agpeya/${readLang}.json`), [readLang]);
-  const now = nowHour();
+  const now = hourAt();
   const ar = readLang === 'ar';
 
   return (

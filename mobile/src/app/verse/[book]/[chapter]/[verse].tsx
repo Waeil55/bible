@@ -50,7 +50,7 @@ export default function VerseExplanationScreen() {
       />
       <Page>
         {v ? (
-          <Pressable onPress={() => { focusPassage(book, chapter, verse); router.navigate('/'); }} style={[styles.quote, { borderColor: c.gold, backgroundColor: c.chip }]}>
+          <Pressable onPress={() => { focusPassage(book, chapter, verse); router.navigate('/bible'); }} style={[styles.quote, { borderColor: c.gold, backgroundColor: c.chip }]}>
             <Text style={{ color: c.text, fontSize: 19, lineHeight: readLang === 'ar' ? 34 : 29, textAlign: readLang === 'ar' ? 'right' : 'left', fontFamily: readLang === 'ar' ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }}>
               <Text style={{ color: c.verseNum, fontWeight: '700', fontSize: 13 }}>{verse} </Text>
               {readLang === 'ar' ? v.ar : v.en}
