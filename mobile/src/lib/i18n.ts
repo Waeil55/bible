@@ -57,7 +57,7 @@ const ar = {
   explainMore: 'اشرح أكثر', readPassage: 'اقرأ النص', tryAgain: 'حاول مرة أخرى',
   offlineSub: 'احفظ ما تريد على هذا الجهاز ليُفتح بدون إنترنت. ما فتحته من قبل محفوظ بالفعل.', wifiNote: 'يُفضَّل التنزيل عبر شبكة Wi-Fi.', offlineWeb: 'الحفظ للقراءة بدون إنترنت متاح في تطبيق الجوال.',
   packBible: 'الكتاب المقدس بالعربية والإنجليزية', packExplanations: 'تفاسير الآباء لكل الأسفار', packAgpeya: 'الأجبية', packSynaxarium: 'السنكسار لكل أيام السنة', packReadings: 'القراءات اليومية لسنة من اليوم', packTranslation: 'الترجمة: {name}',
-  aboutMB: 'حوالي {n} ميجابايت', keptPct: 'محفوظ {p}%', download: 'تنزيل', stopDownload: 'إيقاف', removePack: 'حذف', allKept: 'محفوظ بالكامل', licence: 'الترخيص', cantPlay: 'تعذر تشغيل هذا التسجيل.', langCop: 'قبطي', langAr: 'عربي', langEn: 'إنجليزي',
+  aboutMB: 'حوالي {n} ميجابايت', keptPct: 'محفوظ {p}%', download: 'تنزيل', stopDownload: 'إيقاف', removePack: 'حذف', allKept: 'محفوظ بالكامل', shareAll: 'مشاركة الكل', licence: 'الترخيص', cantPlay: 'تعذر تشغيل هذا التسجيل.', langCop: 'قبطي', langAr: 'عربي', langEn: 'إنجليزي',
   downloadApp: 'حمّل تطبيق الكتاب المقدس', cardStyle: 'شكل البطاقة', photoPermission: 'اسمح للتطبيق بحفظ الصور من الإعدادات.', instagramHint: 'اختر Instagram أو TikTok من قائمة المشاركة.',
   // library & dictionary
   libraryIntro: 'كتب كنسية من موقع الأنبا تكلا هيمانوت.', filterPh: 'ابحث…', nChapters: '{n|فصل|فصلان|فصول|فصلًا}', openSource: 'المصدر الأصلي', entries: '{n|كلمة|كلمتان|كلمات|كلمة}', dictPh: 'ابحث عن كلمة…',
@@ -119,7 +119,7 @@ const en: Strings = {
   explainMore: 'Explain more', readPassage: 'Read the passage', tryAgain: 'Try again',
   offlineSub: 'Keep what you want on this device to open with no connection. Whatever you have opened before is kept already.', wifiNote: 'Downloading over Wi-Fi is best.', offlineWeb: 'Keeping texts for offline reading is available in the phone app.',
   packBible: 'The Bible in Arabic and English', packExplanations: 'The Fathers’ explanations of every book', packAgpeya: 'The Agpeya', packSynaxarium: 'The Synaxarium for every day of the year', packReadings: 'The daily readings for a year from today', packTranslation: 'Translation: {name}',
-  aboutMB: 'about {n} MB', keptPct: '{p}% kept', download: 'Download', stopDownload: 'Stop', removePack: 'Remove', allKept: 'All kept', licence: 'Licence', cantPlay: 'This recording could not be played.', langCop: 'Coptic', langAr: 'Arabic', langEn: 'English',
+  aboutMB: 'about {n} MB', keptPct: '{p}% kept', download: 'Download', stopDownload: 'Stop', removePack: 'Remove', allKept: 'All kept', shareAll: 'Share all', licence: 'Licence', cantPlay: 'This recording could not be played.', langCop: 'Coptic', langAr: 'Arabic', langEn: 'English',
   downloadApp: 'Download the Holy Bible app', cardStyle: 'Card style', photoPermission: 'Allow the app to save photos in Settings.', instagramHint: 'Choose Instagram or TikTok in the share menu.',
   libraryIntro: 'Church books from st-takla.org and the Church Fathers.', filterPh: 'Filter…', nChapters: '{n|chapter|chapters}', openSource: 'Original source', entries: '{n|entry|entries}', dictPh: 'Find a word…',
   aboutText: "The Holy Bible in Arabic and English with the explanations of Egyptian Coptic Orthodox pastors for every chapter and verse, the daily readings (Katameros), the Synaxarium, the Agpeya, a church library and a Bible dictionary. The helper answers only from the explanations stored in the app and names the source of every point.",

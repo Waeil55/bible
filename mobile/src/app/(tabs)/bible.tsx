@@ -4,7 +4,7 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type GestureResponderEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
@@ -78,6 +78,22 @@ export default function BibleScreen() {
     }
     noteChapterOpened(b.id, ch);
   }, [book, chapter]);
+
+  // a clear sideways swipe turns the chapter (towards the next one: left in English, right in Arabic); only a move
+  // much more sideways than up or down counts, so scrolling is untouched
+  const touch = useRef<{ x: number; y: number; t: number } | null>(null);
+  const onTouchStart = (e: GestureResponderEvent) => {
+    touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, t: Date.now() };
+  };
+  const onTouchEnd = (e: GestureResponderEvent) => {
+    const s0 = touch.current;
+    touch.current = null;
+    if (!s0 || readMode) return;
+    const dx = e.nativeEvent.pageX - s0.x;
+    const dy = e.nativeEvent.pageY - s0.y;
+    if (Math.abs(dx) < 80 || Math.abs(dx) < Math.abs(dy) * 2.5 || Date.now() - s0.t > 700) return;
+    go((lang === 'ar' ? dx > 0 : dx < 0) ? 1 : -1);
+  };
 
   const bookName = own ? bk?.[lang] : vb?.name || bk?.[lang];
   const title = bookName ? `${bookName} ${chapter}` : '';
@@ -233,7 +249,7 @@ export default function BibleScreen() {
   const versionLabel = code === 'ar' ? 'ع' : code.split('-')[0].toUpperCase();
 
   return (
-    <View style={[styles.flex, { backgroundColor: c.bg }]}>
+    <View style={[styles.flex, { backgroundColor: c.bg }]} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       {readMode ? null : (
         <View style={[styles.bar, { paddingTop: insets.top + 6, backgroundColor: c.bg, borderBottomColor: c.border }]}>
           <Pressable onPress={() => router.push('/search')} style={styles.barBtn} accessibilityRole="button" accessibilityLabel={t('search')}>

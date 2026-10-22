@@ -1,7 +1,7 @@
 // Bookmarks, highlights and notes.
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Pressable, SectionList, Share, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Empty, wide } from '@/components/ui';
@@ -33,8 +33,23 @@ export default function SavedScreen() {
   if (!sections.length) return <View style={{ flex: 1, backgroundColor: c.bg }}><Empty text={t('nothingSaved')} /></View>;
   const rtl = lang === 'ar';
 
+  // everything saved as one text: bookmarks, notes and highlights with their references
+  const shareAll = () => {
+    const name = (b: string) => bookById(b)?.[lang] || b;
+    const text = sections
+      .map((s) => [s.title, ...s.data.map((x) => `${name(x.book)} ${x.chapter}:${x.verse}${x.what === 'note' && x.mark.note ? ` — ${x.mark.note}` : ''}`)].join('\n'))
+      .join('\n\n');
+    void Share.share({ message: text }).catch(() => undefined);
+  };
+
   return (
     <SectionList
+      ListHeaderComponent={
+        <Pressable onPress={shareAll} accessibilityRole="button" style={[styles.shareAll, { backgroundColor: c.chip, alignSelf: rtl ? 'flex-end' : 'flex-start', flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+          <Icon name="share" color={c.tint} size={16} />
+          <Text style={{ color: c.tint, fontWeight: '700' }}>{t('shareAll')}</Text>
+        </Pressable>
+      }
       style={{ backgroundColor: c.bg }}
       contentContainerStyle={[styles.pad, wide]}
       sections={sections}
@@ -59,6 +74,7 @@ export default function SavedScreen() {
 }
 
 const styles = StyleSheet.create({
+  shareAll: { alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14, marginBottom: 4 },
   pad: { padding: 16, paddingBottom: 48 },
   flex: { flex: 1 },
   head: { fontSize: 13, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.6, marginTop: 18, marginBottom: 8 },
