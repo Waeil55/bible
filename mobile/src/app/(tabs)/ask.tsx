@@ -175,8 +175,9 @@ export default function AskScreen() {
       <View style={[styles.head, { paddingTop: insets.top + 8, borderBottomColor: c.border, flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
         <Text style={[styles.headTitle, { color: c.text }]}>{t('helperTitle')}</Text>
         <View style={[styles.headBtns, { flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
-          <Pressable onPress={() => router.push('/chats')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('chats')}>
-            <Icon name="history" color={c.tint} size={22} />
+          <Pressable onPress={() => router.push('/chats')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('chats')} style={[styles.histBtn, { backgroundColor: c.chip, flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
+            <Icon name="history" color={c.tint} size={18} />
+            <Text style={{ color: c.tint, fontWeight: '700', fontSize: 13 }}>{t('chats')}</Text>
           </Pressable>
           {msgs.length ? (
             <Pressable onPress={newChat} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('newChat')}>
@@ -201,6 +202,19 @@ export default function AskScreen() {
                 <Chip key={q} label={q} onPress={() => void send(q)} />
               ))}
             </View>
+            {chats.length ? (
+              <View style={styles.recent}>
+                <Text style={[styles.recentHead, { color: c.muted, textAlign: lang === 'ar' ? 'right' : 'left' }]}>{t('recentChats')}</Text>
+                {chats.slice(0, 3).map((x) => (
+                  <Pressable key={x.id} onPress={() => router.setParams({ chat: x.id })} accessibilityRole="button" style={({ pressed }) => [styles.recentRow, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.7 : 1 }]}>
+                    <Text numberOfLines={1} style={{ color: c.text, fontSize: 15, fontWeight: '600', textAlign: rtl(x.title) ? 'right' : 'left' }}>{x.title}</Text>
+                  </Pressable>
+                ))}
+                <Pressable onPress={() => router.push('/chats')} accessibilityRole="button" hitSlop={8}>
+                  <Text style={{ color: c.tint, fontWeight: '700', textAlign: 'center', marginTop: 4 }}>{t('allChats')}</Text>
+                </Pressable>
+              </View>
+            ) : null}
           </View>
         }
         renderItem={({ item: m }) =>
@@ -316,6 +330,10 @@ function AnswerActions({ msg, last, busy, onAgain, onMore }: { msg: Msg; last: b
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   headBtns: { alignItems: 'center', gap: 18 },
+  histBtn: { alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14 },
+  recent: { alignSelf: 'stretch', marginTop: 26, gap: 8 },
+  recentHead: { fontSize: 13, fontWeight: '700' },
+  recentRow: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
   acts: { flexWrap: 'wrap', gap: 6, marginTop: 12 },
   act: { alignItems: 'center', gap: 5, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },
   head: { alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },

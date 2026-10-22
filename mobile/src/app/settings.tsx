@@ -8,7 +8,7 @@ import { authorName, getBooks, getConfig } from '@/engine';
 import { clearStored, prefetch, storedBytes } from '@/lib/api';
 import { setAiChoice, useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
-import { setPrefs, useApp, type Prefs } from '@/lib/store';
+import { setPrefs, setReadLang, setSameLang, useApp, type Prefs } from '@/lib/store';
 import type { Lang } from '@/lib/types';
 
 const size = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`);
@@ -38,12 +38,24 @@ export default function SettingsScreen() {
 
   return (
     <Page>
-      <SectionTitle>{t('appLanguage')}</SectionTitle>
-      <Segmented value={prefs.uiLang} onChange={(v) => setPrefs({ uiLang: v })} options={langs} />
-      <SectionTitle>{t('readLanguage')}</SectionTitle>
-      <Segmented value={prefs.readLang} onChange={(v) => setPrefs({ readLang: v })} options={langs} />
-      <SectionTitle>{t('explanationLang')}</SectionTitle>
-      <Segmented value={prefs.exLang} onChange={(v) => setPrefs({ exLang: v })} options={langs} />
+      <SectionTitle>{t('language')}</SectionTitle>
+      <Group>
+        <Row title={t('sameLang')} detail={t('sameLangHint')} right={<Switch value={prefs.sameLang} onValueChange={setSameLang} trackColor={{ true: c.tint, false: c.border }} />} last />
+      </Group>
+      {prefs.sameLang ? (
+        <View style={styles.oneLang}>
+          <Segmented value={prefs.readLang} onChange={(v) => setReadLang(v)} options={langs} />
+        </View>
+      ) : (
+        <>
+          <SectionTitle>{t('appLanguage')}</SectionTitle>
+          <Segmented value={prefs.uiLang} onChange={(v) => setPrefs({ uiLang: v })} options={langs} />
+          <SectionTitle>{t('readLanguage')}</SectionTitle>
+          <Segmented value={prefs.readLang} onChange={(v) => setReadLang(v)} options={langs} />
+          <SectionTitle>{t('explanationLang')}</SectionTitle>
+          <Segmented value={prefs.exLang} onChange={(v) => setPrefs({ exLang: v })} options={langs} />
+        </>
+      )}
 
       <SectionTitle>{t('theme')}</SectionTitle>
       <Segmented value={prefs.theme} onChange={(v) => setPrefs({ theme: v })} options={themes} />
@@ -99,6 +111,7 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  oneLang: { marginTop: 10 },
   flex: { flex: 1 },
   stepper: { alignItems: 'center', justifyContent: 'space-between', padding: 12, gap: 10 },
   step: { width: 48, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

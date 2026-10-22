@@ -7,7 +7,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { ErrorView, Field, Loading, wide } from '@/components/ui';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
-import { setPrefs, useApp } from '@/lib/store';
+import { setPrefs, setReadLang, useApp } from '@/lib/store';
 import { isOwn, listVersions, type Version } from '@/lib/translations';
 
 export default function VersionsScreen() {
@@ -28,7 +28,7 @@ export default function VersionsScreen() {
   }, [data, lang, q]);
 
   const choose = (v: Version) => {
-    if (isOwn(v.code)) setPrefs({ readLang: v.code as 'ar' | 'en', version: '' });
+    if (isOwn(v.code)) setReadLang(v.code as 'ar' | 'en', { version: '' });
     else setPrefs({ version: v.code });
     router.back();
   };

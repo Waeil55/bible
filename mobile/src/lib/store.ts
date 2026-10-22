@@ -25,6 +25,8 @@ export interface Prefs {
   lineSpacing: number;
   /** keep the screen on while the reader or the Agpeya is open */
   keepAwake: boolean;
+  /** one language for the whole app: choosing the reading language sets the app's and the explanations' too */
+  sameLang: boolean;
 }
 
 export interface Mark {
@@ -80,7 +82,7 @@ const initial = (): AppState => {
   const lang = deviceLang();
   return {
     ready: false,
-    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true },
+    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true, sameLang: true },
     marks: {},
     plan: { id: null, start: null, done: {}, read: {} },
     history: { last: { book: 'Gen', chapter: 1 }, chapters: [], readings: [], read: {} },
@@ -159,16 +161,20 @@ export async function loadState(): Promise<void> {
     const pairs = await AsyncStorage.multiGet(KEYS.map((k) => `agape.${k}`));
     const base = initial();
     const next: AppState = { ...base };
+    let unify = false;
     for (const [k, v] of pairs) {
       if (!v) continue;
       const key = k.replace('agape.', '') as SavedKey;
       try {
         const parsed = JSON.parse(v);
+        // settings saved before "one language" existed: the app now follows the language the Bible is read in
+        if (key === 'prefs' && parsed && typeof parsed === 'object' && !('sameLang' in parsed)) unify = true;
         (next as any)[key] = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? overlay((base as any)[key] || {}, parsed) : parsed;
       } catch {
         /* a damaged value: the default is used */
       }
     }
+    if (unify && next.prefs.sameLang) next.prefs = { ...next.prefs, uiLang: next.prefs.readLang, exLang: next.prefs.readLang };
     state = { ...next, session: await auth.restore(), ready: true };
   } catch {
     state = { ...state, ready: true };
@@ -192,6 +198,17 @@ export function setMark(key: string, patch: Partial<Mark>) {
 // ---------- prefs ----------
 export function setPrefs(patch: Partial<Prefs>) {
   setState({ prefs: { ...state.prefs, ...patch } }, ['prefs']);
+}
+
+/** The language the Bible is read in; with one language for the whole app, the menus and explanations follow it. */
+export function setReadLang(l: Lang, extra: Partial<Prefs> = {}) {
+  setPrefs({ ...extra, readLang: l, ...(state.prefs.sameLang ? { uiLang: l, exLang: l } : {}) });
+}
+
+/** One language for the whole app (on: everything takes the reading language) or a language for each. */
+export function setSameLang(on: boolean) {
+  const l = state.prefs.readLang;
+  setPrefs(on ? { sameLang: true, uiLang: l, exLang: l } : { sameLang: false });
 }
 
 /** Opens a chapter (and a verse) in the reader; the caller then navigates to the Bible tab. */

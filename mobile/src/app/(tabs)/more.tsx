@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Group, Page, Row, SectionTitle } from '@/components/ui';
+import { useChats } from '@/lib/chats';
 import { cloudConfigured } from '@/lib/config';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { useApp } from '@/lib/store';
@@ -19,6 +20,7 @@ export default function MoreScreen() {
   const read = useApp((s) => s.history.read);
   const name = profile.name || session?.name || t('guest');
   const saved = Object.keys(marks).length;
+  const chats = useChats();
   const readCount = Object.keys(read).length;
 
   return (
@@ -39,7 +41,8 @@ export default function MoreScreen() {
       <Group>
         <Row icon="search" title={t('search')} onPress={() => router.push('/search')} />
         <Row icon="saved" title={t('saved')} detail={saved ? String(saved) : undefined} onPress={() => router.push('/saved')} />
-        <Row icon="plan" title={t('plan')} onPress={() => router.push('/plan')} last />
+        <Row icon="plan" title={t('plan')} onPress={() => router.push('/plan')} />
+        <Row icon="history" title={t('chats')} detail={chats.length ? String(chats.length) : undefined} onPress={() => router.push('/chats')} last />
       </Group>
 
       <SectionTitle>{t('readings')}</SectionTitle>
