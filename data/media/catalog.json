@@ -80,6 +80,10 @@
   "david": {
    "ar": "أبونا ديفيد عبد السيد",
    "en": "Fr. David Abdelsayed"
+  },
+  "girgis": {
+   "ar": "أبونا بولس جرجس",
+   "en": "Fr. Paul Girgis"
   }
  },
  "groups": {
@@ -174,7 +178,8 @@
     "dawood-love",
     "angelos-2008",
     "malaty-en",
-    "nccyc-2010"
+    "nccyc-2010",
+    "girgis-2016"
    ]
   }
  ],
@@ -4409,6 +4414,26 @@
      "d": 858,
      "lic": "http://creativecommons.org/licenses/by-nc-nd/3.0/",
      "page": "https://archive.org/details/Nccyc2010-Lecture5-WrapUp"
+    }
+   ]
+  },
+  "girgis-2016": {
+   "id": "girgis-2016",
+   "cat": "sermons",
+   "group": "english",
+   "ar": "صوت في العاصفة",
+   "en": "A Voice in the Storm",
+   "by": "girgis",
+   "lang": "en",
+   "src": "ccc",
+   "tracks": [
+    {
+     "ar": "صوت في العاصفة: مؤتمر الخدام 2016",
+     "en": "A Voice in the Storm: Servants’ Conference, 2016",
+     "url": "https://archive.org/download/FatherPaulGirgisSermonServantsDay/frpaulgirgissermon.mp3",
+     "d": 2600,
+     "lic": "http://creativecommons.org/licenses/by-nc-nd/3.0/",
+     "page": "https://archive.org/details/FatherPaulGirgisSermonServantsDay"
     }
    ]
   }

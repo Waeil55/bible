@@ -32,6 +32,7 @@ const P = {
   malaty: { ar: 'القمص تادرس يعقوب ملطي', en: 'Fr. Tadros Y. Malaty' },
   angaelos: { ar: 'نيافة الأنبا أنجيلوس', en: 'H.G. Bishop Angaelos' },
   david: { ar: 'أبونا ديفيد عبد السيد', en: 'Fr. David Abdelsayed' },
+  girgis: { ar: 'أبونا بولس جرجس', en: 'Fr. Paul Girgis' },
 };
 
 // ---------- where the recordings come from, and on what terms ----------
@@ -128,6 +129,9 @@ const ALBUMS = [
     ['Nccyc2010-Lecture3-LivingAsAGoodChristianWithTheRecentTechnology', null, 'الحياة المسيحية مع التكنولوجيا الحديثة', 'Living as a Christian with Today\'s Technology'],
     ['Nccyc2010-Lecture4-LearningHowToGiveGloryToGodInAllAspectsOfLife', null, 'تمجيد الله في كل جوانب الحياة', 'Giving Glory to God in All of Life'],
     ['Nccyc2010-Lecture5-WrapUp', null, 'الختام', 'Closing Words'],
+  ] },
+  { id: 'girgis-2016', cat: 'sermons', group: 'english', lang: 'en', ar: 'صوت في العاصفة', en: 'A Voice in the Storm', by: 'girgis', src: 'ccc', ia: [
+    ['FatherPaulGirgisSermonServantsDay', /frpaulgirgissermon\.mp3$/, 'صوت في العاصفة: مؤتمر الخدام 2016', 'A Voice in the Storm: Servants’ Conference, 2016'],
   ] },
 ];
 // titles the pages give badly (a file name's end -> { ar, en })
