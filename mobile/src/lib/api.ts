@@ -127,19 +127,57 @@ export function clearStored(): void {
   dir = null;
 }
 
-/** Downloads files ahead of time (e.g. a whole book) so they open offline. Calls onProgress(done, total). */
-export async function prefetch(rels: string[], onProgress?: (done: number, total: number) => void): Promise<number> {
+/** Whether a file is kept on this phone (always false on the web). */
+export function isStored(rel: string): boolean {
+  const d = cacheDir();
+  if (!d) return false;
+  try {
+    return new File(d, fileName(rel)).exists;
+  } catch {
+    return false;
+  }
+}
+
+/** Removes these files from the phone (a pack the reader no longer wants kept). */
+export function removeStored(rels: string[]): void {
+  const d = cacheDir();
+  for (const rel of rels) {
+    mem.delete(rel);
+    if (!d) continue;
+    try {
+      const f = new File(d, fileName(rel));
+      if (f.exists) f.delete();
+    } catch {
+      /* already gone */
+    }
+  }
+}
+
+/** Keeps one file on the phone without reading it into memory (a whole pack can be hundreds of megabytes). */
+async function storeOnly(rel: string): Promise<boolean> {
+  if (isStored(rel)) return true;
+  try {
+    const text = await fetchText(CONFIG.apiBase + rel, 60000);
+    await writeStored(rel, text);
+    return true;
+  } catch (e) {
+    // a file that does not exist (e.g. a chapter no pastor explains) counts as done
+    return (e as { status?: number }).status === 404;
+  }
+}
+
+/**
+ * Downloads files ahead of time so they open offline, four at a time, skipping what is already kept.
+ * Calls onProgress(done, total); stops early when shouldStop() says so. Returns how many are kept.
+ */
+export async function prefetch(rels: string[], onProgress?: (done: number, total: number) => void, shouldStop?: () => boolean): Promise<number> {
   let done = 0;
   let ok = 0;
   const queue = [...rels];
   const worker = async () => {
-    while (queue.length) {
+    while (queue.length && !shouldStop?.()) {
       const rel = queue.shift() as string;
-      try {
-        if ((await getJSON(rel)) !== null) ok++;
-      } catch {
-        /* skipped, retried next time */
-      }
+      if (await storeOnly(rel)) ok++;
       done++;
       onProgress?.(done, rels.length);
     }

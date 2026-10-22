@@ -47,7 +47,8 @@ export default function MoreScreen() {
         <Row icon="readings" title={t('katameros')} onPress={() => router.push('/readings')} />
         <Row icon="saint" title={t('synaxarium')} onPress={() => router.push({ pathname: '/readings', params: { tab: 'syn' } })} />
         <Row icon="agpeya" title={t('agpeya')} onPress={() => router.push('/agpeya')} />
-        <Row icon="listen" title={t('media')} onPress={() => router.push('/listen')} last />
+        <Row icon="listen" title={t('media')} onPress={() => router.push('/listen')} />
+        <Row icon="download" title={t('offline')} onPress={() => router.push('/offline')} last />
       </Group>
 
       <SectionTitle>{t('library')}</SectionTitle>
