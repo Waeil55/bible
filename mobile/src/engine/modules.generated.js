@@ -2641,7 +2641,8 @@ async function answer({ question, book, chapter, verse, lang, author, voice = fa
   const verseNote = keys.map(at => builtin.verseNotes({ question, lang: qLang, author, at })).filter(Boolean).join('\n\n');
   const keyBlock = !tv && keys.length ? `<key_verses>\n${keys.map(v => `${bookName(v.book, qLang)} ${v.chapter}:${v.verse} — ${getChapter(v.book, v.chapter).verses[v.verse - 1][qLang]}`).join('\n')}\n</key_verses>\n` : '';
   // what the built-in answer finds (verses, the dictionary, the church books), for the engine to check and use
-  const ev = await (evidence || answerer.evidence({ question, book, chapter, verse, lang: qLang, author })).catch(() => null);
+  // (evidence false: the caller decided the built-in search is not needed)
+  const ev = evidence === false ? null : await (evidence || answerer.evidence({ question, book, chapter, verse, lang: qLang, author })).then((x) => x || null).catch(() => null);
   let budget = small ? 8000 : 45000; const kept = [];
   for (const s of sources) { const t = clip(s.text, small ? 3000 : s.text.length); if (budget - t.length < 0) break; budget -= t.length; kept.push({ ...s, text: t }); }
   const srcXml = kept.map(s => `<source author="${commentary.AUTHORS[s.author].en} / ${commentary.AUTHORS[s.author].ar}" book="${bookName(s.book)} / ${bookName(s.book, 'ar')}" chapter="${s.chapter === 0 ? 'introduction' : s.chapter}">\n${s.text}\n</source>`).join('\n\n');

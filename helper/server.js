@@ -197,14 +197,18 @@ async function ask(body, send, isClosed) {
     if (ai) {
       for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
       const s = await searchFor(question);
-      if (s) for (const l of new Set(['ar', lng(lang)])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
+      // (the explanations the AI is given: the best six in the question's language, as lib/ai.js gatherSources picks)
+      if (s) for (const d of s.query(question, { limit: 6, lang: lng(lang) })) want.push([d.book, d.chapter]);
     }
     mark('files');
   })();
-  const evidenceP = ai ? filesP.then(() => req('./answer').evidence({ question, book, chapter, verse, lang, author })).then((x) => { mark('evidence'); return x; }) : null;
-  if (evidenceP) evidenceP.catch(() => null);
   const verses = await versesP; mark('verses');
   await filesP;
+  // what the built-in answer finds (the dictionary, the church books, verses by their words): only for a question no
+  // verse answers; otherwise the verses found and their explanations are the answer's ground (and the search would
+  // take the small server's time)
+  const evidenceP = ai && !tv && !verses.length ? req('./answer').evidence({ question, book, chapter, verse, lang, author }).then((x) => { mark('evidence'); return x; }) : ai ? Promise.resolve(false) : null;
+  if (evidenceP) evidenceP.catch(() => null);
   if (isClosed()) return;
   send({ type: 'status', step: 'read' });
   await Promise.all(verses.map((v) => { want.push([v.book, v.chapter]); return chapterFile(v.book, v.chapter).catch(() => null); }));
