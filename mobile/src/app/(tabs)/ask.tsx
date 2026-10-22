@@ -1,12 +1,14 @@
 // The Bible Helper: questions answered from the pastors' stored explanations (offline), with their sources.
+import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Chip } from '@/components/ui';
 import { ask, authorName, bookById, wakeHelper, type HelperSource } from '@/engine';
+import { newChatId, saveChat, useChats, type ChatMsg } from '@/lib/chats';
 import { aiAllowed, useAiChoice } from '@/lib/consent';
 import { chips, t as translate } from '@/lib/i18n';
 import { useLang, useT, useTheme } from '@/lib/hooks';
@@ -20,6 +22,7 @@ interface Msg {
   sources?: HelperSource[];
   error?: boolean;
   pending?: boolean;
+  stopped?: boolean;
 }
 
 let nextId = 1;
@@ -71,7 +74,7 @@ export default function AskScreen() {
   const t = useT();
   const lang = useLang();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ q?: string; book?: string; chapter?: string; verse?: string }>();
+  const params = useLocalSearchParams<{ q?: string; book?: string; chapter?: string; verse?: string; chat?: string }>();
   const last = useApp((s) => s.history.last);
   const author = useApp((s) => s.prefs.author);
   const geminiKey = useApp((s) => s.prefs.geminiKey);
@@ -79,8 +82,40 @@ export default function AskScreen() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [chatId, setChatId] = useState(newChatId);
   const list = useRef<FlatList<Msg>>(null);
   const handledQ = useRef<string | null>(null);
+  // the answer the reader stopped: its words stop arriving and it is not saved as finished
+  const stoppedId = useRef<number | null>(null);
+  const answering = useRef<number | null>(null);
+
+  // a saved conversation opened from the list (?chat=…): shown once, as React recommends (state set while rendering)
+  const chats = useChats();
+  const [openedChat, setOpenedChat] = useState<string | null>(null);
+  if (params.chat && params.chat !== openedChat) {
+    const saved = chats.find((x) => x.id === params.chat);
+    if (saved) {
+      setOpenedChat(params.chat);
+      setChatId(saved.id);
+      setMsgs(saved.msgs.map((m) => ({ id: nextId++, role: m.role, text: m.text, sources: m.sources, error: m.error })));
+    }
+  }
+
+  const keep = (all: Msg[]): ChatMsg[] => all.filter((m) => !m.pending).map((m) => ({ role: m.role, text: m.text, sources: m.sources, error: m.error }));
+  const newChat = () => {
+    setMsgs([]);
+    setChatId(newChatId());
+    // the conversation opened from the list leaves the address, so it can be opened again later
+    setOpenedChat(null);
+    if (params.chat) router.setParams({ chat: '' });
+  };
+  const stop = () => {
+    if (answering.current === null) return;
+    stoppedId.current = answering.current;
+    const id = answering.current;
+    setMsgs((m) => m.map((x) => (x.id === id ? { ...x, pending: false, stopped: true } : x)));
+    setBusy(false);
+  };
 
   const send = async (question: string, ctx?: { book?: string; chapter?: number; verse?: number | null }) => {
     const q = question.trim();
@@ -93,17 +128,26 @@ export default function AskScreen() {
     const bot: Msg = { id: nextId++, role: 'assistant', text: '', pending: true };
     const history = msgs.filter((m) => !m.error && !m.pending).slice(-8).map((m) => ({ role: m.role, content: m.text }));
     setMsgs((m) => [...m, user, bot]);
+    answering.current = bot.id;
+    const before = msgs;
+    let done: Msg;
     try {
       const r = await ask(
         { question: q, book: ctx?.book ?? last.book, chapter: ctx?.chapter ?? last.chapter, verse: ctx?.verse ?? null, author, history, geminiKey: geminiKey || undefined, server },
-        (text) => setMsgs((m) => m.map((x) => (x.id === bot.id ? { ...x, text } : x))),
+        (text) => {
+          if (stoppedId.current !== bot.id) setMsgs((m) => m.map((x) => (x.id === bot.id ? { ...x, text } : x)));
+        },
       );
-      setMsgs((m) => m.map((x) => (x.id === bot.id ? { ...x, text: r.text, sources: r.sources, pending: false } : x)));
+      done = { ...bot, text: r.text, sources: r.sources, pending: false };
     } catch (e) {
-      setMsgs((m) => m.map((x) => (x.id === bot.id ? { ...x, text: e instanceof Error ? e.message : String(e), error: true, pending: false } : x)));
-    } finally {
-      setBusy(false);
+      done = { ...bot, text: e instanceof Error ? e.message : String(e), error: true, pending: false };
     }
+    answering.current = null;
+    if (stoppedId.current === bot.id) return; // stopped: the words so far stay as they are
+    setMsgs((m) => m.map((x) => (x.id === bot.id ? done : x)));
+    setBusy(false);
+    // kept on this phone only (lib/chats.ts)
+    saveChat({ id: chatId, t: Date.now(), title: '', msgs: keep([...before, user, done]) });
   };
 
   // a question sent from a verse ("Ask about this verse")
@@ -130,11 +174,16 @@ export default function AskScreen() {
     <KeyboardAvoidingView style={[styles.flex, { backgroundColor: c.bg }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={0}>
       <View style={[styles.head, { paddingTop: insets.top + 8, borderBottomColor: c.border, flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
         <Text style={[styles.headTitle, { color: c.text }]}>{t('helperTitle')}</Text>
-        {msgs.length ? (
-          <Pressable onPress={() => setMsgs([])} hitSlop={10} accessibilityLabel={t('newChat')}>
-            <Text style={{ color: c.tint, fontWeight: '700' }}>{t('newChat')}</Text>
+        <View style={[styles.headBtns, { flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
+          <Pressable onPress={() => router.push('/chats')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('chats')}>
+            <Icon name="history" color={c.tint} size={22} />
           </Pressable>
-        ) : null}
+          {msgs.length ? (
+            <Pressable onPress={newChat} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('newChat')}>
+              <Text style={{ color: c.tint, fontWeight: '700' }}>{t('newChat')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       <FlatList
@@ -169,6 +218,7 @@ export default function AskScreen() {
               ) : (
                 <Rich text={m.text} color={m.error ? '#c0392b' : c.text} accent={c.tint} rtl={rtl(m.text)} />
               )}
+              {m.stopped ? <Text style={{ color: c.muted, fontSize: 12, marginTop: 6 }}>{t('answerStopped')}</Text> : null}
               {m.sources && m.sources.length ? (
                 <View style={styles.sources}>
                   {m.sources.slice(0, 8).map((s, i) => {
@@ -187,6 +237,19 @@ export default function AskScreen() {
                   })}
                 </View>
               ) : null}
+              {!m.pending && m.text ? (
+                <AnswerActions
+                  msg={m}
+                  last={m.id === msgs[msgs.length - 1]?.id}
+                  busy={busy}
+                  onAgain={() => {
+                    const i = msgs.findIndex((x) => x.id === m.id);
+                    const q = [...msgs.slice(0, i)].reverse().find((x) => x.role === 'user');
+                    if (q) void send(q.text);
+                  }}
+                  onMore={() => void send(t('explainMore'))}
+                />
+              ) : null}
             </View>
           )
         }
@@ -203,16 +266,55 @@ export default function AskScreen() {
           onSubmitEditing={() => void send(input)}
           blurOnSubmit
         />
-        <Pressable onPress={() => void send(input)} disabled={busy || !input.trim()} style={[styles.send, { backgroundColor: c.tint, opacity: busy || !input.trim() ? 0.4 : 1 }]} accessibilityLabel={t('send')}>
-          <Icon name="send" color={c.dark ? '#18130e' : '#fff'} size={20} />
-        </Pressable>
+        {busy ? (
+          <Pressable onPress={stop} style={[styles.send, { backgroundColor: c.tint }]} accessibilityRole="button" accessibilityLabel={t('stopAnswer')}>
+            <Icon name="stop" color={c.dark ? '#18130e' : '#fff'} size={18} />
+          </Pressable>
+        ) : (
+          <Pressable onPress={() => void send(input)} disabled={!input.trim()} style={[styles.send, { backgroundColor: c.tint, opacity: !input.trim() ? 0.4 : 1 }]} accessibilityRole="button" accessibilityLabel={t('send')}>
+            <Icon name="send" color={c.dark ? '#18130e' : '#fff'} size={20} />
+          </Pressable>
+        )}
       </View>
     </KeyboardAvoidingView>
   );
 }
 
+type ActIcon = 'copy' | 'share' | 'book' | 'sparkles' | 'sync';
+function Act({ icon, label, onPress, disabled }: { icon: ActIcon; label: string; onPress: () => void; disabled?: boolean }) {
+  const c = useTheme();
+  const rtl = useLang() === 'ar';
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} style={[styles.act, { borderColor: c.border, flexDirection: rtl ? 'row-reverse' : 'row', opacity: disabled ? 0.4 : 1 }]}>
+      <Icon name={icon} size={14} color={c.tint} />
+      <Text style={{ color: c.tint, fontSize: 12, fontWeight: '700' }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+// under an answer: copy, share, and for the latest one "explain more" / "read the passage" (or "try again")
+function AnswerActions({ msg, last, busy, onAgain, onMore }: { msg: Msg; last: boolean; busy: boolean; onAgain: () => void; onMore: () => void }) {
+  const t = useT();
+  const rtl = useLang() === 'ar';
+  const [copied, setCopied] = useState(false);
+  const plain = msg.text.split('**').join('');
+  const verse = msg.sources?.find((s) => s.kind === 'bible');
+  return (
+    <View style={[styles.acts, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+      <Act icon="copy" label={copied ? t('copied') : t('copy')} onPress={() => void Clipboard.setStringAsync(plain).then(() => setCopied(true))} />
+      <Act icon="share" label={t('share')} onPress={() => void Share.share({ message: plain }).catch(() => undefined)} />
+      {last && msg.error ? <Act icon="sync" label={t('tryAgain')} onPress={onAgain} disabled={busy} /> : null}
+      {last && !msg.error ? <Act icon="sparkles" label={t('explainMore')} onPress={onMore} disabled={busy} /> : null}
+      {last && verse ? <Act icon="book" label={t('readPassage')} onPress={() => openSource(verse)} /> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  headBtns: { alignItems: 'center', gap: 18 },
+  acts: { flexWrap: 'wrap', gap: 6, marginTop: 12 },
+  act: { alignItems: 'center', gap: 5, borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 },
   head: { alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   headTitle: { fontSize: 22, fontWeight: '800' },
   listPad: { padding: 14, paddingBottom: 24, gap: 10, flexGrow: 1 },
