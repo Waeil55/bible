@@ -8,6 +8,8 @@ const { segmentFor } = require('../lib/verses');
 const builtin = require('../lib/builtin');
 const answerer = require('../lib/answer');
 const { findRefs } = require('../lib/refs');
+const citeCheck = require('../lib/cite-check');
+const answerSource = require('../lib/answer-source');
 
 test('a verse before the first marked verse gets the opening of the explanation', () => {
   const rec = { html: '<p>' + 'Opening words about verse one. '.repeat(20) + '</p><p>verse two</p>', verseIndex: [{ at: 0, v: [2] }] };
@@ -57,4 +59,15 @@ test('every answer is in the language of the question', async () => {
     else assert.ok(/[؀-ۿ]/.test(r.text), 'Arabic answer');
     assert.match(r.text, l === 'en' ? /nine hundred sixty and nine|969/ : /تسع م[ئا]ة|969/);
   }
+});
+
+test('a verse quoted a few words after its reference is checked too ("In John 15:1, He says, “…”")', async () => {
+  const src = answerSource();
+  const en = await citeCheck.check('In John 15:1, He says, “I am the true vine, And My Father is the vinedresser.” The Father cares for it.', 'en', src);
+  assert.match(en.text, /“I am the true vine, and my Father is the husbandman\.” The Father/);
+  const ar = await citeCheck.check('في يوحنا 15: 1 يقول الرب: «أنا الكرمة الحقيقية وأبي هو الفلاح الماهر»', 'ar', src);
+  assert.match(ar.text, /الكرّام»/);
+  // another verse quoted after a full stop is not taken for the reference's own words
+  const other = 'John 15:1 shows the Father as the vinedresser. Elsewhere Paul says, “For to me to live is Christ, and to die is gain.”';
+  assert.strictEqual((await citeCheck.check(other, 'en', src)).text, other);
 });

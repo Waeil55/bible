@@ -1788,14 +1788,17 @@ function likeness(quote, verse, L) {
   const missing = q.filter(w => w.length >= (L === 'ar' ? 3 : 4) && !vs.has(w)).length;
   return missing > Math.floor(q.length / 12) ? Math.min(like, 0.7) : like;
 }
-// the words quoted just before or just after a reference
+// the words quoted just before or just after a reference, or a few words away when those words only say who speaks
+// ("In John 15:1, He says, “…”", "«…» كما يقول الرب في يوحنا 15: 1")
 const QUOTES = /“([^”]{6,600})”|«([^»]{6,600})»|"([^"]{6,600})"/g;
+const SPEAKS = /\b(?:says?|said|saith|writes?|wrote|written|declares?|declared|tells?|told|reads?|proclaims?|proclaimed|teaches|taught|answers?|answered|cries|cried|prays?|prayed|commands?|commanded|promises?|promised|speaks?|spoke|asks?|asked)\b|يقول|قال|تقول|يقال|نقرأ|مكتوب|يكتب|كتب|يعلن|أعلن|أجاب|يجيب|يصرخ|صرخ|يوصي|أوصى|يتكلم|تكلم|يسأل|سأل/i;
+const speaker = (between) => between.length <= 40 && SPEAKS.test(between) && !/[.!?؟]|\d\s*[:：]\s*\d/.test(between) && between.trim().split(/\s+/).length <= 6;
 function quoteNear(text, ref) {
   let best = null;
   for (const m of text.matchAll(QUOTES)) {
     const s = m.index, e = s + m[0].length;
     const gap = e <= ref.at ? ref.at - e : s >= ref.end ? s - ref.end : -1;
-    if (gap < 0 || gap > 8) continue;
+    if (gap < 0 || (gap > 8 && !speaker(e <= ref.at ? text.slice(e, ref.at) : text.slice(ref.end, s)))) continue;
     if (/[.!?؟]\s*$/.test(text.slice(Math.min(e, ref.at), Math.max(e, ref.at))) && e <= ref.at && ref.at - e > 3) continue;
     if (!best || gap < best.gap) best = { s, e, inner: m[1] || m[2] || m[3], open: m[0][0], close: m[0][m[0].length - 1], gap };
   }
@@ -1823,7 +1826,8 @@ async function check(text, L, src) {
         edits.push({ at: r.at, end: r.end, put: refText(found.b, found.c, found.v, null, L) });
         fixes.push({ ref: r.raw, to: refText(found.b, found.c, found.v, null, L), why: 'reference' });
       } else if (exists && verseText) {
-        const put = (verseText.length > 600 ? verseText.slice(0, 600) + ' …' : verseText).replace(/[.,;:،؛]\s*$/, '');
+        // (the quote's own closing stop or comma stays, so the sentence still reads: “…,” He said)
+        const put = (verseText.length > 600 ? verseText.slice(0, 600) + ' …' : verseText).replace(/[.,;:،؛]\s*$/, '') + ((q.inner.match(/[.,;:!?،؛؟]$/) || [''])[0]);
         edits.push({ at: q.s + 1, end: q.e - 1, put });
         fixes.push({ ref: r.raw, why: 'quotation' });
       } else {
