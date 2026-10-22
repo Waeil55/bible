@@ -6,8 +6,9 @@ import { StyleSheet, Text } from 'react-native';
 import { Html } from '@/components/Html';
 import { PastorPicker } from '@/components/PastorPicker';
 import { Button, Empty, ErrorView, Loading, Page } from '@/components/ui';
-import { bookById, chapterExplanations } from '@/engine';
+import { authorName, bookById, chapterExplanations } from '@/engine';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { plainText, usePage } from '@/lib/page';
 import { setPrefs, useApp } from '@/lib/store';
 
 export default function ChapterExplanationScreen() {
@@ -29,6 +30,9 @@ export default function ChapterExplanationScreen() {
   const rec = list.find((x) => x.author === author);
   const html = rec ? (exLang === 'en' && rec.en ? rec.en.html : rec.ar.html) : '';
   const title = chapter === 0 ? `${bk ? bk[lang] : book} · ${t('bookIntro')}` : `${bk ? bk[lang] : book} ${chapter}`;
+  // (React Compiler keeps this the same object while its parts stay the same)
+  const pageInfo = html ? { title: `${title} — ${authorName(author, lang)}`, book, chapter, text: plainText(html) } : null;
+  usePage(pageInfo);
 
   return (
     <>

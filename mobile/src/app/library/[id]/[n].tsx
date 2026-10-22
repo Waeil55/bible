@@ -1,11 +1,13 @@
 // A chapter of a library book, with previous / next.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Html } from '@/components/Html';
 import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
+import { plainText, usePage } from '@/lib/page';
 import { openVerseRef } from '@/lib/refs';
 import type { Lang, LibraryBook } from '@/lib/types';
 
@@ -20,6 +22,9 @@ export default function LibraryChapterScreen() {
   const total = book.data?.ch.length || 0;
   const rtl = lang === 'ar';
   const go = (k: number) => router.setParams({ n: String(k) });
+  const bookTitle = book.data?.t;
+  const pageInfo = useMemo(() => (ch.data ? { title: [bookTitle, ch.data.t].filter(Boolean).join(' — '), text: plainText(ch.data.html) } : null), [ch.data, bookTitle]);
+  usePage(pageInfo);
 
   if (ch.loading && !ch.data) return <Loading />;
   if (ch.error || !ch.data) return <ErrorView error={ch.error || new Error(t('offlineError'))} onRetry={ch.reload} />;

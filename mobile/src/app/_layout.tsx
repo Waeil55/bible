@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import 'react-native-reanimated';
 
+import { AskFab } from '@/components/AskFab';
 import { ErrorView } from '@/components/ui';
 import { boot } from '@/engine';
 import { useLang, useT, useTheme } from '@/lib/hooks';
@@ -102,9 +103,12 @@ function Nav() {
         <Stack.Screen name="player" options={{ presentation: 'modal', title: t('nowPlaying') }} />
         <Stack.Screen name="offline" options={{ title: t('offline') }} />
         <Stack.Screen name="chats" options={{ title: t('chats') }} />
+        <Stack.Screen name="helper" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="versions" options={{ presentation: 'modal', title: t('versions') }} />
         <Stack.Screen name="+not-found" options={{ title: '' }} />
       </Stack>
+      {/* the Ask button on every page */}
+      <AskFab />
     </ThemeProvider>
   );
 }

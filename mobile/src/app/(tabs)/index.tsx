@@ -13,6 +13,7 @@ import { bookById, getBooks, loadChapter, readings, synaxarium, todayIso } from 
 import { hourAt } from '@/lib/agpeya';
 import { getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { usePage } from '@/lib/page';
 import { dayLabel, isPlanId, planDays, planStatus, streak } from '@/lib/plans';
 import { playAlbum, toggle, usePlayer } from '@/lib/player';
 import { openPassage } from '@/lib/refs';
@@ -72,6 +73,15 @@ export default function TodayScreen() {
   const civil = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const copt = day.data?.coptic ? `${day.data.coptic.d} ${day.data.coptic.month}${day.data.coptic.y ? ` ${day.data.coptic.y} ${t('copticEra')}` : ''}` : '';
   const wide = Math.min(width, 760);
+  const saints = saint.data?.saints;
+  const pageInfo = useMemo(
+    () => ({
+      title: `${t('today')} · ${civil}`,
+      text: [vText ? `${vRef}: ${vText}` : '', copt, ...lessons.map((x) => `${x.head}: ${x.ref}`), ...(saints || []).map((s) => s.title)].filter(Boolean).join('\n'),
+    }),
+    [t, civil, vText, vRef, copt, lessons, saints],
+  );
+  usePage(pageInfo);
 
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, { paddingTop: insets.top + 14, width: wide, alignSelf: 'center' }]}>

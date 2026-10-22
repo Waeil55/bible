@@ -14,6 +14,7 @@ import { VerseSheet } from '@/components/VerseSheet';
 import { bookById, getBooks, loadChapter } from '@/engine';
 import { useChapterAudio } from '@/lib/audio';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { usePage } from '@/lib/page';
 import { markKey, noteChapterOpened, noteChapterRead, setPrefs, setState, useApp, type Mark } from '@/lib/store';
 import type { Palette } from '@/lib/theme';
 import { fontFor, isOwn, listVersions, loadVersionBook, versionVerses, verseText, type ReaderVerse } from '@/lib/translations';
@@ -97,6 +98,12 @@ export default function BibleScreen() {
 
   const bookName = own ? bk?.[lang] : vb?.name || bk?.[lang];
   const title = bookName ? `${bookName} ${chapter}` : '';
+  // what the Ask button knows: this chapter, in the words being read
+  const pageInfo = useMemo(
+    () => (title && verses.length ? { title, book, chapter, text: verses.map((v) => `${v.n} ${v.x || (readLang === 'ar' ? v.ar : v.en)}`).join('\n') } : null),
+    [title, book, chapter, verses, readLang],
+  );
+  usePage(pageInfo);
   const audio = useChapterAudio(book, chapter, code, title, () => {
     continueListening.current = true;
     go(1);

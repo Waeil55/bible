@@ -7,8 +7,9 @@ import { Html } from '@/components/Html';
 import { Icon } from '@/components/Icon';
 import { PastorPicker } from '@/components/PastorPicker';
 import { Button, Empty, ErrorView, Loading, Page } from '@/components/ui';
-import { bookById, loadChapter, verseExplanations } from '@/engine';
+import { authorName, bookById, loadChapter, verseExplanations } from '@/engine';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { plainText, usePage } from '@/lib/page';
 import { t as translate } from '@/lib/i18n';
 import { focusPassage, setPrefs, useApp } from '@/lib/store';
 
@@ -36,6 +37,13 @@ export default function VerseExplanationScreen() {
   const rec = list.find((x) => x.author === author);
   const seg = rec ? (exLang === 'en' && rec.en ? rec.en : rec.ar) : null;
   const englishMissing = exLang === 'en' && rec && !rec.en;
+  const vText = v ? (readLang === 'ar' ? v.ar : v.en) : '';
+  const segHtml = seg?.html || '';
+  const pageInfo = useMemo(
+    () => (vText || segHtml ? { title: `${ref}${rec ? ` — ${authorName(rec.author, lang)}` : ''}`, book, chapter, verse, text: [vText, plainText(segHtml)].filter(Boolean).join('\n\n') } : null),
+    [vText, segHtml, ref, rec, lang, book, chapter, verse],
+  );
+  usePage(pageInfo);
 
   return (
     <>

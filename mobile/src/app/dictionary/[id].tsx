@@ -1,11 +1,13 @@
 // One dictionary entry. Verse links open the reader; links to other entries open them on top.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Html } from '@/components/Html';
 import { ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
+import { plainText, usePage } from '@/lib/page';
 import { openVerseRef } from '@/lib/refs';
 import type { DictionaryEntry, Lang } from '@/lib/types';
 
@@ -15,6 +17,8 @@ export default function DictionaryEntryScreen() {
   const { id, lang: l } = useLocalSearchParams<{ id: string; lang?: string }>();
   const lang: Lang = l === 'en' ? 'en' : 'ar';
   const { data, error, loading, reload } = useAsync(() => getJSON<DictionaryEntry>(`dictionary/${lang}/${enc(id)}.json`), [id, lang]);
+  const pageInfo = useMemo(() => (data ? { title: `${t('dictionary')} · ${data.t}`, text: plainText(data.h) } : null), [data, t]);
+  usePage(pageInfo);
 
   if (loading && !data) return <Loading />;
   if (error || !data) return <ErrorView error={error || new Error(t('offlineError'))} onRetry={reload} />;

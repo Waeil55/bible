@@ -171,7 +171,9 @@ async function ask(body, send, isClosed) {
   }
   await Promise.all(want.map(([b, c]) => commFile(b, c)));
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
-  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey }, (t) => {
+  // the page the reader has open in the app (a title and its text, kept short)
+  const page = body.page && typeof body.page === 'object' ? { title: String(body.page.title || '').slice(0, 200), text: String(body.page.text || '').slice(0, 6000) } : null;
+  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey, page }, (t) => {
     if (isClosed()) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' });
     send({ type: 'delta', text: t });
   });

@@ -1,5 +1,6 @@
 // One album of hymns or sermons: play it all, shuffle it, or start from any track; its source and licence.
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useMemo } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
@@ -8,6 +9,7 @@ import { MiniPlayer } from '@/components/MiniPlayer';
 import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { usePage } from '@/lib/page';
 import { clock, playAlbum, usePlayer, type Track } from '@/lib/player';
 import type { MediaAlbum } from '@/lib/types';
 
@@ -30,6 +32,8 @@ export default function AlbumScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, error, loading, reload } = useAsync(() => getJSON<MediaAlbum>(`media/${lang}/${enc(id)}.json`), [id, lang]);
   const playingId = usePlayer((s) => (s.album?.id === id ? s.queue[s.index]?.url : null));
+  const pageInfo = useMemo(() => (data ? { title: `${data.title} — ${data.by}`, text: data.tracks.map((x) => `${x.n}. ${x.title}`).join('\n') } : null), [data]);
+  usePage(pageInfo);
 
   if (loading && !data) return <Loading />;
   if (error || !data) return <ErrorView error={error || new Error(t('offlineError'))} onRetry={reload} />;

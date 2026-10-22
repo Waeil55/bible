@@ -237,6 +237,8 @@ type AskInput = {
   question: string; book?: string; chapter?: number; verse?: number | null; lang?: Lang; author?: string; history?: { role: string; content: string }[]; geminiKey?: string;
   /** false: never ask the helper server (the reader did not allow it, lib/consent.ts) */
   server?: boolean;
+  /** the page the reader has open (lib/page.ts), so "explain this" is understood */
+  page?: { title: string; text?: string };
 };
 
 /**
@@ -251,7 +253,7 @@ async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise
     const res = await expoFetch(`${CONFIG.helperUrl}/api/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(q.geminiKey ? { 'x-gemini-key': q.geminiKey } : {}) },
-      body: JSON.stringify({ question: q.question, book: q.book, chapter: q.chapter, verse: q.verse, lang: q.lang, author: q.author, history: q.history || [] }),
+      body: JSON.stringify({ question: q.question, book: q.book, chapter: q.chapter, verse: q.verse, lang: q.lang, author: q.author, history: q.history || [], page: q.page }),
       signal: ctrl.signal,
     });
     if (!res.ok || !res.body) return null;

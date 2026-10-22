@@ -1,12 +1,13 @@
 // The day's readings (Katameros) and the Synaxarium, for any date.
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { ErrorView, Loading, Segmented, wide } from '@/components/ui';
 import { readings, synaxarium, todayIso } from '@/engine';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { usePage } from '@/lib/page';
 import { focusPassage, noteReadingsOpened, useApp } from '@/lib/store';
 import type { Lang, ReadingItem } from '@/lib/types';
 
@@ -73,6 +74,11 @@ function Katameros({ date, setDate, lang }: { date: string; setDate: (d: string)
   const align = ar ? 'right' : 'left';
   const font = ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular';
   const today = todayIso();
+  const pageInfo = useMemo(
+    () => (data ? { title: `${t('readings')} · ${civil(date, ui)}`, text: data.items.map((it) => (it.k === 'r' ? `${it.ref}: ${it.verses.map((v) => v[2]).join(' ')}` : it.t)).join('\n') } : null),
+    [data, t, date, ui],
+  );
+  usePage(pageInfo);
 
   return (
     <ScrollView contentContainerStyle={[styles.pad, wide]}>
@@ -126,6 +132,11 @@ function SynaxariumView({ date, at, setAt, setDate, lang }: { date: string; at: 
   const align = ar ? 'right' : 'left';
   const today = todayIso();
   const open = opened.day === data ? opened.i : 0;
+  const pageInfo = useMemo(
+    () => (data ? { title: `${t('synaxarium')} · ${data.coptic.d} ${data.coptic.month}`, text: data.saints.map((s) => `${s.title}\n${s.paras.join('\n')}`).join('\n\n') } : null),
+    [data, t],
+  );
+  usePage(pageInfo);
   const setOpen = (i: number | null) => setOpened({ day: data, i });
 
   return (
