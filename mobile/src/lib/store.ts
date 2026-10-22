@@ -140,6 +140,20 @@ export function useApp<T>(select: (s: AppState) => T): T {
   );
 }
 
+/** Saved values over the defaults. A saved value that is empty (null) or of another type than its default (an older
+ *  version's or another device's data) is left out, so the default stays and no screen gets a value it cannot use. */
+export function overlay<T extends object>(def: T, saved: unknown): T {
+  const out = { ...def } as Record<string, unknown>;
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return out as T;
+  for (const [k, v] of Object.entries(saved)) {
+    if (v === null || v === undefined) continue;
+    const d = (def as Record<string, unknown>)[k];
+    if (d !== undefined && d !== null && typeof d !== typeof v) continue;
+    out[k] = v;
+  }
+  return out as T;
+}
+
 export async function loadState(): Promise<void> {
   try {
     const pairs = await AsyncStorage.multiGet(KEYS.map((k) => `agape.${k}`));
@@ -150,7 +164,7 @@ export async function loadState(): Promise<void> {
       const key = k.replace('agape.', '') as SavedKey;
       try {
         const parsed = JSON.parse(v);
-        (next as any)[key] = typeof parsed === 'object' && !Array.isArray(parsed) ? { ...(base as any)[key], ...parsed } : parsed;
+        (next as any)[key] = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? overlay((base as any)[key] || {}, parsed) : parsed;
       } catch {
         /* a damaged value: the default is used */
       }
@@ -254,8 +268,8 @@ function merge(remote: Partial<CloudData>) {
         days: mergeDays(rh.days, state.history.days),
       }
     : state.history;
-  const prefs = remote.prefs ? { ...state.prefs, ...remote.prefs, geminiKey: state.prefs.geminiKey } : state.prefs;
-  const profile = remote.profile ? { ...state.profile, ...remote.profile, name: state.profile.name || remote.profile.name || '' } : state.profile;
+  const prefs = remote.prefs ? { ...overlay(state.prefs, remote.prefs), geminiKey: state.prefs.geminiKey } : state.prefs;
+  const profile = remote.profile ? { ...overlay(state.profile, remote.profile), name: state.profile.name || remote.profile.name || '' } : state.profile;
   setState({ marks, plan, history, prefs, profile }, ['marks', 'plan', 'history', 'prefs', 'profile']);
 }
 
