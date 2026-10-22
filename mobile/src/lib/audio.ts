@@ -6,7 +6,6 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { enc, getJSON } from './api';
 import { claimAudio } from './player';
-import type { Lang } from './types';
 
 interface AudioInfo {
   url: string;
@@ -18,7 +17,8 @@ interface AudioInfo {
 
 let modeSet = false;
 
-export function useChapterAudio(book: string, chapter: number, lang: Lang, title: string, onEnded: () => void) {
+// lang: the Bible being read (ar, en, or a translation with recordings: de, es, he, la, nl, zh-Hans…)
+export function useChapterAudio(book: string, chapter: number, lang: string, title: string, onEnded: () => void) {
   const player = useAudioPlayer(null, { updateInterval: 250 });
   const status = useAudioPlayerStatus(player);
   const key = `${lang}/${book}/${chapter}`;

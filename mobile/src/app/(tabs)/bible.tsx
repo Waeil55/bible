@@ -1,41 +1,64 @@
-// The Bible reader: one chapter in Arabic or English, highlights / bookmarks / notes on the verses, listening with
-// the verse being read followed on the page, and every verse's actions (explanation, share picture, ask…).
-import { router } from 'expo-router';
+// The Bible reader: one chapter in Arabic, English or one of the other translations (one language at a time),
+// highlights / bookmarks / notes, listening with the verse being read followed on the page, the reader's own
+// settings (Aa), read mode (the bars hide and the text fills the screen, with auto-scroll) and every verse's actions.
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type ViewToken } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { ErrorView, Loading } from '@/components/ui';
+import { ReaderSettings } from '@/components/ReaderSettings';
+import { Button, ErrorView, Loading } from '@/components/ui';
 import { VerseSheet } from '@/components/VerseSheet';
 import { bookById, getBooks, loadChapter } from '@/engine';
 import { useChapterAudio } from '@/lib/audio';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { markKey, noteChapterOpened, noteChapterRead, setPrefs, setState, useApp, type Mark } from '@/lib/store';
 import type { Palette } from '@/lib/theme';
-import type { Lang, Verse } from '@/lib/types';
+import { fontFor, isOwn, listVersions, loadVersionBook, versionVerses, verseText, type ReaderVerse } from '@/lib/translations';
+
+const SPEEDS = [0.5, 0.9, 1.4, 2.1, 3]; // auto-scroll, points per frame (about 60 frames a second)
 
 export default function BibleScreen() {
   const c = useTheme();
   const t = useT();
   const lang = useLang();
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
   const last = useApp((s) => s.history.last);
   const focus = useApp((s) => s.focus);
   const readLang = useApp((s) => s.prefs.readLang);
+  const code = useApp((s) => s.prefs.version) || readLang;
   const scale = useApp((s) => s.prefs.fontScale);
+  const spacing = useApp((s) => s.prefs.lineSpacing);
+  const keepAwake = useApp((s) => s.prefs.keepAwake);
   const showNums = useApp((s) => s.prefs.verseNumbers);
   const marks = useApp((s) => s.marks);
   const { book, chapter } = last;
   const bk = bookById(book);
-  const list = useRef<FlatList<Verse>>(null);
-  const [selected, setSelected] = useState<Verse | null>(null);
+  const list = useRef<FlatList<ReaderVerse>>(null);
+  const [selected, setSelected] = useState<ReaderVerse | null>(null);
   const [flash, setFlash] = useState<number | null>(null);
+  const [settings, setSettings] = useState(false);
+  const [readMode, setReadMode] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const offset = useRef(0);
   const continueListening = useRef(false);
 
   const { data: loaded, error, loading, reload } = useAsync(() => loadChapter(book, chapter), [book, chapter]);
   // only the chapter on screen counts (the previous one is still held while the next loads)
   const data = loaded && loaded.book.id === book && loaded.chapter === chapter ? loaded : null;
+  const versions = useAsync(() => listVersions(), []);
+  const vBook = useAsync(() => (isOwn(code) ? Promise.resolve(null) : loadVersionBook(code, book)), [code, book]);
+  const own = isOwn(code);
+  const version = versions.data?.find((v) => v.code === code);
+  const rtl = code === 'ar' || version?.dir === 'rtl';
+  const font = fontFor(code);
+  const vb = vBook.data && vBook.data.book === book && vBook.data.code === code ? vBook.data : null;
+  const verses: ReaderVerse[] = useMemo(() => (!data ? [] : own ? data.verses : versionVerses(data.verses, vb?.chapters[chapter - 1])), [data, own, vb, chapter]);
+  const missing = !own && !vBook.loading && !!data && verses.length === 0;
 
   const go = useCallback((delta: number) => {
     const books = getBooks();
@@ -56,8 +79,9 @@ export default function BibleScreen() {
     noteChapterOpened(b.id, ch);
   }, [book, chapter]);
 
-  const title = bk ? `${bk[lang]} ${chapter}` : '';
-  const audio = useChapterAudio(book, chapter, readLang, title, () => {
+  const bookName = own ? bk?.[lang] : vb?.name || bk?.[lang];
+  const title = bookName ? `${bookName} ${chapter}` : '';
+  const audio = useChapterAudio(book, chapter, code, title, () => {
     continueListening.current = true;
     go(1);
   });
@@ -72,8 +96,42 @@ export default function BibleScreen() {
   }, [data]);
 
   useEffect(() => {
+    offset.current = 0;
     list.current?.scrollToOffset({ offset: 0, animated: false });
   }, [book, chapter]);
+
+  // the screen stays on while the reader is open (a setting)
+  useFocusEffect(
+    useCallback(() => {
+      if (!keepAwake) return undefined;
+      void activateKeepAwakeAsync('reader').catch(() => undefined);
+      return () => void deactivateKeepAwake('reader').catch(() => undefined);
+    }, [keepAwake]),
+  );
+
+  // read mode: the tab bar (and the mini player above it) hide too
+  useEffect(() => {
+    navigation.setOptions({ tabBarStyle: readMode ? { display: 'none' } : { backgroundColor: c.card, borderTopColor: c.border } });
+  }, [navigation, readMode, c.card, c.border]);
+
+  // auto-scroll, in read mode
+  useEffect(() => {
+    if (!scrolling) return undefined;
+    const id = setInterval(() => {
+      offset.current += SPEEDS[speed] * 2;
+      list.current?.scrollToOffset({ offset: offset.current, animated: false });
+    }, 33);
+    return () => clearInterval(id);
+  }, [scrolling, speed]);
+  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    offset.current = contentOffset.y;
+    if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 2) setScrolling(false);
+  }, []);
+  const leaveReadMode = () => {
+    setScrolling(false);
+    setReadMode(false);
+  };
 
   // a verse to show (from search, readings, saved verses, the helper's sources)
   useEffect(() => {
@@ -103,25 +161,29 @@ export default function BibleScreen() {
     }
   }, [audio.verse]);
 
-  // reaching the last verse counts the chapter as read (history, reading plan)
+  // reaching the last verse counts the chapter as read (history, reading plan, streak)
   // (FlatList needs this callback to stay the same, so it reads the chapter from a ref)
   const chapterRef = useRef<{ book: string; chapter: number; count: number } | null>(null);
   useEffect(() => {
-    chapterRef.current = data ? { book: data.book.id, chapter: data.chapter, count: data.verses.length } : null;
-  }, [data]);
-  const onViewable = useCallback(({ viewableItems }: { viewableItems: ViewToken<Verse>[] }) => {
+    chapterRef.current = data && verses.length ? { book: data.book.id, chapter: data.chapter, count: verses.length } : null;
+  }, [data, verses.length]);
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: ViewToken<ReaderVerse>[] }) => {
     const seen = viewableItems.map((x) => x.item.n);
-    const last = seen.length ? Math.max(...seen) : 0;
+    const top = seen.length ? Math.max(...seen) : 0;
     const ch = chapterRef.current;
-    if (ch && last === ch.count) noteChapterRead(ch.book, ch.chapter);
+    if (ch && top === ch.count) noteChapterRead(ch.book, ch.chapter);
   }, []);
 
   const renderItem = useCallback(
-    ({ item }: { item: Verse }) => (
+    ({ item }: { item: ReaderVerse }) => (
       <VerseRow
         verse={item}
-        lang={readLang}
+        text={verseText(item, code)}
+        rtl={rtl}
+        font={font}
+        base={code === 'ar' ? 21 : 19}
         scale={scale}
+        spacing={spacing}
         showNum={showNums}
         mark={marks[markKey(book, chapter, item.n)]}
         speaking={audio.verse === item.n}
@@ -130,22 +192,23 @@ export default function BibleScreen() {
         onPress={setSelected}
       />
     ),
-    [readLang, scale, showNums, marks, book, chapter, audio.verse, flash, c],
+    [code, rtl, font, scale, spacing, showNums, marks, book, chapter, audio.verse, flash, c],
   );
 
   const header = useMemo(
     () => (
-      <View style={styles.head}>
-        <Text style={[styles.headTitle, { color: c.tint, fontFamily: lang === 'ar' ? 'Amiri_700Bold' : 'CrimsonPro_600SemiBold' }]}>{title}</Text>
+      <View style={[styles.head, readMode && { paddingTop: insets.top + 18 }]}>
+        <Text style={[styles.headTitle, { color: c.tint, fontFamily: code === 'ar' ? 'Amiri_700Bold' : font ? 'CrimsonPro_600SemiBold' : undefined, writingDirection: rtl ? 'rtl' : 'ltr' }]}>{title}</Text>
         <Text style={[styles.ornament, { color: c.gold }]}>✦ ✦ ✦</Text>
+        {!own && version ? <Text style={[styles.edition, { color: c.muted }]}>{version.ed ? version.ed[lang] : version.title}</Text> : null}
       </View>
     ),
-    [c, lang, title],
+    [c, code, font, rtl, title, own, version, lang, readMode, insets.top],
   );
 
   const footer = useMemo(
     () => (
-      <View style={styles.foot}>
+      <View style={[styles.foot, readMode && { paddingBottom: 90 }]}>
         <Pressable onPress={() => router.push({ pathname: '/explain/[book]/[chapter]', params: { book, chapter: String(chapter) } })} style={[styles.footBtn, { borderColor: c.tint }]}>
           <Icon name="sparkles" color={c.tint} size={18} />
           <Text style={{ color: c.tint, fontWeight: '700' }}>{t('wholeChapter')}</Text>
@@ -161,65 +224,103 @@ export default function BibleScreen() {
           </Pressable>
         </View>
         {audio.credit ? <Text style={[styles.credit, { color: c.muted }]}>♪ {audio.credit.name}</Text> : null}
+        {!own && version ? <Text style={[styles.credit, { color: c.muted }]}>{version.licence}</Text> : null}
       </View>
     ),
-    [c, t, lang, go, book, chapter, audio.credit],
+    [c, t, lang, go, book, chapter, audio.credit, own, version, readMode],
   );
+
+  const versionLabel = code === 'ar' ? 'ع' : code.split('-')[0].toUpperCase();
 
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
-      <View style={[styles.bar, { paddingTop: insets.top + 6, backgroundColor: c.bg, borderBottomColor: c.border }]}>
-        <Pressable onPress={() => router.push('/search')} style={styles.barBtn} accessibilityLabel={t('search')}>
-          <Icon name="search" color={c.tint} />
-        </Pressable>
-        <Pressable onPress={() => router.push('/books')} style={[styles.pill, { backgroundColor: c.chip }]} accessibilityLabel={t('books')}>
-          <Text numberOfLines={1} style={[styles.pillText, { color: c.text }]}>{title}</Text>
-          <Icon name="down" color={c.muted} size={14} />
-        </Pressable>
-        <View style={styles.barRight}>
-          <Pressable onPress={() => setPrefs({ readLang: readLang === 'ar' ? 'en' : 'ar' })} style={[styles.langBtn, { borderColor: c.border }]} accessibilityLabel={t('readLanguage')}>
-            <Text style={{ color: c.tint, fontWeight: '800', fontSize: 13 }}>{readLang === 'ar' ? 'EN' : 'ع'}</Text>
+      {readMode ? null : (
+        <View style={[styles.bar, { paddingTop: insets.top + 6, backgroundColor: c.bg, borderBottomColor: c.border }]}>
+          <Pressable onPress={() => router.push('/search')} style={styles.barBtn} accessibilityRole="button" accessibilityLabel={t('search')}>
+            <Icon name="search" color={c.tint} />
           </Pressable>
-          <Pressable onPress={() => (audio.active ? audio.stop() : void audio.play())} style={styles.barBtn} accessibilityLabel={audio.active ? t('stop') : t('listen')}>
-            {audio.loading ? <ActivityIndicator color={c.tint} /> : <Icon name={audio.active ? 'stop' : 'play'} color={audio.unavailable ? c.muted : c.tint} />}
+          <Pressable onPress={() => router.push('/books')} style={[styles.pill, { backgroundColor: c.chip }]} accessibilityRole="button" accessibilityLabel={t('books')}>
+            <Text numberOfLines={1} style={[styles.pillText, { color: c.text }]}>{title}</Text>
+            <Icon name="down" color={c.muted} size={14} />
           </Pressable>
+          <View style={styles.barRight}>
+            <Pressable onPress={() => router.push('/versions')} style={[styles.langBtn, { borderColor: c.border }]} accessibilityRole="button" accessibilityLabel={t('versions')}>
+              <Text style={{ color: c.tint, fontWeight: '800', fontSize: 13 }}>{versionLabel}</Text>
+            </Pressable>
+            <Pressable onPress={() => setSettings(true)} style={styles.barBtn} accessibilityRole="button" accessibilityLabel={t('readerSettings')}>
+              <Icon name="textSize" color={c.tint} />
+            </Pressable>
+            <Pressable onPress={() => (audio.active ? audio.stop() : void audio.play())} style={styles.barBtn} accessibilityRole="button" accessibilityLabel={audio.active ? t('stop') : t('listen')}>
+              {audio.loading ? <ActivityIndicator color={c.tint} /> : <Icon name={audio.active ? 'stop' : 'play'} color={audio.unavailable ? c.muted : c.tint} />}
+            </Pressable>
+          </View>
         </View>
-      </View>
+      )}
 
       {loading && !data ? (
         <Loading />
       ) : error && !data ? (
         <ErrorView error={error} onRetry={reload} />
-      ) : data ? (
+      ) : missing ? (
+        <View style={styles.missing}>
+          <Text style={[styles.missingText, { color: c.muted }]}>{t('notInVersion')}</Text>
+          <Button title={t('readInOwn')} icon="book" onPress={() => setPrefs({ version: '' })} />
+        </View>
+      ) : data && (own || vb) ? (
         <FlatList
           ref={list}
-          data={data.verses}
+          data={verses}
           keyExtractor={(v) => String(v.n)}
           renderItem={renderItem}
           ListHeaderComponent={header}
           ListFooterComponent={footer}
-          contentContainerStyle={styles.listPad}
+          contentContainerStyle={[styles.listPad, { maxWidth: 760, width: '100%', alignSelf: 'center' }]}
           onViewableItemsChanged={onViewable}
           viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
+          onScroll={onScroll}
+          onScrollBeginDrag={() => setScrolling(false)}
+          scrollEventThrottle={64}
           onScrollToIndexFailed={(e) => setTimeout(() => list.current?.scrollToIndex({ index: e.index, animated: true, viewPosition: 0.3 }), 300)}
           initialNumToRender={30}
           windowSize={11}
         />
+      ) : (
+        <Loading />
+      )}
+
+      {readMode ? (
+        <View style={[styles.readBar, { bottom: insets.bottom + 14, backgroundColor: c.card, borderColor: c.border }]}>
+          <Pressable onPress={leaveReadMode} style={styles.rbBtn} accessibilityRole="button" accessibilityLabel={t('exitReadMode')}>
+            <Icon name="close" size={20} color={c.text} />
+          </Pressable>
+          <Pressable onPress={() => setSpeed((s) => Math.max(0, s - 1))} style={styles.rbBtn} accessibilityRole="button" accessibilityLabel={t('slower')}>
+            <Text style={[styles.rbText, { color: c.text }]}>−</Text>
+          </Pressable>
+          <Pressable onPress={() => setScrolling((v) => !v)} style={[styles.rbMain, { backgroundColor: c.tint }]} accessibilityRole="button" accessibilityLabel={t('autoScroll')}>
+            <Icon name={scrolling ? 'pause' : 'scroll'} size={20} color={c.dark ? '#18130e' : '#fff'} />
+          </Pressable>
+          <Pressable onPress={() => setSpeed((s) => Math.min(SPEEDS.length - 1, s + 1))} style={styles.rbBtn} accessibilityRole="button" accessibilityLabel={t('faster')}>
+            <Text style={[styles.rbText, { color: c.text }]}>+</Text>
+          </Pressable>
+          <Text style={[styles.rbSpeed, { color: c.muted }]}>{`${speed + 1}/${SPEEDS.length}`}</Text>
+        </View>
       ) : null}
 
+      <ReaderSettings open={settings} onClose={() => setSettings(false)} onReadMode={() => setReadMode(true)} />
       <VerseSheet book={book} chapter={chapter} verse={selected} onClose={() => setSelected(null)} />
     </View>
   );
 }
 
-const VerseRow = memo(function VerseRow({ verse, lang, scale, showNum, mark, speaking, flash, palette: c, onPress }: { verse: Verse; lang: Lang; scale: number; showNum: boolean; mark?: Mark; speaking: boolean; flash: boolean; palette: Palette; onPress: (v: Verse) => void }) {
-  const ar = lang === 'ar';
-  const text = ar ? verse.ar : verse.en;
-  const fs = (ar ? 21 : 19) * scale;
+const VerseRow = memo(function VerseRow({ verse, text, rtl, font, base, scale, spacing, showNum, mark, speaking, flash, palette: c, onPress }: {
+  verse: ReaderVerse; text: string; rtl: boolean; font: string | undefined; base: number; scale: number; spacing: number; showNum: boolean;
+  mark?: Mark; speaking: boolean; flash: boolean; palette: Palette; onPress: (v: ReaderVerse) => void;
+}) {
+  const fs = base * scale;
   const bg = speaking || flash ? c.chip : mark?.hl ? c.highlight[mark.hl] : 'transparent';
   return (
-    <Pressable onPress={() => onPress(verse)} style={({ pressed }) => [styles.verse, { backgroundColor: bg, opacity: pressed ? 0.7 : 1, borderColor: speaking ? c.tint : 'transparent' }]}>
-      <Text style={{ color: c.text, fontSize: fs, lineHeight: fs * (ar ? 1.9 : 1.6), textAlign: ar ? 'right' : 'left', writingDirection: ar ? 'rtl' : 'ltr', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }}>
+    <Pressable onPress={() => onPress(verse)} accessibilityHint={String(verse.n)} style={({ pressed }) => [styles.verse, { backgroundColor: bg, opacity: pressed ? 0.7 : 1, borderColor: speaking ? c.tint : 'transparent' }]}>
+      <Text style={{ color: c.text, fontSize: fs, lineHeight: fs * (rtl ? 1.9 : 1.6) * spacing, textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', fontFamily: font }}>
         {showNum ? <Text style={{ color: c.verseNum, fontSize: fs * 0.62, fontWeight: '700' }}>{verse.n} </Text> : null}
         {text || '—'}
         {mark?.bm ? <Text style={{ color: c.tint, fontSize: fs * 0.7 }}>  ★</Text> : null}
@@ -231,20 +332,28 @@ const VerseRow = memo(function VerseRow({ verse, lang, scale, showNum, mark, spe
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, gap: 6 },
-  barBtn: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, gap: 4 },
+  barBtn: { width: 40, height: 42, alignItems: 'center', justifyContent: 'center' },
   barRight: { flexDirection: 'row', alignItems: 'center' },
-  pill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999 },
+  pill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 12, borderRadius: 999 },
   pillText: { fontSize: 16, fontWeight: '700', flexShrink: 1 },
-  langBtn: { minWidth: 34, height: 30, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  langBtn: { minWidth: 34, height: 30, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6, marginHorizontal: 2 },
   listPad: { paddingHorizontal: 14, paddingBottom: 40 },
   head: { alignItems: 'center', paddingTop: 22, paddingBottom: 14 },
   headTitle: { fontSize: 30 },
   ornament: { letterSpacing: 6, marginTop: 4 },
+  edition: { fontSize: 12, marginTop: 6 },
   verse: { paddingVertical: 6, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1.5, marginVertical: 1 },
   foot: { paddingTop: 26, gap: 14 },
   footBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderRadius: 12, paddingVertical: 12 },
   footNav: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   navBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 12 },
   credit: { textAlign: 'center', fontSize: 12 },
+  missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
+  missingText: { fontSize: 16, textAlign: 'center' },
+  readBar: { position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 28, borderWidth: StyleSheet.hairlineWidth, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  rbBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  rbMain: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  rbText: { fontSize: 22, fontWeight: '700' },
+  rbSpeed: { fontSize: 12, minWidth: 28, textAlign: 'center', fontVariant: ['tabular-nums'] },
 });

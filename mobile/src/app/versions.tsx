@@ -1,0 +1,84 @@
+// Choose the Bible to read: Arabic or English (with the pastors' explanations), or one of the translations in other
+// languages, each read alone in its own words.
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Icon } from '@/components/Icon';
+import { ErrorView, Field, Loading } from '@/components/ui';
+import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { setPrefs, useApp } from '@/lib/store';
+import { isOwn, listVersions, type Version } from '@/lib/translations';
+
+export default function VersionsScreen() {
+  const c = useTheme();
+  const t = useT();
+  const lang = useLang();
+  const rtl = lang === 'ar';
+  const readLang = useApp((s) => s.prefs.readLang);
+  const current = useApp((s) => s.prefs.version) || readLang;
+  const [q, setQ] = useState('');
+  const { data, error, loading, reload } = useAsync(() => listVersions(), []);
+  const list = useMemo(() => {
+    const all = data || [];
+    const own = all.filter((v) => isOwn(v.code));
+    const rest = all.filter((v) => !isOwn(v.code)).sort((a, b) => a[lang].localeCompare(b[lang], lang));
+    const f = q.trim().toLowerCase();
+    return [...own, ...rest].filter((v) => !f || `${v.name} ${v.ar} ${v.en} ${v.title}`.toLowerCase().includes(f));
+  }, [data, lang, q]);
+
+  const choose = (v: Version) => {
+    if (isOwn(v.code)) setPrefs({ readLang: v.code as 'ar' | 'en', version: '' });
+    else setPrefs({ version: v.code });
+    router.back();
+  };
+
+  if (loading && !data) return <Loading />;
+  if (error || !data) return <ErrorView error={error || new Error(t('offlineError'))} onRetry={reload} />;
+
+  return (
+    <FlatList
+      style={{ backgroundColor: c.bg }}
+      contentContainerStyle={styles.pad}
+      data={list}
+      keyExtractor={(v) => v.code}
+      keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={
+        <View style={styles.head}>
+          <Text style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{t('versionsSub')}</Text>
+          <Field value={q} onChangeText={setQ} placeholder={t('filterPh')} autoCorrect={false} />
+        </View>
+      }
+      renderItem={({ item: v }) => {
+        const on = v.code === current;
+        return (
+          <Pressable
+            onPress={() => choose(v)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            style={({ pressed }) => [styles.row, { backgroundColor: on ? c.chip : c.card, borderColor: on ? c.tint : c.border, flexDirection: rtl ? 'row-reverse' : 'row', opacity: pressed ? 0.75 : 1 }]}>
+            <View style={styles.flex}>
+              <Text style={[styles.name, { color: c.text, textAlign: v.dir === 'rtl' ? 'right' : 'left', writingDirection: v.dir }]}>{v.name}</Text>
+              <Text style={[styles.meta, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{[v[lang], v.ed ? v.ed[lang] : v.title].filter(Boolean).join(' · ')}</Text>
+              <Text style={[styles.lic, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>
+                {[isOwn(v.code) ? t('withExplanations') : '', v.audio ? t('withAudio') : '', v.licence].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+            {on ? <Icon name="check" size={20} color={c.tint} /> : null}
+          </Pressable>
+        );
+      }}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  pad: { padding: 16, paddingBottom: 40, gap: 8 },
+  head: { gap: 10, marginBottom: 6 },
+  sub: { fontSize: 14, lineHeight: 20 },
+  row: { alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1 },
+  name: { fontSize: 18, fontWeight: '700' },
+  meta: { fontSize: 13, marginTop: 2 },
+  lic: { fontSize: 11, marginTop: 2 },
+});

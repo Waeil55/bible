@@ -97,6 +97,7 @@ function Nav() {
         <Stack.Screen name="about" options={{ title: t('about') }} />
         <Stack.Screen name="media/[id]" options={{ title: t('media') }} />
         <Stack.Screen name="player" options={{ presentation: 'modal', title: t('nowPlaying') }} />
+        <Stack.Screen name="versions" options={{ presentation: 'modal', title: t('versions') }} />
         <Stack.Screen name="+not-found" options={{ title: '' }} />
       </Stack>
     </ThemeProvider>

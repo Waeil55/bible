@@ -10,10 +10,10 @@ import { bookById } from '../engine';
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { markKey, setMark, useApp } from '../lib/store';
 import { HIGHLIGHT_COLORS, type HighlightColor } from '../lib/theme';
-import type { Verse } from '../lib/types';
+import type { ReaderVerse } from '../lib/translations';
 import { Icon, type IconName } from './Icon';
 
-export function VerseSheet({ book, chapter, verse, onClose }: { book: string; chapter: number; verse: Verse | null; onClose: () => void }) {
+export function VerseSheet({ book, chapter, verse, onClose }: { book: string; chapter: number; verse: ReaderVerse | null; onClose: () => void }) {
   const c = useTheme();
   const t = useT();
   const lang = useLang();
@@ -37,7 +37,9 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
   if (!verse) return null;
   const bk = bookById(book);
   const ref = `${bk ? bk[lang] : book} ${chapter}:${verse.n}`;
-  const text = readLang === 'ar' ? verse.ar : verse.en;
+  // the words on the page: a translation's own, or the Arabic / English
+  const text = verse.x || (readLang === 'ar' ? verse.ar : verse.en);
+  const textRtl = verse.x ? /[֐-ࣿ]/.test(verse.x) : readLang === 'ar';
   const tap = () => void Haptics.selectionAsync().catch(() => undefined);
 
   const go = (fn: () => void) => {
@@ -71,7 +73,7 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
         <View style={[styles.sheet, { backgroundColor: c.card, paddingBottom: insets.bottom + 14 }]}>
           <View style={[styles.grip, { backgroundColor: c.border }]} />
           <Text style={[styles.ref, { color: c.tint }]}>{ref}</Text>
-          <Text numberOfLines={3} style={[styles.text, { color: c.text, textAlign: readLang === 'ar' ? 'right' : 'left', fontFamily: readLang === 'ar' ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{text}</Text>
+          <Text numberOfLines={3} style={[styles.text, { color: c.text, textAlign: textRtl ? 'right' : 'left', writingDirection: textRtl ? 'rtl' : 'ltr', fontFamily: verse.x ? undefined : readLang === 'ar' ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{text}</Text>
 
           <View style={styles.grid}>
             {actions.map((a) => (

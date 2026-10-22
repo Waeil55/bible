@@ -35,10 +35,10 @@ const ar = {
   appLanguage: 'لغة التطبيق', readLanguage: 'لغة القراءة', theme: 'المظهر', thClassic: 'كلاسيكي', thLight: 'فاتح', thDark: 'داكن', thSystem: 'حسب الجهاز',
   textSize: 'حجم النص', verseNumbers: 'أرقام الآيات', preferredPastor: 'الأب المفضل للتفسير', explanationLang: 'لغة التفسير',
   offline: 'القراءة بدون إنترنت', offlineSize: 'المحفوظ على الجهاز: {s}', downloadBible: 'تنزيل الكتاب المقدس كاملًا', downloading: 'جارٍ التنزيل {p}%', clearCache: 'مسح المحفوظ',
-  geminiKey: 'مفتاح Gemini (اختياري)', geminiNote: 'بدونه يجيب المساعد من التفاسير مباشرة. بمفتاح مجاني من Google AI Studio يكتب إجابة أوسع من نفس التفاسير.',
+  geminiKey: 'مفتاح Gemini (اختياري)', geminiNote: 'اختياري. بمفتاحك المجاني من Google AI Studio تُرسَل أسئلتك إلى Google Gemini ليكتب إجابة أوسع من نفس التفاسير.',
   // profile & auth
   signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', email: 'البريد الإلكتروني', password: 'كلمة المرور', name: 'الاسم',
-  guest: 'زائر', localProfile: 'ملفك محفوظ على هذا الجهاز.', cloudProfile: 'متزامن مع حسابك على كل أجهزتك.', cloudOff: 'المزامنة بين الأجهزة تحتاج إعداد خادم الحسابات (انظر mobile/README.md). حتى ذلك الحين يُحفظ كل شيء على هذا الجهاز.',
+  guest: 'زائر', localProfile: 'ملفك محفوظ على هذا الجهاز.', cloudProfile: 'متزامن مع حسابك على كل أجهزتك.', cloudOff: 'كل ما تحفظه يبقى على هذا الهاتف.',
   checkEmail: 'تم إنشاء الحساب. افتح الرسالة في بريدك لتأكيده ثم سجّل الدخول.', yourStats: 'نشاطك', chaptersRead: 'أصحاحات مقروءة', versesSaved: 'آيات محفوظة', readingsOpened: 'قراءات يومية',
   recentChapters: 'آخر ما قرأت', recentReadings: 'آخر القراءات اليومية', preferences: 'التفضيلات', editProfile: 'تعديل الملف', syncNow: 'مزامنة الآن', synced: 'تمت المزامنة', joined: 'منذ {d}',
   // share
@@ -49,13 +49,23 @@ const ar = {
   // listen
   listenTab: 'استمع', media: 'الألحان والعظات', mediaSub: 'ألحان الكنيسة القبطية وعظات آبائها', tracks: '{n} مقطع', playAll: 'تشغيل الكل', shuffle: 'عشوائي',
   nowPlaying: 'يُشغَّل الآن', speed: 'السرعة', sleepTimer: 'إيقاف تلقائي', sleepOff: 'بدون', sleepEnd: 'نهاية المقطع', minutesN: '{n} دقيقة',
-  upNext: 'التالي', play: 'تشغيل', pause: 'إيقاف مؤقت', licence: 'الترخيص', cantPlay: 'تعذر تشغيل هذا التسجيل.', langCop: 'قبطي', langAr: 'عربي', langEn: 'إنجليزي',
+  upNext: 'التالي', play: 'تشغيل', pause: 'إيقاف مؤقت',
+  versions: 'الترجمات', versionsSub: 'اقرأ الكتاب المقدس بلغة واحدة في كل مرة. العربية والإنجليزية مع تفاسير الآباء؛ الترجمات الأخرى نصوص عامة أو مرخصة للنشر الحر.', withExplanations: 'مع التفاسير', withAudio: 'مع تسجيل صوتي',
+  notInVersion: 'هذا السفر غير موجود في هذه الترجمة.', readInOwn: 'اقرأه بالعربية أو الإنجليزية', lineSpacing: 'تباعد الأسطر', keepAwake: 'إبقاء الشاشة مضاءة', readMode: 'وضع القراءة', exitReadMode: 'الخروج من وضع القراءة',
+  autoScroll: 'تمرير تلقائي', slower: 'أبطأ', faster: 'أسرع', readerSettings: 'إعدادات القراءة', licence: 'الترخيص', cantPlay: 'تعذر تشغيل هذا التسجيل.', langCop: 'قبطي', langAr: 'عربي', langEn: 'إنجليزي',
   downloadApp: 'حمّل تطبيق الكتاب المقدس', cardStyle: 'شكل البطاقة', photoPermission: 'اسمح للتطبيق بحفظ الصور من الإعدادات.', instagramHint: 'اختر Instagram أو TikTok من قائمة المشاركة.',
   // library & dictionary
   libraryIntro: 'كتب كنسية من موقع الأنبا تكلا هيمانوت.', filterPh: 'ابحث…', nChapters: '{n} فصل', openSource: 'المصدر الأصلي', entries: '{n} كلمة', dictPh: 'ابحث عن كلمة…',
   // about
   aboutText: 'الكتاب المقدس بالعربية والإنجليزية مع تفاسير آباء الكنيسة القبطية الأرثوذكسية المصرية لكل أصحاح وآية، والقراءات اليومية (القطمارس) والسنكسار والأجبية ومكتبة كنسية وقاموس الكتاب المقدس. المساعد يجيب من التفاسير المحفوظة في التطبيق فقط ويذكر مصدر كل نقطة.',
   sources: 'المصادر', website: 'الموقع', version: 'الإصدار', notFound: 'هذه الصفحة غير موجودة.', goHome: 'الذهاب إلى الكتاب المقدس',
+  // privacy, AI consent, account
+  aiTitle: 'إجابات يكتبها الذكاء الاصطناعي',
+  aiBody: 'لكتابة إجابة كاملة يُرسَل سؤالك والأصحاح الذي تقرؤه وهذه المحادثة إلى خادم المساعد، حيث يكتب الذكاء الاصطناعي (OpenAI) الإجابة من التفاسير المحفوظة. لا يُرسَل اسمك ولا بريدك. إن لم تسمح، يجيب المساعد على الهاتف من التفاسير المحفوظة فقط. يمكنك تغيير ذلك من الإعدادات.',
+  aiAllow: 'السماح', aiDeny: 'عدم السماح',
+  aiNote: 'يُرسَل سؤالك إلى خادم المساعد والذكاء الاصطناعي (OpenAI) لكتابة إجابة كاملة. عند الإيقاف يجيب المساعد على الهاتف من التفاسير المحفوظة فقط.',
+  privacy: 'سياسة الخصوصية', contact: 'تواصل معنا', support: 'المساعدة والدعم',
+  deleteAccount: 'حذف الحساب', deleteAccountQ: 'هل تريد حذف حسابك وكل ما تمت مزامنته معه نهائيًا؟ ما هو محفوظ على هذا الهاتف يبقى.', accountDeleted: 'تم حذف الحساب.',
 };
 
 type Strings = typeof ar;
@@ -86,9 +96,9 @@ const en: Strings = {
   appLanguage: 'App language', readLanguage: 'Reading language', theme: 'Theme', thClassic: 'Classic', thLight: 'Light', thDark: 'Dark', thSystem: 'Device',
   textSize: 'Text size', verseNumbers: 'Verse numbers', preferredPastor: 'Preferred pastor', explanationLang: 'Explanation language',
   offline: 'Offline reading', offlineSize: 'Kept on this phone: {s}', downloadBible: 'Download the whole Bible', downloading: 'Downloading {p}%', clearCache: 'Clear what is kept',
-  geminiKey: 'Gemini key (optional)', geminiNote: 'Without it the helper answers straight from the explanations. With a free Google AI Studio key it writes a fuller answer from the same explanations.',
+  geminiKey: 'Gemini key (optional)', geminiNote: 'Optional. With your own free Google AI Studio key, your questions are sent to Google Gemini to write a fuller answer from the same explanations.',
   signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', email: 'Email', password: 'Password', name: 'Name',
-  guest: 'Guest', localProfile: 'Your profile is kept on this phone.', cloudProfile: 'Synced with your account on all your devices.', cloudOff: 'Syncing between devices needs the accounts server set up (see mobile/README.md). Until then everything is kept on this phone.',
+  guest: 'Guest', localProfile: 'Your profile is kept on this phone.', cloudProfile: 'Synced with your account on all your devices.', cloudOff: 'Everything you save is kept on this phone.',
   checkEmail: 'Account created. Open the email we sent to confirm it, then sign in.', yourStats: 'Your activity', chaptersRead: 'Chapters read', versesSaved: 'Verses saved', readingsOpened: 'Daily readings',
   recentChapters: 'Recently read', recentReadings: 'Recent daily readings', preferences: 'Preferences', editProfile: 'Edit profile', syncNow: 'Sync now', synced: 'Synced', joined: 'Since {d}',
   shareVerse: 'Share verse', shareImage: 'Share picture', saveToPhotos: 'Save to Photos', savedToPhotos: 'Saved to Photos', shareTo: 'Share to', moreApps: 'More apps',
@@ -96,11 +106,20 @@ const en: Strings = {
   choosePlan: 'Choose a reading plan', todaysReadings: "Today's readings", saintOfDay: "Today's Synaxarium", carryOn: 'Carry on listening', listenNow: 'Listen now',
   listenTab: 'Listen', media: 'Hymns and sermons', mediaSub: 'Coptic Church hymns and sermons of her Fathers', tracks: '{n} tracks', playAll: 'Play all', shuffle: 'Shuffle',
   nowPlaying: 'Now playing', speed: 'Speed', sleepTimer: 'Sleep timer', sleepOff: 'Off', sleepEnd: 'End of track', minutesN: '{n} min',
-  upNext: 'Up next', play: 'Play', pause: 'Pause', licence: 'Licence', cantPlay: 'This recording could not be played.', langCop: 'Coptic', langAr: 'Arabic', langEn: 'English',
+  upNext: 'Up next', play: 'Play', pause: 'Pause',
+  versions: 'Translations', versionsSub: 'Read the Bible in one language at a time. Arabic and English come with the Fathers’ explanations; the other translations are public-domain or openly licensed texts.', withExplanations: 'with explanations', withAudio: 'with audio',
+  notInVersion: 'This book is not in this translation.', readInOwn: 'Read it in Arabic or English', lineSpacing: 'Line spacing', keepAwake: 'Keep the screen on', readMode: 'Read mode', exitReadMode: 'Leave read mode',
+  autoScroll: 'Auto-scroll', slower: 'Slower', faster: 'Faster', readerSettings: 'Reading settings', licence: 'Licence', cantPlay: 'This recording could not be played.', langCop: 'Coptic', langAr: 'Arabic', langEn: 'English',
   downloadApp: 'Download the Holy Bible app', cardStyle: 'Card style', photoPermission: 'Allow the app to save photos in Settings.', instagramHint: 'Choose Instagram or TikTok in the share menu.',
   libraryIntro: 'Church books from st-takla.org and the Church Fathers.', filterPh: 'Filter…', nChapters: '{n} chapters', openSource: 'Original source', entries: '{n} entries', dictPh: 'Find a word…',
   aboutText: "The Holy Bible in Arabic and English with the explanations of Egyptian Coptic Orthodox pastors for every chapter and verse, the daily readings (Katameros), the Synaxarium, the Agpeya, a church library and a Bible dictionary. The helper answers only from the explanations stored in the app and names the source of every point.",
   sources: 'Sources', website: 'Website', version: 'Version', notFound: 'This page does not exist.', goHome: 'Go to the Bible',
+  aiTitle: 'AI-written answers',
+  aiBody: 'To write a full answer, your question, the chapter you are reading and this conversation are sent to the helper server, where an AI (OpenAI) writes the answer from the stored explanations. Your name and email are never sent. If you do not allow it, the helper answers on the phone from the stored explanations only. You can change this in Settings.',
+  aiAllow: 'Allow', aiDeny: "Don't allow",
+  aiNote: 'Your question goes to the helper server and an AI (OpenAI) to write a full answer. When off, the helper answers on the phone from the stored explanations only.',
+  privacy: 'Privacy policy', contact: 'Contact us', support: 'Help and support',
+  deleteAccount: 'Delete account', deleteAccountQ: 'Delete your account and everything synced to it for good? What is saved on this phone stays.', accountDeleted: 'Your account was deleted.',
 };
 
 const STRINGS: Record<Lang, Strings> = { ar, en };

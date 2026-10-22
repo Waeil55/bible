@@ -19,6 +19,12 @@ export interface Prefs {
   exLang: Lang;
   geminiKey: string;
   cardStyle: number;
+  /** the Bible read in the reader: '' = Arabic or English (readLang), else a translation code (lib/translations.ts) */
+  version: string;
+  /** line height of the reader's text (1 = the default) */
+  lineSpacing: number;
+  /** keep the screen on while the reader or the Agpeya is open */
+  keepAwake: boolean;
 }
 
 export interface Mark {
@@ -74,7 +80,7 @@ const initial = (): AppState => {
   const lang = deviceLang();
   return {
     ready: false,
-    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0 },
+    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true },
     marks: {},
     plan: { id: null, start: null, done: {}, read: {} },
     history: { last: { book: 'Gen', chapter: 1 }, chapters: [], readings: [], read: {} },
