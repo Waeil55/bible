@@ -21,6 +21,23 @@ services:
       - path: /api/*
         name: Access-Control-Allow-Origin
         value: "*"
+      # security: no type sniffing, no framing by other sites, HTTPS only, a short referrer, and no camera,
+      # location or payment features (the microphone stays for the site's own voice questions)
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
     buildFilter:
       paths: [public/**, assets/**, lib/**, data/**, tools/**, helper/url.txt]
 
