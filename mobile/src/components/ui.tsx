@@ -1,5 +1,5 @@
 // Small building blocks shared by every screen.
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewProps, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
@@ -76,10 +76,12 @@ export function Button({ title, onPress, icon, kind = 'primary', disabled, small
   );
 }
 
+/** A choice of a few options side by side, the first one on the right in Arabic. */
 export function Segmented<T extends string | number>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   const c = useTheme();
+  const rtl = useLang() === 'ar';
   return (
-    <View style={[styles.seg, { backgroundColor: c.chip }]}>
+    <View style={[styles.seg, { backgroundColor: c.chip, flexDirection: rtl ? 'row-reverse' : 'row' }]}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -98,6 +100,29 @@ export function Chip({ label, onPress, active }: { label: string; onPress: () =>
     <Pressable onPress={onPress} style={({ pressed }) => [styles.chip, { backgroundColor: active ? c.tint : c.chip, opacity: pressed ? 0.7 : 1 }]}>
       <Text style={{ color: active ? (c.dark ? '#18130e' : '#fff') : c.tint, fontSize: 14, fontWeight: '600' }}>{label}</Text>
     </Pressable>
+  );
+}
+
+/** A sideways row of chips. In Arabic the first chip sits at the right edge, and until the reader drags the row it
+ *  stays scrolled to that edge (also when the chips arrive or change width a moment later). */
+export function ChipRow({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const rtl = useLang() === 'ar';
+  const ref = useRef<ScrollView>(null);
+  const moved = useRef(false);
+  const place = () => {
+    if (!moved.current && rtl) ref.current?.scrollToEnd({ animated: false });
+  };
+  return (
+    <ScrollView
+      ref={ref}
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      onLayout={place}
+      onContentSizeChange={place}
+      onScrollBeginDrag={() => (moved.current = true)}
+      contentContainerStyle={[styles.chipRow, style, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+      {children}
+    </ScrollView>
   );
 }
 
@@ -166,5 +191,6 @@ export const styles = StyleSheet.create({
   segItem: { flex: 1, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 9, alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowRadius: 3, shadowOpacity: 0 },
   segText: { fontSize: 14 },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999 },
+  chipRow: { flexGrow: 1, gap: 8, paddingVertical: 2 },
   field: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
 });

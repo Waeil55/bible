@@ -1,10 +1,10 @@
 // The Bible dictionary: st-takla's Arabic dictionary, or Easton's in English. Browse by letter or search.
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { ErrorView, Field, Loading, Segmented, wide } from '@/components/ui';
+import { ChipRow, ErrorView, Field, Loading, Segmented, wide } from '@/components/ui';
 import { getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
 import { useApp } from '@/lib/store';
@@ -56,13 +56,13 @@ export default function DictionaryScreen() {
         <Segmented value={lang} onChange={(v) => { setLang(v); setLetter(0); setQ(''); }} options={[{ value: 'ar' as Lang, label: 'العربية' }, { value: 'en' as Lang, label: 'English' }]} />
         <Field value={q} onChangeText={setQ} placeholder={t('dictPh')} autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing" style={{ textAlign: rtl ? 'right' : 'left' }} />
         {data && !q.trim() ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.letters, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+          <ChipRow style={styles.letters}>
             {data.letters.map((l, i) => (
               <Pressable key={l} onPress={() => setLetter(i)} style={[styles.letter, { backgroundColor: i === letter ? c.tint : c.chip }]} accessibilityLabel={l}>
                 <Text style={{ color: i === letter ? '#fff' : c.text, fontSize: 17, fontWeight: '700' }}>{l}</Text>
               </Pressable>
             ))}
-          </ScrollView>
+          </ChipRow>
         ) : null}
         {data ? <Text style={{ color: c.muted, fontSize: 13, textAlign: rtl ? 'right' : 'left' }}>{`${data.name} · ${t('entries', { n: q.trim() ? rows.length : data.count })}`}</Text> : null}
       </View>

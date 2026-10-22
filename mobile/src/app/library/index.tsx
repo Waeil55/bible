@@ -1,10 +1,10 @@
 // The church library: categories of books (st-takla.org in Arabic, st-takla.org and the Fathers in English).
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Chip, ErrorView, Field, Loading, Segmented, wide } from '@/components/ui';
+import { Chip, ChipRow, ErrorView, Field, Loading, Segmented, wide } from '@/components/ui';
 import { getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import type { Lang, LibraryCatalog } from '@/lib/types';
@@ -45,10 +45,10 @@ export default function LibraryScreen() {
         <Segmented value={lang} onChange={(v) => { setLang(v); setCat(null); }} options={[{ value: 'ar' as Lang, label: 'العربية' }, { value: 'en' as Lang, label: 'English' }]} />
         <Field value={q} onChangeText={setQ} placeholder={t('filterPh')} clearButtonMode="while-editing" style={{ textAlign: rtl ? 'right' : 'left' }} />
         {data ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+          <ChipRow>
             <Chip label={t('all')} active={!cat} onPress={() => setCat(null)} />
             {data.categories.map((k) => <Chip key={k.id} label={k.title} active={cat === k.id} onPress={() => setCat(k.id)} />)}
-          </ScrollView>
+          </ChipRow>
         ) : null}
       </View>
       {loading && !data ? <Loading /> : error && !data ? <ErrorView error={error} onRetry={reload} /> : (
@@ -86,7 +86,6 @@ export default function LibraryScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   top: { padding: 16, paddingBottom: 6, gap: 10 },
-  chips: { gap: 8, paddingVertical: 2 },
   pad: { paddingHorizontal: 16, paddingBottom: 48 },
   intro: { fontSize: 13, lineHeight: 19, marginVertical: 6 },
   head: { fontSize: 15, fontWeight: '800', marginTop: 16, marginBottom: 8 },

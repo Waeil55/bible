@@ -57,7 +57,7 @@ export default function SearchScreen() {
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
       <View style={[styles.top, wide]}>
         <Field value={q} onChangeText={setQ} placeholder={t('searchPh')} autoFocus returnKeyType="search" clearButtonMode="while-editing" />
-        <Segmented value={mode} onChange={setMode} options={rtl ? [...modes].reverse() : modes} />
+        <Segmented value={mode} onChange={setMode} options={modes} />
         {mode === 'bible' ? (
           <View style={[styles.chips, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
             <Chip label={t('all')} active={!testament} onPress={() => setTestament(null)} />

@@ -2,12 +2,12 @@
 // men's voices), by category, with "carry on listening" at the top.
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { MediaArt } from '@/components/MediaArt';
-import { Chip, ErrorView, Loading } from '@/components/ui';
+import { Chip, ChipRow, ErrorView, Loading } from '@/components/ui';
 import { getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { clock, toggle, usePlayer } from '@/lib/player';
@@ -62,10 +62,10 @@ export default function ListenScreen() {
               </Pressable>
             </Pressable>
           ) : null}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.chips, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+          <ChipRow style={styles.chips}>
             <Chip label={t('all')} active={!cat} onPress={() => setCat(null)} />
             {data.categories.map((k) => <Chip key={k.id} label={k.title} active={cat === k.id} onPress={() => setCat(k.id)} />)}
-          </ScrollView>
+          </ChipRow>
         </View>
       }
       renderItem={({ item }) => (

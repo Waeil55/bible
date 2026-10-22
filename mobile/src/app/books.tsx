@@ -34,7 +34,7 @@ export default function BooksScreen() {
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
       <View style={styles.top}>
-        <Segmented value={testament} options={lang === 'ar' ? [...options].reverse() : options} onChange={setTestament} />
+        <Segmented value={testament} options={options} onChange={setTestament} />
       </View>
       <FlatList
         data={shown}

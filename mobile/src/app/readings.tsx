@@ -18,7 +18,6 @@ const civil = (iso: string, lang: Lang) =>
 export default function ReadingsScreen() {
   const c = useTheme();
   const t = useT();
-  const lang = useLang();
   const readLang = useApp((s) => s.prefs.readLang);
   // (?tab=syn opens on the Synaxarium, from the Today page)
   const params = useLocalSearchParams<{ tab?: string }>();
@@ -30,7 +29,7 @@ export default function ReadingsScreen() {
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
       <View style={[styles.top, wide, { paddingTop: 10 }]}>
-        <Segmented value={tab} onChange={setTab} options={lang === 'ar' ? [...tabs].reverse() : tabs} />
+        <Segmented value={tab} onChange={setTab} options={tabs} />
       </View>
       {tab === 'katameros' ? (
         <Katameros date={date} setDate={(d) => { setDate(d); setSyn(null); }} lang={readLang} />
