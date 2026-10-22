@@ -272,6 +272,7 @@ const server = http.createServer(async (req_, res) => {
   const url = new URL(req_.url, 'http://x');
   if (req_.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   if (req_.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
+    void warm();
     const e = await req('./providers').active().catch(() => ({ id: 'builtin' }));
     // images: AI pictures can be made (the OpenAI key, or else the AI Horde); imagesFast: in seconds (the key)
     const fast = Boolean(await images.imageModel().catch(() => null));
@@ -381,8 +382,16 @@ async function picture(req_, res) {
   } catch (e) { console.error('picture:', e && e.message); return json(502, { error: 'The picture could not be made. Try again.' }); }
 }
 
+// Warmed when the server starts (and when it is woken): the data files and the search index read once, so the first
+// question after a start or a sleep does not wait for them (about 8 s on the small free server).
+let warmed = null;
+function warm() {
+  warmed = warmed || boot().then(() => searchFor('God love')).then(() => Promise.all([chapterFile('John', 1), commFile('John', 1)])).catch(err => { warmed = null; console.error('warm:', err.message); });
+  return warmed;
+}
+
 server.listen(PORT, async () => {
   const e = await req('./providers').active();
   console.log(`Bible Helper server on port ${PORT} · engine: ${e.label || e.id} · data: ${API_DIR || API_BASE}`);
-  boot().catch(err => console.error('boot:', err.message));
+  void warm();
 });
