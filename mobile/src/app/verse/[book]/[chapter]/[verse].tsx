@@ -63,7 +63,7 @@ export default function VerseExplanationScreen() {
         ) : (
           <>
             <PastorPicker authors={list.map((x) => x.author)} author={author} onAuthor={(a) => { setAuthor(a); setPrefs({ author: a }); }} exLang={exLang} onLang={(l) => setPrefs({ exLang: l })} />
-            {englishMissing ? <Text style={[styles.note, { color: c.muted }]}>{t('arabicOnly')}</Text> : null}
+            {englishMissing ? <Text style={[styles.note, { color: c.muted }]}>{t(rec.hasChapter.en ? 'enNotMarked' : 'arabicOnly')}</Text> : null}
             {seg ? (
               <>
                 {seg.verses[0] !== seg.verses[1] ? <Text style={[styles.note, { color: c.muted }]}>{t('explainedWith', { r: `${seg.verses[0]}–${seg.verses[1]}` })}</Text> : null}
