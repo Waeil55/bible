@@ -71,3 +71,9 @@ test('a verse quoted a few words after its reference is checked too ("In John 15
   const other = 'John 15:1 shows the Father as the vinedresser. Elsewhere Paul says, “For to me to live is Christ, and to die is gain.”';
   assert.strictEqual((await citeCheck.check(other, 'en', src)).text, other);
 });
+
+test('an answer keeps to one script: a Hebrew word in an Arabic answer is taken out', () => {
+  assert.strictEqual(citeCheck.oneLanguage('فلا يستقيم ذلك. לכן فوجود النبوات ليس دليل تحريف.', 'ar'), 'فلا يستقيم ذلك. فوجود النبوات ليس دليل تحريف.');
+  assert.strictEqual(citeCheck.oneLanguage('الكلمة (λόγος) كان الله.', 'ar'), 'الكلمة كان الله.');
+  assert.strictEqual(citeCheck.oneLanguage('المسيح (يوحنا 1: 1) هو الكلمة.', 'ar'), 'المسيح (يوحنا 1: 1) هو الكلمة.');
+});

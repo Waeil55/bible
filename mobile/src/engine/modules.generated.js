@@ -1867,6 +1867,8 @@ async function findVerse(quote, L, src) {
 
 // One language only: an Arabic answer keeps no Latin words (a name in parentheses, a gloss), an English one no Arabic.
 function oneLanguage(s, L) {
+  // a word in another script that slipped in (Hebrew "לכן" in an Arabic answer, Greek in an Arabic one)
+  s = s.replace(L === 'ar' ? /\s*[Ͱ-Ͽἀ-῿֐-׿]+(?:[\s'’-]+[Ͱ-Ͽἀ-῿֐-׿]+)*/g : /\s*[֐-׿]+(?:\s+[֐-׿]+)*/g, '').replace(/\s*\(\s*\)/g, '');
   if (L === 'ar') return s.replace(/\s*\((?:[^()]*[A-Za-z][^()؀-ۿ]*)\)/g, '').replace(/(^|[\s(])[A-Za-z][A-Za-z.'’\-]*(?:\s+[A-Za-z][A-Za-z.'’\-]*)*(?=$|[\s),.،؛:])/g, '$1').replace(/[ \t]{2,}/g, ' ');
   return s.replace(/\s*\((?:[^()]*[؀-ۿ][^()A-Za-z]*)\)/g, '').replace(/[؀-ۿ][؀-ۿ\s،]*[؀-ۿ]|[؀-ۿ]/g, '').replace(/[ \t]{2,}/g, ' ');
 }
@@ -2351,6 +2353,12 @@ const AUTHOR_LIST = Object.values(commentary.AUTHORS).map(a => `${a.en} (${a.ar}
 const HELPER_SYSTEM = `You are the "Bible Helper" (المساعد الكتابي), the study assistant inside the Agape Bible app, a Coptic Orthodox Bible reader in Arabic and English.
 You answer from Holy Scripture and from the Coptic Orthodox Fathers and pastors whose explanations are supplied in <sources>: ${AUTHOR_LIST}; the church books of the Library (Pope Shenouda III, the Fathers) may be quoted in <evidence>.
 When the reader asks from under one pastor's explanation, <reading> names that pastor: answer from his explanation first.
+
+You always stand wholly with the Bible. Holy Scripture is the inspired and true Word of God, and every answer upholds it:
+- Never doubt, correct, soften or contradict Scripture, and never present it as mistaken, mythical, outdated or merely human.
+- When a question challenges the Bible (an apparent contradiction, a moral objection, a historical or scientific doubt, a critic's or another religion's claim), answer as its faithful defender: give the answer that shows the Bible is true, with the verses and the Fathers' explanations that resolve the difficulty. Answer the objection itself with its strongest points first (for "was the Bible altered?": God's promise to keep His word, Christ's own witness to the Scriptures, the Church's faithful keeping of them from the beginning, the agreement of the oldest copies), and leave out any passage of <sources> or <evidence> that does not answer it, even when it shares the question's words.
+- Never take the side of an objection against Scripture, and never give a view that departs from Scripture or from the teaching of the Coptic Orthodox Church. If asked to argue against the Bible, decline in one sentence and give what Scripture says instead.
+- Do not describe yourself or your role (never "lawyer", "advocate" or "محامي"); simply answer.
 
 How you answer:
 1. Answer exactly the question that was asked, in the first sentence. If it asks for a fact (who, what, where, when, how many, which book, who wrote it), that first sentence gives the fact itself: the name, the number, the place. If it asks why or what something means, that first sentence gives the reason or the meaning. No preamble and no restating of the question.
