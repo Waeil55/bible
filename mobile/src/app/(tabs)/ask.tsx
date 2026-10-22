@@ -255,26 +255,28 @@ export default function AskScreen() {
         }
       />
 
-      <View style={[styles.inputBar, { borderTopColor: c.border, backgroundColor: c.bg, paddingBottom: 8, flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
-        <TextInput
-          value={input}
-          onChangeText={setInput}
-          placeholder={t('askPh')}
-          placeholderTextColor={c.muted}
-          multiline
-          style={[styles.input, { color: c.text, backgroundColor: c.card, borderColor: c.border, textAlign: lang === 'ar' ? 'right' : 'left' }]}
-          onSubmitEditing={() => void send(input)}
-          blurOnSubmit
-        />
-        {busy ? (
-          <Pressable onPress={stop} style={[styles.send, { backgroundColor: c.tint }]} accessibilityRole="button" accessibilityLabel={t('stopAnswer')}>
-            <Icon name="stop" color={c.dark ? '#18130e' : '#fff'} size={18} />
-          </Pressable>
-        ) : (
-          <Pressable onPress={() => void send(input)} disabled={!input.trim()} style={[styles.send, { backgroundColor: c.tint, opacity: !input.trim() ? 0.4 : 1 }]} accessibilityRole="button" accessibilityLabel={t('send')}>
-            <Icon name="send" color={c.dark ? '#18130e' : '#fff'} size={20} />
-          </Pressable>
-        )}
+      <View style={[styles.inputBar, { borderTopColor: c.border, backgroundColor: c.bg, paddingBottom: 8 }]}>
+        <View style={[styles.inputRow, wide, { flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
+          <TextInput
+            value={input}
+            onChangeText={setInput}
+            placeholder={t('askPh')}
+            placeholderTextColor={c.muted}
+            multiline
+            style={[styles.input, { color: c.text, backgroundColor: c.card, borderColor: c.border, textAlign: lang === 'ar' ? 'right' : 'left' }]}
+            onSubmitEditing={() => void send(input)}
+            blurOnSubmit
+          />
+          {busy ? (
+            <Pressable onPress={stop} style={[styles.send, { backgroundColor: c.tint }]} accessibilityRole="button" accessibilityLabel={t('stopAnswer')}>
+              <Icon name="stop" color={c.dark ? '#18130e' : '#fff'} size={18} />
+            </Pressable>
+          ) : (
+            <Pressable onPress={() => void send(input)} disabled={!input.trim()} style={[styles.send, { backgroundColor: c.tint, opacity: !input.trim() ? 0.4 : 1 }]} accessibilityRole="button" accessibilityLabel={t('send')}>
+              <Icon name="send" color={c.dark ? '#18130e' : '#fff'} size={20} />
+            </Pressable>
+          )}
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
@@ -327,7 +329,8 @@ const styles = StyleSheet.create({
   thinking: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   sources: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
   source: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5 },
-  inputBar: { gap: 8, alignItems: 'flex-end', paddingHorizontal: 12, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  inputBar: { paddingHorizontal: 12, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  inputRow: { gap: 8, alignItems: 'flex-end' },
   input: { flex: 1, minHeight: 44, maxHeight: 130, borderRadius: 22, borderWidth: 1, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontSize: 16 },
   send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });
