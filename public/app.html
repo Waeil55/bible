@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get the app · Agape Bible</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/holy-bible-32.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script>
+(function () {
+  var stores = {"ios":"","android":"https://play.google.com/store/apps/details?id=org.agapecare.bible"};
+  var q = location.search.slice(1);
+  var ua = navigator.userAgent || '';
+  var want = /^(ios|android)$/.test(q) ? q : /android/i.test(ua) ? 'android' : /iphone|ipad|ipod|macintosh.*mobile/i.test(ua) ? 'ios' : '';
+  if (want && stores[want]) location.replace(stores[want]);
+})();
+</script>
+<style>
+:root { --ink: #2b1d0e; --soft: #5b4a36; --paper: #f3e7cf; --panel: #fbf6ec; --edge: #e2d3b6; --accent: #7a2e12; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e8dcc4; --soft: #c9b998; --paper: #1e1812; --panel: #171310; --edge: #332a20; --accent: #e0a458; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 "Crimson Pro", Georgia, serif; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 16px 64px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+header img { width: 48px; height: 48px; border-radius: 11px; }
+header b { font-size: 20px; }
+nav { margin: 8px 0 20px; font: 15px "Cairo", system-ui, sans-serif; }
+nav a { margin-inline-end: 14px; }
+a { color: var(--accent); }
+section { background: var(--panel); border: 1px solid var(--edge); border-radius: 16px; padding: 18px 20px; margin: 18px 0; }
+section[dir="rtl"] { font-family: "Amiri", "Noto Naskh Arabic", serif; font-size: 19px; }
+h1 { font-size: 28px; margin: 0 0 4px; }
+h2 { font-size: 20px; margin: 22px 0 4px; color: var(--accent); }
+p { margin: 6px 0; }
+.muted { color: var(--soft); font-size: 15px; }
+.stores { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.stores a { display: inline-block; padding: 12px 18px; border-radius: 12px; background: var(--ink); color: var(--paper); text-decoration: none; font: 600 16px "Cairo", system-ui, sans-serif; }
+.stores span { padding: 12px 18px; border-radius: 12px; border: 1px dashed var(--edge); color: var(--soft); font: 16px "Cairo", system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+<header><img src="icons/holy-bible-192.png" alt=""><b>Agape Bible · الكتاب المقدس</b></header>
+<nav><a href="./">Website · الموقع</a><a href="support.html">Support · الدعم</a><a href="privacy.html">Privacy · الخصوصية</a></nav>
+<section dir="ltr" lang="en">
+<h1>Get the Holy Bible app</h1>
+<p>The Holy Bible in Arabic and English with the explanations of Coptic Orthodox pastors, the daily readings, the Synaxarium and the Agpeya.</p>
+<div class="stores"><span>App Store · soon · قريبًا</span><a href="https://play.google.com/store/apps/details?id=org.agapecare.bible">Google Play</a><a href="./">Website</a></div>
+</section>
+<section dir="rtl" lang="ar">
+<h1>حمّل تطبيق الكتاب المقدس</h1>
+<p>الكتاب المقدس بالعربية والإنجليزية مع تفاسير آباء الكنيسة القبطية الأرثوذكسية، والقراءات اليومية والسنكسار والأجبية.</p>
+<div class="stores"><span>App Store · soon · قريبًا</span><a href="https://play.google.com/store/apps/details?id=org.agapecare.bible">Google Play</a><a href="./">الموقع</a></div>
+</section>
+</main>
+</body>
+</html>

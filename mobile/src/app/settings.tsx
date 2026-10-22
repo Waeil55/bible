@@ -1,10 +1,12 @@
-// Preferences: languages, theme, text, preferred pastor, offline copy, optional Gemini key.
+// Preferences: languages, theme, text, preferred pastor, offline copy, AI answers, optional Gemini key, privacy.
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button, Field, Group, Page, Row, SectionTitle, Segmented } from '@/components/ui';
 import { authorName, getBooks, getConfig } from '@/engine';
 import { clearStored, prefetch, storedBytes } from '@/lib/api';
+import { setAiChoice, useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { setPrefs, useApp, type Prefs } from '@/lib/store';
 import type { Lang } from '@/lib/types';
@@ -19,6 +21,7 @@ export default function SettingsScreen() {
   const [bytes, setBytes] = useState(() => storedBytes());
   const [progress, setProgress] = useState<number | null>(null);
   const [key, setKey] = useState(prefs.geminiKey);
+  const aiChoice = useAiChoice();
   const authors = Object.keys(getConfig()?.authors || {});
   const langs = [{ value: 'ar' as Lang, label: 'العربية' }, { value: 'en' as Lang, label: 'English' }];
   const themes: { value: Prefs['theme']; label: string }[] = [
@@ -74,12 +77,23 @@ export default function SettingsScreen() {
         <Row icon="trash" title={t('clearCache')} danger onPress={() => { clearStored(); setBytes(0); }} last />
       </Group>
 
+      <SectionTitle>{t('aiTitle')}</SectionTitle>
+      <Group>
+        <Row icon="sparkles" title={t('aiTitle')} right={<Switch value={aiChoice === 'yes'} onValueChange={(v) => setAiChoice(v ? 'yes' : 'no')} trackColor={{ true: c.tint, false: c.border }} />} last />
+      </Group>
+      <Text style={[styles.note, styles.below, { color: c.muted, textAlign: lang === 'ar' ? 'right' : 'left' }]}>{t('aiNote')}</Text>
+
       <SectionTitle>{t('geminiKey')}</SectionTitle>
       <Text style={[styles.note, { color: c.muted, textAlign: lang === 'ar' ? 'right' : 'left' }]}>{t('geminiNote')}</Text>
       <View style={styles.keyRow}>
         <Field value={key} onChangeText={setKey} placeholder="AIza…" autoCapitalize="none" autoCorrect={false} secureTextEntry style={styles.flex} />
         <Button title={t('save')} small onPress={() => setPrefs({ geminiKey: key.trim() })} />
       </View>
+
+      <SectionTitle>{t('privacy')}</SectionTitle>
+      <Group>
+        <Row icon="lock" title={t('privacy')} onPress={() => router.push('/privacy')} last />
+      </Group>
     </Page>
   );
 }
@@ -90,4 +104,5 @@ const styles = StyleSheet.create({
   step: { width: 48, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   note: { fontSize: 13, lineHeight: 19, marginBottom: 10 },
   keyRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  below: { marginTop: 8 },
 });

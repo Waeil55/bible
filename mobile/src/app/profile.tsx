@@ -1,14 +1,15 @@
 // The reader's profile: account, activity, recent chapters and readings, saved verses, plan, preferences.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Button, Field, Group, Page, Row, SectionTitle } from '@/components/ui';
 import { authorName, bookById } from '@/engine';
+import { deleteAccount } from '@/lib/auth';
 import { cloudConfigured } from '@/lib/config';
 import { useLang, useT, useTheme } from '@/lib/hooks';
-import { focusPassage, setProfile, signOut, syncDown, useApp } from '@/lib/store';
+import { focusPassage, setProfile, setState, signOut, syncDown, useApp } from '@/lib/store';
 
 export default function ProfileScreen() {
   const c = useTheme();
@@ -34,6 +35,27 @@ export default function ProfileScreen() {
   const locale = lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
   const joined = new Date(profile.joined).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
   const theme = { classic: t('thClassic'), light: t('thLight'), dark: t('thDark'), system: t('thSystem') }[prefs.theme];
+
+  // deleting the account from the app (App Store rule 5.1.1(v)); what is saved on this phone stays
+  const removeAccount = () => {
+    if (!session) return;
+    Alert.alert(t('deleteAccount'), t('deleteAccountQ'), [
+      { text: t('cancel'), style: 'cancel' },
+      {
+        text: t('delete'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteAccount(session);
+            setState({ session: null, syncedAt: null });
+            Alert.alert(t('deleteAccount'), t('accountDeleted'));
+          } catch (e) {
+            Alert.alert(t('deleteAccount'), e instanceof Error ? e.message : String(e));
+          }
+        },
+      },
+    ]);
+  };
 
   return (
     <Page>
@@ -67,10 +89,13 @@ export default function ProfileScreen() {
         {session ? (
           <>
             <Row icon="sync" title={syncing ? t('loading') : t('syncNow')} detail={syncedAt ? `${t('synced')} · ${new Date(syncedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}` : t('cloudProfile')} onPress={async () => { setSyncing(true); await syncDown(); setSyncing(false); }} />
-            <Row icon="logout" title={t('signOut')} danger onPress={() => void signOut()} last />
+            <Row icon="logout" title={t('signOut')} onPress={() => void signOut()} />
+            <Row icon="trash" title={t('deleteAccount')} danger onPress={removeAccount} last />
           </>
+        ) : cloudConfigured() ? (
+          <Row icon="person" title={t('signIn')} detail={t('localProfile')} onPress={() => router.push('/login')} last />
         ) : (
-          <Row icon="person" title={t('signIn')} detail={cloudConfigured() ? t('localProfile') : t('cloudOff')} onPress={() => router.push('/login')} last />
+          <Row icon="person" title={t('editProfile')} detail={t('cloudOff')} onPress={() => { setName(profile.name); setEditing(true); }} last />
         )}
       </Group>
 

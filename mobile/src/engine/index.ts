@@ -233,7 +233,11 @@ export interface HelperAnswer {
   engine: string;
 }
 
-type AskInput = { question: string; book?: string; chapter?: number; verse?: number | null; lang?: Lang; author?: string; history?: { role: string; content: string }[]; geminiKey?: string };
+type AskInput = {
+  question: string; book?: string; chapter?: number; verse?: number | null; lang?: Lang; author?: string; history?: { role: string; content: string }[]; geminiKey?: string;
+  /** false: never ask the helper server (the reader did not allow it, lib/consent.ts) */
+  server?: boolean;
+};
 
 /**
  * The answer written by the AI on the helper server (server.js /api/ask, EXPO_PUBLIC_HELPER_URL), whose key never
@@ -289,8 +293,18 @@ async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise
  * The Bible Helper. With a helper server set up, its AI writes the answer from the stored explanations and verses;
  * otherwise (or offline) the answer comes from the stored explanations on the phone. Streamed through onDelta.
  */
+/** Wakes the helper server early: a free server sleeps when unused and takes up to a minute to start. */
+let woken = false;
+export function wakeHelper(): void {
+  if (woken || !CONFIG.helperUrl) return;
+  woken = true;
+  void expoFetch(`${CONFIG.helperUrl}/health`).catch(() => {
+    woken = false;
+  });
+}
+
 export async function ask(q: AskInput, onDelta?: (text: string) => void): Promise<HelperAnswer> {
-  const remote = await askServer(q, onDelta);
+  const remote = q.server === false ? null : await askServer(q, onDelta);
   if (remote) return remote;
   onDelta?.('');
   await boot();

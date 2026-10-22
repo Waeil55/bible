@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Chip } from '@/components/ui';
-import { ask, authorName, bookById, type HelperSource } from '@/engine';
+import { ask, authorName, bookById, wakeHelper, type HelperSource } from '@/engine';
+import { aiAllowed, useAiChoice } from '@/lib/consent';
 import { chips, t as translate } from '@/lib/i18n';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, useApp } from '@/lib/store';
@@ -74,6 +75,7 @@ export default function AskScreen() {
   const last = useApp((s) => s.history.last);
   const author = useApp((s) => s.prefs.author);
   const geminiKey = useApp((s) => s.prefs.geminiKey);
+  const aiChoice = useAiChoice();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -85,13 +87,15 @@ export default function AskScreen() {
     if (!q || busy) return;
     setInput('');
     setBusy(true);
+    // asked once: may the question go to the helper server's AI? Otherwise the phone answers by itself.
+    const server = await aiAllowed({ title: t('aiTitle'), body: t('aiBody'), allow: t('aiAllow'), deny: t('aiDeny') });
     const user: Msg = { id: nextId++, role: 'user', text: q };
     const bot: Msg = { id: nextId++, role: 'assistant', text: '', pending: true };
     const history = msgs.filter((m) => !m.error && !m.pending).slice(-8).map((m) => ({ role: m.role, content: m.text }));
     setMsgs((m) => [...m, user, bot]);
     try {
       const r = await ask(
-        { question: q, book: ctx?.book ?? last.book, chapter: ctx?.chapter ?? last.chapter, verse: ctx?.verse ?? null, author, history, geminiKey: geminiKey || undefined },
+        { question: q, book: ctx?.book ?? last.book, chapter: ctx?.chapter ?? last.chapter, verse: ctx?.verse ?? null, author, history, geminiKey: geminiKey || undefined, server },
         (text) => setMsgs((m) => m.map((x) => (x.id === bot.id ? { ...x, text } : x))),
       );
       setMsgs((m) => m.map((x) => (x.id === bot.id ? { ...x, text: r.text, sources: r.sources, pending: false } : x)));
@@ -114,6 +118,11 @@ export default function AskScreen() {
   useEffect(() => {
     if (msgs.length) setTimeout(() => list.current?.scrollToEnd({ animated: true }), 60);
   }, [msgs]);
+
+  // the helper server may be asleep: wake it while the reader types
+  useEffect(() => {
+    if (aiChoice === 'yes') wakeHelper();
+  }, [aiChoice]);
 
   const rtl = (s: string) => /[؀-ۿ]/.test(s.slice(0, 80));
 

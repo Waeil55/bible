@@ -113,6 +113,13 @@ export async function signOut(s: Session | null): Promise<void> {
   await writeKey(null);
 }
 
+/** Deletes the account and its synced data for good (supabase/schema.sql, delete_account), then forgets the session. */
+export async function deleteAccount(s: Session): Promise<void> {
+  const live = (await fresh(s)) || s;
+  await call('/rest/v1/rpc/delete_account', { method: 'POST', headers: headers(live.accessToken), body: '{}' });
+  await writeKey(null);
+}
+
 /** The remembered session, refreshed when it is about to expire (null when signed out or the refresh fails). */
 export async function restore(): Promise<Session | null> {
   const raw = await readKey();

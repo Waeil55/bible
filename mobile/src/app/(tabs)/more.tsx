@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Group, Page, Row, SectionTitle } from '@/components/ui';
+import { cloudConfigured } from '@/lib/config';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { useApp } from '@/lib/store';
 
@@ -58,8 +59,9 @@ export default function MoreScreen() {
       <SectionTitle>{t('settings')}</SectionTitle>
       <Group>
         <Row icon="settings" title={t('settings')} onPress={() => router.push('/settings')} />
-        {session ? null : <Row icon="person" title={t('signIn')} onPress={() => router.push('/login')} />}
-        <Row icon="info" title={t('about')} onPress={() => router.push('/about')} last />
+        {session || !cloudConfigured() ? null : <Row icon="person" title={t('signIn')} onPress={() => router.push('/login')} />}
+        <Row icon="info" title={t('about')} onPress={() => router.push('/about')} />
+        <Row icon="lock" title={t('privacy')} onPress={() => router.push('/privacy')} last />
       </Group>
     </Page>
   );

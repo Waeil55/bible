@@ -2,6 +2,7 @@
 // every one has a working default, so the app runs in Expo Go with no .env at all.
 
 import { HELPER_URL } from '../engine/modules.generated';
+import privacy from './privacy.json';
 
 // Each variable is read by its full name (process.env.EXPO_PUBLIC_…): Expo only builds in names written out like that.
 const env = (v: string | undefined, fallback: string): string => (typeof v === 'string' && v.trim() ? v.trim() : fallback);
@@ -11,9 +12,18 @@ export const CONFIG = {
   apiBase: env(process.env.EXPO_PUBLIC_API_BASE, 'https://agape-bible.onrender.com/api/').replace(/\/?$/, '/'),
   /** The website itself, linked from the share card and the About screen. */
   siteUrl: env(process.env.EXPO_PUBLIC_SITE_URL, 'https://agape-bible.onrender.com/'),
-  /** Store links printed as QR codes on shared verse pictures (they start working once the app is published). */
-  iosUrl: env(process.env.EXPO_PUBLIC_IOS_URL, 'https://apps.apple.com/app/agape-bible/id6700000000'),
-  androidUrl: env(process.env.EXPO_PUBLIC_ANDROID_URL, 'https://play.google.com/store/apps/details?id=org.agapecare.bible'),
+  /**
+   * Store links printed as QR codes on shared verse pictures. They go through the website's app.html, which sends
+   * each reader on to the store (public/app.html holds the store addresses), so pictures shared before the App Store
+   * number existed keep working.
+   */
+  iosUrl: env(process.env.EXPO_PUBLIC_IOS_URL, 'https://agape-bible.onrender.com/app.html?ios'),
+  androidUrl: env(process.env.EXPO_PUBLIC_ANDROID_URL, 'https://agape-bible.onrender.com/app.html?android'),
+  /** The privacy policy and support pages (the stores link to them too), made by scripts/make-web-pages.js. */
+  privacyUrl: 'https://agape-bible.onrender.com/privacy.html',
+  supportUrl: 'https://agape-bible.onrender.com/support.html',
+  /** The public contact address (privacy policy, support page, store listings): src/lib/privacy.json. */
+  contactEmail: privacy.contact,
   /** Accounts and sync (optional): a Supabase project. Without it, the profile lives on this device. */
   supabaseUrl: env(process.env.EXPO_PUBLIC_SUPABASE_URL, '').replace(/\/$/, ''),
   supabaseAnonKey: env(process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY, ''),

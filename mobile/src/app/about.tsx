@@ -1,5 +1,6 @@
 // About the app: what it is, where the texts come from, and links to the website and the stores.
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import { Image, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { Group, Page, Row, SectionTitle } from '@/components/ui';
@@ -44,6 +45,13 @@ export default function AboutScreen() {
         <Row icon="globe" title={t('website')} detail={CONFIG.siteUrl.replace(/^https?:\/\//, '')} onPress={() => void Linking.openURL(CONFIG.siteUrl)} />
         <Row icon="download" title="App Store" onPress={() => void Linking.openURL(CONFIG.iosUrl)} />
         <Row icon="download" title="Google Play" onPress={() => void Linking.openURL(CONFIG.androidUrl)} last />
+      </Group>
+
+      <SectionTitle>{t('contact')}</SectionTitle>
+      <Group>
+        <Row icon="send" title={CONFIG.contactEmail} onPress={() => void Linking.openURL(`mailto:${CONFIG.contactEmail}`)} />
+        <Row icon="info" title={t('support')} detail={CONFIG.supportUrl.replace(/^https?:\/\//, '')} onPress={() => void Linking.openURL(CONFIG.supportUrl)} />
+        <Row icon="lock" title={t('privacy')} onPress={() => router.push('/privacy')} last />
       </Group>
     </Page>
   );

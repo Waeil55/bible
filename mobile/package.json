@@ -57,7 +57,8 @@
     "lint": "expo lint",
     "check": "node scripts/build-engine.js && tsc --noEmit && expo lint && jest && npx expo-doctor",
     "icons": "node scripts/make-icons.js",
-    "test": "jest"
+    "test": "jest",
+    "web-pages": "node scripts/make-web-pages.js"
   },
   "private": true,
   "jest": {

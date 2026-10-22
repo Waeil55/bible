@@ -1,0 +1,142 @@
+{
+  "updated": "2026-10-22",
+  "contact": "contact@example.com",
+  "en": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: 22 October 2026",
+    "intro": "Agape Bible is a free app for reading the Holy Bible with the explanations of Coptic Orthodox pastors. It has no ads, no analytics and no tracking. This policy explains what happens to your information in the iPhone, iPad and Android apps and on the website agape-bible.onrender.com.",
+    "sections": [
+      {
+        "h": "What stays on your phone",
+        "p": [
+          "Your preferences, bookmarks, highlights, notes, reading plan, reading history and the name you enter are stored only on your device.",
+          "The Bible chapters, explanations and recordings you open are kept on your device so they work offline. You can remove this copy in Settings, and deleting the app removes everything."
+        ]
+      },
+      {
+        "h": "Downloading the texts and recordings",
+        "p": [
+          "The app downloads the Bible, the explanations, the readings and the other texts from our website (agape-bible.onrender.com, hosted by Render). Recordings, hymns and sermons are streamed from the sites that publish them: St-Takla.org, the Internet Archive, LibriVox, SoundCloud and Spotify for Podcasters (anchor.fm).",
+          "Like any internet request, these servers receive your device's IP address and basic technical details needed to send the files. The app sends no personal information with these requests."
+        ]
+      },
+      {
+        "h": "The Bible Helper and AI answers",
+        "p": [
+          "The app asks you the first time before any question leaves your phone. If you allow it, the app sends your question, the chapter you are reading, your preferred pastor and the recent messages of that conversation to our helper server (agape-bible-helper.onrender.com). The server finds the matching explanations and verses and asks OpenAI's AI to write the answer from them.",
+          "OpenAI receives the question and those texts, never your name, email or account. Under OpenAI's API terms, data sent through its API is not used to train its models and is kept for up to 30 days for abuse monitoring.",
+          "Our helper server does not store questions or answers. It keeps your IP address in memory for 10 minutes only, to limit each device to 30 questions in 10 minutes.",
+          "If you do not allow it, or you are offline, the helper answers on your phone from the stored explanations and nothing is sent. You can change your choice at any time in Settings, under AI-written answers.",
+          "Your own Gemini key (optional): if you enter a Google AI Studio key in Settings, your questions are sent to Google's Gemini service with your key, under Google's terms. The key is kept only on your device."
+        ]
+      },
+      {
+        "h": "Accounts (optional)",
+        "p": [
+          "You can use the whole app without an account. When signing in is offered and you create an account, your email, your name and your saved data (preferences, bookmarks, highlights, notes, reading plan and history) are stored with our account provider, Supabase, so they can sync between your devices.",
+          "You can delete your account and everything synced to it at any time in the app: Profile, then Delete account."
+        ]
+      },
+      {
+        "h": "Sharing and photos",
+        "p": [
+          "When you share a verse, the picture or text goes only where you choose: the share menu, Photos, WhatsApp, Facebook, X, Telegram and so on.",
+          "Saving a verse picture to Photos asks only for permission to add pictures. The app cannot see your photo library."
+        ]
+      },
+      {
+        "h": "What we never do",
+        "p": [
+          "No ads, no analytics, no tracking across apps or websites, and no selling or sharing of personal information. The app does not use your location, contacts, camera or microphone."
+        ]
+      },
+      {
+        "h": "Children",
+        "p": [
+          "The app is suitable for all ages and does not knowingly collect personal information from children. Without an account and without AI answers, no personal information leaves the device."
+        ]
+      },
+      {
+        "h": "Changes",
+        "p": [
+          "If this policy changes, the new version will be posted here with a new date."
+        ]
+      },
+      {
+        "h": "Contact",
+        "p": [
+          "Questions about your privacy or this policy: {contact}"
+        ]
+      }
+    ]
+  },
+  "ar": {
+    "title": "سياسة الخصوصية",
+    "updated": "آخر تحديث: 22 أكتوبر 2026",
+    "intro": "تطبيق أغابي للكتاب المقدس تطبيق مجاني لقراءة الكتاب المقدس مع تفاسير آباء الكنيسة القبطية الأرثوذكسية. لا يحتوي على إعلانات ولا أدوات تحليل ولا تتبع. توضح هذه السياسة ما يحدث لمعلوماتك في تطبيقات آيفون وآيباد وأندرويد وفي الموقع agape-bible.onrender.com.",
+    "sections": [
+      {
+        "h": "ما يبقى على هاتفك",
+        "p": [
+          "تُحفظ تفضيلاتك وعلاماتك وتظليلاتك وملاحظاتك وخطة القراءة وسجل القراءة والاسم الذي تكتبه على جهازك فقط.",
+          "تُحفظ أصحاحات الكتاب المقدس والتفاسير والتسجيلات التي تفتحها على جهازك لتعمل بدون إنترنت. يمكنك حذف هذه النسخة من الإعدادات، وحذف التطبيق يحذف كل شيء."
+        ]
+      },
+      {
+        "h": "تحميل النصوص والتسجيلات",
+        "p": [
+          "يحمّل التطبيق الكتاب المقدس والتفاسير والقراءات وباقي النصوص من موقعنا (agape-bible.onrender.com، المستضاف لدى Render). وتُشغَّل التسجيلات والألحان والعظات مباشرة من المواقع التي تنشرها: موقع الأنبا تكلا هيمانوت، وأرشيف الإنترنت، وLibriVox، وSoundCloud، وSpotify for Podcasters ‏(anchor.fm).",
+          "كأي طلب عبر الإنترنت، تستقبل هذه الخوادم عنوان IP لجهازك وبيانات تقنية أساسية لازمة لإرسال الملفات. لا يرسل التطبيق أي معلومات شخصية مع هذه الطلبات."
+        ]
+      },
+      {
+        "h": "مساعد الكتاب المقدس وإجابات الذكاء الاصطناعي",
+        "p": [
+          "يسألك التطبيق في المرة الأولى قبل أن يخرج أي سؤال من هاتفك. إذا سمحت، يرسل التطبيق سؤالك والأصحاح الذي تقرؤه والأب المفضل لديك والرسائل الأخيرة من المحادثة إلى خادم المساعد (agape-bible-helper.onrender.com). يجد الخادم التفاسير والآيات المناسبة ويطلب من الذكاء الاصطناعي لدى OpenAI أن يكتب الإجابة منها.",
+          "تستقبل OpenAI السؤال وهذه النصوص فقط، ولا تستقبل أبدًا اسمك أو بريدك أو حسابك. وبحسب شروط واجهة OpenAI البرمجية، لا تُستخدم البيانات المرسلة عبرها لتدريب نماذجها وتُحفظ 30 يومًا على الأكثر لمراقبة إساءة الاستخدام.",
+          "لا يحفظ خادم المساعد الأسئلة ولا الإجابات. ويحتفظ بعنوان IP في الذاكرة لمدة 10 دقائق فقط، ليحدد لكل جهاز 30 سؤالًا كل 10 دقائق.",
+          "إذا لم تسمح، أو لم تكن متصلًا بالإنترنت، يجيب المساعد على هاتفك من التفاسير المحفوظة ولا يُرسل شيء. يمكنك تغيير اختيارك في أي وقت من الإعدادات، في «إجابات يكتبها الذكاء الاصطناعي».",
+          "مفتاح Gemini الخاص بك (اختياري): إذا أدخلت مفتاحًا من Google AI Studio في الإعدادات، تُرسل أسئلتك إلى خدمة Gemini من Google بمفتاحك وبحسب شروط Google. ويُحفظ المفتاح على جهازك فقط."
+        ]
+      },
+      {
+        "h": "الحسابات (اختيارية)",
+        "p": [
+          "يمكنك استخدام التطبيق كله بدون حساب. عند إتاحة تسجيل الدخول وإنشائك حسابًا، يُحفظ بريدك واسمك وبياناتك المحفوظة (التفضيلات والعلامات والتظليلات والملاحظات وخطة القراءة والسجل) لدى مزود الحسابات Supabase لتتزامن بين أجهزتك.",
+          "يمكنك حذف حسابك وكل ما تمت مزامنته معه في أي وقت من داخل التطبيق: الملف الشخصي، ثم حذف الحساب."
+        ]
+      },
+      {
+        "h": "المشاركة والصور",
+        "p": [
+          "عندما تشارك آية، تذهب الصورة أو النص فقط إلى المكان الذي تختاره: قائمة المشاركة أو الصور أو واتساب أو فيسبوك أو X أو تيليجرام وغيرها.",
+          "حفظ صورة الآية في الصور يطلب إذنًا بإضافة الصور فقط. لا يستطيع التطبيق رؤية مكتبة صورك."
+        ]
+      },
+      {
+        "h": "ما لا نفعله أبدًا",
+        "p": [
+          "لا إعلانات، ولا أدوات تحليل، ولا تتبع عبر التطبيقات أو المواقع، ولا بيع أو مشاركة لأي معلومات شخصية. ولا يستخدم التطبيق موقعك أو جهات اتصالك أو الكاميرا أو الميكروفون."
+        ]
+      },
+      {
+        "h": "الأطفال",
+        "p": [
+          "التطبيق مناسب لكل الأعمار ولا يجمع عن قصد أي معلومات شخصية من الأطفال. بدون حساب وبدون إجابات الذكاء الاصطناعي لا تخرج أي معلومات شخصية من الجهاز."
+        ]
+      },
+      {
+        "h": "التغييرات",
+        "p": [
+          "إذا تغيرت هذه السياسة، تُنشر النسخة الجديدة هنا بتاريخ جديد."
+        ]
+      },
+      {
+        "h": "التواصل",
+        "p": [
+          "للأسئلة عن خصوصيتك أو عن هذه السياسة: {contact}"
+        ]
+      }
+    ]
+  }
+}
