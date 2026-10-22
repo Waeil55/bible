@@ -1,22 +1,49 @@
-# The Bible Helper's AI server online (helper/server.js), on Render's free plan.
-# Create it from this repository: https://render.com/deploy?repo=https://github.com/Waeil55/bible
-# Render asks for OPENAI_API_KEY once, on its own page; the key stays in Render's settings, never in this repository.
+# Agape Bible on Render (the repository can stay private; Render reads it through its GitHub connection).
+#   agape-bible         the website and its data files (tools/build-static.js), a free static site; the phone app
+#                       reads its Bible, explanations and readings from https://<this site>/api/
+#   agape-bible-helper  the Bible Helper's AI (helper/server.js) with the key in Render's settings, never here
+# Create them from this repository: https://render.com/deploy?repo=https://github.com/Waeil55/bible
+# (Render asks for OPENAI_API_KEY once, on its own page). Later changes to this file are applied by Render.
 services:
+  - type: web
+    name: agape-bible
+    runtime: static
+    # no npm packages: the build reads data/ and lib/ only
+    buildCommand: node tools/build-static.js dist
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: STATIC_BASE
+        value: /
+    headers:
+      # the phone app's web preview reads the data files from another address
+      - path: /api/*
+        name: Access-Control-Allow-Origin
+        value: "*"
+    buildFilter:
+      paths: [public/**, assets/**, lib/**, data/**, tools/**, helper/url.txt]
+
   - type: web
     name: agape-bible-helper
     runtime: node
     plan: free
-    buildCommand: node --version
+    # the data files it reads, built next to it (not fetched from the website)
+    buildCommand: node tools/build-static.js dist
     startCommand: node helper/server.js
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
         value: "22"
+      - key: API_DIR
+        value: dist/api
       - key: AI_PROVIDER
         value: openai
       - key: OPENAI_API_KEY
         sync: false
       - key: ASK_ORIGINS
-        value: https://waeil55.github.io
+        value: https://agape-bible.onrender.com
       - key: ASK_LIMIT
         value: "30"
+    buildFilter:
+      paths: [lib/**, data/**, tools/**, helper/**]

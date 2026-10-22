@@ -1,13 +1,15 @@
 // The Bible Helper's AI, online: one small server that answers POST /api/ask for the website and the phone app with
 // the AI key kept here (OPENAI_API_KEY or GEMINI_API_KEY in this host's settings), never in the app or the pages.
 // It runs the same lib/ modules as the website and the phone, over the website's published data files
-// (API_BASE, the GitHub Pages site), reading only the pieces each question needs, so it fits a small free host.
+// (API_DIR, built next to it, or API_BASE online), reading only the pieces each question needs, so it fits a small
+// free host.
 // No packages to install:  node helper/server.js
 //   PORT            port to listen on (default 8787)
-//   API_BASE        the data files (default https://waeil55.github.io/bible/api/)
+//   API_DIR         the data files on disk, e.g. dist/api after `node tools/build-static.js dist` (on Render)
+//   API_BASE        or online (default https://waeil55.github.io/bible/api/)
 //   AI_PROVIDER     openai | gemini | builtin (default: the key that is set)
 //   OPENAI_API_KEY / OPENAI_MODEL, GEMINI_API_KEY / GEMINI_MODEL
-//   ASK_ORIGINS     web pages allowed to ask (default https://waeil55.github.io), comma separated
+//   ASK_ORIGINS     web pages allowed to ask (default https://agape-bible.onrender.com), comma separated
 //   ASK_LIMIT       questions per device per 10 minutes (default 30)
 'use strict';
 const http = require('http');
@@ -26,7 +28,7 @@ try {
 
 const PORT = Number(process.env.PORT || 8787);
 const API_BASE = (process.env.API_BASE || 'https://waeil55.github.io/bible/api/').replace(/\/?$/, '/');
-const ASK_ORIGINS = (process.env.ASK_ORIGINS || 'https://waeil55.github.io').split(',').map(s => s.trim()).filter(Boolean);
+const ASK_ORIGINS = (process.env.ASK_ORIGINS || 'https://agape-bible.onrender.com').split(',').map(s => s.trim()).filter(Boolean);
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/;
 const ASK_LIMIT = Number(process.env.ASK_LIMIT || 30);
 const lng = (l) => (l === 'en' ? 'en' : 'ar');
@@ -37,9 +39,14 @@ const enc = encodeURIComponent;
 require('dns').setDefaultResultOrder('ipv4first');
 const mem = new Map();
 let failures = 0;
+// API_DIR: the data files built next to this server (node tools/build-static.js dist -> dist/api), read from disk
+const API_DIR = process.env.API_DIR ? path.resolve(__dirname, '..', process.env.API_DIR) : '';
 function getJ(rel) {
   if (mem.has(rel)) { const p = mem.get(rel); mem.delete(rel); mem.set(rel, p); return p; }
-  const p = fetch(API_BASE + rel, { signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'agape-bible-helper' } })
+  const p = API_DIR
+    ? fs.promises.readFile(path.join(API_DIR, ...rel.split('/').map(decodeURIComponent)), 'utf8').then(JSON.parse)
+      .catch(e => { if (failures++ < 20) console.error(`data file ${rel}:`, e.code || e.message); return null; })
+    : fetch(API_BASE + rel, { signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'agape-bible-helper' } })
     .then(r => { if (r.ok) return r.json(); throw new Error(`HTTP ${r.status}`); })
     .catch(e => { if (failures++ < 20) console.error(`data file ${rel}:`, e.message, e.cause ? `(${e.cause.code || e.cause.message})` : ''); return null; });
   p.then(x => { if (x === null) mem.delete(rel); });
@@ -135,7 +142,7 @@ let booted = null;
 function boot() {
   if (!booted) booted = (async () => {
     [config, books] = await Promise.all([getJ('config.json'), getJ('books.json')]);
-    if (!config || !books) throw new Error('the data files could not be read from ' + API_BASE);
+    if (!config || !books) throw new Error('the data files could not be read from ' + (API_DIR || API_BASE));
     bibleStub.books.push(...books);
     Object.assign(commStub.AUTHORS, config.authors || {});
     req('./answer').setSource(answerSource);
@@ -216,6 +223,6 @@ const server = http.createServer(async (req_, res) => {
 
 server.listen(PORT, async () => {
   const e = await req('./providers').active();
-  console.log(`Bible Helper server on port ${PORT} · engine: ${e.label || e.id} · data: ${API_BASE}`);
+  console.log(`Bible Helper server on port ${PORT} · engine: ${e.label || e.id} · data: ${API_DIR || API_BASE}`);
   boot().catch(err => console.error('boot:', err.message));
 });

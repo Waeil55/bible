@@ -38,7 +38,7 @@ the same Bible Helper as the website:
    The phone and the computer must be on the same Wi-Fi. If they cannot reach each other, run
    `npx expo start --tunnel` instead.
 
-The app reads the website's data files (`https://waeil55.github.io/bible/api/`) and keeps every file it opens on the
+The app reads the website's data files (`https://agape-bible.onrender.com/api/`) and keeps every file it opens on the
 phone, so anything read once works offline afterwards. **Settings → Download the whole Bible** stores the complete
 Bible for offline use in one go.
 

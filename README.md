@@ -43,8 +43,8 @@ Open http://localhost:3000. No key or internet connection is needed.
 ## AI answers online (the helper server)
 
 `helper/server.js` is a small server with no packages. It answers the Bible Helper's questions for the website and the
-phone app with the AI key kept in its own settings. It runs the same `lib/` modules over the website's published data
-files and reads only what each question needs, so it uses about 200 MB and fits a free host.
+phone app with the AI key kept in its own settings. It runs the same `lib/` modules over the website's data files,
+built next to it (`API_DIR`), and reads only what each question needs, so it uses about 150 MB and fits a free host.
 
 1. Create it on Render from this repository (`render.yaml`): https://render.com/deploy?repo=https://github.com/Waeil55/bible.
    Render asks for `OPENAI_API_KEY` once, on its own page.
@@ -53,7 +53,7 @@ files and reads only what each question needs, so it uses about 200 MB and fits 
 
 Settings (`render.yaml`):
 - `AI_PROVIDER`, `OPENAI_API_KEY` or `GEMINI_API_KEY`.
-- `ASK_ORIGINS`: the web pages allowed to ask, `https://waeil55.github.io` by default.
+- `ASK_ORIGINS`: the web pages allowed to ask, `https://agape-bible.onrender.com` by default.
 - `ASK_LIMIT`: questions per device per 10 minutes, 30 by default.
 
 When the helper can't be reached, the website and the app answer from the stored explanations themselves. On Render's
@@ -71,9 +71,12 @@ node helper/server.js
 accounts and a profile, and sharing verses as pictures with the app's QR codes. Test it with Expo Go: see
 [mobile/README.md](mobile/README.md).
 
-## Website (GitHub Pages)
+## Website (Render static site)
 
-Every push to `main` builds the static site and publishes it at https://waeil55.github.io/bible/ (`.github/workflows/pages.yml`).
+The repository is private, and GitHub Pages doesn't serve private repositories on the free plan. So Render publishes the
+static site at https://agape-bible.onrender.com/ (the `agape-bible` service in `render.yaml`) whenever a push to `main`
+changes the site, its data or the build. `.github/workflows/pages.yml` still publishes to GitHub Pages, but only when
+run by hand.
 `node tools/build-static.js` writes the app plus the answers of the read-only `/api` routes as JSON into `dist/`, and
 `tools/static/static-api.js` answers the app's `/api` calls from those files in the browser, so the same front-end runs
 without the server. The Bible, the explanations, the Bible Helper (built-in answers), both searches, the Agpeya, the daily
