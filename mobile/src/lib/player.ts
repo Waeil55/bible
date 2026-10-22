@@ -5,6 +5,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from 'expo-audio';
 import { useSyncExternalStore } from 'react';
 
+import { enc, getJSON } from './api';
+import type { MediaAlbum } from './types';
+
 export interface Track {
   n: number;
   title: string;
@@ -17,6 +20,8 @@ export interface QueueAlbum {
   title: string;
   by: string;
   lang: string;
+  /** the language of the titles (the app's language when they were read) */
+  ui?: string;
 }
 export type Sleep = { kind: 'off' } | { kind: 'at'; at: number; minutes: number } | { kind: 'end' };
 
@@ -127,6 +132,30 @@ async function playIndex(i: number, at = 0) {
   } catch (e) {
     set({ error: e instanceof Error ? e.message : String(e), playing: false, buffering: false });
   }
+}
+
+/**
+ * The titles in the app's language: the queue keeps its tracks and place, with the album's and the tracks' titles
+ * read again in that language (one language on screen, never mixed).
+ */
+export async function relabel(ui: string): Promise<void> {
+  const a = state.album;
+  if (!a || a.ui === ui) return;
+  const data = await getJSON<MediaAlbum>(`media/${ui}/${enc(a.id)}.json`).catch(() => null);
+  if (!data || state.album?.id !== a.id) return;
+  const byUrl = new Map(data.tracks.map((x) => [x.url, x]));
+  const queue = state.queue.map((q) => {
+    const x = byUrl.get(q.url);
+    return x ? { ...q, title: x.title, by: x.by } : q;
+  });
+  set({ album: { ...a, title: data.title, by: data.by, ui }, queue });
+  const t = queue[state.index];
+  try {
+    if (t && state.playing) player?.updateLockScreenMetadata({ title: t.title, artist: t.by || data.by, albumTitle: data.title });
+  } catch {
+    /* lock screen controls are optional */
+  }
+  scheduleSave();
 }
 
 /** Plays an album from one of its tracks. */

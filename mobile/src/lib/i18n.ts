@@ -22,13 +22,13 @@ const ar = {
   // more
   search: 'البحث', saved: 'المحفوظات', plan: 'خطة القراءة', library: 'المكتبة', dictionary: 'قاموس الكتاب المقدس', settings: 'الإعدادات', profile: 'الملف الشخصي', about: 'عن التطبيق',
   // search
-  searchPh: 'ابحث في الكتاب المقدس…', inBible: 'نص الكتاب', inExplanations: 'التفاسير', all: 'الكل', results: '{n} نتيجة', noResults: 'لا توجد نتائج.', searchHint: 'اكتب كلمات (كلها لازم تظهر في الآية)، أو عبارة بين علامتي «».',
+  searchPh: 'ابحث في الكتاب المقدس…', inBible: 'نص الكتاب', inExplanations: 'التفاسير', all: 'الكل', results: '{n|نتيجة|نتيجتان|نتائج|نتيجة}', noResults: 'لا توجد نتائج.', searchHint: 'اكتب كلمات (كلها لازم تظهر في الآية)، أو عبارة بين علامتي «».',
   // saved
   bookmarks: 'العلامات', highlights: 'التظليلات', notes: 'الملاحظات', nothingSaved: 'لا يوجد شيء محفوظ بعد. اضغط على آية لتضع علامة أو تظليلًا أو ملاحظة.',
   // plan
   planIntro: 'اختر خطة، وسيحسب التطبيق قراءة كل يوم من تاريخ البدء.', planYear: 'الكتاب المقدس في سنة', planAll: 'الكتاب المقدس كاملًا مع الأسفار القانونية الثانية في سنة',
-  planNT: 'العهد الجديد في 90 يومًا', planGospels: 'الأناجيل في 30 يومًا', planPs: 'المزامير والأمثال في شهر', planTorah: 'أسفار موسى الخمسة في شهرين', planWisdom: 'أسفار الحكمة في 90 يومًا', planPaul: 'رسائل القديس بولس في 40 يومًا', planProphets: 'الأنبياء في 120 يومًا', days: 'يومًا',
-  startDate: 'تاريخ البدء', progress: 'التقدم {p}%', readCount: '{r} من {n} أصحاحًا مقروءًا', behind: 'متأخر {n} يوم', todayReading: 'قراءة اليوم', missed: 'أيام فاتتك', upcoming: 'الأيام التالية',
+  planNT: 'العهد الجديد في 90 يومًا', planGospels: 'الأناجيل في 30 يومًا', planPs: 'المزامير والأمثال في شهر', planSize: '{c|أصحاح|أصحاحان|أصحاحات|أصحاحًا} · {d|يوم|يومان|أيام|يومًا}', planTorah: 'أسفار موسى الخمسة في شهرين', planWisdom: 'أسفار الحكمة في 90 يومًا', planPaul: 'رسائل القديس بولس في 40 يومًا', planProphets: 'الأنبياء في 120 يومًا', days: 'يومًا',
+  startDate: 'تاريخ البدء', progress: 'التقدم {p}%', readCount: '{r} من {n} أصحاحًا مقروءًا', behind: 'متأخر {n|يومًا|يومين|أيام|يومًا}', todayReading: 'قراءة اليوم', missed: 'أيام فاتتك', upcoming: 'الأيام التالية',
   dayOf: 'اليوم {d} من {n}', continueRead: 'تابع القراءة', allDays: 'كل أيام الخطة', planDone: 'أكملت الخطة! المجد لله.', restart: 'ابدأ من جديد', stopPlan: 'إنهاء الخطة',
   autoNote: 'يُعلَّم الأصحاح كمقروء تلقائيًا عندما تصل إلى آخره.', week: 'الأسبوع {w}', startToday: 'اليوم', startTomorrow: 'غدًا', notStarted: 'تبدأ الخطة يوم {d}.',
   // settings
@@ -44,11 +44,11 @@ const ar = {
   // share
   shareVerse: 'مشاركة الآية', shareImage: 'مشاركة الصورة', saveToPhotos: 'حفظ في الصور', savedToPhotos: 'تم الحفظ في الصور', shareTo: 'شارك على', moreApps: 'تطبيقات أخرى',
   // today
-  greeting: 'سلام ونعمة', greetingName: 'سلام ونعمة يا {name}', verseOfDay: 'آية اليوم', read: 'اقرأ', explain: 'التفسير', streakDays: 'قرأت {n} يوم متتالي', noStreak: 'ابدأ سلسلة القراءة اليوم',
+  greeting: 'سلام ونعمة', greetingName: 'سلام ونعمة يا {name}', verseOfDay: 'آية اليوم', read: 'اقرأ', explain: 'التفسير', streakDays: 'سلسلة القراءة: {n|يوم|يومان|أيام|يومًا}', noStreak: 'ابدأ سلسلة القراءة اليوم',
   choosePlan: 'اختر خطة قراءة', todaysReadings: 'قراءات اليوم', saintOfDay: 'سنكسار اليوم', carryOn: 'تابع الاستماع', listenNow: 'استمع الآن',
   // listen
-  listenTab: 'استمع', media: 'الألحان والعظات', mediaSub: 'ألحان الكنيسة القبطية وعظات آبائها', tracks: '{n} مقطع', playAll: 'تشغيل الكل', shuffle: 'عشوائي',
-  nowPlaying: 'يُشغَّل الآن', speed: 'السرعة', sleepTimer: 'إيقاف تلقائي', sleepOff: 'بدون', sleepEnd: 'نهاية المقطع', minutesN: '{n} دقيقة',
+  listenTab: 'استمع', media: 'الألحان والعظات', mediaSub: 'ألحان الكنيسة القبطية وعظات آبائها', tracks: '{n|مقطع|مقطعان|مقاطع|مقطعًا}', playAll: 'تشغيل الكل', shuffle: 'عشوائي',
+  nowPlaying: 'يُشغَّل الآن', speed: 'السرعة', sleepTimer: 'إيقاف تلقائي', sleepOff: 'بدون', sleepEnd: 'نهاية المقطع', minutesN: '{n|دقيقة|دقيقتان|دقائق|دقيقة}',
   upNext: 'التالي', play: 'تشغيل', pause: 'إيقاف مؤقت',
   versions: 'الترجمات', versionsSub: 'اقرأ الكتاب المقدس بلغة واحدة في كل مرة. العربية والإنجليزية مع تفاسير الآباء؛ الترجمات الأخرى نصوص عامة أو مرخصة للنشر الحر.', withExplanations: 'مع التفاسير', withAudio: 'مع تسجيل صوتي',
   notInVersion: 'هذا السفر غير موجود في هذه الترجمة.', readInOwn: 'اقرأه بالعربية أو الإنجليزية', lineSpacing: 'تباعد الأسطر', keepAwake: 'إبقاء الشاشة مضاءة', readMode: 'وضع القراءة', exitReadMode: 'الخروج من وضع القراءة',
@@ -57,7 +57,7 @@ const ar = {
   explainMore: 'اشرح أكثر', readPassage: 'اقرأ النص', tryAgain: 'حاول مرة أخرى', licence: 'الترخيص', cantPlay: 'تعذر تشغيل هذا التسجيل.', langCop: 'قبطي', langAr: 'عربي', langEn: 'إنجليزي',
   downloadApp: 'حمّل تطبيق الكتاب المقدس', cardStyle: 'شكل البطاقة', photoPermission: 'اسمح للتطبيق بحفظ الصور من الإعدادات.', instagramHint: 'اختر Instagram أو TikTok من قائمة المشاركة.',
   // library & dictionary
-  libraryIntro: 'كتب كنسية من موقع الأنبا تكلا هيمانوت.', filterPh: 'ابحث…', nChapters: '{n} فصل', openSource: 'المصدر الأصلي', entries: '{n} كلمة', dictPh: 'ابحث عن كلمة…',
+  libraryIntro: 'كتب كنسية من موقع الأنبا تكلا هيمانوت.', filterPh: 'ابحث…', nChapters: '{n|فصل|فصلان|فصول|فصلًا}', openSource: 'المصدر الأصلي', entries: '{n|كلمة|كلمتان|كلمات|كلمة}', dictPh: 'ابحث عن كلمة…',
   // about
   aboutText: 'الكتاب المقدس بالعربية والإنجليزية مع تفاسير آباء الكنيسة القبطية الأرثوذكسية المصرية لكل أصحاح وآية، والقراءات اليومية (القطمارس) والسنكسار والأجبية ومكتبة كنسية وقاموس الكتاب المقدس. المساعد يجيب من التفاسير المحفوظة في التطبيق فقط ويذكر مصدر كل نقطة.',
   sources: 'المصادر', website: 'الموقع', version: 'الإصدار', notFound: 'هذه الصفحة غير موجودة.', goHome: 'الذهاب إلى الكتاب المقدس',
@@ -88,11 +88,11 @@ const en: Strings = {
   askPh: 'Ask anything…', thinking: 'Searching the explanations…', send: 'Send', newChat: 'New chat',
   chips: ['What does "I am the true vine" mean?', 'How do the Fathers explain the prodigal son?', 'What are the Beatitudes in Matthew 5?', "Why did God accept Abel's offering?"],
   search: 'Search', saved: 'Saved', plan: 'Reading plan', library: 'Library', dictionary: 'Bible Dictionary', settings: 'Settings', profile: 'Profile', about: 'About',
-  searchPh: 'Search the Bible…', inBible: 'Bible text', inExplanations: 'Explanations', all: 'All', results: '{n} results', noResults: 'No results.', searchHint: 'Type words (all must appear in the verse), or a phrase in quotes.',
+  searchPh: 'Search the Bible…', inBible: 'Bible text', inExplanations: 'Explanations', all: 'All', results: '{n|result|results}', noResults: 'No results.', searchHint: 'Type words (all must appear in the verse), or a phrase in quotes.',
   bookmarks: 'Bookmarks', highlights: 'Highlights', notes: 'Notes', nothingSaved: 'Nothing saved yet. Tap a verse to bookmark, highlight or add a note.',
   planIntro: "Choose a plan; the app works out each day's reading from the start date.", planYear: 'The Bible in a year', planAll: 'The whole Bible with the deuterocanon in a year',
-  planNT: 'The New Testament in 90 days', planGospels: 'The Gospels in 30 days', planPs: 'Psalms and Proverbs in a month', planTorah: 'The five books of Moses in two months', planWisdom: 'The wisdom books in 90 days', planPaul: "St. Paul's epistles in 40 days", planProphets: 'The Prophets in 120 days', days: 'days',
-  startDate: 'Start date', progress: 'Progress {p}%', readCount: '{r} of {n} chapters read', behind: '{n} days behind', todayReading: "Today's reading", missed: 'Days you missed', upcoming: 'Next days',
+  planNT: 'The New Testament in 90 days', planGospels: 'The Gospels in 30 days', planPs: 'Psalms and Proverbs in a month', planSize: '{c|chapter|chapters} · {d|day|days}', planTorah: 'The five books of Moses in two months', planWisdom: 'The wisdom books in 90 days', planPaul: "St. Paul's epistles in 40 days", planProphets: 'The Prophets in 120 days', days: 'days',
+  startDate: 'Start date', progress: 'Progress {p}%', readCount: '{r} of {n} chapters read', behind: '{n|day|days} behind', todayReading: "Today's reading", missed: 'Days you missed', upcoming: 'Next days',
   dayOf: 'Day {d} of {n}', continueRead: 'Continue reading', allDays: 'All days of the plan', planDone: 'Plan complete! Glory to God.', restart: 'Start again', stopPlan: 'End plan',
   autoNote: 'A chapter is ticked automatically when you reach its end.', week: 'Week {w}', startToday: 'Today', startTomorrow: 'Tomorrow', notStarted: 'The plan starts on {d}.',
   appLanguage: 'App language', readLanguage: 'Reading language', theme: 'Theme', thClassic: 'Classic', thLight: 'Light', thDark: 'Dark', thSystem: 'Device',
@@ -106,7 +106,7 @@ const en: Strings = {
   shareVerse: 'Share verse', shareImage: 'Share picture', saveToPhotos: 'Save to Photos', savedToPhotos: 'Saved to Photos', shareTo: 'Share to', moreApps: 'More apps',
   greeting: 'Grace and peace', greetingName: 'Grace and peace, {name}', verseOfDay: 'Verse of the day', read: 'Read', explain: 'Explanation', streakDays: '{n}-day reading streak', noStreak: 'Start a reading streak today',
   choosePlan: 'Choose a reading plan', todaysReadings: "Today's readings", saintOfDay: "Today's Synaxarium", carryOn: 'Carry on listening', listenNow: 'Listen now',
-  listenTab: 'Listen', media: 'Hymns and sermons', mediaSub: 'Coptic Church hymns and sermons of her Fathers', tracks: '{n} tracks', playAll: 'Play all', shuffle: 'Shuffle',
+  listenTab: 'Listen', media: 'Hymns and sermons', mediaSub: 'Coptic Church hymns and sermons of her Fathers', tracks: '{n|track|tracks}', playAll: 'Play all', shuffle: 'Shuffle',
   nowPlaying: 'Now playing', speed: 'Speed', sleepTimer: 'Sleep timer', sleepOff: 'Off', sleepEnd: 'End of track', minutesN: '{n} min',
   upNext: 'Up next', play: 'Play', pause: 'Pause',
   versions: 'Translations', versionsSub: 'Read the Bible in one language at a time. Arabic and English come with the Fathers’ explanations; the other translations are public-domain or openly licensed texts.', withExplanations: 'with explanations', withAudio: 'with audio',
@@ -115,7 +115,7 @@ const en: Strings = {
   chats: 'Conversations', noChats: 'No saved conversations yet.', chatsNote: 'Conversations are kept on this device only.', deleteAllChats: 'Delete all conversations', stopAnswer: 'Stop the answer', answerStopped: 'The answer was stopped.',
   explainMore: 'Explain more', readPassage: 'Read the passage', tryAgain: 'Try again', licence: 'Licence', cantPlay: 'This recording could not be played.', langCop: 'Coptic', langAr: 'Arabic', langEn: 'English',
   downloadApp: 'Download the Holy Bible app', cardStyle: 'Card style', photoPermission: 'Allow the app to save photos in Settings.', instagramHint: 'Choose Instagram or TikTok in the share menu.',
-  libraryIntro: 'Church books from st-takla.org and the Church Fathers.', filterPh: 'Filter…', nChapters: '{n} chapters', openSource: 'Original source', entries: '{n} entries', dictPh: 'Find a word…',
+  libraryIntro: 'Church books from st-takla.org and the Church Fathers.', filterPh: 'Filter…', nChapters: '{n|chapter|chapters}', openSource: 'Original source', entries: '{n|entry|entries}', dictPh: 'Find a word…',
   aboutText: "The Holy Bible in Arabic and English with the explanations of Egyptian Coptic Orthodox pastors for every chapter and verse, the daily readings (Katameros), the Synaxarium, the Agpeya, a church library and a Bible dictionary. The helper answers only from the explanations stored in the app and names the source of every point.",
   sources: 'Sources', website: 'Website', version: 'Version', notFound: 'This page does not exist.', goHome: 'Go to the Bible',
   aiTitle: 'AI-written answers',
@@ -131,9 +131,26 @@ export type StringKey = { [K in keyof Strings]: Strings[K] extends string ? K : 
 /** Every text key (for the checks that both languages have every text). */
 export const stringKeys = (Object.keys(ar) as (keyof Strings)[]).filter((k): k is StringKey => typeof ar[k] === 'string');
 
+/**
+ * A number with its noun in the right form. Arabic: {n|one|two|few|many}: 1 → "1 مقطع", 2 → "مقطعان" (the dual alone),
+ * 3 to 10 → "3 مقاطع", 11 to 99 → "15 مقطعًا", 0 and 100 or more → "100 مقطع". English: {n|one|other}.
+ */
+export function counted(lang: Lang, n: number, forms: string[]): string {
+  if (lang === 'en') return `${n} ${n === 1 ? forms[0] : forms[1] ?? forms[0]}`;
+  const [one, two = one, few = one, many = one] = forms;
+  const r = n % 100;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${n} ${few}`;
+  if (r >= 11 && r <= 99 && n < 100) return `${n} ${many}`;
+  return `${n} ${one}`;
+}
+
 export function t(lang: Lang, key: StringKey, vars?: Record<string, string | number>): string {
   let s = STRINGS[lang][key] as string;
-  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+  if (vars) {
+    s = s.replace(/\{(\w+)\|([^}]+)\}/g, (all, k: string, f: string) => (k in vars ? counted(lang, Number(vars[k]), f.split('|')) : all));
+    for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+  }
   return s;
 }
 export const chips = (lang: Lang): string[] => STRINGS[lang].chips;

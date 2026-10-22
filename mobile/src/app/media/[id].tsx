@@ -33,7 +33,7 @@ export default function AlbumScreen() {
 
   if (loading && !data) return <Loading />;
   if (error || !data) return <ErrorView error={error || new Error(t('offlineError'))} onRetry={reload} />;
-  const album = { id: data.id, title: data.title, by: data.by, lang: data.lang };
+  const album = { id: data.id, title: data.title, by: data.by, lang: data.lang, ui: lang };
   const tracks: Track[] = data.tracks.map((x) => ({ n: x.n, title: x.title, url: x.url, d: x.d, by: x.by }));
 
   return (

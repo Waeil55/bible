@@ -53,7 +53,7 @@ function ChoosePlan() {
             <Icon name="plan" color={c.gold} size={22} />
             <View style={styles.flex}>
               <Text style={[styles.cardTitle, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t(PLAN_NAME[p])}</Text>
-              <Text style={{ color: c.muted, textAlign: rtl ? 'right' : 'left' }}>{`${counts[p]} ${t('chapters')} · ${PLAN_DAYS[p]} ${t('days')}`}</Text>
+              <Text style={{ color: c.muted, textAlign: rtl ? 'right' : 'left' }}>{t('planSize', { c: counts[p], d: PLAN_DAYS[p] })}</Text>
             </View>
           </View>
         </Pressable>

@@ -1,9 +1,10 @@
 // The bar above the tabs while a hymn or sermon is playing (or paused): tap it for the full player.
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
-import { next, toggle, usePlayer } from '../lib/player';
+import { next, relabel, toggle, usePlayer } from '../lib/player';
 import { Icon } from './Icon';
 import { MediaArt } from './MediaArt';
 
@@ -16,6 +17,11 @@ export function MiniPlayer() {
   const playing = usePlayer((s) => s.playing);
   const buffering = usePlayer((s) => s.buffering && s.playing);
   const progress = usePlayer((s) => (s.duration ? Math.min(1, s.position / s.duration) : 0));
+  const lang = useLang();
+  // titles read in another language (the app's language changed): read them again in this one
+  useEffect(() => {
+    if (album && album.ui !== lang) void relabel(lang);
+  }, [album, lang]);
   if (!album || !track) return null;
   return (
     <View style={[styles.wrap, { backgroundColor: c.card, borderTopColor: c.border }]}>

@@ -187,7 +187,7 @@ export default function TodayScreen() {
               accessibilityLabel={t('playAll')}
               onPress={async () => {
                 const a = await getJSON<MediaAlbum>(`media/${lang}/${encodeURIComponent(featured.id)}.json`);
-                if (a) void playAlbum({ id: a.id, title: a.title, by: a.by, lang: a.lang }, a.tracks.map((x) => ({ n: x.n, title: x.title, url: x.url, d: x.d, by: x.by })));
+                if (a) void playAlbum({ id: a.id, title: a.title, by: a.by, lang: a.lang, ui: lang }, a.tracks.map((x) => ({ n: x.n, title: x.title, url: x.url, d: x.d, by: x.by })));
               }}>
               <Icon name="play" size={28} color={c.tint} />
             </Pressable>
