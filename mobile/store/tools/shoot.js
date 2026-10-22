@@ -1,10 +1,12 @@
-// Store screenshots from the app's web build: node shoot.js <outDir> <device> <lang> [only,names]
+// Store screenshots from the app's web build (served by serve.js on port 8765): node shoot.js <outDir> <device> <lang> [only,names]
+// The reader is seeded with a little history (a streak, bookmarks) so the screens look in use; AI answers come from the
+// live helper server. EXPLAIN=verse/<Book>/<c>/<v> picks the explanation screen.
 // devices: iphone (1320x2868), ipad (2064x2752), android (1080x1920)
 const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 const path = require('path');
 
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => fs.existsSync(p));
 const BASE = 'http://localhost:8765';
 const INSETS = { iphone: [62, 34], ipad: [24, 20], android: [28, 16] };
 const DEVICES = {

@@ -28,7 +28,7 @@ const fileUrl = (p) => 'file:///' + path.resolve(p).replace(/\\/g, '/');
 
 function framed(shot, [W, H], lang, device) {
   const ar = lang === 'ar';
-  const top = device === 'ipad' ? 300 : device === 'android' ? 270 : 400;
+  const top = device === 'ipad' ? 380 : device === 'android' ? 270 : 400;
   const sh = H - top - Math.round(H * 0.025);
   const sw = Math.round((sh * W) / H);
   const [title, sub] = CAPTIONS[path.basename(shot, '.png')][lang];

@@ -81,12 +81,13 @@ for (const [dev, rule] of Object.entries(SHOTS)) {
   for (const lang of ['en', 'ar']) {
     const dir = path.join(ROOT, 'store/screenshots', dev, lang);
     const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.png')) : [];
-    const bad = files.filter((f) => { const p = png(path.join(dir, f)); return !p || !rule.size.some(([w, h]) => p.w === w && p.h === h); });
-    check(files.length >= rule.min && files.length <= rule.max && !bad.length, `screenshots ${dev} ${lang}: ${files.length}`, `screenshots ${dev} ${lang}: ${files.length} (need ${rule.min}-${rule.max}${bad.length ? '; wrong size: ' + bad.join(', ') : ''})`);
+    // the stores want flattened pictures: Google Play takes JPEG or 24-bit PNG only
+    const bad = files.filter((f) => { const p = png(path.join(dir, f)); return !p || p.alpha || !rule.size.some(([w, h]) => p.w === w && p.h === h); });
+    check(files.length >= rule.min && files.length <= rule.max && !bad.length, `screenshots ${dev} ${lang}: ${files.length}`, `screenshots ${dev} ${lang}: ${files.length} (need ${rule.min}-${rule.max}${bad.length ? '; wrong size or transparent: ' + bad.join(', ') : ''})`);
   }
 }
 const fg = fs.existsSync(path.join(ROOT, 'store/graphics/feature-graphic.png')) && png(path.join(ROOT, 'store/graphics/feature-graphic.png'));
-check(fg && fg.w === 1024 && fg.h === 500, 'Google Play feature graphic 1024 x 500', 'store/graphics/feature-graphic.png (1024 x 500) is missing');
+check(fg && fg.w === 1024 && fg.h === 500 && !fg.alpha, 'Google Play feature graphic 1024 x 500', 'store/graphics/feature-graphic.png (1024 x 500) is missing');
 const pi = fs.existsSync(path.join(ROOT, 'store/graphics/play-icon-512.png')) && png(path.join(ROOT, 'store/graphics/play-icon-512.png'));
 check(pi && pi.w === 512 && pi.h === 512, 'Google Play icon 512 x 512', 'store/graphics/play-icon-512.png (512 x 512) is missing');
 
