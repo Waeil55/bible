@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bookById } from '../engine';
 import { useLang, useT, useTheme } from '../lib/hooks';
+import { t as translate } from '../lib/i18n';
 import { markKey, setMark, useApp } from '../lib/store';
 import { HIGHLIGHT_COLORS, type HighlightColor } from '../lib/theme';
 import type { ReaderVerse } from '../lib/translations';
@@ -62,7 +63,8 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
     },
     {
       icon: 'ask', label: t('askVerse'),
-      onPress: () => go(() => router.push({ pathname: '/(tabs)/ask', params: { q: lang === 'ar' ? `اشرح لي الآية ${verse.n} من ${bk ? bk.ar : book} ${chapter}` : `Explain verse ${verse.n} of ${bk ? bk.en : book} ${chapter}`, book, chapter: String(chapter), verse: String(verse.n) } })),
+      // asked (and so answered) in the language the verse is read in; a translation's verse in the app's language
+      onPress: () => go(() => router.push({ pathname: '/(tabs)/ask', params: { q: translate(verse.x ? lang : readLang, 'askVerseQ', { v: verse.n, b: bk ? bk[verse.x ? lang : readLang] : book, c: chapter }), book, chapter: String(chapter), verse: String(verse.n) } })),
     },
   ];
 

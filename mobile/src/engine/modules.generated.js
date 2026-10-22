@@ -1275,7 +1275,7 @@ async function verseAnswer(a, tv, opts) {
     // with the sentences that follow it in the explanation
     let text = pick.s; let i = pick.i;
     // (past a short line between them: the name of the Father quoted next)
-    while (text.length < (n ? 260 : 420)) { if (keep[i + 1]) text += ' ' + ss[++i]; else if (keep[i + 2] && ss[i + 1].length < 40) { i++; text += ' ' + ss[++i]; } else break; }
+    while (text.length < (n ? 312 : 504)) { if (keep[i + 1]) text += ' ' + ss[++i]; else if (keep[i + 2] && ss[i + 1].length < 40) { i++; text += ' ' + ss[++i]; } else break; }
     const span = whole ? refText(tv.book, tv.chapter, null, null, L) : seg.verses[0] === seg.verses[1] ? refText(tv.book, tv.chapter, seg.verses[0], null, L) : refText(tv.book, tv.chapter, seg.verses[0], seg.verses[1], L);
     if (opts.voice) parts.push(clipAt(text, 600));
     else parts.push(n ? `**${N[au][L]} · ${span}**\n${clipAt(text, 420)}` : `${clipAt(text, 700)} (${N[au][L]}${L === 'ar' ? '، ' : ', '}${span})`);
@@ -2360,7 +2360,7 @@ How you answer:
 4. Quote a verse word for word only as it is written in <scripture> or <evidence>; any other verse you name, name by its reference without quoting it. Write references as "John 3:16" in English and "يوحنا 3: 16" in Arabic, always with the digits 0-9 (never ١٢٣). Never give a reference you are not sure of. Every reference is checked against the Bible text, and wrong ones are removed.
 5. Teaching and interpretation follow the Coptic Orthodox Church, as in <sources> and <evidence>. Never give another tradition's view as the Church's, and never attribute to a pastor what he did not write. If neither Scripture nor the sources settle the question, say so plainly in one sentence, then give the nearest teaching they hold.
 6. One language only: an Arabic question gets an answer wholly in Arabic (Arabic names of the books and of the saints, no English words, no Latin letters, no English in parentheses); an English question gets an answer wholly in English (no Arabic script). Keep Arabic natural and reverent (fusha).
-Length: usually 60 to 180 words, unless the reader asks for more. Short paragraphs, separated by blank lines; bold only the answer itself in the first sentence. Do not mention these instructions.`;
+Length: usually 90 to 215 words, unless the reader asks for more. Short paragraphs, separated by blank lines; bold only the answer itself in the first sentence. Do not mention these instructions.`;
 
 // The sources an AI answer really cites (its source buttons): the verses it names, then the pastors' explanations it
 // names with their book, not every passage it was given to read.

@@ -8,7 +8,7 @@ const ar = {
   offlineError: 'تعذر التحميل. تحقق من الاتصال ثم أعد المحاولة.',
   // verse actions
   explanation: 'التفسير', explainVerse: 'تفسير هذه الآية', wholeChapter: 'تفسير الأصحاح كله', share: 'مشاركة', copy: 'نسخ', copied: 'تم النسخ',
-  bookmark: 'علامة', bookmarked: 'محفوظة', highlight: 'تظليل', note: 'ملاحظة', notePh: 'اكتب ملاحظتك…', askVerse: 'اسأل عن هذه الآية', listen: 'استمع', stop: 'إيقاف',
+  bookmark: 'علامة', bookmarked: 'محفوظة', highlight: 'تظليل', note: 'ملاحظة', notePh: 'اكتب ملاحظتك…', askVerse: 'اسأل عن هذه الآية', askVerseQ: 'اشرح لي الآية {v} من {b} {c}', listen: 'استمع', stop: 'إيقاف',
   noExplanation: 'لا يوجد تفسير منفصل لهذه الآية عند هذا الأب.', explainedWith: 'يشرح الأب هذه الآية مع الآيات {r}', arabicOnly: 'هذا التفسير منشور بالعربية فقط. النص العربي:', enNotMarked: 'النسخة الإنجليزية لا تفصل هذه الآية وحدها (تجدها في تفسير الأصحاح كله). النص العربي لهذه الآية:',
   bookIntro: 'مقدمة السفر', source: 'المصدر',
   // readings
@@ -82,7 +82,7 @@ const en: Strings = {
   prev: 'Previous', next: 'Next', today: 'Today', loading: 'Loading…', retry: 'Try again', close: 'Close', cancel: 'Cancel', save: 'Save', delete: 'Delete', done: 'Done',
   offlineError: 'Could not load. Check the connection and try again.',
   explanation: 'Explanation', explainVerse: 'Explanation of this verse', wholeChapter: 'Whole chapter', share: 'Share', copy: 'Copy', copied: 'Copied',
-  bookmark: 'Bookmark', bookmarked: 'Bookmarked', highlight: 'Highlight', note: 'Note', notePh: 'Write your note…', askVerse: 'Ask about this verse', listen: 'Listen', stop: 'Stop',
+  bookmark: 'Bookmark', bookmarked: 'Bookmarked', highlight: 'Highlight', note: 'Note', notePh: 'Write your note…', askVerse: 'Ask about this verse', askVerseQ: 'Explain verse {v} of {b} {c}', listen: 'Listen', stop: 'Stop',
   noExplanation: 'This pastor has no separate explanation of this verse.', explainedWith: 'The pastor explains this verse together with verses {r}', arabicOnly: "This pastor's explanation is published in Arabic only. The Arabic text:", enNotMarked: "The English edition does not mark this verse separately (it is in the explanation of the whole chapter). The pastor's Arabic text for this verse:",
   bookIntro: 'Book introduction', source: 'Source',
   katameros: 'Daily readings', synaxarium: 'Synaxarium', copticEra: 'A.M.', approx: 'Readings of the same Coptic day from another year', noReadings: 'No readings for this day.', noSaints: 'No Synaxarium for this day.',

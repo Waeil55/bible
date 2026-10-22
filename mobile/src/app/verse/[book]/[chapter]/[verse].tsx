@@ -9,6 +9,7 @@ import { PastorPicker } from '@/components/PastorPicker';
 import { Button, Empty, ErrorView, Loading, Page } from '@/components/ui';
 import { bookById, loadChapter, verseExplanations } from '@/engine';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { t as translate } from '@/lib/i18n';
 import { focusPassage, setPrefs, useApp } from '@/lib/store';
 
 export default function VerseExplanationScreen() {
@@ -77,7 +78,7 @@ export default function VerseExplanationScreen() {
 
         <View style={styles.actions}>
           <Button title={t('wholeChapter')} icon="sparkles" kind="soft" onPress={() => router.push({ pathname: '/explain/[book]/[chapter]', params: { book, chapter: String(chapter) } })} />
-          <Button title={t('askVerse')} icon="ask" kind="ghost" onPress={() => router.push({ pathname: '/(tabs)/ask', params: { q: lang === 'ar' ? `اشرح لي الآية ${verse} من ${bk ? bk.ar : book} ${chapter}` : `Explain verse ${verse} of ${bk ? bk.en : book} ${chapter}`, book, chapter: String(chapter), verse: String(verse) } })} />
+          <Button title={t('askVerse')} icon="ask" kind="ghost" onPress={() => router.push({ pathname: '/(tabs)/ask', params: { q: translate(exLang, 'askVerseQ', { v: verse, b: bk ? bk[exLang] : book, c: chapter }), book, chapter: String(chapter), verse: String(verse) } })} />
         </View>
       </Page>
     </>

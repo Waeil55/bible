@@ -247,7 +247,8 @@ export default function AskScreen() {
                     const q = [...msgs.slice(0, i)].reverse().find((x) => x.role === 'user');
                     if (q) void send(q.text);
                   }}
-                  onMore={() => void send(t('explainMore'))}
+                  // in the language of the answer above, so the next answer stays in it
+                  onMore={() => void send(translate(rtl(m.text) ? 'ar' : 'en', 'explainMore'))}
                 />
               ) : null}
             </View>
