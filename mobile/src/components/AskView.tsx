@@ -192,6 +192,17 @@ export function AskView({ modal = false }: { modal?: boolean }) {
         contentContainerStyle={[styles.listPad, wide]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
+        // a question whose answer never came (the app was closed before it began): asked again with one tap
+        ListFooterComponent={
+          !busy && msgs.length && msgs[msgs.length - 1].role === 'user' ? (
+            <View style={[styles.bot, { backgroundColor: c.card, borderColor: c.border }]}>
+              <Text style={{ color: c.muted, fontSize: 13, textAlign: lang === 'ar' ? 'right' : 'left' }}>{t('answerStopped')}</Text>
+              <View style={[styles.acts, { flexDirection: row }]}>
+                <Act icon="sync" label={t('tryAgain')} onPress={() => void send(msgs[msgs.length - 1].text)} />
+              </View>
+            </View>
+          ) : null
+        }
         ListEmptyComponent={
           <View style={styles.intro}>
             <Text style={[styles.cross, { color: c.gold }]}>✝</Text>

@@ -162,10 +162,14 @@ export async function sendQuestion(o: AskOptions): Promise<void> {
   if (!q || writing.has(chatId)) return;
   const user: Msg = { id: nextId++, role: 'user', text: q };
   const bot: Msg = { id: nextId++, role: 'assistant', text: '', pending: true, step: 'search' };
-  const history = state.msgs.filter((m) => !m.error && !m.pending && m.text.trim()).slice(-8).map((m) => ({ role: m.role, content: m.text }));
+  // the same question again, still waiting for its answer (the app closed before it came): answered in its place
+  const lastMsg = state.msgs[state.msgs.length - 1];
+  const again = Boolean(lastMsg && lastMsg.role === 'user' && lastMsg.text === q);
+  const before = again ? state.msgs.slice(0, -1) : state.msgs;
+  const history = before.filter((m) => !m.error && !m.pending && m.text.trim()).slice(-8).map((m) => ({ role: m.role, content: m.text }));
   const ctrl = new AbortController();
   writing.set(chatId, { ctrl, botId: bot.id });
-  update(chatId, (m) => [...m, user, bot], true);
+  update(chatId, (m) => (again ? [...m, bot] : [...m, user, bot]), true);
   rememberOpen(chatId);
   const patch = (p: Partial<Msg>, now = false) => update(chatId, (m) => m.map((x) => (x.id === bot.id ? { ...x, ...p } : x)), now);
   let done: Partial<Msg>;
