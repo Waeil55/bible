@@ -33,10 +33,15 @@ const lng = (l) => (l === 'en' ? 'en' : 'ar');
 const enc = encodeURIComponent;
 
 // ---------- the data files (a small cache in memory) ----------
+// some hosts cannot reach github.io over IPv6: look addresses up IPv4 first
+require('dns').setDefaultResultOrder('ipv4first');
 const mem = new Map();
+let failures = 0;
 function getJ(rel) {
   if (mem.has(rel)) { const p = mem.get(rel); mem.delete(rel); mem.set(rel, p); return p; }
-  const p = fetch(API_BASE + rel, { signal: AbortSignal.timeout(30000) }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const p = fetch(API_BASE + rel, { signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'agape-bible-helper' } })
+    .then(r => { if (r.ok) return r.json(); throw new Error(`HTTP ${r.status}`); })
+    .catch(e => { if (failures++ < 20) console.error(`data file ${rel}:`, e.message, e.cause ? `(${e.cause.code || e.cause.message})` : ''); return null; });
   p.then(x => { if (x === null) mem.delete(rel); });
   mem.set(rel, p);
   if (mem.size > 150) mem.delete(mem.keys().next().value);

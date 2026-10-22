@@ -2538,4 +2538,4 @@ module.exports = { MODEL, isConfigured, answer, gatherSources, status };
   }
 };
 export default modules;
-export const HELPER_URL = "";
+export const HELPER_URL = "https://agape-bible-helper.onrender.com";
