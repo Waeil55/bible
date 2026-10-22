@@ -143,6 +143,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1036a66f-45c7-4596-9a41-4b5b0f48dbc1"
+      }
+    },
+    "owner": "waeil"
   }
 }

@@ -1,0 +1,32 @@
+# What EAS Build uploads for the phone app (run eas from mobile/). When this file exists, EAS reads it instead of
+# the .gitignore files, so it lists everything to leave out.
+# Only mobile/ is needed: the Bible Helper's modules are already bundled in mobile/src/engine/modules.generated.js,
+# and the app reads the Bible and explanations from the website. Leaving the rest out also keeps the AI key in
+# ../.env and the data folders (about 1 GB) off EAS's servers.
+/*
+!/mobile
+
+# inside mobile/: the same as mobile/.gitignore
+/mobile/node_modules/
+/mobile/.expo/
+/mobile/dist/
+/mobile/web-build/
+/mobile/ios/
+/mobile/android/
+/mobile/.kotlin/
+/mobile/coverage/
+/mobile/**/*.orig.*
+/mobile/**/*.jks
+/mobile/**/*.p8
+/mobile/**/*.p12
+/mobile/**/*.key
+/mobile/**/*.pem
+/mobile/**/*.mobileprovision
+/mobile/.metro-health-check*
+/mobile/**/npm-debug.*
+/mobile/**/*.tsbuildinfo
+/mobile/.env
+/mobile/.env.*
+!/mobile/.env.example
+# the store listing texts and pictures are for the stores, not the build
+/mobile/store/screenshots/
