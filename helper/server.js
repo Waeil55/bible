@@ -178,6 +178,16 @@ async function ask(body, send, isClosed) {
   send({ type: 'done', sources: r.sources, model: r.model, engine: r.engine, fallback: r.fallback || null });
 }
 
+// The device asking. Render's edge (Cloudflare) sets CF-Connecting-IP / True-Client-IP itself, so callers cannot fake
+// them; X-Forwarded-For keeps whatever the caller sent at its start, so only its last entry (added by the proxy) counts.
+function clientIp(req) {
+  const h = req.headers;
+  const cf = String(h['cf-connecting-ip'] || h['true-client-ip'] || '').trim();
+  if (cf) return cf;
+  const xff = String(h['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
+  return xff.length ? xff[xff.length - 1] : String(req.socket.remoteAddress || 'unknown');
+}
+
 const asked = new Map(); // device -> times of its last questions
 function allowed(ip) {
   const now = Date.now();
@@ -189,6 +199,11 @@ function allowed(ip) {
 }
 
 const server = http.createServer(async (req_, res) => {
+  // nothing here is a page to show or keep: no sniffing, no framing, no caching, no referrer
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cache-Control', 'no-store');
   const origin = req_.headers.origin;
   if (origin && (LOCAL_ORIGIN.test(origin) || ASK_ORIGINS.includes(origin))) {
     res.setHeader('Access-Control-Allow-Origin', origin);
@@ -204,7 +219,7 @@ const server = http.createServer(async (req_, res) => {
     return res.end(JSON.stringify({ ok: true, engine: e.id, model: e.model || null }));
   }
   if (req_.method !== 'POST' || url.pathname !== '/api/ask') { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not found"}'); }
-  const ip = String(req_.headers['x-forwarded-for'] || req_.socket.remoteAddress || '').split(',')[0].trim();
+  const ip = clientIp(req_);
   if (!allowed(ip)) { res.writeHead(429, { 'Content-Type': 'application/json' }); return res.end('{"error":"too many questions, try again in a few minutes"}'); }
   let raw = '';
   for await (const chunk of req_) { raw += chunk; if (raw.length > 1e6) { res.writeHead(413); return res.end(); } }

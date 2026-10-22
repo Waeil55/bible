@@ -6,65 +6,18 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Button, Chip, SectionTitle } from '@/components/ui';
 import { bookById, getBooks } from '@/engine';
-import type { StringKey } from '@/lib/i18n';
 import { useLang, useT, useTheme } from '@/lib/hooks';
+import { addDays, chKey, dayLabel, iso, isPlanId, parseDay, PLAN_DAYS, PLAN_NAME, planChapters, planDays, planStatus, PLANS, type Ch, type PlanId } from '@/lib/plans';
 import { focusPassage, setPlan, useApp, type Plan } from '@/lib/store';
-import type { Book, Lang } from '@/lib/types';
+import type { Lang } from '@/lib/types';
 
-type PlanId = 'year' | 'all' | 'nt' | 'gospels' | 'ps';
-type Ch = [string, number];
-
-const PLANS: PlanId[] = ['year', 'all', 'nt', 'gospels', 'ps'];
-const PLAN_BOOKS: Record<PlanId, (b: Book) => boolean> = {
-  year: (b) => b.testament === 'OT' || b.testament === 'NT',
-  all: () => true,
-  nt: (b) => b.testament === 'NT',
-  gospels: (b) => ['Matt', 'Mark', 'Luke', 'John'].includes(b.id),
-  ps: (b) => ['Ps', 'Prov'].includes(b.id),
-};
-const PLAN_DAYS: Record<PlanId, number> = { year: 365, all: 365, nt: 90, gospels: 30, ps: 31 };
-const PLAN_NAME: Record<PlanId, StringKey> = { year: 'planYear', all: 'planAll', nt: 'planNT', gospels: 'planGospels', ps: 'planPs' };
-const ORDER = { OT: 0, DC: 1, NT: 2 } as const;
-
-function planChapters(id: PlanId): Ch[] {
-  const books = getBooks().filter(PLAN_BOOKS[id]);
-  // the deuterocanon sits after the Old Testament in the "whole Bible" plan
-  if (id === 'all') books.sort((a, b) => ORDER[a.testament] - ORDER[b.testament]);
-  const out: Ch[] = [];
-  for (const b of books) for (let c = 1; c <= b.chapters; c++) out.push([b.id, c]);
-  return out;
-}
-function planDays(id: PlanId): Ch[][] {
-  const ch = planChapters(id);
-  const n = PLAN_DAYS[id];
-  return Array.from({ length: n }, (_, d) => ch.slice(Math.round((d * ch.length) / n), Math.round(((d + 1) * ch.length) / n)));
-}
-
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const parse = (s: string | null) => {
-  const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || '');
-  const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(s || Date.now());
-  d.setHours(0, 0, 0, 0);
-  return Number.isNaN(d.getTime()) ? new Date(new Date().setHours(0, 0, 0, 0)) : d;
-};
-const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const fmt = (d: Date, lang: Lang, long?: boolean) =>
   d.toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', long ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' });
-const chKey = (b: string, c: number) => `${b}:${c}`;
-
-function dayLabel(list: Ch[], lang: Lang) {
-  const groups: { b: string; from: number; to: number }[] = [];
-  for (const [b, c] of list) {
-    const g = groups[groups.length - 1];
-    if (g && g.b === b && g.to === c - 1) g.to = c;
-    else groups.push({ b, from: c, to: c });
-  }
-  return groups.map((g) => `${bookById(g.b)?.[lang] || g.b} ${g.from}${g.to > g.from ? '–' + g.to : ''}`).join(lang === 'ar' ? '، ' : ', ');
-}
+const today0 = () => parseDay(null);
 
 export default function PlanScreen() {
   const plan = useApp((s) => s.plan);
-  return plan.id && plan.id in PLAN_DAYS ? <ActivePlan plan={plan} id={plan.id as PlanId} /> : <ChoosePlan />;
+  return isPlanId(plan.id) ? <ActivePlan plan={plan} id={plan.id} /> : <ChoosePlan />;
 }
 
 function ChoosePlan() {
@@ -72,9 +25,9 @@ function ChoosePlan() {
   const t = useT();
   const lang = useLang();
   const [offset, setOffset] = useState(0);
-  const start = addDays(parse(null), offset);
+  const start = addDays(today0(), offset);
   const rtl = lang === 'ar';
-  const counts = useMemo(() => Object.fromEntries(PLANS.map((p) => [p, planChapters(p).length])), []);
+  const counts = useMemo(() => Object.fromEntries(PLANS.map((p) => [p, planChapters(p, getBooks()).length])), []);
   return (
     <FlatList
       style={{ backgroundColor: c.bg }}
@@ -132,22 +85,8 @@ function ActivePlan({ plan, id }: { plan: Plan; id: PlanId }) {
   const lang = useLang();
   const rtl = lang === 'ar';
   const [showAll, setShowAll] = useState(false);
-  const days = useMemo(() => planDays(id), [id]);
-  const n = days.length;
-  const start = parse(plan.start);
-  const raw = Math.floor((parse(null).getTime() - start.getTime()) / 864e5 + 0.5);
-  const today = Math.max(0, Math.min(n - 1, raw));
-  const total = days.reduce((a, d) => a + d.length, 0);
-  const doneDays = days.map((d, i) => !!plan.done[i] || (d.length > 0 && d.every(([b, ch]) => plan.read[chKey(b, ch)])));
-  const readCh = days.flat().filter(([b, ch]) => plan.read[chKey(b, ch)]).length;
-  const doneCount = doneDays.filter(Boolean).length;
-  const pct = Math.round((100 * doneCount) / n);
-  const missed = Array.from({ length: Math.max(0, Math.min(raw, n)) }, (_, i) => i).filter((i) => !doneDays[i] && i !== today);
-  const finished = doneCount === n;
-  const firstUnread = (() => {
-    for (let i = 0; i < n; i++) if (!doneDays[i]) { const ch = days[i].find(([b, k]) => !plan.read[chKey(b, k)]); if (ch) return ch; }
-    return null;
-  })();
+  const days = useMemo(() => planDays(id, getBooks()), [id]);
+  const { n, start, raw, today, total, doneDays, readCh, pct, missed, finished, firstUnread } = planStatus(plan, days);
 
   const open = ([b, ch]: Ch) => { focusPassage(b, ch); router.navigate('/'); };
   const toggleDay = (i: number) => {
@@ -186,7 +125,7 @@ function ActivePlan({ plan, id }: { plan: Plan; id: PlanId }) {
           );
         })}
       </View>
-      {!big ? null : <Text style={{ color: c.muted, fontSize: 12, textAlign: rtl ? 'right' : 'left' }}>{dayLabel(days[i], lang)}</Text>}
+      {!big ? null : <Text style={{ color: c.muted, fontSize: 12, textAlign: rtl ? 'right' : 'left' }}>{dayLabel(days[i], lang, (b) => bookById(b)?.[lang] || b)}</Text>}
     </View>
   );
 
@@ -227,7 +166,7 @@ function ActivePlan({ plan, id }: { plan: Plan; id: PlanId }) {
       <View style={[styles.row, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
         <DateStepper date={start} onStep={(k) => setPlan({ ...plan, start: iso(addDays(start, k)) })} />
       </View>
-      {finished ? <Button title={t('restart')} onPress={() => setPlan({ id, start: iso(parse(null)), done: {}, read: {} })} /> : null}
+      {finished ? <Button title={t('restart')} onPress={() => setPlan({ id, start: iso(today0()), done: {}, read: {} })} /> : null}
       <Button title={t('stopPlan')} kind="ghost" icon="stop" onPress={() => setPlan({ id: null, start: null, done: {}, read: {} })} />
     </View>
   );

@@ -27,7 +27,7 @@ const ar = {
   bookmarks: 'العلامات', highlights: 'التظليلات', notes: 'الملاحظات', nothingSaved: 'لا يوجد شيء محفوظ بعد. اضغط على آية لتضع علامة أو تظليلًا أو ملاحظة.',
   // plan
   planIntro: 'اختر خطة، وسيحسب التطبيق قراءة كل يوم من تاريخ البدء.', planYear: 'الكتاب المقدس في سنة', planAll: 'الكتاب المقدس كاملًا مع الأسفار القانونية الثانية في سنة',
-  planNT: 'العهد الجديد في 90 يومًا', planGospels: 'الأناجيل في 30 يومًا', planPs: 'المزامير والأمثال في شهر', days: 'يومًا',
+  planNT: 'العهد الجديد في 90 يومًا', planGospels: 'الأناجيل في 30 يومًا', planPs: 'المزامير والأمثال في شهر', planTorah: 'أسفار موسى الخمسة في شهرين', planWisdom: 'أسفار الحكمة في 90 يومًا', planPaul: 'رسائل القديس بولس في 40 يومًا', planProphets: 'الأنبياء في 120 يومًا', days: 'يومًا',
   startDate: 'تاريخ البدء', progress: 'التقدم {p}%', readCount: '{r} من {n} أصحاحًا مقروءًا', behind: 'متأخر {n} يوم', todayReading: 'قراءة اليوم', missed: 'أيام فاتتك', upcoming: 'الأيام التالية',
   dayOf: 'اليوم {d} من {n}', continueRead: 'تابع القراءة', allDays: 'كل أيام الخطة', planDone: 'أكملت الخطة! المجد لله.', restart: 'ابدأ من جديد', stopPlan: 'إنهاء الخطة',
   autoNote: 'يُعلَّم الأصحاح كمقروء تلقائيًا عندما تصل إلى آخره.', week: 'الأسبوع {w}', startToday: 'اليوم', startTomorrow: 'غدًا', notStarted: 'تبدأ الخطة يوم {d}.',
@@ -72,7 +72,7 @@ const en: Strings = {
   searchPh: 'Search the Bible…', inBible: 'Bible text', inExplanations: 'Explanations', all: 'All', results: '{n} results', noResults: 'No results.', searchHint: 'Type words (all must appear in the verse), or a phrase in quotes.',
   bookmarks: 'Bookmarks', highlights: 'Highlights', notes: 'Notes', nothingSaved: 'Nothing saved yet. Tap a verse to bookmark, highlight or add a note.',
   planIntro: "Choose a plan; the app works out each day's reading from the start date.", planYear: 'The Bible in a year', planAll: 'The whole Bible with the deuterocanon in a year',
-  planNT: 'The New Testament in 90 days', planGospels: 'The Gospels in 30 days', planPs: 'Psalms and Proverbs in a month', days: 'days',
+  planNT: 'The New Testament in 90 days', planGospels: 'The Gospels in 30 days', planPs: 'Psalms and Proverbs in a month', planTorah: 'The five books of Moses in two months', planWisdom: 'The wisdom books in 90 days', planPaul: "St. Paul's epistles in 40 days", planProphets: 'The Prophets in 120 days', days: 'days',
   startDate: 'Start date', progress: 'Progress {p}%', readCount: '{r} of {n} chapters read', behind: '{n} days behind', todayReading: "Today's reading", missed: 'Days you missed', upcoming: 'Next days',
   dayOf: 'Day {d} of {n}', continueRead: 'Continue reading', allDays: 'All days of the plan', planDone: 'Plan complete! Glory to God.', restart: 'Start again', stopPlan: 'End plan',
   autoNote: 'A chapter is ticked automatically when you reach its end.', week: 'Week {w}', startToday: 'Today', startTomorrow: 'Tomorrow', notStarted: 'The plan starts on {d}.',
@@ -93,6 +93,8 @@ const en: Strings = {
 
 const STRINGS: Record<Lang, Strings> = { ar, en };
 export type StringKey = { [K in keyof Strings]: Strings[K] extends string ? K : never }[keyof Strings];
+/** Every text key (for the checks that both languages have every text). */
+export const stringKeys = (Object.keys(ar) as (keyof Strings)[]).filter((k): k is StringKey => typeof ar[k] === 'string');
 
 export function t(lang: Lang, key: StringKey, vars?: Record<string, string | number>): string {
   let s = STRINGS[lang][key] as string;

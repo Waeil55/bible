@@ -1,0 +1,43 @@
+# Checks at every push and pull request: the Bible Helper engine and the online helper server (node --test), and the
+# phone app (engine bundle, TypeScript, lint, unit tests, Expo's own checks). Nothing is deployed from here.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # no npm packages are needed for lib/ and helper/
+      - run: node --test "tests/**/*-test.js"
+        env:
+          AI_PROVIDER: builtin
+
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: node scripts/build-engine.js
+      - run: git diff --exit-code -- src/engine/modules.generated.js
+      - run: npx tsc --noEmit
+      - run: npx expo lint
+      - run: npx jest --ci
+      - run: npx expo-doctor
