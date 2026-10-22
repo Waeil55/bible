@@ -96,9 +96,9 @@ function doc(d, lang) {
   return parts.join('\n');
 }
 
+const pages = {};
 const write = (name, html) => {
-  fs.writeFileSync(path.join(OUT, name), html);
-  console.log('wrote', path.relative(path.join(ROOT, '..'), path.join(OUT, name)));
+  pages[name] = html;
 };
 
 write('privacy.html', page({ title: 'Privacy Policy', body: doc(privacy.en, 'en') + '\n' + doc(privacy.ar, 'ar') }));
@@ -129,3 +129,12 @@ write('app.html', page({
 <div class="stores">${storeButton(links.appStore, 'App Store')}${storeButton(links.googlePlay, 'Google Play')}<a href="./">الموقع</a></div>
 </section>`,
 }));
+
+// scripts/release-check.js compares these with the published files
+module.exports = { pages, OUT };
+if (require.main === module) {
+  for (const [name, html] of Object.entries(pages)) {
+    fs.writeFileSync(path.join(OUT, name), html);
+    console.log('wrote', path.relative(path.join(ROOT, '..'), path.join(OUT, name)));
+  }
+}

@@ -58,7 +58,8 @@
     "check": "node scripts/build-engine.js && tsc --noEmit && expo lint && jest && npx expo-doctor",
     "icons": "node scripts/make-icons.js",
     "test": "jest",
-    "web-pages": "node scripts/make-web-pages.js"
+    "web-pages": "node scripts/make-web-pages.js",
+    "release-check": "node scripts/release-check.js"
   },
   "private": true,
   "jest": {
