@@ -31,8 +31,9 @@ test('health tells the engine without any secret', async () => {
   const r = await fetch(BASE + '/health');
   assert.strictEqual(r.status, 200);
   const j = await r.json();
-  assert.deepStrictEqual(Object.keys(j).sort(), ['engine', 'images', 'model', 'ok']);
+  assert.deepStrictEqual(Object.keys(j).sort(), ['engine', 'images', 'imagesFast', 'model', 'ok', 'tools']);
   assert.strictEqual(j.engine, 'builtin');
+  assert.strictEqual(j.tools, false, 'no AI engine: no study tools');
 });
 
 test('unknown routes are 404, and nothing else is served', async () => {
@@ -89,11 +90,58 @@ test('an answer that cannot be made ends with an error event, not a crash', asyn
   assert.strictEqual((await fetch(BASE + '/health')).status, 200, 'still running');
 });
 
-test('AI pictures are off without an image model: health says so and the route refuses', async () => {
+test('without an image model, pictures still come (from the AI Horde, slowly): health says so', async () => {
   const h = await (await fetch(BASE + '/health')).json();
-  assert.strictEqual(h.images, false);
-  const r = await fetch(BASE + '/api/image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'In the beginning', ref: 'Genesis 1:1' }) });
+  assert.strictEqual(h.images, true);
+  assert.strictEqual(h.imagesFast, false);
+  // a picture being made that the server does not know: 404; a malformed one: not a route
+  assert.strictEqual((await fetch(BASE + '/api/image/0123456789abcdef01')).status, 404);
+  assert.strictEqual((await fetch(BASE + '/api/image/../../.env')).status, 404);
+});
+
+test('a picture from the AI Horde: a job is started with words and faces kept out, asked about until ready, then reused', async () => {
+  const images = require('../helper/images');
+  const saved = global.fetch;
+  const calls = [];
+  let checks = 0;
+  global.fetch = async (url, o = {}) => {
+    calls.push({ url, body: o.body ? JSON.parse(o.body) : null, headers: o.headers || {} });
+    if (url.endsWith('/generate/async')) return { ok: true, status: 202, json: async () => ({ id: 'horde-1' }) };
+    if (url.includes('/generate/check/horde-1')) return { ok: true, status: 200, json: async () => (++checks < 2 ? { done: false, queue_position: 3, wait_time: 40 } : { done: true }) };
+    if (url.includes('/generate/status/horde-1')) return { ok: true, status: 200, json: async () => ({ generations: [{ img: 'https://r2.example/pic.webp', censored: false }] }) };
+    if (url === 'https://r2.example/pic.webp') return { ok: true, status: 200, headers: { get: () => 'image/webp' }, arrayBuffer: async () => new Uint8Array([82, 73, 70, 70]).buffer };
+    throw new Error('unexpected ' + url);
+  };
+  try {
+    images._reset();
+    const job = await images.startJob({ text: 'He maketh me to lie down in green pastures', ref: 'Psalm 23:2' });
+    assert.match(job.id, /^[0-9a-f]{18}$/);
+    const start = calls.find((c) => c.url.endsWith('/generate/async'));
+    assert.match(start.body.prompt, /green pastures/);
+    assert.match(start.body.prompt, /###.*text.*letters.*words.*faces/);
+    assert.strictEqual(start.body.nsfw, false);
+    assert.strictEqual(start.headers.apikey, '0000000000');
+    assert.deepStrictEqual(await images.checkJob(job.id), { done: false, queue: 3, wait: 40 });
+    const done = await images.checkJob(job.id);
+    assert.deepStrictEqual(done, { done: true, image: 'data:image/webp;base64,UklGRg==' });
+    // asked again, or the same verse again: nothing more is sent to the Horde
+    const n = calls.length;
+    assert.deepStrictEqual(await images.checkJob(job.id), done);
+    assert.deepStrictEqual(await images.startJob({ text: 'He maketh me to lie down in green pastures', ref: 'Psalm 23:2' }), { id: null, image: done.image });
+    assert.strictEqual(calls.length, n);
+    await assert.rejects(images.checkJob('ffffffffffffffffff'), (e) => e.code === 'GONE');
+  } finally {
+    global.fetch = saved;
+    images._reset();
+  }
+});
+
+test('the study tools: an unknown tool is refused, and without an AI engine they say so', async () => {
+  const tool = (body) => fetch(BASE + '/api/tool', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  assert.strictEqual((await tool({ kind: 'sermon' })).status, 400);
+  const r = await tool({ kind: 'quiz', book: 'John', chapter: 15, lang: 'en' });
   assert.strictEqual(r.status, 503);
+  assert.match((await r.json()).error, /AI/);
 });
 
 test('a picture: the image model the key lists is used, the prompt keeps words and faces out, the picture is reused', async () => {

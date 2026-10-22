@@ -176,7 +176,7 @@ async function ask(body, send, isClosed) {
   if (hit && Date.now() - hit.at < ANSWER_TTL) {
     // the same words again, a paragraph at a time
     for (const p of hit.text.split(/(?<=\n\n)/)) send({ type: 'delta', text: p });
-    send({ type: 'done', sources: hit.sources, model: hit.model, engine: hit.engine, cached: true });
+    send({ type: 'done', sources: hit.sources, model: hit.model, engine: hit.engine, next: hit.next || [], cached: true });
     return;
   }
   send({ type: 'status', step: 'search' });
@@ -212,8 +212,11 @@ async function ask(body, send, isClosed) {
   mark('read');
   if (isClosed()) return;
   send({ type: 'status', step: 'write' });
+  // the questions the reader may ask next, found while the answer is written
+  const nextP = ai ? req('./ai').followUps({ question, lang, geminiKey: body.geminiKey }).catch(() => []) : Promise.resolve([]);
+  const style = ['simple', 'deep'].includes(body.style) ? body.style : null;
   let first = 0;
-  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey, page, verses, evidence: evidenceP }, (t) => {
+  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey, page, verses, evidence: evidenceP, style }, (t) => {
     if (isClosed()) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' });
     if (!first) { first = 1; mark('first'); }
     send({ type: 'delta', text: t });
@@ -221,9 +224,10 @@ async function ask(body, send, isClosed) {
   mark('total');
   // only the times, never the question
   console.log(`ask ${lang} ${r.engine}: ${Object.entries(took).map(([k, v]) => `${k} ${v}`).join(', ')} ms`);
-  send({ type: 'done', sources: r.sources, model: r.model, engine: r.engine, fallback: r.fallback || null });
+  const next = r.fallback ? [] : await Promise.race([nextP, new Promise((ok) => setTimeout(() => ok([]), 3000))]);
+  send({ type: 'done', sources: r.sources, model: r.model, engine: r.engine, fallback: r.fallback || null, next });
   if (key && r.engine !== 'builtin' && !r.fallback && r.text) {
-    answered.set(key, { at: Date.now(), text: r.text, sources: r.sources, model: r.model, engine: r.engine });
+    answered.set(key, { at: Date.now(), text: r.text, sources: r.sources, model: r.model, engine: r.engine, next });
     if (answered.size > 300) answered.delete(answered.keys().next().value);
   }
 }
@@ -258,19 +262,27 @@ const server = http.createServer(async (req_, res) => {
   if (origin && (LOCAL_ORIGIN.test(origin) || ASK_ORIGINS.includes(origin))) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gemini-key');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Vary', 'Origin');
   }
   const url = new URL(req_.url, 'http://x');
   if (req_.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   if (req_.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
     const e = await req('./providers').active().catch(() => ({ id: 'builtin' }));
-    const pictures = Boolean(await images.imageModel().catch(() => null));
+    // images: AI pictures can be made (the OpenAI key, or else the AI Horde); imagesFast: in seconds (the key)
+    const fast = Boolean(await images.imageModel().catch(() => null));
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, engine: e.id, model: e.model || null, images: pictures }));
+    return res.end(JSON.stringify({ ok: true, engine: e.id, model: e.model || null, images: true, imagesFast: fast, tools: e.id !== 'builtin' }));
   }
-  // an AI picture to go behind shared verses: { text, ref } -> { image } (a data address)
+  // an AI picture to go behind shared verses: { text, ref } -> { image } (a data address) or { job } to ask about
   if (req_.method === 'POST' && url.pathname === '/api/image') return picture(req_, res);
+  const jobPath = url.pathname.match(/^\/api\/image\/([0-9a-f]{18})$/);
+  if (req_.method === 'GET' && jobPath) {
+    try { const r = await images.checkJob(jobPath[1]); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(r)); }
+    catch (e) { res.writeHead(e && e.code === 'GONE' ? 404 : 502, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'The picture could not be made. Try again.' })); }
+  }
+  // the study tools: a chapter quiz, related verses, verses found by meaning
+  if (req_.method === 'POST' && url.pathname === '/api/tool') return tool(req_, res);
   if (req_.method !== 'POST' || url.pathname !== '/api/ask') { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not found"}'); }
   const ip = clientIp(req_);
   if (!allowed(ip)) { res.writeHead(429, { 'Content-Type': 'application/json' }); return res.end('{"error":"too many questions, try again in a few minutes"}'); }
@@ -289,9 +301,66 @@ const server = http.createServer(async (req_, res) => {
   res.end();
 });
 
+// ---------- POST /api/tool ----------
+// { kind: 'quiz', book, chapter, lang } -> { questions: [{ q, options, answer, verse, why }] }
+// { kind: 'related', book, chapter, verse, lang } / { kind: 'meaning', query, lang } -> { verses: [{ book, chapter, verse, text, why }] }
+// Every verse named is checked against the Bible text (a reference that does not exist is left out). Kept a day.
+const tooled = new Map();
+async function tool(req_, res) {
+  const json = (code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
+  if (!allowed(clientIp(req_))) return json(429, { error: 'too many questions, try again in a few minutes' });
+  let raw = '';
+  for await (const chunk of req_) { raw += chunk; if (raw.length > 20000) return json(413, { error: 'too long' }); }
+  let b;
+  try { b = JSON.parse(raw || '{}'); } catch { return json(400, { error: 'bad json' }); }
+  const lang = b.lang === 'en' ? 'en' : 'ar';
+  if (!['quiz', 'related', 'meaning'].includes(b.kind)) return json(400, { error: 'unknown tool' });
+  const geminiKey = String(req_.headers['x-gemini-key'] || '').trim().slice(0, 200) || undefined;
+  // the tools are written by the AI: without an engine there is nothing to give
+  const engine = await req('./providers').active({ geminiKey }).catch(() => ({ id: 'builtin' }));
+  if (engine.id === 'builtin') return json(503, { error: 'The study tools need the helper’s AI.' });
+  const key = JSON.stringify([b.kind, lang, b.book || '', b.chapter || '', b.verse || '', String(b.query || '').trim().toLowerCase(), Number(b.seed) || 0]);
+  const hit = tooled.get(key);
+  if (hit && Date.now() - hit.at < ANSWER_TTL) return json(200, hit.out);
+  try {
+    await boot();
+    const ai = req('./ai');
+    let out;
+    if (b.kind === 'quiz') {
+      if (!b.book || !(Number(b.chapter) >= 1)) return json(400, { error: 'book and chapter required' });
+      if (!(await chapterFile(b.book, Number(b.chapter)))) return json(404, { error: 'no such chapter' });
+      const questions = await ai.quiz({ book: b.book, chapter: Number(b.chapter), lang, geminiKey });
+      if (!questions) return json(502, { error: 'The quiz could not be made. Try again.' });
+      out = { questions };
+    } else if (b.kind === 'related' || b.kind === 'meaning') {
+      let found;
+      if (b.kind === 'related') {
+        if (!b.book || !(Number(b.chapter) >= 1) || !(Number(b.verse) >= 1)) return json(400, { error: 'book, chapter and verse required' });
+        if (!(await chapterFile(b.book, Number(b.chapter)))) return json(404, { error: 'no such chapter' });
+        found = await ai.related({ book: b.book, chapter: Number(b.chapter), verse: Number(b.verse), lang, geminiKey });
+      } else {
+        const query = String(b.query || '').trim();
+        if (!query) return json(400, { error: 'query required' });
+        found = await ai.meaning({ query, lang, geminiKey });
+      }
+      if (!found) return json(404, { error: 'no such verse' });
+      // the words of each verse, in the reader's language (a verse that is not there is left out)
+      await Promise.all(found.map(v => chapterFile(v.book, v.chapter).catch(() => null)));
+      const verses = found.map(v => { const ch = chapters.get(v.book + '.' + v.chapter); const x = ch && ch.verses[v.verse - 1]; return x ? { ...v, text: x[lang] || x.en } : null; }).filter(Boolean);
+      out = { verses };
+    } else return json(400, { error: 'unknown tool' });
+    tooled.set(key, { at: Date.now(), out });
+    if (tooled.size > 300) tooled.delete(tooled.keys().next().value);
+    return json(200, out);
+  } catch (e) {
+    console.error('tool:', e && e.message);
+    return json(502, { error: 'The helper could not answer. Try again.' });
+  }
+}
+
 async function picture(req_, res) {
   const json = (code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
-  if (!(await images.imageModel().catch(() => null))) return json(503, { error: 'pictures are not available' });
+  const fast = await images.imageModel().catch(() => null);
   let raw = '';
   for await (const chunk of req_) { raw += chunk; if (raw.length > 20000) return json(413, { error: 'too long' }); }
   let body;
@@ -300,8 +369,12 @@ async function picture(req_, res) {
   const ref = String(body.ref || '').trim().slice(0, 100);
   if (!text) return json(400, { error: 'text required' });
   if (!images.allowedPicture(clientIp(req_))) return json(429, { error: 'too many pictures today, try again tomorrow' });
-  try { return json(200, { image: await images.picture({ text, ref }) }); }
-  catch (e) { console.error('picture:', e && e.message); return json(502, { error: 'The picture could not be made. Try again.' }); }
+  try {
+    // with the OpenAI key's image model: the picture itself; otherwise a job on the AI Horde to ask about
+    if (fast) return json(200, { image: await images.picture({ text, ref }) });
+    const j = await images.startJob({ text, ref });
+    return json(200, j.image ? { image: j.image } : { job: j.id });
+  } catch (e) { console.error('picture:', e && e.message); return json(502, { error: 'The picture could not be made. Try again.' }); }
 }
 
 server.listen(PORT, async () => {

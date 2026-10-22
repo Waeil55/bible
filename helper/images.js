@@ -81,4 +81,50 @@ async function picture({ text, ref }) {
   return image;
 }
 
-module.exports = { imageModel, picture, allowedPicture, prompt, _reset: () => { model = undefined; cache.clear(); made.clear(); } };
+// ---------- without an OpenAI image model: the AI Horde (https://aihorde.net) ----------
+// A free, volunteer-run Stable Diffusion service that takes anonymous requests (they wait in a queue, usually one to
+// three minutes). A job is started here and the app asks how it is going until the picture is ready.
+const HORDE = 'https://aihorde.net/api/v2';
+const HORDE_HEAD = { apikey: process.env.HORDE_API_KEY || '0000000000', 'Content-Type': 'application/json', 'Client-Agent': 'agape-bible:1.0:helper' };
+const jobs = new Map(); // our job id -> { horde, at, key }
+// the picture's words: the scene for the verse, then (after ###) what must not be in it
+function hordePrompt(text, ref) {
+  const verse = `${text}`.replace(/\s+/g, ' ').slice(0, 300);
+  return `reverent christian art for the bible verse "${verse}" (${ref}), a peaceful scene or symbol such as warm sunrise light, sky, hills, a simple cross, a church dome, an open bible, a dove, a lamb, a vine or candles, soft golden light, calm, painterly, highly detailed, beautiful ### text, letters, words, watermark, signature, people, faces, hands, nudity, gore, ugly, blurry, frame`;
+}
+async function startJob({ text, ref }) {
+  const key = `${ref}|${text.slice(0, 300)}`;
+  if (cache.has(key)) return { id: null, image: cache.get(key) };
+  const res = await fetch(`${HORDE}/generate/async`, {
+    method: 'POST', headers: HORDE_HEAD,
+    body: JSON.stringify({ prompt: hordePrompt(text, ref), params: { width: 512, height: 640, steps: 25, n: 1, sampler_name: 'k_euler_a', cfg_scale: 7, karras: true }, nsfw: false, censor_nsfw: true, r2: true, models: [] }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.id) throw Object.assign(new Error(j.message || `horde ${res.status}`), { code: 'IMAGE' });
+  const id = require('crypto').randomBytes(9).toString('hex');
+  jobs.set(id, { horde: j.id, at: Date.now(), key });
+  if (jobs.size > 500) jobs.delete(jobs.keys().next().value);
+  return { id };
+}
+/** How a job is going: { done: false, queue, wait } or { done: true, image } (a data address). */
+async function checkJob(id) {
+  const job = jobs.get(id);
+  if (!job) throw Object.assign(new Error('no such picture'), { code: 'GONE' });
+  if (job.image) return { done: true, image: job.image };
+  const r = await fetch(`${HORDE}/generate/check/${job.horde}`, { headers: { 'Client-Agent': HORDE_HEAD['Client-Agent'] } });
+  const c = await r.json().catch(() => ({}));
+  if (!r.ok || c.faulted || c.is_possible === false) { jobs.delete(id); throw Object.assign(new Error('the picture could not be made'), { code: 'IMAGE' }); }
+  if (!c.done) return { done: false, queue: c.queue_position || 0, wait: c.wait_time || 0 };
+  const s = await (await fetch(`${HORDE}/generate/status/${job.horde}`, { headers: { 'Client-Agent': HORDE_HEAD['Client-Agent'] } })).json();
+  const g = (s.generations || [])[0];
+  if (!g || !g.img || g.censored) { jobs.delete(id); throw Object.assign(new Error('the picture could not be made'), { code: 'IMAGE' }); }
+  const img = await fetch(g.img);
+  if (!img.ok) throw Object.assign(new Error(`picture ${img.status}`), { code: 'IMAGE' });
+  const image = `data:${img.headers.get('content-type') || 'image/webp'};base64,${Buffer.from(await img.arrayBuffer()).toString('base64')}`;
+  job.image = image;
+  cache.set(job.key, image);
+  if (cache.size > 30) cache.delete(cache.keys().next().value);
+  return { done: true, image };
+}
+
+module.exports = { imageModel, picture, allowedPicture, prompt, hordePrompt, startJob, checkJob, _reset: () => { model = undefined; cache.clear(); made.clear(); jobs.clear(); } };
