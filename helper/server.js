@@ -171,11 +171,17 @@ async function ask(body, send, isClosed) {
     const s = await searchFor(question);
     if (s) for (const l of new Set(['ar', lng(lang)])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
   }
-  await Promise.all(want.map(([b, c]) => commFile(b, c)));
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
   // the page the reader has open in the app (a title and its text, kept short)
   const page = body.page && typeof body.page === 'object' ? { title: String(body.page.title || '').slice(0, 200), text: String(body.page.text || '').slice(0, 6000) } : null;
-  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey, page }, (t) => {
+  // a question that names no verse: the verses that answer it, so their explanations can be given
+  let verses = [];
+  if (engine.id !== 'builtin' && !tv) {
+    verses = await req('./ai').keyVerses({ question, book, chapter, page, geminiKey: body.geminiKey }).catch((e) => { console.error('keyVerses:', e && e.message); return []; });
+    for (const v of verses) { want.push([v.book, v.chapter]); await chapterFile(v.book, v.chapter).catch(() => null); }
+  }
+  await Promise.all(want.map(([b, c]) => commFile(b, c)));
+  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey, page, verses }, (t) => {
     if (isClosed()) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' });
     send({ type: 'delta', text: t });
   });
