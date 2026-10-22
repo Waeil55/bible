@@ -295,6 +295,30 @@ async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise
  * The Bible Helper. With a helper server set up, its AI writes the answer from the stored explanations and verses;
  * otherwise (or offline) the answer comes from the stored explanations on the phone. Streamed through onDelta.
  */
+/** Whether the helper server can paint a picture for shared verses (its AI key may use an image model). */
+let picturesOk: Promise<boolean> | null = null;
+export function picturesAvailable(): Promise<boolean> {
+  if (!CONFIG.helperUrl) return Promise.resolve(false);
+  picturesOk =
+    picturesOk ||
+    expoFetch(`${CONFIG.helperUrl}/health`)
+      .then((r) => r.json())
+      .then((j: { images?: boolean }) => Boolean(j.images))
+      .catch(() => {
+        picturesOk = null; // asleep or offline: asked again next time
+        return false;
+      });
+  return picturesOk;
+}
+
+/** A picture painted by the helper's AI for these verses (English words and reference), as a data address. */
+export async function makePicture(text: string, ref: string): Promise<string> {
+  const res = await expoFetch(`${CONFIG.helperUrl}/api/image`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, ref }) });
+  const j = (await res.json().catch(() => ({}))) as { image?: string; error?: string };
+  if (!res.ok || !j.image) throw new Error(j.error || `picture ${res.status}`);
+  return j.image;
+}
+
 /** Wakes the helper server early: a free server sleeps when unused and takes up to a minute to start. */
 let woken = false;
 export function wakeHelper(): void {

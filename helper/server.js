@@ -11,12 +11,14 @@
 //   OPENAI_API_KEY / OPENAI_MODEL, GEMINI_API_KEY / GEMINI_MODEL
 //   ASK_ORIGINS     web pages allowed to ask (default https://agape-bible.onrender.com), comma separated
 //   ASK_LIMIT       questions per device per 10 minutes (default 30)
+//   IMAGE_LIMIT     AI pictures per device per day (default 8), with OPENAI_IMAGE_MODEL (helper/images.js)
 'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const LIB = path.join(__dirname, '..', 'lib');
+const images = require('./images');
 // a local .env (when run on this computer), without overriding what the host sets
 try {
   for (const line of fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf8').split(/\r?\n/)) {
@@ -217,9 +219,12 @@ const server = http.createServer(async (req_, res) => {
   if (req_.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   if (req_.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
     const e = await req('./providers').active().catch(() => ({ id: 'builtin' }));
+    const pictures = Boolean(await images.imageModel().catch(() => null));
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, engine: e.id, model: e.model || null }));
+    return res.end(JSON.stringify({ ok: true, engine: e.id, model: e.model || null, images: pictures }));
   }
+  // an AI picture to go behind shared verses: { text, ref } -> { image } (a data address)
+  if (req_.method === 'POST' && url.pathname === '/api/image') return picture(req_, res);
   if (req_.method !== 'POST' || url.pathname !== '/api/ask') { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not found"}'); }
   const ip = clientIp(req_);
   if (!allowed(ip)) { res.writeHead(429, { 'Content-Type': 'application/json' }); return res.end('{"error":"too many questions, try again in a few minutes"}'); }
@@ -237,6 +242,21 @@ const server = http.createServer(async (req_, res) => {
   catch (e) { if (!e || e.code !== 'CLOSED') { console.error('ask:', e && e.message); send({ type: 'error', code: (e && e.code) || 'ERROR', message: 'The helper could not answer. Try again.' }); } }
   res.end();
 });
+
+async function picture(req_, res) {
+  const json = (code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
+  if (!(await images.imageModel().catch(() => null))) return json(503, { error: 'pictures are not available' });
+  let raw = '';
+  for await (const chunk of req_) { raw += chunk; if (raw.length > 20000) return json(413, { error: 'too long' }); }
+  let body;
+  try { body = JSON.parse(raw || '{}'); } catch { return json(400, { error: 'bad json' }); }
+  const text = String(body.text || '').trim().slice(0, 1500);
+  const ref = String(body.ref || '').trim().slice(0, 100);
+  if (!text) return json(400, { error: 'text required' });
+  if (!images.allowedPicture(clientIp(req_))) return json(429, { error: 'too many pictures today, try again tomorrow' });
+  try { return json(200, { image: await images.picture({ text, ref }) }); }
+  catch (e) { console.error('picture:', e && e.message); return json(502, { error: 'The picture could not be made. Try again.' }); }
+}
 
 server.listen(PORT, async () => {
   const e = await req('./providers').active();

@@ -12,8 +12,9 @@ import { captureRef } from 'react-native-view-shot';
 import { Icon, type IconName } from '@/components/Icon';
 import { CARD_H, CARD_STYLES, CARD_W, ShareCard } from '@/components/ShareCard';
 import { ErrorView, Loading, SectionTitle, Segmented, wide } from '@/components/ui';
-import { bookById, loadChapter } from '@/engine';
+import { bookById, loadChapter, makePicture, picturesAvailable } from '@/engine';
 import { CONFIG } from '@/lib/config';
+import { aiAllowed } from '@/lib/consent';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { setPrefs, useApp } from '@/lib/store';
 import type { Lang } from '@/lib/types';
@@ -33,10 +34,14 @@ const BRAND: Record<Target, { label: string; color: string; icon?: IconName; gly
 };
 
 export default function ShareScreen() {
-  const p = useLocalSearchParams<{ book: string; chapter: string; verse: string }>();
+  const p = useLocalSearchParams<{ book: string; chapter: string; verse: string; to?: string }>();
   const book = String(p.book);
   const chapter = Number(p.chapter);
-  const verse = Number(p.verse);
+  // the verses in the picture: from one verse up to MAX_VERSES in a row
+  const [range, setRange] = useState(() => {
+    const from = Math.max(1, Number(p.verse) || 1);
+    return { from, to: Math.max(from, Math.min(from + MAX_VERSES - 1, Number(p.to) || from)) };
+  });
   const c = useTheme();
   const t = useT();
   const uiLang = useLang();
@@ -48,11 +53,21 @@ export default function ShareScreen() {
   const card = useRef<View>(null);
   const { width } = useWindowDimensions();
   const { data, error, loading, reload } = useAsync(() => loadChapter(book, chapter), [book, chapter]);
+  // an AI picture behind the verses, when the helper server can paint one
+  const pictures = useAsync(() => picturesAvailable(), []);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [painting, setPainting] = useState(false);
 
   const bk = bookById(book);
-  const v = data?.verses[verse - 1];
-  const text = v ? (cardLang === 'ar' ? v.ar : v.en) : '';
-  const reference = `${bk ? bk[cardLang] : book} ${chapter}:${verse}`;
+  const count = data?.verses.length || range.to;
+  const chosen = (data?.verses || []).slice(range.from - 1, range.to).map((x, i) => ({ n: range.from + i, text: cardLang === 'ar' ? x.ar : x.en }));
+  const text = chosen.map((x) => (chosen.length > 1 ? `(${x.n}) ${x.text}` : x.text)).join(' ');
+  // (the numbers kept left to right inside Arabic, or "3:16-18" shows as "18-3:16")
+  const nums = `${chapter}:${range.from}${range.to > range.from ? `-${range.to}` : ''}`;
+  const reference = `${bk ? bk[cardLang] : book} ${cardLang === 'ar' ? LTR_START + nums + LTR_END : nums}`;
+  // move the first or the last verse, keeping at least one and at most MAX_VERSES
+  const moveFrom = (d: number) => setRange((r) => { const from = Math.min(r.to, Math.max(1, r.from + d)); return { from, to: Math.min(r.to, from + MAX_VERSES - 1) }; });
+  const moveTo = (d: number) => setRange((r) => ({ from: r.from, to: Math.max(r.from, Math.min(count, r.from + MAX_VERSES - 1, r.to + d)) }));
   const caption = `${text} (${reference})\n\n${t('downloadApp')}\niOS: ${CONFIG.iosUrl}\nAndroid: ${CONFIG.androidUrl}`;
   const scale = Math.min(1, (width - 32) / CARD_W);
 
@@ -133,6 +148,23 @@ export default function ShareScreen() {
     }
   };
 
+  // the picture is painted from the English words of the verses (the reader agrees once to the helper's AI)
+  const paint = async () => {
+    if (painting || !data) return;
+    const ok = await aiAllowed({ title: t('aiTitle'), body: t('aiBody'), allow: t('aiAllow'), deny: t('aiDeny') });
+    if (!ok) return;
+    setPainting(true);
+    setMessage('');
+    try {
+      const words = data.verses.slice(range.from - 1, range.to).map((x) => x.en).join(' ');
+      setPhoto(await makePicture(words, `${bk ? bk.en : book} ${nums}`));
+    } catch {
+      setMessage(t('pictureFailed'));
+    } finally {
+      setPainting(false);
+    }
+  };
+
   const targets: Target[] = ['sheet', 'photos', 'facebook', 'x', 'instagram', 'tiktok', 'whatsapp', 'telegram', 'copy'];
   const label = (k: Target) => (k === 'sheet' ? t('moreApps') : k === 'photos' ? t('saveToPhotos') : k === 'copy' ? t('copy') : BRAND[k].label);
 
@@ -144,7 +176,7 @@ export default function ShareScreen() {
       <View style={[styles.previewWrap, { height: CARD_H * scale }]}>
         <View style={{ transform: [{ scale }], width: CARD_W, height: CARD_H }}>
           <View style={styles.shadow}>
-            <ShareCard ref={card} text={text} reference={reference} lang={cardLang} styleIndex={styleIndex} />
+            <ShareCard ref={card} verses={chosen} reference={reference} lang={cardLang} styleIndex={styleIndex} photo={photo} />
           </View>
         </View>
       </View>
@@ -155,6 +187,12 @@ export default function ShareScreen() {
         </View>
       </View>
 
+      <SectionTitle>{t('versesInPicture')}</SectionTitle>
+      <View style={[styles.range, { flexDirection: uiLang === 'ar' ? 'row-reverse' : 'row' }]}>
+        <Step label={t('fromVerse')} value={range.from} onLess={() => moveFrom(-1)} onMore={() => moveFrom(1)} lessOff={range.from <= 1} moreOff={range.from >= range.to} />
+        <Step label={t('toVerse')} value={range.to} onLess={() => moveTo(-1)} onMore={() => moveTo(1)} lessOff={range.to <= range.from} moreOff={range.to >= count || range.to - range.from + 1 >= MAX_VERSES} />
+      </View>
+
       <SectionTitle>{t('cardStyle')}</SectionTitle>
       <View style={[styles.styles, uiLang === 'ar' && styles.rev]}>
         {CARD_STYLES.map((s, i) => (
@@ -163,6 +201,20 @@ export default function ShareScreen() {
           </Pressable>
         ))}
       </View>
+
+      {pictures.data ? (
+        <View style={[styles.pictureRow, { flexDirection: uiLang === 'ar' ? 'row-reverse' : 'row' }]}>
+          <Pressable onPress={() => void paint()} disabled={painting} accessibilityRole="button" style={[styles.pictureBtn, { backgroundColor: c.tint, opacity: painting ? 0.6 : 1, flexDirection: uiLang === 'ar' ? 'row-reverse' : 'row' }]}>
+            {painting ? <ActivityIndicator color={c.dark ? '#18130e' : '#fff'} /> : <Icon name="sparkles" color={c.dark ? '#18130e' : '#fff'} size={18} />}
+            <Text style={{ color: c.dark ? '#18130e' : '#fff', fontWeight: '700' }}>{painting ? t('paintingPicture') : photo ? t('anotherPicture') : t('aiPicture')}</Text>
+          </Pressable>
+          {photo && !painting ? (
+            <Pressable onPress={() => setPhoto(null)} accessibilityRole="button" style={[styles.pictureBtn, { backgroundColor: c.chip }]}>
+              <Text style={{ color: c.tint, fontWeight: '700' }}>{t('noPicture')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       <SectionTitle>{t('shareTo')}</SectionTitle>
       <View style={[styles.grid, uiLang === 'ar' && styles.rev]}>
@@ -180,8 +232,39 @@ export default function ShareScreen() {
   );
 }
 
+const MAX_VERSES = 12;
+// Unicode left-to-right isolate (LRI ... PDI): numbers that stay in their order inside Arabic text
+const LTR_START = String.fromCharCode(0x2066);
+const LTR_END = String.fromCharCode(0x2069);
+
+// a verse number with − and + (the first or the last verse in the picture)
+function Step({ label, value, onLess, onMore, lessOff, moreOff }: { label: string; value: number; onLess: () => void; onMore: () => void; lessOff: boolean; moreOff: boolean }) {
+  const c = useTheme();
+  const rtl = useLang() === 'ar';
+  return (
+    <View style={[styles.step, { backgroundColor: c.card, borderColor: c.border }]}>
+      <Text style={{ color: c.muted, fontSize: 12, fontWeight: '700' }}>{label}</Text>
+      <View style={[styles.stepRow, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+        <Pressable onPress={onLess} disabled={lessOff} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${label} −`} style={[styles.stepBtn, { backgroundColor: c.chip, opacity: lessOff ? 0.35 : 1 }]}>
+          <Text style={{ color: c.tint, fontSize: 20, fontWeight: '800' }}>−</Text>
+        </Pressable>
+        <Text style={{ color: c.text, fontSize: 20, fontWeight: '800', minWidth: 36, textAlign: 'center' }}>{value}</Text>
+        <Pressable onPress={onMore} disabled={moreOff} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${label} +`} style={[styles.stepBtn, { backgroundColor: c.chip, opacity: moreOff ? 0.35 : 1 }]}>
+          <Text style={{ color: c.tint, fontSize: 20, fontWeight: '800' }}>+</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   pad: { padding: 16, paddingBottom: 48 },
+  range: { gap: 10 },
+  pictureRow: { gap: 10, marginTop: 18, flexWrap: 'wrap' },
+  pictureBtn: { alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 14 },
+  step: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 10, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
+  stepRow: { alignItems: 'center', gap: 12 },
+  stepBtn: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   previewWrap: { alignItems: 'center', justifyContent: 'flex-start', marginBottom: 16 },
   shadow: { borderRadius: 18, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 8 },

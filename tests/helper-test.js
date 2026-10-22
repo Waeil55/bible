@@ -31,7 +31,7 @@ test('health tells the engine without any secret', async () => {
   const r = await fetch(BASE + '/health');
   assert.strictEqual(r.status, 200);
   const j = await r.json();
-  assert.deepStrictEqual(Object.keys(j).sort(), ['engine', 'model', 'ok']);
+  assert.deepStrictEqual(Object.keys(j).sort(), ['engine', 'images', 'model', 'ok']);
   assert.strictEqual(j.engine, 'builtin');
 });
 
@@ -87,4 +87,42 @@ test('an answer that cannot be made ends with an error event, not a crash', asyn
   assert.match(text, /"type":"error"/);
   assert.doesNotMatch(text, /stack|at .*\.js:\d+/, 'no stack traces to readers');
   assert.strictEqual((await fetch(BASE + '/health')).status, 200, 'still running');
+});
+
+test('AI pictures are off without an image model: health says so and the route refuses', async () => {
+  const h = await (await fetch(BASE + '/health')).json();
+  assert.strictEqual(h.images, false);
+  const r = await fetch(BASE + '/api/image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'In the beginning', ref: 'Genesis 1:1' }) });
+  assert.strictEqual(r.status, 503);
+});
+
+test('a picture: the image model the key lists is used, the prompt keeps words and faces out, the picture is reused', async () => {
+  const images = require('../helper/images');
+  const saved = { fetch: global.fetch, key: process.env.OPENAI_API_KEY, model: process.env.OPENAI_IMAGE_MODEL };
+  const calls = [];
+  process.env.OPENAI_API_KEY = 'test-key';
+  delete process.env.OPENAI_IMAGE_MODEL;
+  global.fetch = async (url, o = {}) => {
+    calls.push({ url, body: o.body ? JSON.parse(o.body) : null });
+    if (url.endsWith('/v1/models')) return { ok: true, status: 200, json: async () => ({ data: [{ id: 'gpt-6-luna' }, { id: 'gpt-image-9' }] }) };
+    return { ok: true, status: 200, json: async () => ({ data: [{ b64_json: '/9j/AAAA' }] }) };
+  };
+  try {
+    images._reset();
+    assert.strictEqual(await images.imageModel(), 'gpt-image-9');
+    const a = await images.picture({ text: 'The Lord is my shepherd; I shall not want.', ref: 'Psalm 23:1' });
+    assert.strictEqual(a, 'data:image/jpeg;base64,/9j/AAAA');
+    const gen = calls.find((c) => c.url.endsWith('/images/generations'));
+    assert.strictEqual(gen.body.model, 'gpt-image-9');
+    assert.match(gen.body.prompt, /No text, letters, numbers or words/);
+    assert.match(gen.body.prompt, /No faces or figures of Christ, the saints or any person/);
+    const n = calls.length;
+    assert.strictEqual(await images.picture({ text: 'The Lord is my shepherd; I shall not want.', ref: 'Psalm 23:1' }), a);
+    assert.strictEqual(calls.length, n, 'the same verse is not painted twice');
+  } finally {
+    global.fetch = saved.fetch;
+    if (saved.key === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = saved.key;
+    if (saved.model !== undefined) process.env.OPENAI_IMAGE_MODEL = saved.model;
+    images._reset();
+  }
 });

@@ -1,5 +1,6 @@
-// The picture made when a verse is shared: the verse, its reference, the app's name and, at the foot,
-// "Download the Holy Bible app" with two small QR codes (App Store and Google Play).
+// The picture made when verses are shared: the verse (or several, each with its number), the reference, the app's
+// name and, at the foot, "Download the Holy Bible app" with two small QR codes (App Store and Google Play). An optional
+// photo (made by the helper's AI) goes behind it, darkened so the words stay clear.
 import { LinearGradient } from 'expo-linear-gradient';
 import { forwardRef } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -20,10 +21,13 @@ export const CARD_W = 360;
 export const CARD_H = 450; // 4:5, the shape Instagram, Facebook and X show in full
 
 interface Props {
-  text: string;
+  /** the verses, each with its number (one verse: shown without its number) */
+  verses: { n: number; text: string }[];
   reference: string;
   lang: Lang;
   styleIndex: number;
+  /** a picture behind the card (a file or data address), or none */
+  photo?: string | null;
 }
 
 /** Font size that keeps a long verse inside the card. */
@@ -33,17 +37,29 @@ function fit(len: number, ar: boolean): number {
   if (len < 160) return base;
   if (len < 260) return base - 4;
   if (len < 380) return base - 7;
-  return base - 9;
+  if (len < 520) return base - 9;
+  if (len < 760) return base - 11;
+  if (len < 1000) return base - 13;
+  return base - 15;
 }
 
-export const ShareCard = forwardRef<View, Props>(function ShareCard({ text, reference, lang, styleIndex }, ref) {
-  const s = CARD_STYLES[styleIndex % CARD_STYLES.length];
+export const ShareCard = forwardRef<View, Props>(function ShareCard({ verses, reference, lang, styleIndex, photo }, ref) {
+  const base = CARD_STYLES[styleIndex % CARD_STYLES.length];
+  // over a photo: light words on a dark veil, whatever the style
+  const s = photo ? { ...base, text: '#fffaf0', accent: '#f1c76b', soft: 'rgba(0,0,0,0.38)' } : base;
   const ar = lang === 'ar';
-  const size = fit(text.length, ar);
+  const many = verses.length > 1;
+  const size = fit(verses.reduce((n, v) => n + v.text.length + (many ? 4 : 0), 0), ar);
   const font = ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular';
   return (
     <View ref={ref} collapsable={false} style={styles.card}>
       <LinearGradient colors={s.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      {photo ? (
+        <>
+          <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <LinearGradient colors={['rgba(0,0,0,0.35)', 'rgba(0,0,0,0.55)', 'rgba(0,0,0,0.7)']} style={StyleSheet.absoluteFill} />
+        </>
+      ) : null}
       <View style={[styles.top, { flexDirection: ar ? 'row-reverse' : 'row' }]}>
         <Image source={require('../../assets/images/logo.png')} style={styles.logo} />
         <Text style={[styles.brand, { color: s.accent, fontFamily: ar ? 'Amiri_700Bold' : undefined }]}>{t(lang, 'appName')}</Text>
@@ -55,7 +71,15 @@ export const ShareCard = forwardRef<View, Props>(function ShareCard({ text, refe
           adjustsFontSizeToFit
           minimumFontScale={0.6}
           style={[styles.verse, { color: s.text, fontSize: size, lineHeight: size * (ar ? 1.75 : 1.4), fontFamily: font, writingDirection: ar ? 'rtl' : 'ltr' }]}>
-          {ar ? `«${text}»` : `“${text}”`}
+          {ar ? '«' : '“'}
+          {verses.map((v, i) => (
+            <Text key={v.n}>
+              {many ? <Text style={{ color: s.accent, fontSize: size * 0.62 }}>{`${v.n} `}</Text> : null}
+              {v.text}
+              {i < verses.length - 1 ? ' ' : ''}
+            </Text>
+          ))}
+          {ar ? '»' : '”'}
         </Text>
         <Text style={[styles.ref, { color: s.accent, fontFamily: ar ? 'Amiri_700Bold' : 'CrimsonPro_600SemiBold' }]}>{reference}</Text>
       </View>
