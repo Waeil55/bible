@@ -17,9 +17,6 @@ export default function TabLayout() {
     <Tabs.Screen key="listen" name="listen" options={{ title: t('listenTab'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="listen" color={color} size={24} /> }} />,
     <Tabs.Screen key="ask" name="ask" options={{ title: t('ask'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="ask" color={color} size={24} /> }} />,
     <Tabs.Screen key="more" name="more" options={{ title: t('more'), tabBarIcon: ({ color }) => <Icon name="more" color={color} size={24} /> }} />,
-    // reached from Today and More, not from the tab bar
-    <Tabs.Screen key="readings" name="readings" options={{ href: null, title: t('readings'), headerShown: false }} />,
-    <Tabs.Screen key="agpeya" name="agpeya" options={{ href: null, title: t('agpeya') }} />,
   ];
   return (
     <Tabs

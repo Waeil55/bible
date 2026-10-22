@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { ErrorView, Loading, Page, Title } from '@/components/ui';
+import { ErrorView, Loading, Page } from '@/components/ui';
 import { hourAt } from '@/lib/agpeya';
 import { getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
@@ -22,7 +22,7 @@ export default function AgpeyaScreen() {
 
   return (
     <Page>
-      <Title sub={t('agpeyaSub')}>{t('agpeya')}</Title>
+      <Text style={[styles.intro, { color: c.muted, textAlign: lang === 'ar' ? 'right' : 'left' }]}>{t('agpeyaSub')}</Text>
       {loading && !data ? <Loading /> : error ? <ErrorView error={error} onRetry={reload} /> : (
         <View style={styles.grid}>
           {(data || []).map((h) => {
@@ -50,6 +50,7 @@ export default function AgpeyaScreen() {
 }
 
 const styles = StyleSheet.create({
+  intro: { fontSize: 15, marginBottom: 14 },
   grid: { gap: 12 },
   card: { borderRadius: 18, padding: 16, borderWidth: StyleSheet.hairlineWidth },
   cardTop: { justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },

@@ -1,6 +1,7 @@
 // One Agpeya hour, with a contents menu that jumps to each prayer.
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,6 +23,14 @@ export default function AgpeyaHourScreen() {
   const scroll = useRef<ScrollView>(null);
   const positions = useRef<number[]>([]);
   const [menu, setMenu] = useState(false);
+  const keepAwake = useApp((s) => s.prefs.keepAwake);
+  useFocusEffect(
+    useCallback(() => {
+      if (!keepAwake) return undefined;
+      void activateKeepAwakeAsync('agpeya').catch(() => undefined);
+      return () => void deactivateKeepAwake('agpeya').catch(() => undefined);
+    }, [keepAwake]),
+  );
 
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>

@@ -2,7 +2,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { ErrorView, Loading, Segmented, wide } from '@/components/ui';
@@ -20,7 +19,6 @@ export default function ReadingsScreen() {
   const c = useTheme();
   const t = useT();
   const lang = useLang();
-  const insets = useSafeAreaInsets();
   const readLang = useApp((s) => s.prefs.readLang);
   // (?tab=syn opens on the Synaxarium, from the Today page)
   const params = useLocalSearchParams<{ tab?: string }>();
@@ -31,7 +29,7 @@ export default function ReadingsScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
-      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+      <View style={[styles.top, wide, { paddingTop: 10 }]}>
         <Segmented value={tab} onChange={setTab} options={lang === 'ar' ? [...tabs].reverse() : tabs} />
       </View>
       {tab === 'katameros' ? (

@@ -77,11 +77,14 @@ function Nav() {
     <ThemeProvider value={navTheme}>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
       <Stack screenOptions={header}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        {/* (the title is what the back button of the next screen says) */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('appName') }} />
         <Stack.Screen name="books" options={{ presentation: 'modal', title: t('books') }} />
         <Stack.Screen name="verse/[book]/[chapter]/[verse]" options={{ title: t('explanation') }} />
         <Stack.Screen name="explain/[book]/[chapter]" options={{ title: t('explanation') }} />
         <Stack.Screen name="share" options={{ presentation: 'modal', title: t('shareVerse') }} />
+        <Stack.Screen name="readings" options={{ title: t('readings') }} />
+        <Stack.Screen name="agpeya/index" options={{ title: t('agpeya') }} />
         <Stack.Screen name="agpeya/[hour]" options={{ title: t('agpeya') }} />
         <Stack.Screen name="search" options={{ title: t('search') }} />
         <Stack.Screen name="saved" options={{ title: t('saved') }} />
