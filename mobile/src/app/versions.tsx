@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { ErrorView, Field, Loading } from '@/components/ui';
+import { ErrorView, Field, Loading, wide } from '@/components/ui';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { setPrefs, useApp } from '@/lib/store';
 import { isOwn, listVersions, type Version } from '@/lib/translations';
@@ -39,7 +39,7 @@ export default function VersionsScreen() {
   return (
     <FlatList
       style={{ backgroundColor: c.bg }}
-      contentContainerStyle={styles.pad}
+      contentContainerStyle={[styles.pad, wide]}
       data={list}
       keyExtractor={(v) => v.code}
       keyboardShouldPersistTaps="handled"

@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { ReaderSettings } from '@/components/ReaderSettings';
-import { Button, ErrorView, Loading } from '@/components/ui';
+import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { VerseSheet } from '@/components/VerseSheet';
 import { bookById, getBooks, loadChapter } from '@/engine';
 import { useChapterAudio } from '@/lib/audio';
@@ -274,7 +274,7 @@ export default function BibleScreen() {
           renderItem={renderItem}
           ListHeaderComponent={header}
           ListFooterComponent={footer}
-          contentContainerStyle={[styles.listPad, { maxWidth: 760, width: '100%', alignSelf: 'center' }]}
+          contentContainerStyle={[styles.listPad, wide]}
           onViewableItemsChanged={onViewable}
           viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
           onScroll={onScroll}

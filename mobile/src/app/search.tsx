@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Chip, Field, Segmented } from '@/components/ui';
+import { Chip, Field, Segmented, wide } from '@/components/ui';
 import { authorName, bookById, searchBible, searchExplanations, type SearchHit } from '@/engine';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, useApp } from '@/lib/store';
@@ -55,7 +55,7 @@ export default function SearchScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
-      <View style={styles.top}>
+      <View style={[styles.top, wide]}>
         <Field value={q} onChangeText={setQ} placeholder={t('searchPh')} autoFocus returnKeyType="search" clearButtonMode="while-editing" />
         <Segmented value={mode} onChange={setMode} options={rtl ? [...modes].reverse() : modes} />
         {mode === 'bible' ? (
@@ -71,7 +71,7 @@ export default function SearchScreen() {
       <FlatList
         data={shown}
         keyExtractor={(h, i) => `${h.book}${h.chapter}${'verse' in h ? h.verse : ''}${'author' in h ? h.author : ''}${i}`}
-        contentContainerStyle={styles.pad}
+        contentContainerStyle={[styles.pad, wide]}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={active && done && !busy ? <Text style={[styles.empty, { color: c.muted }]}>{t('noResults')}</Text> : undefined}
         renderItem={({ item: h }) => {

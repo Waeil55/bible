@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Alert, FlatList, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Button, Empty } from '@/components/ui';
+import { Button, Empty, wide } from '@/components/ui';
 import { deleteAllChats, deleteChat, useChats } from '@/lib/chats';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 
@@ -22,7 +22,7 @@ export default function ChatsScreen() {
   return (
     <FlatList
       style={{ backgroundColor: c.bg }}
-      contentContainerStyle={styles.pad}
+      contentContainerStyle={[styles.pad, wide]}
       data={chats}
       keyExtractor={(x) => x.id}
       ListHeaderComponent={<Text style={[styles.note, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{t('chatsNote')}</Text>}

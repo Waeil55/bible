@@ -11,7 +11,7 @@ import { captureRef } from 'react-native-view-shot';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { CARD_H, CARD_STYLES, CARD_W, ShareCard } from '@/components/ShareCard';
-import { ErrorView, Loading, SectionTitle, Segmented } from '@/components/ui';
+import { ErrorView, Loading, SectionTitle, Segmented, wide } from '@/components/ui';
 import { bookById, loadChapter } from '@/engine';
 import { CONFIG } from '@/lib/config';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
@@ -140,7 +140,7 @@ export default function ShareScreen() {
   if (error) return <ErrorView error={error} onRetry={reload} />;
 
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.pad}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide]}>
       <View style={[styles.previewWrap, { height: CARD_H * scale }]}>
         <View style={{ transform: [{ scale }], width: CARD_W, height: CARD_H }}>
           <View style={styles.shadow}>

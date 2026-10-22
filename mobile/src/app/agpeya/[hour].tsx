@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Html } from '@/components/Html';
 import { Icon } from '@/components/Icon';
-import { ErrorView, Loading } from '@/components/ui';
+import { ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
 import { useApp } from '@/lib/store';
@@ -36,7 +36,7 @@ export default function AgpeyaHourScreen() {
         }}
       />
       {loading && !data ? <Loading /> : error ? <ErrorView error={error} onRetry={reload} /> : data ? (
-        <ScrollView ref={scroll} contentContainerStyle={styles.pad}>
+        <ScrollView ref={scroll} contentContainerStyle={[styles.pad, wide]}>
           <Html html={data.html} size={18} onHeading={(n, y) => { positions.current[n] = y; }} />
         </ScrollView>
       ) : null}

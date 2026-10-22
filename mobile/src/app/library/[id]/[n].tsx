@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Html } from '@/components/Html';
-import { Button, ErrorView, Loading } from '@/components/ui';
+import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
 import { openVerseRef } from '@/lib/refs';
@@ -27,7 +27,7 @@ export default function LibraryChapterScreen() {
   return (
     <>
       <Stack.Screen options={{ title: book.data?.t || t('library') }} />
-      <ScrollView key={n} style={{ backgroundColor: c.bg }} contentContainerStyle={styles.pad}>
+      <ScrollView key={n} style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide]}>
         <Text style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{ch.data.t}</Text>
         {total ? <Text style={{ color: c.muted, marginBottom: 12, textAlign: rtl ? 'right' : 'left' }}>{`${n} / ${total}`}</Text> : null}
         <Html html={ch.data.html} onRef={openVerseRef} />

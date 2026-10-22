@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Segmented } from '@/components/ui';
+import { Segmented, wide } from '@/components/ui';
 import { getBooks } from '@/engine';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { noteChapterOpened, useApp } from '@/lib/store';
@@ -39,7 +39,7 @@ export default function BooksScreen() {
       <FlatList
         data={shown}
         keyExtractor={(b) => b.id}
-        contentContainerStyle={styles.pad}
+        contentContainerStyle={[styles.pad, wide]}
         renderItem={({ item: b }) => {
           const isOpen = open === b.id;
           const readCount = Array.from({ length: b.chapters }, (_, i) => read[`${b.id}:${i + 1}`]).filter(Boolean).length;

@@ -2,7 +2,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button, ErrorView, Loading } from '@/components/ui';
+import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
 import type { Lang, LibraryBook } from '@/lib/types';
@@ -23,7 +23,7 @@ export default function LibraryBookScreen() {
       <Stack.Screen options={{ title: data.t }} />
       <FlatList
         style={{ backgroundColor: c.bg }}
-        contentContainerStyle={styles.pad}
+        contentContainerStyle={[styles.pad, wide]}
         data={data.ch}
         keyExtractor={(_, i) => String(i)}
         ListHeaderComponent={

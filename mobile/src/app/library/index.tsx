@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Chip, ErrorView, Field, Loading, Segmented } from '@/components/ui';
+import { Chip, ErrorView, Field, Loading, Segmented, wide } from '@/components/ui';
 import { getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import type { Lang, LibraryCatalog } from '@/lib/types';
@@ -41,7 +41,7 @@ export default function LibraryScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
-      <View style={styles.top}>
+      <View style={[styles.top, wide]}>
         <Segmented value={lang} onChange={(v) => { setLang(v); setCat(null); }} options={[{ value: 'ar' as Lang, label: 'العربية' }, { value: 'en' as Lang, label: 'English' }]} />
         <Field value={q} onChangeText={setQ} placeholder={t('filterPh')} clearButtonMode="while-editing" style={{ textAlign: rtl ? 'right' : 'left' }} />
         {data ? (
@@ -55,7 +55,7 @@ export default function LibraryScreen() {
         <SectionList
           sections={sections}
           keyExtractor={(b) => b.id}
-          contentContainerStyle={styles.pad}
+          contentContainerStyle={[styles.pad, wide]}
           keyboardShouldPersistTaps="handled"
           stickySectionHeadersEnabled={false}
           ListHeaderComponent={<Text style={[styles.intro, { color: c.muted, textAlign: ui === 'ar' ? 'right' : 'left' }]}>{t('libraryIntro')}</Text>}

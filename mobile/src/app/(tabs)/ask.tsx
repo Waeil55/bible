@@ -6,7 +6,7 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { Chip } from '@/components/ui';
+import { Chip, wide } from '@/components/ui';
 import { ask, authorName, bookById, wakeHelper, type HelperSource } from '@/engine';
 import { newChatId, saveChat, useChats, type ChatMsg } from '@/lib/chats';
 import { aiAllowed, useAiChoice } from '@/lib/consent';
@@ -190,7 +190,7 @@ export default function AskScreen() {
         ref={list}
         data={msgs}
         keyExtractor={(m) => String(m.id)}
-        contentContainerStyle={styles.listPad}
+        contentContainerStyle={[styles.listPad, wide]}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
           <View style={styles.intro}>

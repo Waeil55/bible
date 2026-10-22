@@ -5,11 +5,14 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { Icon, type IconName } from './Icon';
 
+/** A readable column: the whole width on phones, centred and at most 760 points wide on tablets and the web. */
+export const wide = { width: '100%', maxWidth: 760, alignSelf: 'center' } as const;
+
 export function Page({ children, scroll = true, padded = true, ...rest }: { children: ReactNode; scroll?: boolean; padded?: boolean } & ScrollViewProps) {
   const c = useTheme();
-  if (!scroll) return <View style={[styles.flex, { backgroundColor: c.bg }, padded && styles.pad]}>{children}</View>;
+  if (!scroll) return <View style={[styles.flex, { backgroundColor: c.bg }]}><View style={[styles.flex, wide, padded && styles.pad]}>{children}</View></View>;
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[padded && styles.pad, styles.bottom]} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" {...rest}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[padded && styles.pad, styles.bottom, wide]} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" {...rest}>
       {children}
     </ScrollView>
   );

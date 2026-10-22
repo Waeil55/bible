@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { ErrorView, Field, Loading, Segmented } from '@/components/ui';
+import { ErrorView, Field, Loading, Segmented, wide } from '@/components/ui';
 import { getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
 import { useApp } from '@/lib/store';
@@ -52,7 +52,7 @@ export default function DictionaryScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
-      <View style={styles.top}>
+      <View style={[styles.top, wide]}>
         <Segmented value={lang} onChange={(v) => { setLang(v); setLetter(0); setQ(''); }} options={[{ value: 'ar' as Lang, label: 'العربية' }, { value: 'en' as Lang, label: 'English' }]} />
         <Field value={q} onChangeText={setQ} placeholder={t('dictPh')} autoCapitalize="none" autoCorrect={false} clearButtonMode="while-editing" style={{ textAlign: rtl ? 'right' : 'left' }} />
         {data && !q.trim() ? (
@@ -70,7 +70,7 @@ export default function DictionaryScreen() {
         <FlatList
           data={rows}
           keyExtractor={(r) => r[0]}
-          contentContainerStyle={styles.pad}
+          contentContainerStyle={[styles.pad, wide]}
           keyboardShouldPersistTaps="handled"
           initialNumToRender={30}
           ListEmptyComponent={<Text style={{ color: c.muted, textAlign: 'center', marginTop: 24 }}>{t('noResults')}</Text>}

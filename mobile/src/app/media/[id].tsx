@@ -5,7 +5,7 @@ import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Icon } from '@/components/Icon';
 import { MediaArt } from '@/components/MediaArt';
 import { MiniPlayer } from '@/components/MiniPlayer';
-import { Button, ErrorView, Loading } from '@/components/ui';
+import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { clock, playAlbum, usePlayer, type Track } from '@/lib/player';
@@ -42,7 +42,7 @@ export default function AlbumScreen() {
       <FlatList
         data={tracks}
         keyExtractor={(x) => `${x.n}-${x.url}`}
-        contentContainerStyle={styles.pad}
+        contentContainerStyle={[styles.pad, wide]}
         ListHeaderComponent={
           <View style={styles.head}>
             <MediaArt id={data.id} cat={data.cat} size={180} radius={24} />

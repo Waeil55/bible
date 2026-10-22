@@ -3,7 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Html } from '@/components/Html';
-import { ErrorView, Loading } from '@/components/ui';
+import { ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
 import { openVerseRef } from '@/lib/refs';
@@ -23,7 +23,7 @@ export default function DictionaryEntryScreen() {
   return (
     <>
       <Stack.Screen options={{ title: data.t }} />
-      <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.pad}>
+      <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide]}>
         <Text selectable style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left', fontFamily: rtl ? 'Amiri_700Bold' : 'CrimsonPro_600SemiBold' }]}>{data.t}</Text>
         <Html html={data.h} onRef={openVerseRef} onEntry={(e) => router.push({ pathname: '/dictionary/[id]', params: { id: e, lang } })} />
       </ScrollView>

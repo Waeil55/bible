@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Button, Chip, SectionTitle } from '@/components/ui';
+import { Button, Chip, SectionTitle, wide } from '@/components/ui';
 import { bookById, getBooks } from '@/engine';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { addDays, chKey, dayLabel, iso, isPlanId, parseDay, PLAN_DAYS, PLAN_NAME, planChapters, planDays, planStatus, PLANS, type Ch, type PlanId } from '@/lib/plans';
@@ -31,7 +31,7 @@ function ChoosePlan() {
   return (
     <FlatList
       style={{ backgroundColor: c.bg }}
-      contentContainerStyle={styles.pad}
+      contentContainerStyle={[styles.pad, wide]}
       data={PLANS}
       keyExtractor={(p) => p}
       ListHeaderComponent={
@@ -174,7 +174,7 @@ function ActivePlan({ plan, id }: { plan: Plan; id: PlanId }) {
   return (
     <FlatList
       style={{ backgroundColor: c.bg }}
-      contentContainerStyle={styles.pad}
+      contentContainerStyle={[styles.pad, wide]}
       data={showAll ? days.map((_, i) => i) : []}
       keyExtractor={(i) => String(i)}
       initialNumToRender={14}

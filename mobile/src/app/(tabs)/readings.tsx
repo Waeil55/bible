@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { ErrorView, Loading, Segmented } from '@/components/ui';
+import { ErrorView, Loading, Segmented, wide } from '@/components/ui';
 import { readings, synaxarium, todayIso } from '@/engine';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, noteReadingsOpened, useApp } from '@/lib/store';
@@ -78,7 +78,7 @@ function Katameros({ date, setDate, lang }: { date: string; setDate: (d: string)
   const today = todayIso();
 
   return (
-    <ScrollView contentContainerStyle={styles.pad}>
+    <ScrollView contentContainerStyle={[styles.pad, wide]}>
       <DateBar
         title={civil(date, ui)}
         sub={data ? `${data.coptic.d} ${data.coptic.month}${data.coptic.y ? ` ${data.coptic.y} ${t('copticEra')}` : ''}` : undefined}
@@ -132,7 +132,7 @@ function SynaxariumView({ date, at, setAt, setDate, lang }: { date: string; at: 
   const setOpen = (i: number | null) => setOpened({ day: data, i });
 
   return (
-    <ScrollView contentContainerStyle={styles.pad}>
+    <ScrollView contentContainerStyle={[styles.pad, wide]}>
       <DateBar
         title={data ? `${data.coptic.d} ${data.coptic.month}${data.coptic.y ? ` ${data.coptic.y} ${t('copticEra')}` : ''}` : '…'}
         sub={data?.date ? civil(data.date, ui) : undefined}

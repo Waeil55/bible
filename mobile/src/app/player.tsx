@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type 
 
 import { Icon, type IconName } from '@/components/Icon';
 import { MediaArt } from '@/components/MediaArt';
-import { Chip, Empty } from '@/components/ui';
+import { Chip, Empty, wide } from '@/components/ui';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { clock, next, PLAYBACK_RATES, playAlbum, previous, seek, setRate, setSleep, skip, toggle, usePlayer } from '@/lib/player';
 
@@ -23,7 +23,7 @@ export default function PlayerScreen() {
 
 
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.pad}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide]}>
       <View style={styles.center}>
         <MediaArt id={s.album.id} size={240} radius={28} />
         <Text style={[styles.title, { color: c.text }]} numberOfLines={3}>{track.title}</Text>

@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Empty } from '@/components/ui';
+import { Empty, wide } from '@/components/ui';
 import { bookById, getBooks } from '@/engine';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, setMark, useApp, type Mark } from '@/lib/store';
@@ -36,7 +36,7 @@ export default function SavedScreen() {
   return (
     <SectionList
       style={{ backgroundColor: c.bg }}
-      contentContainerStyle={styles.pad}
+      contentContainerStyle={[styles.pad, wide]}
       sections={sections}
       keyExtractor={(x) => x.what + x.key}
       renderSectionHeader={({ section }) => <Text style={[styles.head, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{section.title}</Text>}
