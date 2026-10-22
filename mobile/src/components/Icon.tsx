@@ -62,6 +62,19 @@ const ICONS = {
   eye: { ios: 'eye', android: 'visibility', web: 'visibility' },
   fullscreen: { ios: 'arrow.up.left.and.arrow.down.right', android: 'fullscreen', web: 'fullscreen' },
   scroll: { ios: 'arrow.down.doc', android: 'vertical_align_bottom', web: 'vertical_align_bottom' },
+  plus: { ios: 'plus', android: 'add', web: 'add' },
+  pin: { ios: 'pin.fill', android: 'push_pin', web: 'push_pin' },
+  volume: { ios: 'speaker.wave.2', android: 'volume_up', web: 'volume_up' },
+  leaf: { ios: 'leaf', android: 'eco', web: 'eco' },
+  quiz: { ios: 'questionmark.circle', android: 'quiz', web: 'quiz' },
+  related: { ios: 'arrow.triangle.branch', android: 'hub', web: 'hub' },
+  pray: { ios: 'hands.sparkles', android: 'volunteer_activism', web: 'volunteer_activism' },
+  memorize: { ios: 'brain.head.profile', android: 'psychology', web: 'psychology' },
+  palette: { ios: 'paintpalette', android: 'palette', web: 'palette' },
+  list: { ios: 'list.bullet', android: 'format_list_bulleted', web: 'format_list_bulleted' },
+  compare: { ios: 'arrow.left.arrow.right', android: 'compare_arrows', web: 'compare_arrows' },
+  idea: { ios: 'lightbulb', android: 'lightbulb', web: 'lightbulb' },
+  audiobook: { ios: 'book.circle', android: 'auto_stories', web: 'auto_stories' },
 } satisfies Record<string, Name>;
 
 export type IconName = keyof typeof ICONS;

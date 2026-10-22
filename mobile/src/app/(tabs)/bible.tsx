@@ -12,8 +12,10 @@ import { ReaderSettings } from '@/components/ReaderSettings';
 import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { VerseSheet } from '@/components/VerseSheet';
 import { bookById, getBooks, loadChapter } from '@/engine';
+import { askHelper } from '@/lib/askHelper';
 import { useChapterAudio } from '@/lib/audio';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { t as translate } from '@/lib/i18n';
 import { usePage } from '@/lib/page';
 import { markKey, noteChapterOpened, noteChapterRead, setPrefs, setState, useApp, type Mark } from '@/lib/store';
 import type { Palette } from '@/lib/theme';
@@ -236,6 +238,17 @@ export default function BibleScreen() {
           <Icon name="sparkles" color={c.tint} size={18} />
           <Text style={{ color: c.tint, fontWeight: '700' }}>{t('wholeChapter')}</Text>
         </Pressable>
+        {/* the helper's AI on this chapter: its summary (asked in the language it is read in), and a quiz */}
+        <View style={[styles.footNav, lang === 'ar' && { flexDirection: 'row-reverse' }]}>
+          <Pressable onPress={() => askHelper(translate(readLang, 'summaryQ', { b: bookById(book)?.[readLang] || book, c: chapter }), { book, chapter })} style={[styles.toolBtn, { backgroundColor: c.chip }]} accessibilityRole="button">
+            <Icon name="idea" color={c.tint} size={17} />
+            <Text style={{ color: c.tint, fontWeight: '700' }}>{t('summarizeChapter')}</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push({ pathname: '/quiz', params: { book, chapter: String(chapter) } })} style={[styles.toolBtn, { backgroundColor: c.chip }]} accessibilityRole="button">
+            <Icon name="quiz" color={c.tint} size={17} />
+            <Text style={{ color: c.tint, fontWeight: '700' }}>{t('quizChapter')}</Text>
+          </Pressable>
+        </View>
         <View style={styles.footNav}>
           <Pressable onPress={() => go(lang === 'ar' ? 1 : -1)} style={[styles.navBtn, { backgroundColor: c.chip }]} accessibilityLabel={lang === 'ar' ? t('next') : t('prev')}>
             <Icon name="left" color={c.tint} size={18} />
@@ -250,7 +263,7 @@ export default function BibleScreen() {
         {!own && version ? <Text style={[styles.credit, { color: c.muted }]}>{version.licence}</Text> : null}
       </View>
     ),
-    [c, t, lang, go, book, chapter, audio.credit, own, version, readMode],
+    [c, t, lang, go, book, chapter, audio.credit, own, version, readMode, readLang],
   );
 
   const versionLabel = code === 'ar' ? 'ع' : code.split('-')[0].toUpperCase();
@@ -370,6 +383,7 @@ const styles = StyleSheet.create({
   foot: { paddingTop: 26, gap: 14 },
   footBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 1.5, borderRadius: 12, paddingVertical: 12 },
   footNav: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  toolBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, paddingVertical: 11 },
   navBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 12, borderRadius: 12 },
   credit: { textAlign: 'center', fontSize: 12 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },

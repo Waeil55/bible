@@ -1,0 +1,63 @@
+// "Listen": reads the open page aloud with the phone's voices (lib/readAloud.ts), on the pages made to be read: a
+// pastor's explanation, a chapter of a church book, the day's readings and saints, a dictionary entry. It sits just
+// above the Ask button; reading stops when the reader leaves the page.
+import { usePathname } from 'expo-router';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useLang, useT, useTheme } from '../lib/hooks';
+import { useWholePage } from '../lib/page';
+import { readAloud, stopReading, useReading } from '../lib/readAloud';
+import { Icon } from './Icon';
+
+// the pages read aloud: an explanation of a chapter or a verse, a church book's chapter, the readings, a dictionary word
+const READABLE = [/^\/explain\//, /^\/verse\//, /^\/library\/[^/]+\/[^/]+$/, /^\/readings$/, /^\/dictionary\/[^/]+$/];
+const ASK_BUTTON = 54;
+
+export function ListenFab() {
+  const pathname = usePathname();
+  const page = useWholePage();
+  const reading = useReading();
+  const insets = useSafeAreaInsets();
+  const c = useTheme();
+  const t = useT();
+  const rtl = useLang() === 'ar';
+  const id = `page:${pathname}`;
+  // leaving the page (or opening another one) stops its reading
+  useEffect(() => {
+    if (reading && reading.startsWith('page:') && reading !== id) stopReading();
+  }, [id, reading]);
+  useEffect(() => () => stopReading(), []);
+
+  const text = page?.text || '';
+  if (!READABLE.some((r) => r.test(pathname)) || text.length < 120) return null;
+  const on = reading === id;
+  const arabic = (text.match(/[؀-ۿ]/g) || []).length > (text.match(/[A-Za-z]/g) || []).length;
+  return (
+    <Pressable
+      onPress={() => (on ? stopReading() : readAloud(id, [page?.title, text].filter(Boolean).join('.\n'), arabic ? 'ar' : 'en'))}
+      accessibilityRole="button"
+      accessibilityLabel={on ? t('stop') : t('listen')}
+      style={({ pressed }) => [styles.fab, rtl ? { left: 20 } : { right: 20 }, { bottom: insets.bottom + 16 + ASK_BUTTON + 12, backgroundColor: on ? c.tint : c.card, borderColor: c.tint, opacity: pressed ? 0.8 : 1 }]}>
+      <Icon name={on ? 'stop' : 'volume'} color={on ? (c.dark ? '#18130e' : '#fff') : c.tint} size={20} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  fab: {
+    position: 'absolute',
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 5,
+  },
+});

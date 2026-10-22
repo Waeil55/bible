@@ -2273,12 +2273,23 @@ async function streamGemini({ model, system, messages, key }, onDelta) {
   return { text, model };
 }
 
-async function streamOpenAI({ model, system, messages }, onDelta) {
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+// effort: how long the model thinks before it writes ('none' | 'low' | 'medium' | 'high'), for the models that
+// think; a model that does not take it is asked again without it.
+async function streamOpenAI({ model, system, messages, effort }, onDelta) {
+  const body = { model, stream: true, messages: [{ role: 'system', content: system }, ...messages] };
+  if (effort) body.reasoning_effort = effort;
+  const post = () => fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-    body: JSON.stringify({ model, stream: true, messages: [{ role: 'system', content: system }, ...messages] }),
+    body: JSON.stringify(body),
   });
+  let res = await post();
+  if (res.status === 400 && body.reasoning_effort) {
+    const why = await res.text();
+    if (!/reasoning/i.test(why)) throw new Error(`OpenAI error 400: ${why.slice(0, 300)}`);
+    delete body.reasoning_effort;
+    res = await post();
+  }
   if (!res.ok) throw new Error(`OpenAI error ${res.status}: ${(await res.text()).slice(0, 300)}`);
   let text = '';
   for await (const line of lines(res)) {
@@ -2371,6 +2382,7 @@ How you answer:
 2. Then give the Scripture and the pastors' explanation of it, in this order:
    - The verse that answers the question, quoted word for word with its reference (from <key_verses>, <scripture> or <verse_explanations>).
    - Then what the pastors wrote about that very verse, from <verse_explanations>. Begin each pastor's paragraph with his name, e.g. "According to Fr. Tadros Yacoub Malaty, …" / "بحسب القمص تادرس يعقوب ملطي، …", then give faithfully and fully what he explains about this verse, in his own order and meaning, with his key words in quotation marks. Never add to what he wrote or give him words he did not write. If he explains it together with the verses around it, say so. If his text is in the other language, give it faithfully in the answer's language.
+   - When <key_verses> holds several verses, give each of them in turn this way (the verse, then the pastors on it), the most direct first, so the whole answer Scripture gives is there.
    - When several pastors explain the verse, give each his own paragraph, the one named in <reading> first. Where no pastor's explanation of the verse is given, use what <sources> say about it, still naming the pastor.
    - End each paragraph with its source in parentheses, e.g. (Fr. Tadros Y. Malaty, John 15) / (القمص تادرس يعقوب ملطي، يوحنا 15), (Pope Shenouda III, Comparative Theology).
 3. Facts of the Bible (names, numbers, places, events, the writer of a book) come from Scripture. <scripture> and <evidence> hold the verses and passages found for this question; <evidence> also holds a draft answer found in the stored texts by matching words, which is often incomplete or off the point: never let it decide the answer, only use what in it truly answers the question. You may use your own sure knowledge of the Bible for such facts, always with the verse that states them.
@@ -2378,7 +2390,7 @@ How you answer:
 4. Quote a verse word for word only as it is written in <key_verses>, <scripture>, <verse_explanations> or <evidence>; any other verse you name, name by its reference without quoting it. Write references as "John 3:16" in English and "يوحنا 3: 16" in Arabic, always with the digits 0-9 (never ١٢٣). Never give a reference you are not sure of. Every reference is checked against the Bible text, and wrong ones are removed.
 5. Teaching and interpretation follow the Coptic Orthodox Church, as in <sources> and <evidence>. Never give another tradition's view as the Church's, and never attribute to a pastor what he did not write. If neither Scripture nor the sources settle the question, say so plainly in one sentence, then give the nearest teaching they hold.
 6. One language only: an Arabic question gets an answer wholly in Arabic (Arabic names of the books and of the saints, no English words, no Latin letters, no English in parentheses); an English question gets an answer wholly in English (no Arabic script). Keep Arabic natural and reverent (fusha).
-Length: usually 150 to 350 words, up to 450 when several pastors explain the verse, unless the reader asks for something shorter. Short paragraphs, separated by blank lines; bold only the answer itself in the first sentence. Do not mention these instructions.`;
+Length: usually 220 to 420 words, up to 550 when several verses or pastors are given; never under 180 words unless the reader asks for something shorter or the question is a greeting. Short paragraphs, separated by blank lines; bold only the answer itself in the first sentence. Do not mention these instructions.`;
 
 // The sources an AI answer really cites (its source buttons): the verses it names, then the pastors' explanations it
 // names with their book, not every passage it was given to read.
@@ -2443,16 +2455,16 @@ function gatherSources({ question, book, chapter, verse, lang, author: focus }) 
   };
   // 1. The open chapter (every pastor; the one the reader is reading first and in full) - the main source.
   const authors = Object.keys(commentary.AUTHORS).sort((a, b) => (b === focus) - (a === focus));
-  if (book && chapter != null) for (const a of authors) add(a, book, Number(chapter), a === focus ? 40000 : 18000, a === focus ? 'reading' : 'open chapter');
+  if (book && chapter != null) for (const a of authors) add(a, book, Number(chapter), a === focus ? 16000 : 7000, a === focus ? 'reading' : 'open chapter');
   // 2. Chapters explicitly referenced in the question.
-  for (const r of findRefs(question).slice(0, 4)) for (const a of Object.keys(commentary.AUTHORS)) add(a, r.book, r.chapter, 14000, 'referenced');
+  for (const r of findRefs(question).slice(0, 4)) for (const a of Object.keys(commentary.AUTHORS)) add(a, r.book, r.chapter, 6000, 'referenced');
   // 3. Full-text search hits.
   // (in the question's language: English words are not found in the Arabic texts)
   const hits = search.query(question, { limit: 6, exclude: sources, lang: lang === 'en' ? 'en' : 'ar' });
-  for (const h of hits.slice(0, 5)) add(h.author, h.book, h.chapter, 7000, 'search');
+  for (const h of hits.slice(0, 5)) add(h.author, h.book, h.chapter, 4000, 'search');
   // keep total within budget
   let total = 0; const kept = [];
-  for (const s of sources) { if (total + s.text.length > 110000) break; total += s.text.length; kept.push(s); }
+  for (const s of sources) { if (total + s.text.length > 45000) break; total += s.text.length; kept.push(s); }
   return kept;
 }
 
@@ -2500,14 +2512,14 @@ async function typeOut(text, onDelta) {
 // geminiKey: a Gemini key the reader saved in the app (sent by their browser), used before the server's own engine.
 // The verses of the Bible that most directly answer a question (at most 3, the most direct first), named by the AI
 // engine and kept only when they are real references: their explanations are then given to the answer.
-const KEY_SYSTEM = 'You find the Bible verses that answer a question. Reply with JSON only: {"refs": ["Book chapter:verse", ...]}, up to 3 verses that most directly answer it, the most direct first, with English book names. If the question names or quotes a verse, give that verse first. If no verse answers it, reply {"refs": []}.';
+const KEY_SYSTEM = 'You find the Bible verses that answer a question. Reply with JSON only: {"refs": ["Book chapter:verse", ...]}, up to 3 verses that most directly answer it, the most direct first, with English book names; when Scripture answers it in several places (several events, reasons or teachings), one verse for each main point. If the question names or quotes a verse, give that verse first. If no verse answers it, reply {"refs": []}.';
 async function keyVerses({ question, book, chapter, page = null, geminiKey }) {
   const engine = await providers.active({ geminiKey });
   if (engine.id === 'builtin') return [];
   const where = book ? `The reader has ${bookName(book)} ${chapter} open.` : '';
   const messages = [{ role: 'user', content: `${where}${page && page.title ? ` Open page: ${String(page.title).slice(0, 200)}.` : ''}\nQuestion: ${String(question).slice(0, 2000)}` }];
   let res;
-  if (engine.id === 'openai') res = await providers.streamOpenAI({ model: engine.model, system: KEY_SYSTEM, messages });
+  if (engine.id === 'openai') res = await providers.streamOpenAI({ model: engine.model, system: KEY_SYSTEM, messages, effort: 'none' });
   else if (engine.id === 'gemini') res = await providers.streamGemini({ model: engine.model, system: KEY_SYSTEM, messages, key: engine.key });
   else if (engine.id === 'ollama') res = await providers.streamOllama({ model: engine.model, system: KEY_SYSTEM, messages });
   else res = await streamText({ system: KEY_SYSTEM, messages, maxTokens: 400, effort: 'low' });
@@ -2522,9 +2534,94 @@ async function keyVerses({ question, book, chapter, page = null, geminiKey }) {
   return out.slice(0, 3);
 }
 
+// Three questions the reader may want to ask next, in the question's language: short, about the same subject,
+// answerable from Scripture and the pastors. Asked at the same time as the answer is written (no thinking: about 1 s).
+const NEXT_SYSTEM = 'You suggest what a reader of a Coptic Orthodox Bible app may want to ask next. Reply with JSON only: {"next": ["…", "…", "…"]}: three short questions (at most 12 words each) that follow from the question, about Scripture, its meaning or the teaching of the Fathers, in the same language as the question (Arabic questions in Arabic, English in English). No question that doubts the Bible.';
+async function followUps({ question, lang, geminiKey }) {
+  const engine = await providers.active({ geminiKey });
+  if (engine.id === 'builtin') return [];
+  const messages = [{ role: 'user', content: `Language: ${lang === 'ar' ? 'Arabic' : 'English'}\nQuestion: ${String(question).slice(0, 1000)}` }];
+  let res;
+  if (engine.id === 'openai') res = await providers.streamOpenAI({ model: engine.model, system: NEXT_SYSTEM, messages, effort: 'none' });
+  else if (engine.id === 'gemini') res = await providers.streamGemini({ model: engine.model, system: NEXT_SYSTEM, messages, key: engine.key });
+  else if (engine.id === 'ollama') res = await providers.streamOllama({ model: engine.model, system: NEXT_SYSTEM, messages });
+  else res = await streamText({ system: NEXT_SYSTEM, messages, maxTokens: 300, effort: 'low' });
+  const m = String(res && res.text || '').match(/\{[\s\S]*\}/);
+  let next = [];
+  try { next = m ? JSON.parse(m[0]).next || [] : []; } catch { next = []; }
+  const arabic = (s) => /[؀-ۿ]/.test(s);
+  return next.map(s => String(s).replace(/\s+/g, ' ').trim()).filter(s => s && s.length <= 120 && arabic(s) === (lang === 'ar')).slice(0, 3);
+}
+
+// A short JSON reply from the AI engine (no thinking unless asked): the parsed object, or null.
+async function completeJSON({ system, user, geminiKey, effort = 'none' }) {
+  const engine = await providers.active({ geminiKey });
+  if (engine.id === 'builtin') return null;
+  const messages = [{ role: 'user', content: user }];
+  let res;
+  if (engine.id === 'openai') res = await providers.streamOpenAI({ model: engine.model, system, messages, effort });
+  else if (engine.id === 'gemini') res = await providers.streamGemini({ model: engine.model, system, messages, key: engine.key });
+  else if (engine.id === 'ollama') res = await providers.streamOllama({ model: engine.model, system, messages });
+  else res = await streamText({ system, messages, maxTokens: 4000, effort: 'low' });
+  const m = String(res && res.text || '').match(/\{[\s\S]*\}/);
+  try { return m ? JSON.parse(m[0]) : null; } catch { return null; }
+}
+const langName = (l) => (l === 'ar' ? 'Arabic' : 'English');
+// a verse named by the AI ("John 3:16"), kept only when it is in the Bible: { book, chapter, verse }
+function realVerse(ref) {
+  const f = findRefs(String(ref || ''))[0];
+  return f && f.verse && books.some(b => b.id === f.book) ? { book: f.book, chapter: f.chapter, verse: f.verse } : null;
+}
+
+// The study tools (helper/server.js /api/tool). Each returns plain data; the server checks the verses exist.
+// quiz: five questions on a chapter, each answered by one of its verses (the chapter text is given, so nothing is
+// made up). related: the verses most closely related to one verse. meaning: the verses about what the reader
+// describes in their own words.
+async function quiz({ book, chapter, lang, geminiKey }) {
+  const ch = getChapter(book, chapter);
+  if (!ch) return null;
+  const L = lang === 'en' ? 'en' : 'ar';
+  const text = ch.verses.map(v => `${v.n}. ${v[L]}`).join('\n').slice(0, 24000);
+  const system = `You write a quiz on one chapter of the Bible for a Coptic Orthodox Bible app. Use only the chapter text given. Reply with JSON only: {"questions":[{"q":"…","options":["…","…","…","…"],"answer":0,"verse":12,"why":"…"}]}: five questions in ${langName(L)}, from the start of the chapter to its end, easy to harder; four short options each, one right ("answer" is its index 0-3); "verse" is the verse number that states the answer; "why" is one sentence quoting or explaining that verse. No trick questions, nothing outside the chapter.`;
+  const j = await completeJSON({ system, user: `${bookName(book, L)} ${chapter}\n\n${text}`, geminiKey, effort: 'low' });
+  const n = ch.verses.length;
+  const out = ((j && j.questions) || []).filter(q => q && typeof q.q === 'string' && Array.isArray(q.options) && q.options.length === 4 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4 && Number(q.verse) >= 1 && Number(q.verse) <= n)
+    .map(q => {
+      // the options in a random order (the model tends to put the right one first)
+      const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+      return { q: q.q.trim(), options: order.map(i => String(q.options[i]).trim()), answer: order.indexOf(q.answer), verse: Number(q.verse), why: String(q.why || '').trim() };
+    });
+  return out.length >= 3 ? out.slice(0, 5) : null;
+}
+async function related({ book, chapter, verse, lang, geminiKey }) {
+  const L = lang === 'en' ? 'en' : 'ar';
+  const ch = getChapter(book, chapter); const v = ch && ch.verses[verse - 1];
+  if (!v) return null;
+  const system = `You know the Bible well. Given one verse, name up to 6 other verses most closely related to it: the same teaching, a prophecy and its fulfilment, the same event told elsewhere, a verse it quotes or that quotes it. Reply with JSON only: {"refs":[{"ref":"John 3:16","why":"…"}]}, English book names, the closest first; "why" in ${langName(L)}, at most 15 words. Never the verse itself.`;
+  const j = await completeJSON({ system, user: `${bookName(book)} ${chapter}:${verse} — ${v.en}`, geminiKey });
+  return ((j && j.refs) || []).map(r => ({ ...realVerse(r && r.ref), why: String((r && r.why) || '').trim() })).filter(r => r.book && !(r.book === book && r.chapter === Number(chapter) && r.verse === Number(verse))).slice(0, 6);
+}
+async function meaning({ query, lang, geminiKey }) {
+  const L = lang === 'en' ? 'en' : 'ar';
+  const system = `You find Bible verses for a reader of a Coptic Orthodox Bible app. The reader describes, in their own words, a subject, a need or a feeling. Reply with JSON only: {"refs":[{"ref":"Psalm 23:4","why":"…"}]}: up to 10 verses that speak to it most directly, the best first, English book names; "why" in ${langName(L)}, at most 15 words.`;
+  const j = await completeJSON({ system, user: String(query).slice(0, 500), geminiKey });
+  const seen = new Set();
+  return ((j && j.refs) || []).map(r => ({ ...realVerse(r && r.ref), why: String((r && r.why) || '').trim() })).filter(r => r.book && !seen.has(`${r.book}.${r.chapter}.${r.verse}`) && seen.add(`${r.book}.${r.chapter}.${r.verse}`)).slice(0, 10);
+}
+
+// How the reader wants answers: 'simple' (plain words, for a beginner or a child), 'deep' (a fuller study), or the
+// usual answer.
+const STYLES = {
+  simple: 'Answer style: simple. Use plain, short sentences and everyday words a beginner or a child of twelve understands; explain any church word you use; still quote the verse and name the pastor; about 120 to 220 words.',
+  deep: 'Answer style: deep study. Go further than usual: every verse found with what each pastor wrote on it, the connections between them, and the spiritual lesson for life today; up to 650 words.',
+};
+
 // page: what the reader has open in the app ({ title, text }), so "explain this" is understood. verses: the verses
-// found to answer the question (keyVerses), whose explanations the answer gives.
-async function answer({ question, book, chapter, verse, lang, author, voice = false, history = [], geminiKey, page = null, verses = [] }, onDelta) {
+// found to answer the question (keyVerses), whose explanations the answer gives. evidence: the built-in answer's
+// findings when the caller already started looking for them (a promise), so the two searches run at once.
+// OPENAI_EFFORT: how long an OpenAI model thinks before it writes (default 'low': the answer starts in a few seconds).
+const EFFORT = process.env.OPENAI_EFFORT || 'low';
+async function answer({ question, book, chapter, verse, lang, author, voice = false, history = [], geminiKey, page = null, verses = [], evidence = null, style = null }, onDelta) {
   const qLang = lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
   const engine = await providers.active({ geminiKey });
   const builtinReply = async () => {
@@ -2544,14 +2641,14 @@ async function answer({ question, book, chapter, verse, lang, author, voice = fa
   const verseNote = keys.map(at => builtin.verseNotes({ question, lang: qLang, author, at })).filter(Boolean).join('\n\n');
   const keyBlock = !tv && keys.length ? `<key_verses>\n${keys.map(v => `${bookName(v.book, qLang)} ${v.chapter}:${v.verse} — ${getChapter(v.book, v.chapter).verses[v.verse - 1][qLang]}`).join('\n')}\n</key_verses>\n` : '';
   // what the built-in answer finds (verses, the dictionary, the church books), for the engine to check and use
-  const ev = await answerer.evidence({ question, book, chapter, verse, lang: qLang, author }).catch(() => null);
-  let budget = small ? 8000 : 110000; const kept = [];
+  const ev = await (evidence || answerer.evidence({ question, book, chapter, verse, lang: qLang, author })).catch(() => null);
+  let budget = small ? 8000 : 45000; const kept = [];
   for (const s of sources) { const t = clip(s.text, small ? 3000 : s.text.length); if (budget - t.length < 0) break; budget -= t.length; kept.push({ ...s, text: t }); }
   const srcXml = kept.map(s => `<source author="${commentary.AUTHORS[s.author].en} / ${commentary.AUTHORS[s.author].ar}" book="${bookName(s.book)} / ${bookName(s.book, 'ar')}" chapter="${s.chapter === 0 ? 'introduction' : s.chapter}">\n${s.text}\n</source>`).join('\n\n');
   const where = (book ? `The reader currently has ${bookName(book)} ${chapter}${verse ? ':' + verse : ''} open.` : 'No chapter is open.')
     + (focus ? ` <reading>${commentary.AUTHORS[focus].en} / ${commentary.AUTHORS[focus].ar}</reading> The reader is asking from under this explanation.` : '');
-  const langHint = qLang === 'ar' ? 'Answer in Arabic only.' : 'Answer in English only.';
-  const verseBlock = verseNote ? `<verse_explanations>\n${clip(verseNote, small ? 3000 : 40000)}\n</verse_explanations>\n` : '';
+  const langHint = (qLang === 'ar' ? 'Answer in Arabic only.' : 'Answer in English only.') + (STYLES[style] ? ' ' + STYLES[style] : '');
+  const verseBlock = verseNote ? `<verse_explanations>\n${clip(verseNote, small ? 3000 : 26000)}\n</verse_explanations>\n` : '';
   const pageBlock = page && (page.title || page.text) ? `<page title="${String(page.title || '').replace(/["<>]/g, '')}">\n${clip(String(page.text || '').replace(/<\/?page[^>]*>/gi, ''), small ? 2000 : 6000)}\n</page>\n` : '';
   // Spoken conversation with the Sage: short spoken sentences, so the voice starts at once.
   const spoken = voice ? ' The reply is spoken aloud: answer directly, with no greeting, no introduction and no name for yourself, in at most 5 short, warm spoken sentences in one language, with no markdown, lists or symbols; name the pastor in words instead of citation brackets.' : '';
@@ -2565,7 +2662,7 @@ async function answer({ question, book, chapter, verse, lang, author, voice = fa
     let res;
     if (engine.id === 'ollama') res = await providers.streamOllama({ model: engine.model, system: HELPER_SYSTEM, messages }, checked.push);
     else if (engine.id === 'gemini') res = await providers.streamGemini({ model: engine.model, system: HELPER_SYSTEM, messages, key: engine.key }, checked.push);
-    else if (engine.id === 'openai') res = await providers.streamOpenAI({ model: engine.model, system: HELPER_SYSTEM, messages }, checked.push);
+    else if (engine.id === 'openai') res = await providers.streamOpenAI({ model: engine.model, system: HELPER_SYSTEM, messages, effort: EFFORT }, checked.push);
     else res = await streamText({ system: [{ type: 'text', text: HELPER_SYSTEM, cache_control: { type: 'ephemeral' } }], messages, maxTokens: 16000, effort: 'medium' }, checked.push);
     const done = await checked.end();
     return { text: done.text, sources: citedSources(done.text, kept, qLang), model: res.model, engine: engine.id, checked: done.fixes, raw: res.text };
@@ -2584,7 +2681,7 @@ async function status() {
   return { engine: e.id, label: e.label, model: e.model || null };
 }
 
-module.exports = { MODEL, isConfigured, answer, gatherSources, status, keyVerses };
+module.exports = { MODEL, isConfigured, answer, gatherSources, status, keyVerses, followUps, quiz, related, meaning, realVerse };
 
 
   }

@@ -1,12 +1,14 @@
 // One dictionary entry. Verse links open the reader; links to other entries open them on top.
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Html } from '@/components/Html';
-import { ErrorView, Loading, wide } from '@/components/ui';
+import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
+import { askHelper } from '@/lib/askHelper';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
+import { t as translate } from '@/lib/i18n';
 import { plainText, usePage } from '@/lib/page';
 import { openVerseRef } from '@/lib/refs';
 import type { DictionaryEntry, Lang } from '@/lib/types';
@@ -30,6 +32,10 @@ export default function DictionaryEntryScreen() {
       <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide]}>
         <Text selectable style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left', fontFamily: rtl ? 'Amiri_700Bold' : 'CrimsonPro_600SemiBold' }]}>{data.t}</Text>
         <Html html={data.h} onRef={openVerseRef} onEntry={(e) => router.push({ pathname: '/dictionary/[id]', params: { id: e, lang } })} />
+        {/* the helper on this word, in the entry's language, reading the entry */}
+        <View style={styles.ask}>
+          <Button title={translate(lang, 'askWord')} icon="sparkles" kind="soft" onPress={() => askHelper(translate(lang, 'wordQ', { w: data.t.split('|')[0].trim() }), undefined, { title: `${t('dictionary')} · ${data.t}`, text: plainText(data.h) })} />
+        </View>
       </ScrollView>
     </>
   );
@@ -38,4 +44,5 @@ export default function DictionaryEntryScreen() {
 const styles = StyleSheet.create({
   pad: { padding: 18, paddingBottom: 60 },
   title: { fontSize: 28, marginBottom: 10 },
+  ask: { marginTop: 22 },
 });

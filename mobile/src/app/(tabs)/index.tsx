@@ -12,7 +12,9 @@ import { MediaArt } from '@/components/MediaArt';
 import { bookById, getBooks, loadChapter, readings, synaxarium, todayIso } from '@/engine';
 import { hourAt } from '@/lib/agpeya';
 import { getJSON } from '@/lib/api';
+import { askHelper } from '@/lib/askHelper';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { t as translate } from '@/lib/i18n';
 import { usePage } from '@/lib/page';
 import { dayLabel, isPlanId, planDays, planStatus, streak } from '@/lib/plans';
 import { playAlbum, toggle, usePlayer } from '@/lib/player';
@@ -61,6 +63,15 @@ export default function TodayScreen() {
     const ds = planDays(plan.id, getBooks());
     return { ds, st: planStatus(plan, ds) };
   }, [plan]);
+  // the helper asked about the day's readings or saints, given their words to read
+  const explainReadings = () => {
+    const text = (day.data?.items || []).map((it) => (it.k === 'h' ? `\n${it.t}` : it.k === 'r' ? `${it.ref}\n${it.verses.map((v) => v[2]).join(' ')}` : '')).filter(Boolean).join('\n');
+    askHelper(translate(lang, 'readingsQ'), undefined, { title: day.data?.title || t('todaysReadings'), text });
+  };
+  const aboutSaints = () => {
+    const text = (saint.data?.saints || []).map((x) => `${x.title}\n${x.paras.join('\n')}`).join('\n\n');
+    askHelper(translate(lang, 'saintsQ'), undefined, { title: saint.data?.heading || t('saintOfDay'), text });
+  };
   const lessons = useMemo(() => {
     const out: { head: string; ref: string }[] = [];
     let head = '';
@@ -111,6 +122,7 @@ export default function TodayScreen() {
           <Pill icon="book" label={t('read')} onPress={() => openPassage(votd.book, votd.chapter, votd.verse)} />
           <Pill icon="sparkles" label={t('explain')} onPress={() => router.push({ pathname: '/verse/[book]/[chapter]/[verse]', params: { book: votd.book, chapter: String(votd.chapter), verse: String(votd.verse) } })} />
           <Pill icon="share" label={t('share')} onPress={() => router.push({ pathname: '/share', params: { book: votd.book, chapter: String(votd.chapter), verse: String(votd.verse) } })} />
+          <Pill icon="pray" label={t('reflectToday')} onPress={() => askHelper(translate(readLang, 'reflectQ', { b: bookById(votd.book)?.[readLang] || votd.book, c: votd.chapter, v: votd.verse }), { book: votd.book, chapter: votd.chapter, verse: votd.verse })} />
         </View>
       </View>
 
@@ -154,6 +166,7 @@ export default function TodayScreen() {
         ) : (
           <Text style={[styles.small, { color: c.muted, textAlign: align }]}>{day.loading ? t('loading') : t('noReadings')}</Text>
         )}
+        {lessons.length ? <AiLink icon="sparkles" label={t('explainReadings')} onPress={explainReadings} /> : null}
       </Card>
 
       {/* saint of the day */}
@@ -162,6 +175,7 @@ export default function TodayScreen() {
           {saint.data.saints.slice(0, 3).map((s, i) => (
             <Text key={i} numberOfLines={2} style={[styles.body, { color: c.text, textAlign: align }]}>{s.title}</Text>
           ))}
+          <AiLink icon="saint" label={t('saintsToday')} onPress={aboutSaints} />
         </Card>
       ) : null}
 
@@ -230,6 +244,18 @@ function Card({ icon, title, onPress, children }: { icon: IconName; title: strin
   );
 }
 
+// a button inside a card that asks the helper about it
+function AiLink({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const c = useTheme();
+  const rtl = useLang() === 'ar';
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={6} style={({ pressed }) => [styles.aiLink, { backgroundColor: c.chip, alignSelf: rtl ? 'flex-end' : 'flex-start', flexDirection: rtl ? 'row-reverse' : 'row', opacity: pressed ? 0.7 : 1 }]}>
+      <Icon name={icon} size={14} color={c.tint} />
+      <Text style={{ color: c.tint, fontSize: 13, fontWeight: '700' }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 function Pill({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.pill, { opacity: pressed ? 0.7 : 1 }]}>
@@ -241,6 +267,7 @@ function Pill({ icon, label, onPress }: { icon: IconName; label: string; onPress
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  aiLink: { alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, marginTop: 8 },
   pad: { paddingHorizontal: 16, paddingBottom: 30, gap: 14 },
   head: { alignItems: 'flex-start', gap: 12 },
   hello: { fontSize: 30, fontWeight: '800' },

@@ -1,14 +1,15 @@
-// Search the whole Bible text (Arabic or English), or the pastors' explanations.
-import { router } from 'expo-router';
+// Search the whole Bible text (Arabic or English), or the pastors' explanations, or ask the helper's AI for the verses
+// about what the reader describes in their own words (?mode=meaning).
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Chip, Field, Segmented, wide } from '@/components/ui';
+import { Button, Chip, Field, Segmented, wide } from '@/components/ui';
 import { authorName, bookById, searchBible, searchExplanations, type SearchHit } from '@/engine';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, useApp } from '@/lib/store';
 
-type Mode = 'bible' | 'explanations';
+type Mode = 'bible' | 'explanations' | 'meaning';
 type Hit = SearchHit | { author: string; book: string; chapter: number; score: number };
 
 export default function SearchScreen() {
@@ -17,7 +18,8 @@ export default function SearchScreen() {
   const lang = useLang();
   const readLang = useApp((s) => s.prefs.readLang);
   const [q, setQ] = useState('');
-  const [mode, setMode] = useState<Mode>('bible');
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<Mode>(params.mode === 'meaning' ? 'meaning' : 'bible');
   const [testament, setTestament] = useState<string | null>(null);
   const [hits, setHits] = useState<Hit[]>([]);
   const [total, setTotal] = useState(0);
@@ -26,7 +28,8 @@ export default function SearchScreen() {
 
   useEffect(() => {
     const query = q.trim();
-    if (query.length < 2) return;
+    // (by meaning: asked when the reader presses search, not at every letter)
+    if (query.length < 2 || mode === 'meaning') return;
     let live = true;
     const timer = setTimeout(async () => {
       setBusy(true);
@@ -48,15 +51,18 @@ export default function SearchScreen() {
   }, [q, mode, testament, readLang]);
 
   // fewer than two letters: nothing to show (earlier results are kept for when the query comes back)
-  const active = q.trim().length >= 2;
+  const active = q.trim().length >= 2 && mode !== 'meaning';
   const shown = active ? hits : [];
   const rtl = lang === 'ar';
-  const modes = [{ value: 'bible' as Mode, label: t('inBible') }, { value: 'explanations' as Mode, label: t('inExplanations') }];
+  const modes = [{ value: 'bible' as Mode, label: t('inBible') }, { value: 'explanations' as Mode, label: t('inExplanations') }, { value: 'meaning' as Mode, label: t('byMeaning') }];
+  const byMeaning = () => {
+    if (q.trim().length >= 2) router.push({ pathname: '/verses', params: { kind: 'meaning', q: q.trim() } });
+  };
 
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
       <View style={[styles.top, wide]}>
-        <Field value={q} onChangeText={setQ} placeholder={t('searchPh')} autoFocus returnKeyType="search" clearButtonMode="while-editing" />
+        <Field value={q} onChangeText={setQ} placeholder={mode === 'meaning' ? t('meaningPh') : t('searchPh')} autoFocus returnKeyType="search" clearButtonMode="while-editing" onSubmitEditing={mode === 'meaning' ? byMeaning : undefined} />
         <Segmented value={mode} onChange={setMode} options={modes} />
         {mode === 'bible' ? (
           <View style={[styles.chips, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
@@ -65,7 +71,8 @@ export default function SearchScreen() {
             <Chip label={t('nt')} active={testament === 'NT'} onPress={() => setTestament('NT')} />
           </View>
         ) : null}
-        <Text style={{ color: c.muted, fontSize: 13, textAlign: rtl ? 'right' : 'left' }}>{active && busy ? t('loading') : active && done ? t('results', { n: total }) : t('searchHint')}</Text>
+        {mode === 'meaning' ? <Button title={t('search')} icon="sparkles" onPress={byMeaning} disabled={q.trim().length < 2} /> : null}
+        <Text style={{ color: c.muted, fontSize: 13, textAlign: rtl ? 'right' : 'left' }}>{mode === 'meaning' ? t('meaningHint') : active && busy ? t('loading') : active && done ? t('results', { n: total }) : t('searchHint')}</Text>
       </View>
       {active && busy && !hits.length ? <ActivityIndicator color={c.tint} style={{ marginTop: 30 }} /> : null}
       <FlatList

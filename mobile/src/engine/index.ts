@@ -231,7 +231,14 @@ export interface HelperAnswer {
   text: string;
   sources: HelperSource[];
   engine: string;
+  /** questions the reader may want to ask next (from the helper server's AI) */
+  next?: string[];
 }
+
+/** What the helper server is doing before the words come: finding the verses, reading the pastors, writing. */
+export type HelperStep = 'search' | 'read' | 'write';
+/** How the reader wants answers: plain words, the usual answer, or a fuller study. */
+export type AnswerStyle = 'simple' | 'normal' | 'deep';
 
 type AskInput = {
   question: string; book?: string; chapter?: number; verse?: number | null; lang?: Lang; author?: string; history?: { role: string; content: string }[]; geminiKey?: string;
@@ -239,6 +246,10 @@ type AskInput = {
   server?: boolean;
   /** the page the reader has open (lib/page.ts), so "explain this" is understood */
   page?: { title: string; text?: string };
+  style?: AnswerStyle;
+  onStatus?: (step: HelperStep) => void;
+  /** the reader stopped the answer: nothing more is read, and the phone does not answer instead */
+  signal?: AbortSignal;
 };
 
 /**
@@ -249,11 +260,13 @@ async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise
   if (!CONFIG.helperUrl) return null;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 120000);
+  const stop = () => ctrl.abort();
+  q.signal?.addEventListener('abort', stop);
   try {
     const res = await expoFetch(`${CONFIG.helperUrl}/api/ask`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(q.geminiKey ? { 'x-gemini-key': q.geminiKey } : {}) },
-      body: JSON.stringify({ question: q.question, book: q.book, chapter: q.chapter, verse: q.verse, lang: q.lang, author: q.author, history: q.history || [], page: q.page }),
+      body: JSON.stringify({ question: q.question, book: q.book, chapter: q.chapter, verse: q.verse, lang: q.lang, author: q.author, history: q.history || [], page: q.page, style: q.style && q.style !== 'normal' ? q.style : undefined }),
       signal: ctrl.signal,
     });
     if (!res.ok || !res.body) return null;
@@ -261,14 +274,15 @@ async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise
     const dec = new TextDecoder();
     let buf = '';
     let text = '';
-    let done: { sources?: HelperSource[]; engine?: string } | null = null;
+    let done: { sources?: HelperSource[]; engine?: string; next?: string[] } | null = null;
     const take = (line: string) => {
       if (!line.startsWith('data:')) return;
       const ev = JSON.parse(line.slice(5));
       if (ev.type === 'delta') {
         text += ev.text;
         onDelta?.(text);
-      } else if (ev.type === 'done') done = ev;
+      } else if (ev.type === 'status') q.onStatus?.(ev.step);
+      else if (ev.type === 'done') done = ev;
       else if (ev.type === 'error') throw new Error(ev.message || 'helper server error');
     };
     for (;;) {
@@ -282,12 +296,13 @@ async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise
       }
     }
     take(buf.trim());
-    const fin = done as { sources?: HelperSource[]; engine?: string } | null;
-    return fin && text.trim() ? { text: text.trim(), sources: fin.sources || [], engine: fin.engine || 'server' } : null;
+    const fin = done as { sources?: HelperSource[]; engine?: string; next?: string[] } | null;
+    return fin && text.trim() ? { text: text.trim(), sources: fin.sources || [], engine: fin.engine || 'server', next: Array.isArray(fin.next) ? fin.next.filter((s) => typeof s === 'string').slice(0, 3) : [] } : null;
   } catch {
     return null;
   } finally {
     clearTimeout(timer);
+    q.signal?.removeEventListener('abort', stop);
   }
 }
 
@@ -295,43 +310,92 @@ async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise
  * The Bible Helper. With a helper server set up, its AI writes the answer from the stored explanations and verses;
  * otherwise (or offline) the answer comes from the stored explanations on the phone. Streamed through onDelta.
  */
-/** Whether the helper server can paint a picture for shared verses (its AI key may use an image model). */
-let picturesOk: Promise<boolean> | null = null;
-export function picturesAvailable(): Promise<boolean> {
-  if (!CONFIG.helperUrl) return Promise.resolve(false);
-  picturesOk =
-    picturesOk ||
+/** Whether the helper server can paint a picture for shared verses (with its key, or the free AI Horde). */
+let health: Promise<{ images?: boolean; imagesFast?: boolean; tools?: boolean } | null> | null = null;
+function helperHealth() {
+  if (!CONFIG.helperUrl) return Promise.resolve(null);
+  health =
+    health ||
     expoFetch(`${CONFIG.helperUrl}/health`)
-      .then((r) => r.json())
-      .then((j: { images?: boolean }) => Boolean(j.images))
+      .then((r) => r.json() as Promise<{ images?: boolean; imagesFast?: boolean; tools?: boolean }>)
       .catch(() => {
-        picturesOk = null; // asleep or offline: asked again next time
-        return false;
+        health = null; // asleep or offline: asked again next time
+        return null;
       });
-  return picturesOk;
+  return health;
+}
+export function picturesAvailable(): Promise<boolean> {
+  return helperHealth().then((h) => Boolean(h && h.images));
+}
+/** Whether the AI study tools (quiz, related verses, search by meaning) can be used: a helper with an AI engine. */
+export function toolsAvailable(): Promise<boolean> {
+  return helperHealth().then((h) => Boolean(h && h.tools));
 }
 
-/** A picture painted by the helper's AI for these verses (English words and reference), as a data address. */
-export async function makePicture(text: string, ref: string): Promise<string> {
-  const res = await expoFetch(`${CONFIG.helperUrl}/api/image`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, ref }) });
-  const j = (await res.json().catch(() => ({}))) as { image?: string; error?: string };
-  if (!res.ok || !j.image) throw new Error(j.error || `picture ${res.status}`);
-  return j.image;
+/**
+ * A picture painted by the helper's AI for these verses (English words and reference), as a data address. With the
+ * server's own image model it comes in seconds; otherwise it waits its turn on the free AI Horde (onWait says how long).
+ */
+export async function makePicture(text: string, ref: string, onWait?: (w: { queue: number; wait: number }) => void, signal?: AbortSignal): Promise<string> {
+  const res = await expoFetch(`${CONFIG.helperUrl}/api/image`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, ref }), signal });
+  const j = (await res.json().catch(() => ({}))) as { image?: string; job?: string; error?: string };
+  if (!res.ok) throw new Error(j.error || `picture ${res.status}`);
+  if (j.image) return j.image;
+  if (!j.job) throw new Error('picture: nothing came back');
+  // asked every 4 seconds, for at most 8 minutes
+  for (let i = 0; i < 120; i++) {
+    await new Promise((ok) => setTimeout(ok, 4000));
+    if (signal?.aborted) throw new Error('stopped');
+    const r = await expoFetch(`${CONFIG.helperUrl}/api/image/${j.job}`, { signal });
+    const c = (await r.json().catch(() => ({}))) as { done?: boolean; image?: string; queue?: number; wait?: number; error?: string };
+    if (!r.ok) throw new Error(c.error || `picture ${r.status}`);
+    if (c.done && c.image) return c.image;
+    onWait?.({ queue: c.queue || 0, wait: c.wait || 0 });
+  }
+  throw new Error('picture: took too long');
 }
 
-/** Wakes the helper server early: a free server sleeps when unused and takes up to a minute to start. */
-let woken = false;
+/** The study tools of the helper server's AI (helper/server.js /api/tool). Errors carry a message to show. */
+async function helperTool<T>(body: Record<string, unknown>): Promise<T> {
+  if (!CONFIG.helperUrl) throw new Error('no helper');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 90000);
+  try {
+    const res = await expoFetch(`${CONFIG.helperUrl}/api/tool`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal });
+    const j = (await res.json().catch(() => ({}))) as T & { error?: string };
+    if (!res.ok) throw new Error(j.error || `helper ${res.status}`);
+    return j;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+export interface QuizQuestion { q: string; options: string[]; answer: number; verse: number; why: string }
+export interface FoundVerse { book: string; chapter: number; verse: number; text: string; why: string }
+/** Five questions on a chapter, each answered by one of its verses (another seed: other questions). */
+export const chapterQuiz = (book: string, chapter: number, lang: Lang, seed = 0) => helperTool<{ questions: QuizQuestion[] }>({ kind: 'quiz', book, chapter, lang, seed }).then((j) => j.questions);
+/** The verses most closely related to one verse, each with why. */
+export const relatedVerses = (book: string, chapter: number, verse: number, lang: Lang) => helperTool<{ verses: FoundVerse[] }>({ kind: 'related', book, chapter, verse, lang }).then((j) => j.verses);
+/** Verses about what the reader describes in their own words ("I am afraid of the future"). */
+export const versesByMeaning = (query: string, lang: Lang) => helperTool<{ verses: FoundVerse[] }>({ kind: 'meaning', query, lang }).then((j) => j.verses);
+
+/**
+ * Wakes the helper server early: a free server sleeps after about 15 minutes unused and takes up to a minute to start.
+ * Called when the app opens or comes back, and when the helper is shown (at most once in five minutes).
+ */
+let wokenAt = 0;
 export function wakeHelper(): void {
-  if (woken || !CONFIG.helperUrl) return;
-  woken = true;
+  if (!CONFIG.helperUrl || Date.now() - wokenAt < 5 * 60 * 1000) return;
+  wokenAt = Date.now();
+  health = null;
   void expoFetch(`${CONFIG.helperUrl}/health`).catch(() => {
-    woken = false;
+    wokenAt = 0;
   });
 }
 
 export async function ask(q: AskInput, onDelta?: (text: string) => void): Promise<HelperAnswer> {
   const remote = q.server === false ? null : await askServer(q, onDelta);
   if (remote) return remote;
+  if (q.signal?.aborted) return { text: '', sources: [], engine: 'stopped' };
   onDelta?.('');
   await boot();
   const question = q.question.trim().slice(0, 4000);

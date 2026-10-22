@@ -5,11 +5,12 @@ import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import { requestPermissionsAsync, saveToLibraryAsync } from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { SCENES } from '@/components/ScenePicture';
 import { CARD_H, CARD_STYLES, CARD_W, ShareCard } from '@/components/ShareCard';
 import { ErrorView, Loading, SectionTitle, Segmented, wide } from '@/components/ui';
 import { bookById, loadChapter, makePicture, picturesAvailable } from '@/engine';
@@ -53,10 +54,20 @@ export default function ShareScreen() {
   const card = useRef<View>(null);
   const { width } = useWindowDimensions();
   const { data, error, loading, reload } = useAsync(() => loadChapter(book, chapter), [book, chapter]);
-  // an AI picture behind the verses, when the helper server can paint one
+  // a picture behind the verses: a Christian scene drawn here, or an AI picture when the helper server can paint one
   const pictures = useAsync(() => picturesAvailable(), []);
   const [photo, setPhoto] = useState<string | null>(null);
+  const [scene, setScene] = useState<number | null>(null);
   const [painting, setPainting] = useState(false);
+  // seconds the AI picture still waits for its turn (the free painter has a queue)
+  const [wait, setWait] = useState(0);
+  const stopPaint = useRef<AbortController | null>(null);
+  useEffect(() => () => stopPaint.current?.abort(), []);
+  // another scene than the one shown, at random
+  const newScene = () => {
+    setPhoto(null);
+    setScene((n) => (n == null ? Math.floor(Math.random() * 1000) : n + 1 + Math.floor(Math.random() * (SCENES - 1))));
+  };
 
   const bk = bookById(book);
   const count = data?.verses.length || range.to;
@@ -154,14 +165,18 @@ export default function ShareScreen() {
     const ok = await aiAllowed({ title: t('aiTitle'), body: t('aiBody'), allow: t('aiAllow'), deny: t('aiDeny') });
     if (!ok) return;
     setPainting(true);
+    setWait(0);
     setMessage('');
+    const ctrl = new AbortController();
+    stopPaint.current = ctrl;
     try {
       const words = data.verses.slice(range.from - 1, range.to).map((x) => x.en).join(' ');
-      setPhoto(await makePicture(words, `${bk ? bk.en : book} ${nums}`));
+      const image = await makePicture(words, `${bk ? bk.en : book} ${nums}`, (w) => setWait(w.wait), ctrl.signal);
+      if (!ctrl.signal.aborted) setPhoto(image);
     } catch {
-      setMessage(t('pictureFailed'));
+      if (!ctrl.signal.aborted) setMessage(t('pictureFailed'));
     } finally {
-      setPainting(false);
+      if (!ctrl.signal.aborted) setPainting(false);
     }
   };
 
@@ -176,7 +191,7 @@ export default function ShareScreen() {
       <View style={[styles.previewWrap, { height: CARD_H * scale }]}>
         <View style={{ transform: [{ scale }], width: CARD_W, height: CARD_H }}>
           <View style={styles.shadow}>
-            <ShareCard ref={card} verses={chosen} reference={reference} lang={cardLang} styleIndex={styleIndex} photo={photo} />
+            <ShareCard ref={card} verses={chosen} reference={reference} lang={cardLang} styleIndex={styleIndex} photo={photo} scene={scene} />
           </View>
         </View>
       </View>
@@ -202,19 +217,31 @@ export default function ShareScreen() {
         ))}
       </View>
 
-      {pictures.data ? (
-        <View style={[styles.pictureRow, { flexDirection: uiLang === 'ar' ? 'row-reverse' : 'row' }]}>
-          <Pressable onPress={() => void paint()} disabled={painting} accessibilityRole="button" style={[styles.pictureBtn, { backgroundColor: c.tint, opacity: painting ? 0.6 : 1, flexDirection: uiLang === 'ar' ? 'row-reverse' : 'row' }]}>
-            {painting ? <ActivityIndicator color={c.dark ? '#18130e' : '#fff'} /> : <Icon name="sparkles" color={c.dark ? '#18130e' : '#fff'} size={18} />}
-            <Text style={{ color: c.dark ? '#18130e' : '#fff', fontWeight: '700' }}>{painting ? t('paintingPicture') : photo ? t('anotherPicture') : t('aiPicture')}</Text>
+      <SectionTitle>{t('christianPicture')}</SectionTitle>
+      <View style={[styles.pictureRow, { flexDirection: uiLang === 'ar' ? 'row-reverse' : 'row' }]}>
+        <Pressable onPress={newScene} accessibilityRole="button" style={[styles.pictureBtn, { backgroundColor: c.tint, flexDirection: uiLang === 'ar' ? 'row-reverse' : 'row' }]}>
+          <Icon name="palette" color={c.dark ? '#18130e' : '#fff'} size={18} />
+          <Text style={{ color: c.dark ? '#18130e' : '#fff', fontWeight: '700' }}>{scene == null ? t('christianPicture') : t('newScene')}</Text>
+        </Pressable>
+        {pictures.data ? (
+          <Pressable onPress={() => void paint()} disabled={painting} accessibilityRole="button" style={[styles.pictureBtn, { backgroundColor: c.chip, opacity: painting ? 0.7 : 1, flexDirection: uiLang === 'ar' ? 'row-reverse' : 'row' }]}>
+            {painting ? <ActivityIndicator color={c.tint} /> : <Icon name="sparkles" color={c.tint} size={18} />}
+            <Text style={{ color: c.tint, fontWeight: '700' }}>{painting ? (wait > 3 ? t('aiWait', { s: Math.round(wait) }) : t('aiWaitShort')) : photo ? t('anotherPicture') : t('aiPicture')}</Text>
           </Pressable>
-          {photo && !painting ? (
-            <Pressable onPress={() => setPhoto(null)} accessibilityRole="button" style={[styles.pictureBtn, { backgroundColor: c.chip }]}>
-              <Text style={{ color: c.tint, fontWeight: '700' }}>{t('noPicture')}</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
+        ) : null}
+        {(photo || scene != null) && !painting ? (
+          <Pressable
+            onPress={() => {
+              setPhoto(null);
+              setScene(null);
+            }}
+            accessibilityRole="button"
+            style={[styles.pictureBtn, { backgroundColor: c.chip }]}>
+            <Text style={{ color: c.tint, fontWeight: '700' }}>{t('noPicture')}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <Text style={[styles.hint, { color: c.muted, textAlign: uiLang === 'ar' ? 'right' : 'left' }]}>{t('pictureHint')}</Text>
 
       <SectionTitle>{t('shareTo')}</SectionTitle>
       <View style={[styles.grid, uiLang === 'ar' && styles.rev]}>
@@ -260,7 +287,8 @@ function Step({ label, value, onLess, onMore, lessOff, moreOff }: { label: strin
 const styles = StyleSheet.create({
   pad: { padding: 16, paddingBottom: 48 },
   range: { gap: 10 },
-  pictureRow: { gap: 10, marginTop: 18, flexWrap: 'wrap' },
+  pictureRow: { gap: 10, flexWrap: 'wrap' },
+  hint: { fontSize: 12, marginTop: 8 },
   pictureBtn: { alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 14 },
   step: { flex: 1, alignItems: 'center', gap: 8, paddingVertical: 10, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth },
   stepRow: { alignItems: 'center', gap: 12 },

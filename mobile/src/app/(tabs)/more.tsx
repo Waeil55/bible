@@ -5,8 +5,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { Group, Page, Row, SectionTitle } from '@/components/ui';
+import { bookById } from '@/engine';
+import { askHelper } from '@/lib/askHelper';
 import { useChats } from '@/lib/chats';
 import { cloudConfigured } from '@/lib/config';
+import { t as translate } from '@/lib/i18n';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { useApp } from '@/lib/store';
 
@@ -22,6 +25,10 @@ export default function MoreScreen() {
   const saved = Object.keys(marks).length;
   const chats = useChats();
   const readCount = Object.keys(read).length;
+  // the chapter read last: the quiz and the summary are about it
+  const last = useApp((s) => s.history.last);
+  const lastName = `${bookById(last.book)?.[lang] || last.book} ${last.chapter}`;
+  const readLang = useApp((s) => s.prefs.readLang);
 
   return (
     <Page>
@@ -43,6 +50,15 @@ export default function MoreScreen() {
         <Row icon="saved" title={t('saved')} detail={saved ? String(saved) : undefined} onPress={() => router.push('/saved')} />
         <Row icon="plan" title={t('plan')} onPress={() => router.push('/plan')} />
         <Row icon="history" title={t('chats')} detail={chats.length ? String(chats.length) : undefined} onPress={() => router.push('/chats')} last />
+      </Group>
+
+      <SectionTitle>{t('aiTools')}</SectionTitle>
+      <Group>
+        <Row icon="sparkles" title={t('helperTitle')} detail={t('toolsHint')} onPress={() => router.navigate('/ask')} />
+        <Row icon="search" title={t('byMeaning')} detail={t('meaningHint')} onPress={() => router.push({ pathname: '/search', params: { mode: 'meaning' } })} />
+        <Row icon="quiz" title={t('quizChapter')} detail={lastName} onPress={() => router.push({ pathname: '/quiz', params: { book: last.book, chapter: String(last.chapter) } })} />
+        <Row icon="idea" title={t('summarizeChapter')} detail={lastName} onPress={() => askHelper(translate(readLang, 'summaryQ', { b: bookById(last.book)?.[readLang] || last.book, c: last.chapter }), { book: last.book, chapter: last.chapter })} />
+        <Row icon="memorize" title={t('memorize')} detail={t('memorizeHint')} onPress={() => router.push('/memorize')} last />
       </Group>
 
       <SectionTitle>{t('readings')}</SectionTitle>

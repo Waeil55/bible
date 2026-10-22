@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { setPrefs, useApp, type Prefs } from '../lib/store';
 import { Icon, type IconName } from './Icon';
+import { CloseButton } from './ui';
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -28,6 +29,7 @@ export function ReaderSettings({ open, onClose, onReadMode }: { open: boolean; o
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('close')} />
       <View style={[styles.sheet, { backgroundColor: c.card, paddingBottom: insets.bottom + 16 }]}>
         <View style={[styles.grab, { backgroundColor: c.border }]} />
+        <CloseButton onPress={onClose} style={[styles.x, rtl ? { left: 14 } : { right: 14 }]} />
         <Stepper icon="textSize" label={t('textSize')} value={`${Math.round(p.fontScale * 100)}%`} minus={() => setPrefs({ fontScale: Math.max(0.8, round(p.fontScale - 0.1)) })} plus={() => setPrefs({ fontScale: Math.min(1.8, round(p.fontScale + 0.1)) })} />
         <Stepper icon="scroll" label={t('lineSpacing')} value={`${Math.round(p.lineSpacing * 100)}%`} minus={() => setPrefs({ lineSpacing: Math.max(0.85, round(p.lineSpacing - 0.1)) })} plus={() => setPrefs({ lineSpacing: Math.min(1.6, round(p.lineSpacing + 0.1)) })} />
         <View style={[styles.themes, { flexDirection: row }]}>
@@ -87,6 +89,7 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.28)' },
   sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 8, gap: 6 },
   grab: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginBottom: 8 },
+  x: { position: 'absolute', top: 12, zIndex: 1 },
   line: { alignItems: 'center', gap: 10, minHeight: 50 },
   label: { flex: 1, fontSize: 16 },
   stepper: { alignItems: 'center', gap: 10 },

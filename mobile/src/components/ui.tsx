@@ -1,4 +1,5 @@
 // Small building blocks shared by every screen.
+import { router } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewProps, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
@@ -158,6 +159,25 @@ export function Empty({ text }: { text: string }) {
   );
 }
 
+/**
+ * The X that closes a pop-up: every screen shown over another (its header) and every sheet has one, so nobody has to
+ * know to swipe down. Without onPress it goes back (or to the start, when the screen was opened by a link).
+ */
+export function CloseButton({ onPress, style }: { onPress?: () => void; style?: StyleProp<ViewStyle> }) {
+  const c = useTheme();
+  const t = useT();
+  const close = () => {
+    if (onPress) return onPress();
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+  return (
+    <Pressable onPress={close} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('close')} style={({ pressed }) => [styles.close, { backgroundColor: c.chip, opacity: pressed ? 0.6 : 1 }, style]}>
+      <Icon name="close" color={c.text} size={16} />
+    </Pressable>
+  );
+}
+
 export function Field(props: TextInputProps) {
   const c = useTheme();
   const lang = useLang();
@@ -193,4 +213,5 @@ export const styles = StyleSheet.create({
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999 },
   chipRow: { flexGrow: 1, gap: 8, paddingVertical: 2 },
   field: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  close: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
 });

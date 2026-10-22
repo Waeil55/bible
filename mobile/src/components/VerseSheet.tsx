@@ -7,12 +7,14 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, Tex
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bookById } from '../engine';
+import { askHelper } from '../lib/askHelper';
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { t as translate } from '../lib/i18n';
 import { markKey, setMark, useApp } from '../lib/store';
 import { HIGHLIGHT_COLORS, type HighlightColor } from '../lib/theme';
 import type { ReaderVerse } from '../lib/translations';
 import { Icon, type IconName } from './Icon';
+import { CloseButton } from './ui';
 
 export function VerseSheet({ book, chapter, verse, onClose }: { book: string; chapter: number; verse: ReaderVerse | null; onClose: () => void }) {
   const c = useTheme();
@@ -42,6 +44,8 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
   const text = verse.x || (readLang === 'ar' ? verse.ar : verse.en);
   const textRtl = verse.x ? /[֐-ࣿ]/.test(verse.x) : readLang === 'ar';
   const tap = () => void Haptics.selectionAsync().catch(() => undefined);
+  // questions about the verse are asked (and so answered) in the language it is read in
+  const qLang = verse.x ? lang : readLang;
 
   const go = (fn: () => void) => {
     onClose();
@@ -66,6 +70,10 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
       // asked (and so answered) in the language the verse is read in; a translation's verse in the app's language
       onPress: () => go(() => router.push({ pathname: '/(tabs)/ask', params: { q: translate(verse.x ? lang : readLang, 'askVerseQ', { v: verse.n, b: bk ? bk[verse.x ? lang : readLang] : book, c: chapter }), book, chapter: String(chapter), verse: String(verse.n) } })),
     },
+    // the helper's AI on this verse: a reflection and a prayer, the verses related to it, the pastors side by side
+    { icon: 'pray', label: t('reflectVerse'), onPress: () => go(() => askHelper(translate(qLang, 'reflectQ', { b: bk ? bk[qLang] : book, c: chapter, v: verse.n }), { book, chapter, verse: verse.n })) },
+    { icon: 'related', label: t('relatedVerses'), onPress: () => go(() => router.push({ pathname: '/verses', params: { kind: 'related', book, chapter: String(chapter), verse: String(verse.n) } })) },
+    { icon: 'compare', label: t('compareFathers'), onPress: () => go(() => askHelper(translate(qLang, 'compareQ', { b: bk ? bk[qLang] : book, c: chapter, v: verse.n }), { book, chapter, verse: verse.n })) },
   ];
 
   return (
@@ -74,6 +82,7 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.sheet, { backgroundColor: c.card, paddingBottom: insets.bottom + 14 }]}>
           <View style={[styles.grip, { backgroundColor: c.border }]} />
+          <CloseButton onPress={onClose} style={[styles.x, lang === 'ar' ? { left: 14 } : { right: 14 }]} />
           <Text style={[styles.ref, { color: c.tint }]}>{ref}</Text>
           <Text numberOfLines={3} style={[styles.text, { color: c.text, textAlign: textRtl ? 'right' : 'left', writingDirection: textRtl ? 'rtl' : 'ltr', fontFamily: verse.x ? undefined : readLang === 'ar' ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{text}</Text>
 
@@ -137,6 +146,7 @@ const styles = StyleSheet.create({
   shade: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 18, paddingTop: 8 },
   grip: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginBottom: 12 },
+  x: { position: 'absolute', top: 12, zIndex: 1 },
   ref: { fontSize: 15, fontWeight: '800', marginBottom: 4, textAlign: 'center' },
   text: { fontSize: 18, lineHeight: 28, marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },

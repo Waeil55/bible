@@ -7,12 +7,14 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { AppState, View } from 'react-native';
 import 'react-native-reanimated';
 
 import { AskFab } from '@/components/AskFab';
-import { ErrorView } from '@/components/ui';
-import { boot } from '@/engine';
+import { ListenFab } from '@/components/ListenFab';
+import { CloseButton, ErrorView } from '@/components/ui';
+import { boot, wakeHelper } from '@/engine';
+import { useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { loadState, useApp } from '@/lib/store';
 import { loadResume } from '@/lib/player';
@@ -20,6 +22,9 @@ import { loadResume } from '@/lib/player';
 export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = { anchor: '(tabs)' };
+
+// the X in the header of every screen shown over another (iPhone shows no back button there)
+const headerClose = () => <CloseButton />;
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -69,10 +74,22 @@ function Nav() {
   const c = useTheme();
   const t = useT();
   const rtl = useLang() === 'ar';
+  // the helper server wakes while the reader is still reading, so the first answer does not wait for it
+  const aiChoice = useAiChoice();
+  useEffect(() => {
+    if (aiChoice !== 'yes') return;
+    wakeHelper();
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') wakeHelper();
+    });
+    return () => sub.remove();
+  }, [aiChoice]);
   const navTheme = useMemo(() => {
     const base = c.dark ? DarkTheme : DefaultTheme;
     return { ...base, colors: { ...base.colors, primary: c.tint, background: c.bg, card: c.card, text: c.text, border: c.border } };
   }, [c]);
+  // a screen shown over another: its X on the closing side (the right, or the left in Arabic), and no back arrow
+  const over = rtl ? { presentation: 'modal' as const, headerBackVisible: false, headerLeft: headerClose } : { presentation: 'modal' as const, headerBackVisible: false, headerRight: headerClose };
   const header = { headerStyle: { backgroundColor: c.bg }, headerTintColor: c.tint, headerTitleStyle: { color: c.text }, headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' as const, headerTitleAlign: rtl ? ('center' as const) : ('left' as const) };
   return (
     <ThemeProvider value={navTheme}>
@@ -80,10 +97,10 @@ function Nav() {
       <Stack screenOptions={header}>
         {/* (the title is what the back button of the next screen says) */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('appName') }} />
-        <Stack.Screen name="books" options={{ presentation: 'modal', title: t('books') }} />
+        <Stack.Screen name="books" options={{ ...over, title: t('books') }} />
         <Stack.Screen name="verse/[book]/[chapter]/[verse]" options={{ title: t('explanation') }} />
         <Stack.Screen name="explain/[book]/[chapter]" options={{ title: t('explanation') }} />
-        <Stack.Screen name="share" options={{ presentation: 'modal', title: t('shareVerse') }} />
+        <Stack.Screen name="share" options={{ ...over, title: t('shareVerse') }} />
         <Stack.Screen name="readings" options={{ title: t('readings') }} />
         <Stack.Screen name="agpeya/index" options={{ title: t('agpeya') }} />
         <Stack.Screen name="agpeya/[hour]" options={{ title: t('agpeya') }} />
@@ -97,18 +114,22 @@ function Nav() {
         <Stack.Screen name="dictionary/[id]" options={{ title: t('dictionary') }} />
         <Stack.Screen name="settings" options={{ title: t('settings') }} />
         <Stack.Screen name="profile" options={{ title: t('profile') }} />
-        <Stack.Screen name="login" options={{ presentation: 'modal', title: t('signIn') }} />
+        <Stack.Screen name="login" options={{ ...over, title: t('signIn') }} />
         <Stack.Screen name="about" options={{ title: t('about') }} />
         <Stack.Screen name="media/[id]" options={{ title: t('media') }} />
-        <Stack.Screen name="player" options={{ presentation: 'modal', title: t('nowPlaying') }} />
+        <Stack.Screen name="player" options={{ ...over, title: t('nowPlaying') }} />
         <Stack.Screen name="offline" options={{ title: t('offline') }} />
         <Stack.Screen name="chats" options={{ title: t('chats') }} />
+        <Stack.Screen name="quiz" options={{ title: t('quizChapter') }} />
+        <Stack.Screen name="verses" options={{ title: t('relatedVerses') }} />
+        <Stack.Screen name="memorize" options={{ title: t('memorize') }} />
         <Stack.Screen name="helper" options={{ presentation: 'modal', headerShown: false }} />
-        <Stack.Screen name="versions" options={{ presentation: 'modal', title: t('versions') }} />
+        <Stack.Screen name="versions" options={{ ...over, title: t('versions') }} />
         <Stack.Screen name="+not-found" options={{ title: '' }} />
       </Stack>
-      {/* the Ask button on every page */}
+      {/* the Ask button on every page, and Listen above it on the pages made to be read */}
       <AskFab />
+      <ListenFab />
     </ThemeProvider>
   );
 }

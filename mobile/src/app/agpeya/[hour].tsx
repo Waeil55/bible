@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Html } from '@/components/Html';
 import { Icon } from '@/components/Icon';
-import { ErrorView, Loading, wide } from '@/components/ui';
+import { CloseButton, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
 import { plainText, usePage } from '@/lib/page';
@@ -56,6 +56,7 @@ export default function AgpeyaHourScreen() {
       <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
         <Pressable style={styles.shade} onPress={() => setMenu(false)} />
         <View style={[styles.menu, { backgroundColor: c.card, paddingBottom: insets.bottom + 10 }]}>
+          <CloseButton onPress={() => setMenu(false)} style={styles.x} />
           <Text style={[styles.menuTitle, { color: c.text }]}>{t('contents')}</Text>
           <ScrollView>
             {(data?.sections || []).map((s, i) => (
@@ -83,5 +84,6 @@ const styles = StyleSheet.create({
   shade: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   menu: { maxHeight: '70%', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 18, paddingTop: 14 },
   menuTitle: { fontSize: 18, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
+  x: { position: 'absolute', top: 14, right: 14, zIndex: 1 },
   menuRow: { paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth },
 });

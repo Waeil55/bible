@@ -1,4 +1,4 @@
-import { chatTitle, MAX_CHATS, MAX_MSGS, withChat, type Chat } from '@/lib/chats';
+import { chatText, chatTitle, MAX_CHATS, MAX_MSGS, searchChats, withChat, type Chat } from '@/lib/chats';
 
 const chat = (id: string, t: number, q = 'Who wrote Hebrews?'): Chat => ({ id, t, title: '', msgs: [{ role: 'user', text: q }, { role: 'assistant', text: 'St. Paul.' }] });
 
@@ -29,5 +29,30 @@ describe('saved conversations', () => {
     expect(list[0].id).toBe(String(MAX_CHATS + 4));
     const long: Chat = { id: 'l', t: 1, title: '', msgs: Array.from({ length: 100 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', text: String(i) })) };
     expect(withChat([], long)[0].msgs).toHaveLength(MAX_MSGS);
+  });
+});
+
+describe('pinned, searched and shared conversations', () => {
+  test('a pinned conversation stays on top and is never dropped, and saving keeps it pinned', () => {
+    let list = withChat([], { ...chat('old', 1), pinned: true });
+    for (let i = 0; i < MAX_CHATS + 3; i++) list = withChat(list, chat(String(i), 10 + i));
+    expect(list).toHaveLength(MAX_CHATS);
+    expect(list[0].id).toBe('old');
+    list = withChat(list, { ...chat('old', 999), pinned: undefined });
+    expect(list[0]).toMatchObject({ id: 'old', pinned: true });
+  });
+
+  test('search finds every word, in any case, with Arabic letter forms alike', () => {
+    const list = [chat('a', 1, 'Who wrote the Epistle to the Hebrews?'), chat('b', 2, 'ما معنى الكرمة الحقيقية؟')];
+    expect(searchChats(list, 'hebrews WROTE').map((c) => c.id)).toEqual(['a']);
+    expect(searchChats(list, 'الكرمه').map((c) => c.id)).toEqual(['b']);
+    expect(searchChats(list, 'paul')).toHaveLength(2); // the answers' words count too (both say St. Paul)
+    expect(searchChats(list, '  ')).toHaveLength(2);
+    expect(searchChats(list, 'moses')).toHaveLength(0);
+  });
+
+  test('a conversation as text: who said what, without bold marks', () => {
+    const text = chatText({ msgs: [{ role: 'user', text: 'Q?' }, { role: 'assistant', text: '**A.** More.' }] }, { you: 'You', helper: 'Helper' });
+    expect(text).toBe('You:\nQ?\n\nHelper:\nA. More.');
   });
 });

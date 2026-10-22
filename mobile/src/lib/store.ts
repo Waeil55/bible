@@ -27,6 +27,8 @@ export interface Prefs {
   keepAwake: boolean;
   /** one language for the whole app: choosing the reading language sets the app's and the explanations' too */
   sameLang: boolean;
+  /** how the Bible Helper answers: plain words, the usual answer, or a fuller study */
+  answerStyle: 'simple' | 'normal' | 'deep';
 }
 
 export interface Mark {
@@ -82,7 +84,7 @@ const initial = (): AppState => {
   const lang = deviceLang();
   return {
     ready: false,
-    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true, sameLang: true },
+    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal' },
     marks: {},
     plan: { id: null, start: null, done: {}, read: {} },
     history: { last: { book: 'Gen', chapter: 1 }, chapters: [], readings: [], read: {} },
