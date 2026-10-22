@@ -153,39 +153,79 @@ function boot() {
 }
 
 // ---------- POST /api/ask: the same events as the project's server.js ----------
+// Answers already given, for the same question about the same place (a new conversation only, not a follow-up):
+// sent again at once. Kept in memory for a day, the latest 300.
+const answered = new Map();
+const ANSWER_TTL = 24 * 60 * 60 * 1000;
+const answerKey = (b, lang) => JSON.stringify([String(b.question).trim().replace(/\s+/g, ' ').toLowerCase(), lang, b.book || '', b.chapter || '', b.verse || '', b.author || '', (b.page && b.page.title) || '', b.style || '']);
+
+// The events: { type: 'status', step } while the answer is being prepared ('search': finding the verses and the
+// explanations, 'read': reading what the pastors wrote, 'write': the AI is writing), then 'delta's and 'done'.
 async function ask(body, send, isClosed) {
+  const t0 = Date.now(); const took = {};
+  const mark = (k) => { took[k] = Date.now() - t0; };
   await boot();
   const question = String(body.question || '').trim().slice(0, 4000);
   const { book, chapter, verse, author } = body;
   const lang = body.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
   const builtin = req('./builtin');
   const engine = await req('./providers').active({ geminiKey: body.geminiKey });
-  // what the AI is given to read at once: the open chapter, the verse and chapters the question names, and the
-  // explanations that best match it (the built-in answer fetches what it needs itself)
-  const want = [];
-  if (book && chapter != null) { want.push([book, Number(chapter)]); await chapterFile(book, chapter).catch(() => null); }
-  const tv = builtin.targetVerse({ question, book, chapter, verse });
-  if (tv) { want.push([tv.book, tv.chapter]); await chapterFile(tv.book, tv.chapter); }
-  if (engine.id !== 'builtin') {
-    for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
-    const s = await searchFor(question);
-    if (s) for (const l of new Set(['ar', lng(lang)])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
-  }
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+  const key = !history.length && !body.geminiKey ? answerKey(body, lang) : null;
+  const hit = key && answered.get(key);
+  if (hit && Date.now() - hit.at < ANSWER_TTL) {
+    // the same words again, a paragraph at a time
+    for (const p of hit.text.split(/(?<=\n\n)/)) send({ type: 'delta', text: p });
+    send({ type: 'done', sources: hit.sources, model: hit.model, engine: hit.engine, cached: true });
+    return;
+  }
+  send({ type: 'status', step: 'search' });
   // the page the reader has open in the app (a title and its text, kept short)
   const page = body.page && typeof body.page === 'object' ? { title: String(body.page.title || '').slice(0, 200), text: String(body.page.text || '').slice(0, 6000) } : null;
-  // a question that names no verse: the verses that answer it, so their explanations can be given
-  let verses = [];
-  if (engine.id !== 'builtin' && !tv) {
-    verses = await req('./ai').keyVerses({ question, book, chapter, page, geminiKey: body.geminiKey }).catch((e) => { console.error('keyVerses:', e && e.message); return []; });
-    for (const v of verses) { want.push([v.book, v.chapter]); await chapterFile(v.book, v.chapter).catch(() => null); }
-  }
+  const tv = builtin.targetVerse({ question, book, chapter, verse });
+  const ai = engine.id !== 'builtin';
+  // at once: the verses that answer a question that names none (the AI names them), what the built-in answer finds
+  // (verses, the dictionary, the church books), and the data files of the open chapter, the named verses and the
+  // explanations that best match the question
+  const versesP = ai && !tv
+    ? req('./ai').keyVerses({ question, book, chapter, page, geminiKey: body.geminiKey }).catch((e) => { console.error('keyVerses:', e && e.message); return []; })
+    : Promise.resolve([]);
+  const want = [];
+  const filesP = (async () => {
+    if (book && chapter != null) { want.push([book, Number(chapter)]); await chapterFile(book, chapter).catch(() => null); }
+    if (tv) { want.push([tv.book, tv.chapter]); await chapterFile(tv.book, tv.chapter).catch(() => null); }
+    if (ai) {
+      for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
+      const s = await searchFor(question);
+      if (s) for (const l of new Set(['ar', lng(lang)])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
+    }
+    mark('files');
+  })();
+  const evidenceP = ai ? filesP.then(() => req('./answer').evidence({ question, book, chapter, verse, lang, author })).then((x) => { mark('evidence'); return x; }) : null;
+  if (evidenceP) evidenceP.catch(() => null);
+  const verses = await versesP; mark('verses');
+  await filesP;
+  if (isClosed()) return;
+  send({ type: 'status', step: 'read' });
+  await Promise.all(verses.map((v) => { want.push([v.book, v.chapter]); return chapterFile(v.book, v.chapter).catch(() => null); }));
   await Promise.all(want.map(([b, c]) => commFile(b, c)));
-  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey, page, verses }, (t) => {
+  mark('read');
+  if (isClosed()) return;
+  send({ type: 'status', step: 'write' });
+  let first = 0;
+  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey, page, verses, evidence: evidenceP }, (t) => {
     if (isClosed()) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' });
+    if (!first) { first = 1; mark('first'); }
     send({ type: 'delta', text: t });
   });
+  mark('total');
+  // only the times, never the question
+  console.log(`ask ${lang} ${r.engine}: ${Object.entries(took).map(([k, v]) => `${k} ${v}`).join(', ')} ms`);
   send({ type: 'done', sources: r.sources, model: r.model, engine: r.engine, fallback: r.fallback || null });
+  if (key && r.engine !== 'builtin' && !r.fallback && r.text) {
+    answered.set(key, { at: Date.now(), text: r.text, sources: r.sources, model: r.model, engine: r.engine });
+    if (answered.size > 300) answered.delete(answered.keys().next().value);
+  }
 }
 
 // The device asking. Render's edge (Cloudflare) sets CF-Connecting-IP / True-Client-IP itself, so callers cannot fake
