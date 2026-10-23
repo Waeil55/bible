@@ -20,6 +20,7 @@ import { dayLabel, isPlanId, planDays, planStatus, streak } from '@/lib/plans';
 import { playAlbum, toggle, usePlayer } from '@/lib/player';
 import { openPassage } from '@/lib/refs';
 import { useApp } from '@/lib/store';
+import { useTabBarSpace } from '@/lib/tabBar';
 import type { AgpeyaHourInfo, MediaAlbum, MediaIndex } from '@/lib/types';
 import { dayNumber, verseOfTheDay } from '@/lib/votd';
 
@@ -29,6 +30,8 @@ export default function TodayScreen() {
   const lang = useLang();
   const rtl = lang === 'ar';
   const insets = useSafeAreaInsets();
+  // room at the foot for the floating tab bar
+  const tabSpace = useTabBarSpace();
   const { width } = useWindowDimensions();
   const readLang = useApp((s) => s.prefs.readLang);
   const history = useApp((s) => s.history);
@@ -95,7 +98,7 @@ export default function TodayScreen() {
   usePage(pageInfo);
 
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, { paddingTop: insets.top + 14, width: wide, alignSelf: 'center' }]}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, { paddingTop: insets.top + 14, paddingBottom: tabSpace, width: wide, alignSelf: 'center' }]}>
       <View style={[styles.head, { flexDirection: row }]}>
         <View style={styles.flex}>
           <Text style={[styles.hello, { color: c.text, textAlign: align }]}>{name ? t('greetingName', { name }) : t('greeting')}</Text>

@@ -6,14 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { pinPage } from '../lib/page';
-import { usePlayer } from '../lib/player';
+import { useTabBarSpace } from '../lib/tabBar';
 import { Icon } from './Icon';
 
 const HIDDEN = ['/ask', '/helper', '/player', '/share', '/login', '/versions', '/books', '/chats', '/settings', '/profile', '/about', '/privacy', '/offline'];
-// the tab screens: the button sits above the tab bar (and the mini player when something is playing)
+// the tab screens: the button sits above the floating tab bar (and the mini player when something is playing)
 const TABS = ['/', '/bible', '/listen', '/more'];
-const TAB_BAR = 49;
-const MINI_PLAYER = 64;
 
 export function AskFab() {
   const pathname = usePathname();
@@ -21,10 +19,10 @@ export function AskFab() {
   const c = useTheme();
   const t = useT();
   const rtl = useLang() === 'ar';
-  const playing = usePlayer((s) => Boolean(s.album && s.queue[s.index]));
+  const tabSpace = useTabBarSpace();
   if (HIDDEN.some((p) => pathname === p || pathname.startsWith(p + '/'))) return null;
   const tab = TABS.includes(pathname);
-  const bottom = insets.bottom + 16 + (tab ? TAB_BAR + (playing ? MINI_PLAYER : 0) : 0);
+  const bottom = tab ? tabSpace : insets.bottom + 16;
   return (
     <Pressable
       onPress={() => {

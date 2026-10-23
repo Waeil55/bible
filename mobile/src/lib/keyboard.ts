@@ -5,6 +5,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, LayoutAnimation, Platform, type KeyboardEvent, type View } from 'react-native';
 
+/** Whether the on-screen keyboard is up (the floating tab bar steps aside for it). */
+export function useKeyboardShown(): boolean {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const subs = [Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setShown(true)), Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setShown(false))];
+    return () => subs.forEach((s) => s.remove());
+  }, []);
+  return shown;
+}
+
 export function useKeyboardCover() {
   const ref = useRef<View>(null);
   const [cover, setCover] = useState(0);

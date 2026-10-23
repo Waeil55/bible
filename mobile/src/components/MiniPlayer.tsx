@@ -1,4 +1,5 @@
-// The bar above the tabs while a hymn or sermon is playing (or paused): tap it for the full player.
+// The bar above the tabs while a hymn or sermon is playing (or paused): tap it for the full player. Floating (over the
+// glass of components/TabBar.tsx) it has no background or edge of its own.
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -8,7 +9,7 @@ import { next, relabel, toggle, usePlayer } from '../lib/player';
 import { Icon } from './Icon';
 import { MediaArt } from './MediaArt';
 
-export function MiniPlayer() {
+export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const c = useTheme();
   const t = useT();
   const rtl = useLang() === 'ar';
@@ -24,7 +25,7 @@ export function MiniPlayer() {
   }, [album, lang]);
   if (!album || !track) return null;
   return (
-    <View style={[styles.wrap, { backgroundColor: c.card, borderTopColor: c.border }]}>
+    <View style={floating ? null : [styles.wrap, { backgroundColor: c.card, borderTopColor: c.border }]}>
       <View style={[styles.progress, { width: `${progress * 100}%`, backgroundColor: c.tint, alignSelf: rtl ? 'flex-end' : 'flex-start' }]} />
       <Pressable
         onPress={() => router.push('/player')}

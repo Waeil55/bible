@@ -15,6 +15,7 @@ import { bookById, getBooks, loadChapter } from '@/engine';
 import { askHelper } from '@/lib/askHelper';
 import { useChapterAudio } from '@/lib/audio';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { useTabBarSpace } from '@/lib/tabBar';
 import { t as translate } from '@/lib/i18n';
 import { usePage } from '@/lib/page';
 import { markKey, noteChapterOpened, noteChapterRead, setPrefs, setState, useApp, type Mark } from '@/lib/store';
@@ -28,6 +29,8 @@ export default function BibleScreen() {
   const t = useT();
   const lang = useLang();
   const insets = useSafeAreaInsets();
+  // room at the foot for the floating tab bar
+  const tabSpace = useTabBarSpace();
   const navigation = useNavigation();
   const last = useApp((s) => s.history.last);
   const focus = useApp((s) => s.focus);
@@ -310,7 +313,7 @@ export default function BibleScreen() {
           renderItem={renderItem}
           ListHeaderComponent={header}
           ListFooterComponent={footer}
-          contentContainerStyle={[styles.listPad, wide]}
+          contentContainerStyle={[styles.listPad, wide, !readMode && { paddingBottom: tabSpace }]}
           onViewableItemsChanged={onViewable}
           viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
           onScroll={onScroll}

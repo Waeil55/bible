@@ -10,6 +10,7 @@ import { MediaArt } from '@/components/MediaArt';
 import { Chip, ChipRow, ErrorView, Loading } from '@/components/ui';
 import { getJSON } from '@/lib/api';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { useTabBarSpace } from '@/lib/tabBar';
 import { clock, toggle, usePlayer } from '@/lib/player';
 import type { MediaAlbumInfo, MediaIndex } from '@/lib/types';
 
@@ -19,6 +20,8 @@ export default function ListenScreen() {
   const lang = useLang();
   const rtl = lang === 'ar';
   const insets = useSafeAreaInsets();
+  // room at the foot for the floating tab bar
+  const tabSpace = useTabBarSpace();
   const { width } = useWindowDimensions();
   const [cat, setCat] = useState<string | null>(null);
   const { data, error, loading, reload } = useAsync(() => getJSON<MediaIndex>(`media/${lang}.json`), [lang]);
@@ -40,7 +43,7 @@ export default function ListenScreen() {
     <FlatList
       key={cols}
       style={{ backgroundColor: c.bg }}
-      contentContainerStyle={[styles.pad, { paddingTop: insets.top + 12, alignSelf: 'center', width: Math.min(width, 1100) }]}
+      contentContainerStyle={[styles.pad, { paddingTop: insets.top + 12, paddingBottom: tabSpace, alignSelf: 'center', width: Math.min(width, 1100) }]}
       data={albums}
       numColumns={cols}
       columnWrapperStyle={cols > 1 ? { gap, flexDirection: rtl ? 'row-reverse' : 'row' } : undefined}

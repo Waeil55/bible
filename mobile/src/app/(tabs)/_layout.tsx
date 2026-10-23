@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { TabBarWithPlayer } from '@/components/TabBar';
 import { useLang, useT, useTheme } from '@/lib/hooks';
+import { BAR_HEIGHT } from '@/lib/tabBar';
 
 // Today opens first, whichever end of the tab bar it sits at
 export const unstable_settings = { initialRouteName: 'index' };
@@ -24,7 +25,10 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: c.tint,
         tabBarInactiveTintColor: c.muted,
-        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.border },
+        // the bar is drawn on floating glass (components/TabBar.tsx): no colour or line of its own
+        tabBarStyle: { backgroundColor: 'transparent', borderTopWidth: 0, elevation: 0, shadowOpacity: 0, height: BAR_HEIGHT, paddingTop: 6, paddingBottom: 10 },
+        // (room under the labels for Arabic letters' tails, which the rounded glass would otherwise cut)
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 17, fontWeight: '600' },
         headerStyle: { backgroundColor: c.bg },
         headerTitleStyle: { color: c.text },
         headerTitleAlign: rtl ? 'center' : 'left',

@@ -12,6 +12,7 @@ import { cloudConfigured } from '@/lib/config';
 import { t as translate } from '@/lib/i18n';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { useApp } from '@/lib/store';
+import { useTabBarSpace } from '@/lib/tabBar';
 
 export default function MoreScreen() {
   const c = useTheme();
@@ -29,9 +30,10 @@ export default function MoreScreen() {
   const last = useApp((s) => s.history.last);
   const lastName = `${bookById(last.book)?.[lang] || last.book} ${last.chapter}`;
   const readLang = useApp((s) => s.prefs.readLang);
+  const tabSpace = useTabBarSpace();
 
   return (
-    <Page>
+    <Page bottom={tabSpace}>
       <Pressable onPress={() => router.push('/profile')} style={({ pressed }) => [styles.card, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.85 : 1, flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
         <Avatar name={profile.name || session?.name || ''} />
         <View style={[styles.flex, { alignItems: lang === 'ar' ? 'flex-end' : 'flex-start' }]}>

@@ -19,6 +19,7 @@ import { useKeyboardCover } from '@/lib/keyboard';
 import { takePinnedPage, type PageInfo } from '@/lib/page';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, setPrefs, useApp } from '@/lib/store';
+import { useTabBarSpace } from '@/lib/tabBar';
 import type { Lang } from '@/lib/types';
 
 // a source button: what it says and where it leads (the same kinds as the website's helper)
@@ -87,6 +88,9 @@ export function AskView({ modal = false }: { modal?: boolean }) {
   const list = useRef<FlatList<Msg>>(null);
   const handledQ = useRef<string | null>(null);
   const { ref: frame, cover } = useKeyboardCover();
+  // the Ask tab: the box sits above the floating tab bar (and above the keyboard, which hides the bar, while typing)
+  const tabSpace = useTabBarSpace();
+  const foot = cover || (modal ? 0 : tabSpace);
 
   const send = async (question: string, ctx?: { book?: string; chapter?: number; verse?: number | null }) => {
     const q = question.trim();
@@ -126,7 +130,7 @@ export function AskView({ modal = false }: { modal?: boolean }) {
 
   useEffect(() => {
     if (msgs.length) setTimeout(() => list.current?.scrollToEnd({ animated: true }), 60);
-  }, [msgs, cover]);
+  }, [msgs, foot]);
 
   // the helper server may be asleep: wake it while the reader types
   useEffect(() => {
@@ -153,7 +157,7 @@ export function AskView({ modal = false }: { modal?: boolean }) {
   ];
 
   return (
-    <View ref={frame} style={[styles.flex, { backgroundColor: c.bg, paddingBottom: cover }]}>
+    <View ref={frame} style={[styles.flex, { backgroundColor: c.bg, paddingBottom: foot }]}>
       <View style={[styles.head, { paddingTop: modal ? 14 : insets.top + 8, borderBottomColor: c.border, flexDirection: row }]}>
         <Text style={[styles.headTitle, { color: c.text }]}>{t('helperTitle')}</Text>
         <View style={[styles.headBtns, { flexDirection: row }]}>
