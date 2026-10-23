@@ -83,7 +83,9 @@ async function picture({ text, ref }) {
 
 // ---------- without an OpenAI image model: the AI Horde (https://aihorde.net) ----------
 // A free, volunteer-run Stable Diffusion service that takes anonymous requests (they wait in a queue, usually one to
-// three minutes). A job is started here and the app asks how it is going until the picture is ready.
+// three minutes; when it has no room for anonymous requests this server keeps asking for up to five minutes). A job is
+// started here and the app asks how it is going until the picture is ready. HORDE_API_KEY (free at
+// https://aihorde.net/register) gives priority and is never refused for room.
 const HORDE = 'https://aihorde.net/api/v2';
 const HORDE_HEAD = { apikey: process.env.HORDE_API_KEY || '0000000000', 'Content-Type': 'application/json', 'Client-Agent': 'agape-bible:1.0:helper' };
 const jobs = new Map(); // our job id -> { horde, at, key }
@@ -92,18 +94,39 @@ function hordePrompt(text, ref) {
   const verse = `${text}`.replace(/\s+/g, ' ').slice(0, 300);
   return `reverent christian art for the bible verse "${verse}" (${ref}), a peaceful scene or symbol such as warm sunrise light, sky, hills, a simple cross, a church dome, an open bible, a dove, a lamb, a vine or candles, soft golden light, calm, painterly, highly detailed, beautiful ### text, letters, words, watermark, signature, people, faces, hands, nudity, gore, ugly, blurry, frame`;
 }
-async function startJob({ text, ref }) {
-  const key = `${ref}|${text.slice(0, 300)}`;
-  if (cache.has(key)) return { id: null, image: cache.get(key) };
+// a Horde request: its id, or why there is none (busy: no room for anonymous requests now, try again shortly)
+async function submit(text, ref) {
   const res = await fetch(`${HORDE}/generate/async`, {
     method: 'POST', headers: HORDE_HEAD,
     body: JSON.stringify({ prompt: hordePrompt(text, ref), params: { width: 512, height: 640, steps: 25, n: 1, sampler_name: 'k_euler_a', cfg_scale: 7, karras: true }, nsfw: false, censor_nsfw: true, r2: true, models: [] }),
   });
   const j = await res.json().catch(() => ({}));
-  if (!res.ok || !j.id) throw Object.assign(new Error(j.message || `horde ${res.status}`), { code: 'IMAGE' });
+  if (res.ok && j.id) return { id: j.id };
+  return { busy: res.status === 429 || res.status === 503, why: j.message || `horde ${res.status}` };
+}
+const RETRY_MS = 8000;
+const RETRY_FOR = 5 * 60 * 1000;
+async function startJob({ text, ref }) {
+  const key = `${ref}|${text.slice(0, 300)}`;
+  if (cache.has(key)) return { id: null, image: cache.get(key) };
+  const first = await submit(text, ref);
+  if (!first.id && !first.busy) throw Object.assign(new Error(first.why), { code: 'IMAGE' });
   const id = require('crypto').randomBytes(9).toString('hex');
-  jobs.set(id, { horde: j.id, at: Date.now(), key });
+  const job = { horde: first.id || null, at: Date.now(), key, error: null };
+  jobs.set(id, job);
   if (jobs.size > 500) jobs.delete(jobs.keys().next().value);
+  // no room yet: asked again in the background until there is, or for at most RETRY_FOR
+  if (!job.horde) {
+    (async () => {
+      while (!job.horde && !job.error && Date.now() - job.at < RETRY_FOR) {
+        await new Promise((ok) => setTimeout(ok, RETRY_MS));
+        const r = await submit(text, ref).catch((e) => ({ busy: true, why: e.message }));
+        if (r.id) job.horde = r.id;
+        else if (!r.busy) job.error = r.why;
+      }
+      if (!job.horde && !job.error) job.error = 'the AI painters are busy';
+    })();
+  }
   return { id };
 }
 /** How a job is going: { done: false, queue, wait } or { done: true, image } (a data address). */
@@ -111,6 +134,9 @@ async function checkJob(id) {
   const job = jobs.get(id);
   if (!job) throw Object.assign(new Error('no such picture'), { code: 'GONE' });
   if (job.image) return { done: true, image: job.image };
+  if (job.error) { jobs.delete(id); throw Object.assign(new Error(job.error), { code: 'IMAGE' }); }
+  // still waiting for a free painter (queue -1)
+  if (!job.horde) return { done: false, queue: -1, wait: 0 };
   const r = await fetch(`${HORDE}/generate/check/${job.horde}`, { headers: { 'Client-Agent': HORDE_HEAD['Client-Agent'] } });
   const c = await r.json().catch(() => ({}));
   if (!r.ok || c.faulted || c.is_possible === false) { jobs.delete(id); throw Object.assign(new Error('the picture could not be made'), { code: 'IMAGE' }); }

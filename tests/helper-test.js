@@ -210,3 +210,21 @@ test('the human voice: refused without a voice model; with one, a man reads reve
     speech._reset();
   }
 });
+
+test('a picture when the Horde has no room for anonymous requests: the job starts anyway and waits for a free painter', async () => {
+  const images = require('../helper/images');
+  const saved = global.fetch;
+  global.fetch = async (url) => {
+    if (url.endsWith('/generate/async')) return { ok: false, status: 429, json: async () => ({ message: 'Too many anonymous requests', rc: 'TooManyPrompts' }) };
+    throw new Error('unexpected ' + url);
+  };
+  try {
+    images._reset();
+    const job = await images.startJob({ text: 'The Lord is my light', ref: 'Psalm 27:1' });
+    assert.match(job.id, /^[0-9a-f]{18}$/);
+    assert.deepStrictEqual(await images.checkJob(job.id), { done: false, queue: -1, wait: 0 });
+  } finally {
+    global.fetch = saved;
+    images._reset();
+  }
+});
