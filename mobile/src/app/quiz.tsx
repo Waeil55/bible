@@ -70,7 +70,7 @@ export default function QuizScreen() {
           <View style={[styles.bar, { backgroundColor: c.chip }]}>
             <View style={{ width: `${((i + (chosen != null ? 1 : 0)) / qs.length) * 100}%`, height: '100%', backgroundColor: c.tint, borderRadius: 3, alignSelf: rtl ? 'flex-end' : 'flex-start' }} />
           </View>
-          <Text style={[styles.q, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{q.q}</Text>
+          <Text selectable style={[styles.q, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{q.q}</Text>
           <View style={styles.gap}>
             {q.options.map((o, k) => {
               const isRight = chosen != null && k === q.answer;
@@ -96,7 +96,7 @@ export default function QuizScreen() {
               <Text style={{ color: chosen === q.answer ? '#2f7d4a' : '#c0392b', fontWeight: '800', fontSize: 16, textAlign: rtl ? 'right' : 'left' }}>
                 {chosen === q.answer ? t('quizRight') : `${t('quizWrong')} ${q.options[q.answer]}`}
               </Text>
-              {q.why ? <Text style={{ color: c.text, fontSize: 15, lineHeight: 23, marginTop: 6, textAlign: rtl ? 'right' : 'left' }}>{q.why}</Text> : null}
+              {q.why ? <Text selectable style={{ color: c.text, fontSize: 15, lineHeight: 23, marginTop: 6, textAlign: rtl ? 'right' : 'left' }}>{q.why}</Text> : null}
               <Pressable onPress={() => openPassage(book, chapter, q.verse)} accessibilityRole="button" style={[styles.link, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
                 <Icon name="book" color={c.tint} size={16} />
                 <Text style={{ color: c.tint, fontWeight: '700' }}>{`${t('readVerse')} · ${bk ? bk[lang] : book} ${chapter}:${q.verse}`}</Text>

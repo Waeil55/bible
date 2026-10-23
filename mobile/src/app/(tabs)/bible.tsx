@@ -15,7 +15,7 @@ import { bookById, getBooks, loadChapter } from '@/engine';
 import { askHelper } from '@/lib/askHelper';
 import { useChapterAudio } from '@/lib/audio';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
-import { useTabBarSpace } from '@/lib/tabBar';
+import { tabBarStyle, useTabBarSpace } from '@/lib/tabBar';
 import { t as translate } from '@/lib/i18n';
 import { usePage } from '@/lib/page';
 import { markKey, noteChapterOpened, noteChapterRead, setPrefs, setState, useApp, type Mark } from '@/lib/store';
@@ -139,8 +139,8 @@ export default function BibleScreen() {
 
   // read mode: the tab bar (and the mini player above it) hide too
   useEffect(() => {
-    navigation.setOptions({ tabBarStyle: readMode ? { display: 'none' } : { backgroundColor: c.card, borderTopColor: c.border } });
-  }, [navigation, readMode, c.card, c.border]);
+    navigation.setOptions({ tabBarStyle: readMode ? { display: 'none' } : tabBarStyle(c) });
+  }, [navigation, readMode, c]);
 
   // auto-scroll, in read mode
   useEffect(() => {

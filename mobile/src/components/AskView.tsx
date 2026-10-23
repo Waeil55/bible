@@ -3,7 +3,6 @@
 // same conversation (lib/chatSession.ts), saved as it is written: closing the helper never loses it.
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +16,7 @@ import { aiAllowed, useAiChoice } from '@/lib/consent';
 import { chips, t as translate } from '@/lib/i18n';
 import { useKeyboardCover } from '@/lib/keyboard';
 import { takePinnedPage, type PageInfo } from '@/lib/page';
+import { nowReading, readAloud, stopReading, useReading } from '@/lib/readAloud';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, setPrefs, useApp } from '@/lib/store';
 import { useTabBarSpace } from '@/lib/tabBar';
@@ -43,24 +43,27 @@ function openSource(s: HelperSource) {
   else router.push({ pathname: '/explain/[book]/[chapter]', params: { book: s.book, chapter: String(s.chapter), author: s.author } });
 }
 
-/** **bold** and simple lists as native text. */
+/**
+ * **bold** and simple lists as native text: the whole answer is one selectable text, so a long press copies all of it
+ * (or, on Android, the part the reader marks), not one line at a time.
+ */
 function Rich({ text, color, accent, rtl }: { text: string; color: string; accent: string; rtl: boolean }) {
-  const lines = text.split('\n');
+  const lines = text.replace(/\n{3,}/g, '\n\n').trim().split('\n');
   return (
-    <View>
+    <Text selectable style={{ color, fontSize: 16, lineHeight: rtl ? 28 : 24, textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr' }}>
       {lines.map((line, i) => {
         const bullet = /^\s*[-•*]\s+/.test(line);
         const body = line.replace(/^\s*[-•*]\s+/, '').replace(/^#{1,4}\s*/, '');
         const parts = body.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
-        if (!body.trim()) return <View key={i} style={{ height: 8 }} />;
         return (
-          <Text key={i} selectable style={{ color, fontSize: 16, lineHeight: rtl ? 28 : 24, textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr' }}>
+          <Text key={i}>
+            {i ? '\n' : ''}
             {bullet ? <Text style={{ color: accent }}>• </Text> : null}
             {parts.map((p, j) => (p.startsWith('**') ? <Text key={j} style={{ fontWeight: '800', color: accent }}>{p.slice(2, -2)}</Text> : <Text key={j}>{p}</Text>))}
           </Text>
         );
       })}
-    </View>
+    </Text>
   );
 }
 
@@ -84,7 +87,7 @@ export function AskView({ modal = false }: { modal?: boolean }) {
   const { msgs, busy } = useChatSession();
   const chats = useChats();
   const [input, setInput] = useState('');
-  const [speaking, setSpeaking] = useState<number | null>(null);
+  const reading = useReading();
   const list = useRef<FlatList<Msg>>(null);
   const handledQ = useRef<string | null>(null);
   const { ref: frame, cover } = useKeyboardCover();
@@ -137,14 +140,14 @@ export function AskView({ modal = false }: { modal?: boolean }) {
     if (aiChoice === 'yes') wakeHelper();
   }, [aiChoice]);
 
-  // nothing is read aloud once the helper is closed
-  useEffect(() => () => void Speech.stop(), []);
+  // an answer being read aloud stops when the helper is closed (lib/readAloud.ts: a human voice where there is one)
+  useEffect(() => () => {
+    if (nowReading()?.startsWith('answer:')) stopReading();
+  }, []);
   const speak = (m: Msg) => {
-    void Speech.stop();
-    if (speaking === m.id) return setSpeaking(null);
-    setSpeaking(m.id);
-    const done = () => setSpeaking((s) => (s === m.id ? null : s));
-    Speech.speak(spoken(m.text), { language: isRtl(m.text) ? 'ar' : 'en-US', rate: 0.95, onDone: done, onStopped: done, onError: done });
+    const id = `answer:${m.id}`;
+    if (reading === id) return stopReading();
+    readAloud(id, spoken(m.text), isRtl(m.text) ? 'ar' : 'en');
   };
 
   const row = lang === 'ar' ? 'row-reverse' : 'row';
@@ -271,7 +274,7 @@ export function AskView({ modal = false }: { modal?: boolean }) {
                   msg={m}
                   last={isLast}
                   busy={busy}
-                  speaking={speaking === m.id}
+                  speaking={reading === `answer:${m.id}`}
                   onSpeak={() => speak(m)}
                   onAgain={() => {
                     const i = msgs.findIndex((x) => x.id === m.id);

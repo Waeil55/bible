@@ -311,13 +311,13 @@ async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise
  * otherwise (or offline) the answer comes from the stored explanations on the phone. Streamed through onDelta.
  */
 /** Whether the helper server can paint a picture for shared verses (with its key, or the free AI Horde). */
-let health: Promise<{ images?: boolean; imagesFast?: boolean; tools?: boolean } | null> | null = null;
+let health: Promise<{ images?: boolean; imagesFast?: boolean; tools?: boolean; voice?: boolean } | null> | null = null;
 function helperHealth() {
   if (!CONFIG.helperUrl) return Promise.resolve(null);
   health =
     health ||
     expoFetch(`${CONFIG.helperUrl}/health`)
-      .then((r) => r.json() as Promise<{ images?: boolean; imagesFast?: boolean; tools?: boolean }>)
+      .then((r) => r.json() as Promise<{ images?: boolean; imagesFast?: boolean; tools?: boolean; voice?: boolean }>)
       .catch(() => {
         health = null; // asleep or offline: asked again next time
         return null;
@@ -326,6 +326,17 @@ function helperHealth() {
 }
 export function picturesAvailable(): Promise<boolean> {
   return helperHealth().then((h) => Boolean(h && h.images));
+}
+/** Whether the helper server reads aloud with a human voice (its key may use a voice model). */
+export function voiceAvailable(): Promise<boolean> {
+  return helperHealth().then((h) => Boolean(h && h.voice));
+}
+/** The address of these words read aloud by the helper's human voice (an mp3 to play). */
+export async function speechUrl(text: string, lang: Lang, signal?: AbortSignal): Promise<string> {
+  const res = await expoFetch(`${CONFIG.helperUrl}/api/speech`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lang }), signal });
+  const j = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+  if (!res.ok || !j.url) throw new Error(j.error || `speech ${res.status}`);
+  return CONFIG.helperUrl + j.url;
 }
 /** Whether the AI study tools (quiz, related verses, search by meaning) can be used: a helper with an AI engine. */
 export function toolsAvailable(): Promise<boolean> {

@@ -51,8 +51,8 @@ export default function VersesScreen() {
                   <Text style={[styles.ref, { color: c.tint }]}>{`${b ? b[lang] : v.book} ${v.chapter}:${v.verse}`}</Text>
                   <Icon name={rtl ? 'left' : 'right'} color={c.muted} size={14} />
                 </View>
-                <Text style={[styles.text, { color: c.text, textAlign: ar ? 'right' : 'left', writingDirection: ar ? 'rtl' : 'ltr', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular', lineHeight: ar ? 30 : 25 }]}>{v.text}</Text>
-                {v.why ? <Text style={[styles.why, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{v.why}</Text> : null}
+                <Text selectable style={[styles.text, { color: c.text, textAlign: ar ? 'right' : 'left', writingDirection: ar ? 'rtl' : 'ltr', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular', lineHeight: ar ? 30 : 25 }]}>{v.text}</Text>
+                {v.why ? <Text selectable style={[styles.why, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{v.why}</Text> : null}
               </Pressable>
             );
           }}

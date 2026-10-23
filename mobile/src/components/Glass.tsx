@@ -30,7 +30,7 @@ export function GlassPanel({ radius, style, children }: { radius: number; style?
         { borderRadius: radius },
         // (Android draws a shadow from the rounded view itself, so the frosted colour sits there)
         android
-          ? { elevation: 10, backgroundColor: c.dark ? 'rgba(34,27,20,0.92)' : 'rgba(255,251,243,0.92)' }
+          ? { elevation: 10, backgroundColor: c.dark ? 'rgba(34,27,20,0.8)' : 'rgba(255,251,243,0.78)' }
           : { shadowColor: '#000', shadowOpacity: c.dark ? 0.45 : 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 } },
         style,
       ]}>
@@ -39,8 +39,8 @@ export function GlassPanel({ radius, style, children }: { radius: number; style?
           <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="regular" colorScheme={c.dark ? 'dark' : 'light'} />
         ) : android ? null : (
           <>
-            <BlurView style={StyleSheet.absoluteFill} intensity={70} tint={c.dark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'} />
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: c.dark ? 'rgba(24,19,14,0.35)' : 'rgba(255,250,240,0.45)' }]} />
+            <BlurView style={StyleSheet.absoluteFill} intensity={85} tint={c.dark ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: c.dark ? 'rgba(24,19,14,0.2)' : 'rgba(255,250,240,0.25)' }]} />
           </>
         )}
         {children}

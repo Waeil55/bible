@@ -70,10 +70,10 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
       // asked (and so answered) in the language the verse is read in; a translation's verse in the app's language
       onPress: () => go(() => router.push({ pathname: '/(tabs)/ask', params: { q: translate(verse.x ? lang : readLang, 'askVerseQ', { v: verse.n, b: bk ? bk[verse.x ? lang : readLang] : book, c: chapter }), book, chapter: String(chapter), verse: String(verse.n) } })),
     },
-    // the helper's AI on this verse: a reflection and a prayer, the verses related to it, the pastors side by side
+    // the helper's AI on this verse: a reflection and a prayer, the verses related to it, all the pastors' light on it
     { icon: 'pray', label: t('reflectVerse'), onPress: () => go(() => askHelper(translate(qLang, 'reflectQ', { b: bk ? bk[qLang] : book, c: chapter, v: verse.n }), { book, chapter, verse: verse.n })) },
     { icon: 'related', label: t('relatedVerses'), onPress: () => go(() => router.push({ pathname: '/verses', params: { kind: 'related', book, chapter: String(chapter), verse: String(verse.n) } })) },
-    { icon: 'compare', label: t('compareFathers'), onPress: () => go(() => askHelper(translate(qLang, 'compareQ', { b: bk ? bk[qLang] : book, c: chapter, v: verse.n }), { book, chapter, verse: verse.n })) },
+    { icon: 'quote', label: t('compareFathers'), onPress: () => go(() => askHelper(translate(qLang, 'compareQ', { b: bk ? bk[qLang] : book, c: chapter, v: verse.n }), { book, chapter, verse: verse.n })) },
   ];
 
   return (

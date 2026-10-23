@@ -63,7 +63,7 @@ export function usePlayer<T>(select: (s: PlayerState) => T): T {
 }
 
 // ---------- one sound at a time ----------
-type Owner = 'media' | 'chapter';
+type Owner = 'media' | 'chapter' | 'voice';
 const stoppers = new Map<Owner, () => void>();
 /** The owner starts playing: every other owner stops. */
 export function claimAudio(owner: Owner, stop: () => void) {

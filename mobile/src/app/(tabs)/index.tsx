@@ -119,8 +119,8 @@ export default function TodayScreen() {
           <Icon name="quote" size={18} color="rgba(255,255,255,0.85)" />
           <Text style={styles.votdLabel}>{t('verseOfDay')}</Text>
         </View>
-        <Text style={[styles.votdText, { textAlign: ar ? 'right' : 'left', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{vText || '…'}</Text>
-        <Text style={[styles.votdRef, { textAlign: ar ? 'right' : 'left' }]}>{vRef}</Text>
+        <Text selectable style={[styles.votdText, { textAlign: ar ? 'right' : 'left', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{vText || '…'}</Text>
+        <Text selectable style={[styles.votdRef, { textAlign: ar ? 'right' : 'left' }]}>{vRef}</Text>
         <View style={[styles.votdBtns, { flexDirection: row }]}>
           <Pill icon="book" label={t('read')} onPress={() => openPassage(votd.book, votd.chapter, votd.verse)} />
           <Pill icon="sparkles" label={t('explain')} onPress={() => router.push({ pathname: '/verse/[book]/[chapter]/[verse]', params: { book: votd.book, chapter: String(votd.chapter), verse: String(votd.verse) } })} />

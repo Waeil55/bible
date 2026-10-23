@@ -31,6 +31,11 @@ export function setAiChoice(v: Exclude<AiChoice, null>) {
   void AsyncStorage.setItem(KEY, v).catch(() => undefined);
 }
 
+/** The saved choice, read without asking (null until the reader has answered). */
+export function aiChoiceNow(): Promise<AiChoice> {
+  return choice !== null ? Promise.resolve(choice) : load();
+}
+
 /** The saved choice (null until the reader has answered). */
 export function useAiChoice(): AiChoice {
   return useSyncExternalStore(
