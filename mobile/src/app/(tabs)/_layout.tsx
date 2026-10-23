@@ -13,11 +13,11 @@ export default function TabLayout() {
   const t = useT();
   const rtl = useLang() === 'ar';
   const screens = [
-    <Tabs.Screen key="index" name="index" options={{ title: t('today'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="home" color={color} size={24} /> }} />,
-    <Tabs.Screen key="bible" name="bible" options={{ title: t('bibleTab'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="book" color={color} size={24} /> }} />,
-    <Tabs.Screen key="listen" name="listen" options={{ title: t('listenTab'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="listen" color={color} size={24} /> }} />,
-    <Tabs.Screen key="ask" name="ask" options={{ title: t('ask'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="ask" color={color} size={24} /> }} />,
-    <Tabs.Screen key="more" name="more" options={{ title: t('more'), tabBarIcon: ({ color }) => <Icon name="more" color={color} size={24} /> }} />,
+    <Tabs.Screen key="index" name="index" options={{ title: t('today'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="home" color={color} size={21} /> }} />,
+    <Tabs.Screen key="bible" name="bible" options={{ title: t('bibleTab'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="book" color={color} size={21} /> }} />,
+    <Tabs.Screen key="listen" name="listen" options={{ title: t('listenTab'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="listen" color={color} size={21} /> }} />,
+    <Tabs.Screen key="ask" name="ask" options={{ title: t('ask'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="ask" color={color} size={21} /> }} />,
+    <Tabs.Screen key="more" name="more" options={{ title: t('more'), tabBarIcon: ({ color }) => <Icon name="more" color={color} size={21} /> }} />,
   ];
   return (
     <Tabs
@@ -28,7 +28,7 @@ export default function TabLayout() {
         // the same look on every tab (the Bible tab sets it again when it leaves read mode)
         tabBarStyle: tabBarStyle(c),
         // (room under the labels for Arabic letters' tails, which the rounded glass would otherwise cut)
-        tabBarLabelStyle: { fontSize: 11, lineHeight: 20, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 10.5, lineHeight: 17, fontWeight: '600' },
         headerStyle: { backgroundColor: c.bg },
         headerTitleStyle: { color: c.text },
         headerTitleAlign: rtl ? 'center' : 'left',

@@ -11,7 +11,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { Chip, wide } from '@/components/ui';
 import { authorName, bookById, wakeHelper, type HelperSource } from '@/engine';
 import { useChats } from '@/lib/chats';
-import { newChat, openChat, sendQuestion, stopAnswer, useChatSession, type Msg } from '@/lib/chatSession';
+import { markTyped, newChat, openChat, sendQuestion, stopAnswer, useChatSession, type Msg } from '@/lib/chatSession';
 import { aiAllowed, useAiChoice } from '@/lib/consent';
 import { chips, t as translate } from '@/lib/i18n';
 import { useKeyboardCover } from '@/lib/keyboard';
@@ -68,6 +68,40 @@ function Rich({ text, color, accent, rtl }: { text: string; color: string; accen
 }
 
 const isRtl = (s: string) => /[؀-ۿ]/.test(s.slice(0, 80));
+
+// Typing out an answer as it is written, like a person writing: about 35 letters a second (a pace one can read along
+// at), faster when the words already received are far ahead, so it is never more than about 10 s behind.
+const TYPE_RATE = 35;
+const TYPE_TICK = 40;
+function TypedAnswer({ msg, color, accent, rtl }: { msg: Msg; color: string; accent: string; rtl: boolean }) {
+  const [shown, setShown] = useState(() => (msg.fresh ? 0 : msg.text.length));
+  const target = useRef(msg.text.length);
+  useEffect(() => {
+    target.current = msg.text.length;
+  }, [msg.text.length]);
+  useEffect(() => {
+    if (!msg.fresh) return;
+    const timer = setInterval(() => {
+      setShown((n) => {
+        const t = target.current;
+        if (n >= t) return n;
+        const perSecond = Math.max(TYPE_RATE, (t - n) / 10);
+        return Math.min(t, n + Math.max(1, Math.round((perSecond * TYPE_TICK) / 1000)));
+      });
+    }, TYPE_TICK);
+    return () => clearInterval(timer);
+  }, [msg.fresh]);
+  // typed to the end of a finished answer: shown whole from now on
+  const all = !msg.fresh ? msg.text.length : shown;
+  useEffect(() => {
+    if (msg.fresh && !msg.pending && shown >= msg.text.length) markTyped(msg.id);
+  }, [msg.fresh, msg.pending, msg.id, shown, msg.text.length]);
+  let part = msg.text.slice(0, all);
+  // (a bold part not yet closed is shown bold, not with its ** marks)
+  if ((part.split('**').length - 1) % 2 === 1) part += '**';
+  const typing = Boolean(msg.fresh) && (msg.pending || all < msg.text.length);
+  return <Rich text={typing ? part + ' ▍' : part} color={color} accent={accent} rtl={rtl} />;
+}
 // what is read aloud: the words only (no ** marks, no source brackets)
 const spoken = (s: string) => s.split('**').join('').replace(/\s*\([^()]{3,80}\)/g, '').replace(/\n+/g, '\n');
 
@@ -89,6 +123,8 @@ export function AskView({ modal = false }: { modal?: boolean }) {
   const [input, setInput] = useState('');
   const reading = useReading();
   const list = useRef<FlatList<Msg>>(null);
+  // whether the reader is at the end of the conversation (then it follows the answer being typed)
+  const atEnd = useRef(true);
   const handledQ = useRef<string | null>(null);
   const { ref: frame, cover } = useKeyboardCover();
   // the Ask tab: the box sits above the floating tab bar (and above the keyboard, which hides the bar, while typing)
@@ -194,6 +230,14 @@ export function AskView({ modal = false }: { modal?: boolean }) {
 
       <FlatList
         ref={list}
+        onScroll={(e) => {
+          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+          atEnd.current = contentSize.height - (contentOffset.y + layoutMeasurement.height) < 140;
+        }}
+        scrollEventThrottle={100}
+        onContentSizeChange={() => {
+          if (atEnd.current) list.current?.scrollToEnd({ animated: false });
+        }}
         data={msgs}
         keyExtractor={(m) => String(m.id)}
         contentContainerStyle={[styles.listPad, wide]}
@@ -253,10 +297,10 @@ export function AskView({ modal = false }: { modal?: boolean }) {
                   <Text style={{ color: c.muted }}>{stepText(m)}</Text>
                 </View>
               ) : (
-                <Rich text={m.text} color={m.error ? '#c0392b' : c.text} accent={c.tint} rtl={al === 'ar'} />
+                <TypedAnswer msg={m} color={m.error ? '#c0392b' : c.text} accent={c.tint} rtl={al === 'ar'} />
               )}
               {m.stopped ? <Text style={{ color: c.muted, fontSize: 12, marginTop: 6, textAlign: al === 'ar' ? 'right' : 'left' }}>{t('answerStopped')}</Text> : null}
-              {m.sources && m.sources.length ? (
+              {!m.fresh && m.sources && m.sources.length ? (
                 <View style={[styles.sources, { flexDirection: al === 'ar' ? 'row-reverse' : 'row' }]}>
                   {m.sources.slice(0, 8).map((s, i) => {
                     const label = sourceLabel(s, al, translate(al, 'bookIntro'));
@@ -269,7 +313,7 @@ export function AskView({ modal = false }: { modal?: boolean }) {
                   })}
                 </View>
               ) : null}
-              {!m.pending && m.text ? (
+              {!m.pending && !m.fresh && m.text ? (
                 <AnswerActions
                   msg={m}
                   last={isLast}
@@ -289,7 +333,7 @@ export function AskView({ modal = false }: { modal?: boolean }) {
                   otherLabel={al === 'ar' ? t('inEnglish') : t('inArabic')}
                 />
               ) : null}
-              {isLast && !busy && m.next && m.next.length ? (
+              {isLast && !busy && !m.fresh && m.next && m.next.length ? (
                 <View style={styles.next}>
                   <Text style={[styles.nextHead, { color: c.muted, textAlign: al === 'ar' ? 'right' : 'left' }]}>{translate(al, 'askNext')}</Text>
                   {m.next.map((q) => (

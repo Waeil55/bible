@@ -59,7 +59,7 @@ export default function ShareScreen() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [scene, setScene] = useState<number | null>(null);
   const [painting, setPainting] = useState(false);
-  // seconds the AI picture still waits for its turn (the free painter has a queue)
+  // seconds the AI picture still waits for its turn (the free painter has a queue; -1: waiting for a free painter)
   const [wait, setWait] = useState(0);
   const stopPaint = useRef<AbortController | null>(null);
   useEffect(() => () => stopPaint.current?.abort(), []);
@@ -171,10 +171,14 @@ export default function ShareScreen() {
     stopPaint.current = ctrl;
     try {
       const words = data.verses.slice(range.from - 1, range.to).map((x) => x.en).join(' ');
-      const image = await makePicture(words, `${bk ? bk.en : book} ${nums}`, (w) => setWait(w.wait), ctrl.signal);
+      const image = await makePicture(words, `${bk ? bk.en : book} ${nums}`, (w) => setWait(w.queue === -1 ? -1 : w.wait), ctrl.signal);
       if (!ctrl.signal.aborted) setPhoto(image);
     } catch {
-      if (!ctrl.signal.aborted) setMessage(t('pictureFailed'));
+      // no AI picture now (the free painters are busy, or offline): a Christian picture drawn here instead
+      if (!ctrl.signal.aborted) {
+        if (!photo && scene == null) newScene();
+        setMessage(t('pictureBusy'));
+      }
     } finally {
       if (!ctrl.signal.aborted) setPainting(false);
     }
@@ -226,7 +230,7 @@ export default function ShareScreen() {
         {pictures.data ? (
           <Pressable onPress={() => void paint()} disabled={painting} accessibilityRole="button" style={[styles.pictureBtn, { backgroundColor: c.chip, opacity: painting ? 0.7 : 1, flexDirection: uiLang === 'ar' ? 'row-reverse' : 'row' }]}>
             {painting ? <ActivityIndicator color={c.tint} /> : <Icon name="sparkles" color={c.tint} size={18} />}
-            <Text style={{ color: c.tint, fontWeight: '700' }}>{painting ? (wait > 3 ? t('aiWait', { s: Math.round(wait) }) : t('aiWaitShort')) : photo ? t('anotherPicture') : t('aiPicture')}</Text>
+            <Text style={{ color: c.tint, fontWeight: '700' }}>{painting ? (wait === -1 ? t('aiWaitPainter') : wait > 3 ? t('aiWait', { s: Math.round(wait) }) : t('aiWaitShort')) : photo ? t('anotherPicture') : t('aiPicture')}</Text>
           </Pressable>
         ) : null}
         {(photo || scene != null) && !painting ? (

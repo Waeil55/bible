@@ -8,8 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePlayer, type MiniMode } from './player';
 import type { Palette } from './theme';
 
-/** The bar itself (tall enough for the icons and whole labels, Arabic letters' tails too), the mini player, the gaps. */
-export const BAR_HEIGHT = 71;
+/** The bar itself (compact, yet room for each tab's padding, icon and a whole label: 10 + 28 + 17), the mini player, the gaps. */
+export const BAR_HEIGHT = 57;
 export const MINI_HEIGHT = 64;
 export const BUBBLE_HEIGHT = 50;
 export const GAP = 8;
@@ -23,7 +23,7 @@ export const seeThrough = (hex: string, alpha: number) => {
 };
 
 /** The bar's own look on every tab: a light tint of the card colour over the floating glass, so the page shows through. */
-export const tabBarStyle = (c: Palette) => ({ backgroundColor: seeThrough(c.card, 0.35), borderTopWidth: 0, height: BAR_HEIGHT - 1, paddingTop: 6, paddingBottom: 10 });
+export const tabBarStyle = (c: Palette) => ({ backgroundColor: seeThrough(c.card, 0.35), borderTopWidth: 0, height: BAR_HEIGHT - 1, paddingTop: 0, paddingBottom: 0 });
 
 /** Where the floating bar is: its distance from the bottom of the screen and from each side. */
 export function useTabBarPlace() {

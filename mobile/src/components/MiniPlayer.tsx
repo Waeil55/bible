@@ -1,6 +1,6 @@
 // The bar above the tabs while a hymn or sermon is playing (or paused): tap it for the full player. Floating (over the
-// glass of components/TabBar.tsx) it has no background or edge of its own, and it can be put away: its handle (tap it,
-// or swipe the bar down) makes it a small bubble (MiniBubble: the album's art and play / pause, tap the art to bring
+// glass of components/TabBar.tsx) it has no background or edge of its own, and it can be put away: its ⌄ button (or its
+// handle, or swiping the bar down) makes it a small bubble (MiniBubble: the album's art and play / pause, tap the art to bring
 // the bar back), and its X closes it (paused and hidden; "Carry on listening" stays on Today and Listen).
 import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
@@ -71,9 +71,24 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
         <Pressable onPress={() => void toggle()} hitSlop={10} style={styles.btn} accessibilityLabel={playing ? t('pause') : t('play')}>
           {buffering ? <ActivityIndicator color={c.tint} /> : <Icon name={playing ? 'pause' : 'play'} color={c.tint} size={26} />}
         </Pressable>
-        <Pressable onPress={() => void next()} hitSlop={10} style={styles.btn} accessibilityLabel={t('next')}>
-          <Icon name="next" color={c.muted} size={22} />
-        </Pressable>
+        {floating ? (
+          // floating: make it small (the next track is in the full player)
+          <Pressable
+            onPress={() => {
+              smoothly();
+              minimizePlayer();
+            }}
+            hitSlop={10}
+            style={styles.btn}
+            accessibilityRole="button"
+            accessibilityLabel={t('minimizePlayer')}>
+            <Icon name="down" color={c.muted} size={22} />
+          </Pressable>
+        ) : (
+          <Pressable onPress={() => void next()} hitSlop={10} style={styles.btn} accessibilityLabel={t('next')}>
+            <Icon name="next" color={c.muted} size={22} />
+          </Pressable>
+        )}
         {floating ? (
           <Pressable
             onPress={() => {

@@ -22,6 +22,8 @@ export interface Msg {
   step?: HelperStep;
   /** questions the reader may ask next */
   next?: string[];
+  /** an answer written now, still being typed out on screen (not kept: a saved answer shows whole) */
+  fresh?: boolean;
 }
 export interface ChatSession {
   chatId: string;
@@ -138,7 +140,12 @@ export function stopAnswer() {
   if (!w) return;
   w.ctrl.abort();
   writing.delete(state.chatId);
-  update(state.chatId, (m) => m.map((x) => (x.id === w.botId ? { ...x, pending: false, stopped: true, step: undefined } : x)), true);
+  update(state.chatId, (m) => m.map((x) => (x.id === w.botId ? { ...x, pending: false, stopped: true, step: undefined, fresh: false } : x)), true);
+}
+
+/** The answer has been typed out on screen to its end. */
+export function markTyped(id: number) {
+  if (state.msgs.some((m) => m.id === id && m.fresh)) show({ msgs: state.msgs.map((m) => (m.id === id ? { ...m, fresh: false } : m)) });
 }
 
 export interface AskOptions {
@@ -161,7 +168,7 @@ export async function sendQuestion(o: AskOptions): Promise<void> {
   const chatId = state.chatId;
   if (!q || writing.has(chatId)) return;
   const user: Msg = { id: nextId++, role: 'user', text: q };
-  const bot: Msg = { id: nextId++, role: 'assistant', text: '', pending: true, step: 'search' };
+  const bot: Msg = { id: nextId++, role: 'assistant', text: '', pending: true, step: 'search', fresh: true };
   // the same question again, still waiting for its answer (the app closed before it came): answered in its place
   const lastMsg = state.msgs[state.msgs.length - 1];
   const again = Boolean(lastMsg && lastMsg.role === 'user' && lastMsg.text === q);
@@ -198,7 +205,7 @@ export async function sendQuestion(o: AskOptions): Promise<void> {
     );
     done = { text: r.text, sources: r.sources, next: r.next, pending: false, step: undefined };
   } catch (e) {
-    done = { text: e instanceof Error ? e.message : String(e), error: true, pending: false, step: undefined };
+    done = { text: e instanceof Error ? e.message : String(e), error: true, pending: false, step: undefined, fresh: false };
   }
   if (ctrl.signal.aborted) return; // stopped: the words so far stay as they are
   writing.delete(chatId);
