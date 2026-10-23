@@ -31,7 +31,8 @@ test('health tells the engine without any secret', async () => {
   const r = await fetch(BASE + '/health');
   assert.strictEqual(r.status, 200);
   const j = await r.json();
-  assert.deepStrictEqual(Object.keys(j).sort(), ['engine', 'images', 'imagesFast', 'model', 'ok', 'tools']);
+  assert.deepStrictEqual(Object.keys(j).sort(), ['engine', 'images', 'imagesFast', 'model', 'ok', 'tools', 'voice']);
+  assert.strictEqual(j.voice, false, 'no voice model: the phone reads');
   assert.strictEqual(j.engine, 'builtin');
   assert.strictEqual(j.tools, false, 'no AI engine: no study tools');
 });
@@ -172,5 +173,40 @@ test('a picture: the image model the key lists is used, the prompt keeps words a
     if (saved.key === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = saved.key;
     if (saved.model !== undefined) process.env.OPENAI_IMAGE_MODEL = saved.model;
     images._reset();
+  }
+});
+
+test('the human voice: refused without a voice model; with one, a man reads reverently, once per text', async () => {
+  const r = await fetch(BASE + '/api/speech', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: 'Blessed are the pure in heart', lang: 'en' }) });
+  assert.strictEqual(r.status, 503);
+  assert.strictEqual((await fetch(BASE + '/api/speech/0123456789abcdef01.mp3')).status, 404);
+
+  const speech = require('../helper/speech');
+  const saved = { fetch: global.fetch, key: process.env.OPENAI_API_KEY, model: process.env.OPENAI_TTS_MODEL };
+  const calls = [];
+  process.env.OPENAI_API_KEY = 'test-key';
+  delete process.env.OPENAI_TTS_MODEL;
+  global.fetch = async (url, o = {}) => {
+    calls.push({ url, body: o.body ? JSON.parse(o.body) : null });
+    if (url.endsWith('/v1/models')) return { ok: true, status: 200, json: async () => ({ data: [{ id: 'gpt-6-luna' }, { id: 'tts-1' }, { id: 'gpt-4o-mini-tts' }] }) };
+    return { ok: true, status: 200, arrayBuffer: async () => new Uint8Array([73, 68, 51]).buffer };
+  };
+  try {
+    speech._reset();
+    assert.strictEqual(await speech.speechModel(), 'gpt-4o-mini-tts');
+    const id = await speech.speak({ text: 'طوبى للأنقياء القلب', lang: 'ar' });
+    assert.match(id, /^[0-9a-f]{18}$/);
+    const made = calls.find((c) => c.url.endsWith('/audio/speech'));
+    assert.strictEqual(made.body.voice, 'onyx');
+    assert.match(made.body.instructions, /رجل/);
+    assert.deepStrictEqual([...speech.sound(id)], [73, 68, 51]);
+    const n = calls.length;
+    assert.strictEqual(await speech.speak({ text: 'طوبى للأنقياء القلب', lang: 'ar' }), id);
+    assert.strictEqual(calls.length, n, 'the same words are not read twice');
+  } finally {
+    global.fetch = saved.fetch;
+    if (saved.key === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = saved.key;
+    if (saved.model !== undefined) process.env.OPENAI_TTS_MODEL = saved.model;
+    speech._reset();
   }
 });

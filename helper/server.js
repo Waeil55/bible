@@ -19,6 +19,7 @@ const path = require('path');
 
 const LIB = path.join(__dirname, '..', 'lib');
 const images = require('./images');
+const speech = require('./speech');
 // a local .env (when run on this computer), without overriding what the host sets
 try {
   for (const line of fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf8').split(/\r?\n/)) {
@@ -276,8 +277,10 @@ const server = http.createServer(async (req_, res) => {
     const e = await req('./providers').active().catch(() => ({ id: 'builtin' }));
     // images: AI pictures can be made (the OpenAI key, or else the AI Horde); imagesFast: in seconds (the key)
     const fast = Boolean(await images.imageModel().catch(() => null));
+    // voice: a human voice for Listen (the key's voice model)
+    const voice = Boolean(await speech.speechModel().catch(() => null));
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ ok: true, engine: e.id, model: e.model || null, images: true, imagesFast: fast, tools: e.id !== 'builtin' }));
+    return res.end(JSON.stringify({ ok: true, engine: e.id, model: e.model || null, images: true, imagesFast: fast, tools: e.id !== 'builtin', voice }));
   }
   // an AI picture to go behind shared verses: { text, ref } -> { image } (a data address) or { job } to ask about
   if (req_.method === 'POST' && url.pathname === '/api/image') return picture(req_, res);
@@ -285,6 +288,15 @@ const server = http.createServer(async (req_, res) => {
   if (req_.method === 'GET' && jobPath) {
     try { const r = await images.checkJob(jobPath[1]); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(r)); }
     catch (e) { res.writeHead(e && e.code === 'GONE' ? 404 : 502, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ error: 'The picture could not be made. Try again.' })); }
+  }
+  // a human voice for Listen: { text, lang } -> { url } of the sound, which is then fetched (and can stream)
+  if (req_.method === 'POST' && url.pathname === '/api/speech') return voice(req_, res);
+  const soundPath = url.pathname.match(/^\/api\/speech\/([0-9a-f]{18})\.mp3$/);
+  if (req_.method === 'GET' && soundPath) {
+    const audio = speech.sound(soundPath[1]);
+    if (!audio) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"gone"}'); }
+    res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': audio.length, 'Cache-Control': 'private, max-age=600' });
+    return res.end(audio);
   }
   // the study tools: a chapter quiz, related verses, verses found by meaning
   if (req_.method === 'POST' && url.pathname === '/api/tool') return tool(req_, res);
@@ -361,6 +373,20 @@ async function tool(req_, res) {
     console.error('tool:', e && e.message);
     return json(502, { error: 'The helper could not answer. Try again.' });
   }
+}
+
+async function voice(req_, res) {
+  const json = (code, o) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
+  if (!(await speech.speechModel().catch(() => null))) return json(503, { error: 'the voice is not available' });
+  let raw = '';
+  for await (const chunk of req_) { raw += chunk; if (raw.length > 20000) return json(413, { error: 'too long' }); }
+  let body;
+  try { body = JSON.parse(raw || '{}'); } catch { return json(400, { error: 'bad json' }); }
+  const text = String(body.text || '').trim().slice(0, 4000);
+  if (!text) return json(400, { error: 'text required' });
+  if (!speech.allowedSpeech(clientIp(req_))) return json(429, { error: 'too much listening today, try again tomorrow' });
+  try { return json(200, { url: `/api/speech/${await speech.speak({ text, lang: body.lang })}.mp3` }); }
+  catch (e) { console.error('speech:', e && e.message); return json(502, { error: 'The voice could not be made. Try again.' }); }
 }
 
 async function picture(req_, res) {
