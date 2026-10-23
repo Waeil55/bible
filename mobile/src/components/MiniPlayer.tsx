@@ -1,13 +1,17 @@
 // The bar above the tabs while a hymn or sermon is playing (or paused): tap it for the full player. Floating (over the
-// glass of components/TabBar.tsx) it has no background or edge of its own.
+// glass of components/TabBar.tsx) it has no background or edge of its own, and it can be put away: its handle (tap it,
+// or swipe the bar down) makes it a small bubble (MiniBubble: the album's art and play / pause, tap the art to bring
+// the bar back), and its X closes it (paused and hidden; "Carry on listening" stays on Today and Listen).
 import { router } from 'expo-router';
-import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo } from 'react';
+import { ActivityIndicator, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
-import { next, relabel, toggle, usePlayer } from '../lib/player';
+import { closePlayer, expandPlayer, minimizePlayer, next, relabel, toggle, usePlayer } from '../lib/player';
 import { Icon } from './Icon';
 import { MediaArt } from './MediaArt';
+
+const smoothly = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 
 export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const c = useTheme();
@@ -23,15 +27,42 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   useEffect(() => {
     if (album && album.ui !== lang) void relabel(lang);
   }, [album, lang]);
+  // swiping the floating bar down makes it small
+  const swipe = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_e, g) => g.dy > 12 && Math.abs(g.dy) > Math.abs(g.dx) * 1.5,
+        onPanResponderRelease: (_e, g) => {
+          if (g.dy > 28) {
+            smoothly();
+            minimizePlayer();
+          }
+        },
+      }),
+    [],
+  );
   if (!album || !track) return null;
   return (
-    <View style={floating ? null : [styles.wrap, { backgroundColor: c.card, borderTopColor: c.border }]}>
+    <View style={floating ? null : [styles.wrap, { backgroundColor: c.card, borderTopColor: c.border }]} {...(floating ? swipe.panHandlers : {})}>
+      {floating ? (
+        <Pressable
+          onPress={() => {
+            smoothly();
+            minimizePlayer();
+          }}
+          hitSlop={{ top: 6, bottom: 4, left: 30, right: 30 }}
+          accessibilityRole="button"
+          accessibilityLabel={t('minimizePlayer')}
+          style={styles.handleHit}>
+          <View style={[styles.handle, { backgroundColor: c.muted }]} />
+        </Pressable>
+      ) : null}
       <View style={[styles.progress, { width: `${progress * 100}%`, backgroundColor: c.tint, alignSelf: rtl ? 'flex-end' : 'flex-start' }]} />
       <Pressable
         onPress={() => router.push('/player')}
         accessibilityRole="button"
         accessibilityLabel={`${t('nowPlaying')}: ${track.title}`}
-        style={[styles.row, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+        style={[styles.row, floating && styles.rowFloating, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
         <MediaArt id={album.id} size={40} radius={8} />
         <View style={styles.flex}>
           <Text numberOfLines={1} style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{track.title}</Text>
@@ -43,6 +74,46 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
         <Pressable onPress={() => void next()} hitSlop={10} style={styles.btn} accessibilityLabel={t('next')}>
           <Icon name="next" color={c.muted} size={22} />
         </Pressable>
+        {floating ? (
+          <Pressable
+            onPress={() => {
+              smoothly();
+              closePlayer();
+            }}
+            hitSlop={10}
+            style={styles.btn}
+            accessibilityRole="button"
+            accessibilityLabel={t('closePlayer')}>
+            <Icon name="close" color={c.muted} size={18} />
+          </Pressable>
+        ) : null}
+      </Pressable>
+    </View>
+  );
+}
+
+/** The mini player made small: the album's art (tap it for the bar again) and play / pause. */
+export function MiniBubble() {
+  const c = useTheme();
+  const t = useT();
+  const rtl = useLang() === 'ar';
+  const album = usePlayer((s) => s.album);
+  const playing = usePlayer((s) => s.playing);
+  const buffering = usePlayer((s) => s.buffering && s.playing);
+  if (!album) return null;
+  return (
+    <View style={[styles.bubble, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+      <Pressable
+        onPress={() => {
+          smoothly();
+          expandPlayer();
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={t('expandPlayer')}>
+        <MediaArt id={album.id} size={38} radius={19} />
+      </Pressable>
+      <Pressable onPress={() => void toggle()} hitSlop={8} style={styles.bubbleBtn} accessibilityLabel={playing ? t('pause') : t('play')}>
+        {buffering ? <ActivityIndicator color={c.tint} /> : <Icon name={playing ? 'pause' : 'play'} color={c.tint} size={22} />}
       </Pressable>
     </View>
   );
@@ -52,8 +123,13 @@ const styles = StyleSheet.create({
   wrap: { borderTopWidth: StyleSheet.hairlineWidth },
   progress: { height: 2 },
   row: { alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 8 },
+  rowFloating: { paddingTop: 2, gap: 10 },
+  handleHit: { alignSelf: 'center', paddingTop: 5, paddingBottom: 3, paddingHorizontal: 18 },
+  handle: { width: 34, height: 4, borderRadius: 2, opacity: 0.45 },
   flex: { flex: 1 },
   title: { fontSize: 15, fontWeight: '600' },
   sub: { fontSize: 12, marginTop: 1 },
-  btn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  btn: { width: 34, height: 36, alignItems: 'center', justifyContent: 'center' },
+  bubble: { alignItems: 'center', gap: 6, padding: 6 },
+  bubbleBtn: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
 });

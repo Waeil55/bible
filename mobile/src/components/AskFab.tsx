@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { pinPage } from '../lib/page';
-import { useTabBarSpace } from '../lib/tabBar';
+import { useFabBottom } from '../lib/tabBar';
 import { Icon } from './Icon';
 
 const HIDDEN = ['/ask', '/helper', '/player', '/share', '/login', '/versions', '/books', '/chats', '/settings', '/profile', '/about', '/privacy', '/offline'];
@@ -19,10 +19,10 @@ export function AskFab() {
   const c = useTheme();
   const t = useT();
   const rtl = useLang() === 'ar';
-  const tabSpace = useTabBarSpace();
+  const tabBottom = useFabBottom();
   if (HIDDEN.some((p) => pathname === p || pathname.startsWith(p + '/'))) return null;
   const tab = TABS.includes(pathname);
-  const bottom = tab ? tabSpace : insets.bottom + 16;
+  const bottom = tab ? tabBottom : insets.bottom + 16;
   return (
     <Pressable
       onPress={() => {

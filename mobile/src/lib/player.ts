@@ -38,13 +38,17 @@ export interface PlayerState {
   /** minutes left on the sleep timer (kept up to date here, so screens never read the clock) */
   sleepLeft: number;
   error: string | null;
+  /** the mini player above the tab bar: in full, small (a bubble), or closed (paused and hidden until something plays) */
+  mini: MiniMode;
 }
+export type MiniMode = 'full' | 'small' | 'hidden';
 
 const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
 export const PLAYBACK_RATES: readonly number[] = RATES;
 const RESUME_KEY = 'agape.player';
+const MINI_KEY = 'agape.player.mini';
 
-let state: PlayerState = { album: null, queue: [], index: 0, playing: false, buffering: false, position: 0, duration: 0, rate: 1, sleep: { kind: 'off' }, sleepLeft: 0, error: null };
+let state: PlayerState = { album: null, queue: [], index: 0, playing: false, buffering: false, position: 0, duration: 0, rate: 1, sleep: { kind: 'off' }, sleepLeft: 0, error: null, mini: 'full' };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<PlayerState>) => {
   state = { ...state, ...patch };
@@ -118,6 +122,7 @@ async function playIndex(i: number, at = 0) {
   const t = state.queue[i];
   if (!t) return;
   claimAudio('media', pause);
+  showMini();
   set({ index: i, position: at, duration: t.d || 0, error: null, buffering: true });
   try {
     p.replace({ uri: t.url });
@@ -176,8 +181,28 @@ export async function toggle() {
   if (state.playing) return pause();
   const p = await ensure();
   claimAudio('media', pause);
+  showMini();
   if (!p.isLoaded) return playIndex(state.index, state.position);
   p.play();
+}
+
+// ---------- the mini player's size ----------
+const setMini = (mini: MiniMode) => {
+  if (state.mini === mini) return;
+  set({ mini });
+  void AsyncStorage.setItem(MINI_KEY, mini).catch(() => undefined);
+};
+/** Something starts playing: a closed mini player comes back (a small one stays small). */
+const showMini = () => {
+  if (state.mini === 'hidden') setMini('full');
+};
+/** The mini player as a small bubble (the album's art and play / pause). */
+export const minimizePlayer = () => setMini('small');
+export const expandPlayer = () => setMini('full');
+/** Pauses and hides the mini player; "Carry on listening" stays on Today and Listen. */
+export function closePlayer() {
+  pause();
+  setMini('hidden');
 }
 export const next = () => (state.index < state.queue.length - 1 ? playIndex(state.index + 1) : undefined);
 export const previous = () => (state.position > 5 || state.index === 0 ? seek(0) : playIndex(state.index - 1));
@@ -233,7 +258,8 @@ export async function loadResume(): Promise<void> {
     const raw = await AsyncStorage.getItem(RESUME_KEY);
     if (!raw) return;
     const r = JSON.parse(raw) as { album: QueueAlbum; queue: Track[]; index: number; position: number; rate?: number };
-    if (r && r.album && Array.isArray(r.queue) && r.queue[r.index]) set({ album: r.album, queue: r.queue, index: r.index, position: r.position || 0, duration: r.queue[r.index].d || 0, rate: r.rate || 1 });
+    const mini = await AsyncStorage.getItem(MINI_KEY).catch(() => null);
+    if (r && r.album && Array.isArray(r.queue) && r.queue[r.index]) set({ album: r.album, queue: r.queue, index: r.index, position: r.position || 0, duration: r.queue[r.index].d || 0, rate: r.rate || 1, mini: mini === 'small' || mini === 'hidden' ? mini : 'full' });
   } catch {
     /* nothing to carry on */
   }
