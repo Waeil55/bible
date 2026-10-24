@@ -11,6 +11,10 @@ services:
     # no npm packages: the build reads data/ and lib/ only
     buildCommand: node tools/build-static.js dist
     staticPublishPath: ./dist
+    # the site's own address (its DNS at Cloudflare points here: askholybible.com and www, CNAME to agape-bible.onrender.com;
+    # Render adds www and sends it to askholybible.com)
+    domains:
+      - askholybible.com
     envVars:
       - key: NODE_VERSION
         value: "22"
@@ -59,7 +63,7 @@ services:
       - key: OPENAI_API_KEY
         sync: false
       - key: ASK_ORIGINS
-        value: https://agape-bible.onrender.com
+        value: https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com
       - key: ASK_LIMIT
         value: "30"
     buildFilter:

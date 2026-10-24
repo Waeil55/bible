@@ -9,7 +9,7 @@
 //   API_BASE        or online (default https://waeil55.github.io/bible/api/)
 //   AI_PROVIDER     openai | gemini | builtin (default: the key that is set)
 //   OPENAI_API_KEY / OPENAI_MODEL, GEMINI_API_KEY / GEMINI_MODEL
-//   ASK_ORIGINS     web pages allowed to ask (default https://agape-bible.onrender.com), comma separated
+//   ASK_ORIGINS     web pages allowed to ask (default the site: askholybible.com, www, agape-bible.onrender.com), comma separated
 //   ASK_LIMIT       questions per device per 10 minutes (default 30)
 //   IMAGE_LIMIT     AI pictures per device per day (default 8), with OPENAI_IMAGE_MODEL (helper/images.js)
 'use strict';
@@ -31,7 +31,7 @@ try {
 
 const PORT = Number(process.env.PORT || 8787);
 const API_BASE = (process.env.API_BASE || 'https://waeil55.github.io/bible/api/').replace(/\/?$/, '/');
-const ASK_ORIGINS = (process.env.ASK_ORIGINS || 'https://agape-bible.onrender.com').split(',').map(s => s.trim()).filter(Boolean);
+const ASK_ORIGINS = (process.env.ASK_ORIGINS || 'https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com').split(',').map(s => s.trim()).filter(Boolean);
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/;
 const ASK_LIMIT = Number(process.env.ASK_LIMIT || 30);
 const lng = (l) => (l === 'en' ? 'en' : 'ar');
