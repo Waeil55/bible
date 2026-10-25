@@ -8,6 +8,7 @@
     "start": "node server.js",
     "crawl": "node tools/crawl-commentary.js",
     "build:static": "node tools/build-static.js dist",
+    "build:pages": "node tools/build-pages.js",
     "serve:static": "node tools/serve-static.js dist 4173 /bible/",
     "audit:helper": "node tools/helper-audit/run.js --set=dev"
   },

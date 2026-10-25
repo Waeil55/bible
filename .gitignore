@@ -8,6 +8,7 @@ data/*.log
 *.log
 /sources/
 dist/
+dist-web/
 .claude/
 data/dictionary/.raw/
 data/media/.cache/
