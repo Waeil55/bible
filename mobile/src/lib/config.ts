@@ -11,17 +11,17 @@ export const CONFIG = {
   /** The website's data files (the agape-bible static site on Render, render.yaml). The app reads everything from here and keeps it offline. */
   apiBase: env(process.env.EXPO_PUBLIC_API_BASE, 'https://agape-bible.onrender.com/api/').replace(/\/?$/, '/'),
   /** The website itself, linked from the share card and the About screen. */
-  siteUrl: env(process.env.EXPO_PUBLIC_SITE_URL, 'https://agape-bible.onrender.com/'),
+  siteUrl: env(process.env.EXPO_PUBLIC_SITE_URL, 'https://askholybible.com/'),
   /**
    * Store links printed as QR codes on shared verse pictures. They go through the website's app.html, which sends
    * each reader on to the store (public/app.html holds the store addresses), so pictures shared before the App Store
    * number existed keep working.
    */
-  iosUrl: env(process.env.EXPO_PUBLIC_IOS_URL, 'https://agape-bible.onrender.com/app.html?ios'),
-  androidUrl: env(process.env.EXPO_PUBLIC_ANDROID_URL, 'https://agape-bible.onrender.com/app.html?android'),
+  iosUrl: env(process.env.EXPO_PUBLIC_IOS_URL, 'https://askholybible.com/app.html?ios'),
+  androidUrl: env(process.env.EXPO_PUBLIC_ANDROID_URL, 'https://askholybible.com/app.html?android'),
   /** The privacy policy and support pages (the stores link to them too), made by scripts/make-web-pages.js. */
-  privacyUrl: 'https://agape-bible.onrender.com/privacy.html',
-  supportUrl: 'https://agape-bible.onrender.com/support.html',
+  privacyUrl: 'https://askholybible.com/privacy.html',
+  supportUrl: 'https://askholybible.com/support.html',
   /** The public contact address (privacy policy, support page, store listings): src/lib/privacy.json. */
   contactEmail: privacy.contact,
   /** Accounts and sync (optional): a Supabase project. Without it, the profile lives on this device. */

@@ -63,7 +63,7 @@ services:
       - key: OPENAI_API_KEY
         sync: false
       - key: ASK_ORIGINS
-        value: https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com
+        value: https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com,https://askholybible.pages.dev
       - key: ASK_LIMIT
         value: "30"
     buildFilter:

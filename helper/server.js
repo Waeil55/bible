@@ -31,7 +31,7 @@ try {
 
 const PORT = Number(process.env.PORT || 8787);
 const API_BASE = (process.env.API_BASE || 'https://waeil55.github.io/bible/api/').replace(/\/?$/, '/');
-const ASK_ORIGINS = (process.env.ASK_ORIGINS || 'https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com').split(',').map(s => s.trim()).filter(Boolean);
+const ASK_ORIGINS = (process.env.ASK_ORIGINS || 'https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com,https://askholybible.pages.dev').split(',').map(s => s.trim()).filter(Boolean);
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/;
 const ASK_LIMIT = Number(process.env.ASK_LIMIT || 30);
 const lng = (l) => (l === 'en' ? 'en' : 'ar');

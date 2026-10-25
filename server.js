@@ -25,7 +25,7 @@ app.use('/assets', express.static(path.join(__dirname, 'assets')));
 // Pages on other sites may call it only from this computer or the home network (the app's web preview), or from
 // the origins listed in ASK_ORIGINS. Each device may ask ASK_LIMIT questions per 10 minutes (default 30), so a
 // paid key cannot be run up by one caller.
-const ASK_ORIGINS = String(process.env.ASK_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+const ASK_ORIGINS = String(process.env.ASK_ORIGINS || 'https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com,https://askholybible.pages.dev').split(',').map(s => s.trim()).filter(Boolean);
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/;
 app.use('/api/ask', (req, res, next) => {
   const origin = req.get('origin');
