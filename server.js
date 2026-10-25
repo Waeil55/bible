@@ -189,7 +189,7 @@ app.get('/api/dictionary/:lang/:id', (req, res) => { const e = dictionary.entry(
 app.get('/api/status', async (req, res) => res.json({ commentary: commentary.stats(), index: search.status(), engine: await ai.status() }));
 
 app.listen(PORT, async () => {
-  console.log(`Agape Bible running at http://localhost:${PORT}`);
+  console.log(`Ask Holy Bible running at http://localhost:${PORT}`);
   const e = await ai.status();
   console.log(`Bible Helper: ${e.engine === 'builtin' ? 'built-in answers from the stored explanations (no AI needed)' : e.label}`);
   // Warm the search index in the background.

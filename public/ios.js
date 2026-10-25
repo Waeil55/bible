@@ -467,7 +467,7 @@
     const ms = navigator.mediaSession; if (!ms || typeof window.MediaMetadata !== 'function') return;
     if (A.play.mode !== 'listen') { ms.metadata = null; return; }
     const t = nowTitle();
-    const by = (fromPage() && pageApi().sub && pageApi().sub()) || 'Agape Bible';
+    const by = (fromPage() && pageApi().sub && pageApi().sub()) || 'Ask Holy Bible';
     if (!ms.metadata || ms.metadata.title !== t || ms.metadata.artist !== by) ms.metadata = new MediaMetadata({ title: t, artist: by, album: (fromPage() && pageApi().album && pageApi().album()) || '', artwork: [{ src: 'icons/holy-bible-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icons/holy-bible-192.png', sizes: '192x192', type: 'image/png' }] });
   }
   if (navigator.mediaSession) {

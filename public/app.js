@@ -157,7 +157,7 @@
     hooks.chapter.forEach(fn => fn(chapterData));
     if (scrollTop) $('#reader').scrollTo({ top: 0 });
     hidePop();
-    document.title = `${bk.ar} ${state.chapter} · ${bk.en} ${state.chapter} · Agape Bible`;
+    document.title = `${bk.ar} ${state.chapter} · ${bk.en} ${state.chapter} · Ask Holy Bible`;
     state.commentary = []; exVerse = null; // invalidate
     if (state.panel === 'explain') loadCommentary();
     voiceAfterLoad();

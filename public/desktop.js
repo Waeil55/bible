@@ -40,7 +40,7 @@
     });
     const item = (x) => `<button class="dn-item" data-page="${x.id}"><span class="dn-ico">${x.icon}</span><span class="dn-label">${esc(x.label)}</span></button>`;
     nav.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-    nav.innerHTML = `<div class="dn-brand"><img src="icons/holy-bible-192.png" alt="" width="36" height="36"><b>Agape Bible</b></div>`
+    nav.innerHTML = `<div class="dn-brand"><img src="icons/holy-bible-192.png" alt="" width="36" height="36"><b>Ask Holy Bible</b></div>`
       + `<nav class="dn-group">${main.map(item).join('')}</nav>`
       + (more.length ? `<div class="dn-sep"></div><nav class="dn-group">${more.map(item).join('')}</nav>` : '');
     mark();

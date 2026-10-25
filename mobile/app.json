@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "Agape Bible",
-    "slug": "agape-bible",
+    "name": "Ask Holy Bible",
+    "slug": "ask-holy-bible",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "agapebible",
+    "scheme": "askholybible",
     "userInterfaceStyle": "automatic",
     "description": "The Holy Bible in Arabic and English with the Coptic Orthodox Fathers' explanations of every chapter and verse, daily readings, the Synaxarium and the Agpeya.",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "org.agapecare.bible",
       "infoPlist": {
-        "NSPhotoLibraryAddUsageDescription": "Agape Bible saves the verse pictures you create to your photos.",
+        "NSPhotoLibraryAddUsageDescription": "Ask Holy Bible saves the verse pictures you create to your photos.",
         "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": false,
@@ -129,7 +129,7 @@
         "expo-media-library",
         {
           "photosPermission": false,
-          "savePhotosPermission": "Agape Bible saves the verse pictures you create to your photos.",
+          "savePhotosPermission": "Ask Holy Bible saves the verse pictures you create to your photos.",
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": []
         }

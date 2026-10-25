@@ -1,4 +1,4 @@
-# Agape Bible · الكتاب المقدس
+# Ask Holy Bible · الكتاب المقدس
 
 Holy Bible reader in Arabic or English, with Coptic Orthodox explanations of every chapter and verse built into the app,
 and a "Bible Helper" chat that answers questions from those stored explanations.

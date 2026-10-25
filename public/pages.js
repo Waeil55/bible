@@ -156,7 +156,7 @@
   const EXTRA = {};
   function renderDrawer() {
     const items = [...PAGES.slice(0, 1), 'helper', ...PAGES.slice(1)];
-    $('#drawerItems').innerHTML = `<div class="drawer-head"><span class="cross">✝</span> <b>Agape Bible</b></div>` + items.map(p => `<button class="drawer-item${p === current ? ' active' : ''}" data-page="${p}"><span class="di-ico">${ICONS[p]}</span>${EXTRA[p] && EXTRA[p].title ? EXTRA[p].title[L()] : tt(p)}</button>`).join('');
+    $('#drawerItems').innerHTML = `<div class="drawer-head"><span class="cross">✝</span> <b>Ask Holy Bible</b></div>` + items.map(p => `<button class="drawer-item${p === current ? ' active' : ''}" data-page="${p}"><span class="di-ico">${ICONS[p]}</span>${EXTRA[p] && EXTRA[p].title ? EXTRA[p].title[L()] : tt(p)}</button>`).join('');
     $$('#drawerItems .drawer-item').forEach(b => b.onclick = () => { closeDrawer(); if (b.dataset.page === 'helper') { show('bible'); A.openPanel('ask'); } else show(b.dataset.page); });
   }
   const openDrawer = () => { renderDrawer(); $('#drawer').setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr'); document.body.classList.add('drawer-open'); $('#drawer').setAttribute('aria-hidden', 'false'); };
