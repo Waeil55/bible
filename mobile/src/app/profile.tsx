@@ -1,12 +1,12 @@
 // The reader's profile: account, activity, recent chapters and readings, saved verses, plan, preferences.
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Button, Field, Group, Page, Row, SectionTitle } from '@/components/ui';
 import { authorName, bookById } from '@/engine';
-import { deleteAccount } from '@/lib/auth';
+import { deleteAccount, emailVerified, sendVerification } from '@/lib/auth';
 import { cloudConfigured } from '@/lib/config';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, setProfile, setState, signOut, syncDown, useApp } from '@/lib/store';
@@ -25,7 +25,23 @@ export default function ProfileScreen() {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(profile.name);
   const [syncing, setSyncing] = useState(false);
+  const [verified, setVerified] = useState<boolean | null>(null);
   const rtl = lang === 'ar';
+
+  // Whether the account's email is confirmed: until it is, the reader can ask for the email again.
+  useEffect(() => {
+    setVerified(null);
+    if (session) void emailVerified(session).then(setVerified);
+  }, [session]);
+  const resend = async () => {
+    if (!session) return;
+    try {
+      await sendVerification(session);
+      Alert.alert(t('resendVerify'), t('verifySent'));
+    } catch (e) {
+      Alert.alert(t('resendVerify'), e instanceof Error ? e.message : String(e));
+    }
+  };
 
   const stats = [
     { n: Object.keys(history.read).length, label: t('chaptersRead') },
@@ -89,6 +105,7 @@ export default function ProfileScreen() {
         {session ? (
           <>
             <Row icon="sync" title={syncing ? t('loading') : t('syncNow')} detail={syncedAt ? `${t('synced')} · ${new Date(syncedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}` : t('cloudProfile')} onPress={async () => { setSyncing(true); await syncDown(); setSyncing(false); }} />
+            {verified === false ? <Row icon="send" title={t('resendVerify')} detail={t('notVerified')} onPress={() => void resend()} /> : null}
             <Row icon="logout" title={t('signOut')} onPress={() => void signOut()} />
             <Row icon="trash" title={t('deleteAccount')} danger onPress={removeAccount} last />
           </>

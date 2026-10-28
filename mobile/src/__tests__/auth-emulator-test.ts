@@ -47,6 +47,8 @@ run('accounts in the Firebase emulators', () => {
     const s = (await auth.signUp(email, 'secret123', 'Mina'))!;
     expect(s.email).toBe(email);
     expect(s.name).toBe('Mina');
+    await auth.sendVerification(s);
+    expect(await auth.emailVerified(s)).toBe(false);
 
     expect(await auth.pull(s)).toBeNull(); // nothing synced yet
     await auth.push(s, { marks: { 'John 3:16': 'bookmark' } });

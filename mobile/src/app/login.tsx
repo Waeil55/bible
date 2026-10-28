@@ -1,11 +1,11 @@
 // Sign in / create an account (Firebase, src/lib/auth.ts). When accounts are not set up, the profile name is kept on the phone.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Button, Field, Page, Segmented } from '@/components/ui';
-import { AuthError, resetPassword, signIn, signUp } from '@/lib/auth';
+import { AuthError, resetPassword, sendVerification, signIn, signUp } from '@/lib/auth';
 import { cloudConfigured } from '@/lib/config';
 import { useT, useTheme } from '@/lib/hooks';
 import { setProfile, signedIn, useApp } from '@/lib/store';
@@ -45,6 +45,13 @@ export default function LoginScreen() {
         if (name.trim()) setProfile({ name: name.trim() });
         if (s) {
           await signedIn(s);
+          let note = t('verifySent');
+          try {
+            await sendVerification(s);
+          } catch (e) {
+            note = t('verifyFailed') + ' ' + (e instanceof Error ? e.message : String(e));
+          }
+          Alert.alert(t('signUp'), note);
           router.back();
         } else {
           setMessage(t('checkEmail'));

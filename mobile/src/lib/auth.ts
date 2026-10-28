@@ -116,15 +116,31 @@ export async function signIn(email: string, password: string): Promise<Session> 
   return s;
 }
 
-/** Creates the account and signs in at once, sending a confirmation email alongside. (Firebase never returns null.) */
+/** Creates the account and signs in at once; the caller then sends the confirmation email (sendVerification). (Firebase never returns null.) */
 export async function signUp(email: string, password: string, name: string): Promise<Session | null> {
   const t = await account<TokenResponse>('signUp', { email: email.trim(), password, returnSecureToken: true });
   const n = name.trim();
   if (n) await account('update', { idToken: t.idToken, displayName: n, returnSecureToken: false }).catch(() => undefined);
-  await account('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: t.idToken }).catch(() => undefined);
   const s = toSession(t, n);
   await writeKey(JSON.stringify(s));
   return s;
+}
+
+/** Sends (or sends again) the email that confirms the address; throws with the reason when Firebase refuses. */
+export async function sendVerification(s: Session): Promise<void> {
+  const live = (await fresh(s)) || s;
+  await account('sendOobCode', { requestType: 'VERIFY_EMAIL', idToken: live.accessToken });
+}
+
+/** Whether the address has been confirmed (null when it cannot be checked, e.g. offline). */
+export async function emailVerified(s: Session): Promise<boolean | null> {
+  try {
+    const live = (await fresh(s)) || s;
+    const r = await account<{ users?: { emailVerified?: boolean }[] }>('lookup', { idToken: live.accessToken });
+    return Boolean(r.users && r.users[0] && r.users[0].emailVerified);
+  } catch {
+    return null;
+  }
 }
 
 /** Sends a password-reset email; Firebase's own page sets the new password. */

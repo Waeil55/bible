@@ -37,7 +37,7 @@ const ar = {
   offline: 'القراءة بدون إنترنت', offlineSize: 'المحفوظ على الجهاز: {s}', downloadBible: 'تنزيل الكتاب المقدس كاملًا', downloading: 'جارٍ التنزيل {p}%', clearCache: 'مسح المحفوظ',
   geminiKey: 'مفتاح Gemini (اختياري)', geminiNote: 'اختياري. بمفتاحك المجاني من Google AI Studio تُرسَل أسئلتك إلى Google Gemini ليكتب إجابة أوسع من نفس التفاسير.',
   // profile & auth
-  signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', email: 'البريد الإلكتروني', password: 'كلمة المرور', name: 'الاسم', forgotPassword: 'نسيت كلمة المرور؟', resetSent: 'أرسلنا رسالة إلى بريدك لتعيين كلمة مرور جديدة.',
+  signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', email: 'البريد الإلكتروني', password: 'كلمة المرور', name: 'الاسم', forgotPassword: 'نسيت كلمة المرور؟', verifySent: 'تم إنشاء الحساب. أرسلنا رسالة تأكيد إلى بريدك؛ إن لم تجدها فابحث في الرسائل غير المرغوب فيها.', verifyFailed: 'تم إنشاء الحساب، لكن تعذّر إرسال رسالة التأكيد:', resendVerify: 'إعادة إرسال رسالة التأكيد', notVerified: 'البريد لم يُؤكَّد بعد', resetSent: 'أرسلنا رسالة إلى بريدك لتعيين كلمة مرور جديدة.',
   guest: 'زائر', localProfile: 'ملفك محفوظ على هذا الجهاز.', cloudProfile: 'متزامن مع حسابك على كل أجهزتك.', cloudOff: 'كل ما تحفظه يبقى على هذا الهاتف.',
   checkEmail: 'تم إنشاء الحساب. افتح الرسالة في بريدك لتأكيده ثم سجّل الدخول.', yourStats: 'نشاطك', chaptersRead: 'أصحاحات مقروءة', versesSaved: 'آيات محفوظة', readingsOpened: 'قراءات يومية',
   recentChapters: 'آخر ما قرأت', recentReadings: 'آخر القراءات اليومية', preferences: 'التفضيلات', editProfile: 'تعديل الملف', syncNow: 'مزامنة الآن', synced: 'تمت المزامنة', joined: 'منذ {d}',
@@ -105,7 +105,7 @@ const en: Strings = {
   textSize: 'Text size', verseNumbers: 'Verse numbers', preferredPastor: 'Preferred pastor', explanationLang: 'Explanation language',
   offline: 'Offline reading', offlineSize: 'Kept on this phone: {s}', downloadBible: 'Download the whole Bible', downloading: 'Downloading {p}%', clearCache: 'Clear what is kept',
   geminiKey: 'Gemini key (optional)', geminiNote: 'Optional. With your own free Google AI Studio key, your questions are sent to Google Gemini to write a fuller answer from the same explanations.',
-  signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', email: 'Email', password: 'Password', name: 'Name', forgotPassword: 'Forgot password?', resetSent: 'We sent you an email to set a new password.',
+  signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', email: 'Email', password: 'Password', name: 'Name', forgotPassword: 'Forgot password?', verifySent: 'Account created. We sent a confirmation email; if you cannot find it, look in Spam.', verifyFailed: 'Account created, but the confirmation email could not be sent:', resendVerify: 'Resend confirmation email', notVerified: 'Email not confirmed yet', resetSent: 'We sent you an email to set a new password.',
   guest: 'Guest', localProfile: 'Your profile is kept on this phone.', cloudProfile: 'Synced with your account on all your devices.', cloudOff: 'Everything you save is kept on this phone.',
   checkEmail: 'Account created. Open the email we sent to confirm it, then sign in.', yourStats: 'Your activity', chaptersRead: 'Chapters read', versesSaved: 'Verses saved', readingsOpened: 'Daily readings',
   recentChapters: 'Recently read', recentReadings: 'Recent daily readings', preferences: 'Preferences', editProfile: 'Edit profile', syncNow: 'Sync now', synced: 'Synced', joined: 'Since {d}',
