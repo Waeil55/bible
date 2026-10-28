@@ -9,7 +9,7 @@ const run = AUTH && STORE ? describe : describe.skip;
 
 run('accounts in the Firebase emulators', () => {
   let auth: typeof import('@/lib/auth');
-  const realFetch = global.fetch;
+  const realFetch = globalThis.fetch;
 
   beforeAll(() => {
     process.env.EXPO_PUBLIC_FIREBASE_API_KEY = 'demo-key';
@@ -17,7 +17,7 @@ run('accounts in the Firebase emulators', () => {
     // The emulators answer the same paths as Google, under their own host. Jest's fetch is Expo's stand-in, so
     // requests go through Node's http (auth.ts only reads ok, status and text()).
     const http = require('http');
-    global.fetch = ((url: string, init: RequestInit = {}) => {
+    globalThis.fetch = ((url: string, init: RequestInit = {}) => {
       const to = url
         .replace('https://identitytoolkit.googleapis.com/', `http://${AUTH}/identitytoolkit.googleapis.com/`)
         .replace('https://securetoken.googleapis.com/', `http://${AUTH}/securetoken.googleapis.com/`)
@@ -25,7 +25,7 @@ run('accounts in the Firebase emulators', () => {
       return new Promise((resolve, reject) => {
         const req = http.request(to, { method: init.method || 'GET', headers: init.headers }, (res: any) => {
           let text = '';
-          res.on('data', (d: Buffer) => (text += d));
+          res.on('data', (d: string) => (text += d));
           res.on('end', () => resolve({ ok: res.statusCode < 300, status: res.statusCode, text: async () => text }));
         });
         req.on('error', reject);
@@ -38,7 +38,7 @@ run('accounts in the Firebase emulators', () => {
     });
   });
   afterAll(() => {
-    global.fetch = realFetch;
+    globalThis.fetch = realFetch;
   });
 
   const email = `reader${Date.now()}@example.com`;
