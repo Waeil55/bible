@@ -129,6 +129,27 @@ test('one reaction per person, and nobody reacts for someone else', async () => 
   await assertFails(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen', weight: 50 }));
 });
 
+// --- decisions from the Task1 deliberation (DECISIONS-Task1.md) ---
+test('photos go public only through the pastor', async () => {
+  const p = (author, visibility) => ({ churchId: 'A', authorId: author, visibility, text: 'x', status: 'visible', attachments: ['a.jpg'] });
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/ph1'), p('teacherA', 'public')));
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/ph2'), p('teacherA', 'members')));
+  await assertFails(updateDoc(doc(as('teacherA'), 'posts/ph2'), { visibility: 'public' }));
+  await assertSucceeds(setDoc(doc(as('pastorA'), 'posts/ph3'), p('pastorA', 'public')));
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/tx1'), { churchId: 'A', authorId: 'teacherA', visibility: 'public', text: 'x', status: 'visible' }));
+});
+
+test('only the pastor hides a comment; teachers cannot', async () => {
+  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'posts/mem/comments/k'), { authorId: 'memberA', text: 'x', status: 'visible' }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem/comments/k'), { status: 'hidden' }));
+  await assertSucceeds(updateDoc(doc(as('pastorA'), 'posts/mem/comments/k'), { status: 'hidden' }));
+});
+
+test('the YouTube channel and verification are not pastor-editable', async () => {
+  await assertFails(updateDoc(doc(as('pastorA'), 'churches/A'), { youtubeChannelId: 'UCfake' }));
+  await assertFails(updateDoc(doc(as('pastorA'), 'churches/A'), { verifiedUntil: 99 }));
+});
+
 // --- reports and logs ---
 test('anyone signed in can report; only the owner reads reports; logs are backend only', async () => {
   const r = { reporterId: 'memberA', target: 'posts/mem', category: 'abuse' };

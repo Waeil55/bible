@@ -59,6 +59,11 @@ service cloud.firestore {
           || (p.visibility == 'members' && activeRole(p.churchId, ['pastor', 'teacher', 'member']))
           || (p.visibility == 'teachers' && activeRole(p.churchId, ['pastor', 'teacher'])));
       }
+      // Photos of people (often children) never go public on a teacher's say-so: only the pastor publishes them.
+      function publicPhotosAllowed(p) {
+        return !(p.visibility == 'public' && p.get('attachments', []).size() > 0)
+          || activeRole(p.churchId, ['pastor']);
+      }
       allow read: if canSee(resource.data)
         || (signedIn() && resource.data.authorId == request.auth.uid)
         || activeRole(resource.data.churchId, ['pastor']);
@@ -68,11 +73,13 @@ service cloud.firestore {
         && request.resource.data.status == 'visible'
         && request.resource.data.visibility in ['public', 'members', 'teachers']
         && request.resource.data.keys().hasOnly(['churchId', 'authorId', 'visibility', 'text', 'attachments', 'status', 'createdAt'])
-        && request.resource.data.text is string && request.resource.data.text.size() <= 5000;
+        && request.resource.data.text is string && request.resource.data.text.size() <= 5000
+        && publicPhotosAllowed(request.resource.data);
       // The author edits text and visibility; the pastor may hide or restore. Nobody moves a post to another church.
       allow update: if (resource.data.authorId == request.auth.uid
             && activeRole(resource.data.churchId, ['pastor', 'teacher'])
-            && onlyChanges(['text', 'visibility', 'attachments']))
+            && onlyChanges(['text', 'visibility', 'attachments'])
+            && publicPhotosAllowed(request.resource.data))
         || (activeRole(resource.data.churchId, ['pastor']) && onlyChanges(['status'])
             && request.resource.data.status in ['visible', 'hidden']);
 
@@ -84,7 +91,8 @@ service cloud.firestore {
           && request.resource.data.status == 'visible'
           && request.resource.data.keys().hasOnly(['authorId', 'text', 'status', 'createdAt'])
           && request.resource.data.text is string && request.resource.data.text.size() <= 2000;
-        allow update: if activeRole(post().churchId, ['pastor', 'teacher']) && onlyChanges(['status'])
+        // Hiding a member's comment is a pastoral matter: the pastor only, not teachers.
+        allow update: if activeRole(post().churchId, ['pastor']) && onlyChanges(['status'])
           && request.resource.data.status in ['visible', 'hidden'];
       }
 
