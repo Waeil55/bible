@@ -3,7 +3,8 @@
   "private": true,
   "description": "Firestore data rules for churches, invitations and posts (Task1 Phase 2), tested in the Firebase emulator",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-askholybible \"node --test test/rules-test.js\""
+    "test": "firebase emulators:exec --only firestore --project demo-askholybible \"node --test test/rules-test.js\"",
+    "test:app": "firebase emulators:exec --only auth,firestore --project demo-askholybible \"cd ../mobile && npx jest auth-emulator\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
