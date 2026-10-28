@@ -18,7 +18,7 @@ const mail = (s) => esc(s).replace(/\{contact\}/g, `<a href="mailto:${esc(privac
 const SUPPORT = {
   en: {
     title: 'Help and support',
-    intro: 'Agape Bible: the Holy Bible in Arabic and English with the explanations of Coptic Orthodox pastors for every chapter and verse, the daily readings, the Synaxarium, the Agpeya, hymns and sermons.',
+    intro: 'Ask Holy Bible: the Holy Bible in Arabic and English with the explanations of Coptic Orthodox pastors for every chapter and verse, the daily readings, the Synaxarium, the Agpeya, hymns and sermons.',
     sections: [
       { h: 'Reading without internet', p: ['Every chapter you open is kept on your phone. To keep the whole Bible at once: Settings, then Download the whole Bible.'] },
       { h: 'Languages', p: ['Settings has separate choices for the app language, the Bible reading language and the explanations language (Arabic or English).'] },
@@ -29,7 +29,7 @@ const SUPPORT = {
   },
   ar: {
     title: 'المساعدة والدعم',
-    intro: 'أغابي للكتاب المقدس: الكتاب المقدس بالعربية والإنجليزية مع تفاسير آباء الكنيسة القبطية الأرثوذكسية لكل أصحاح وآية، والقراءات اليومية والسنكسار والأجبية والألحان والعظات.',
+    intro: 'Ask Holy Bible (الكتاب المقدس): الكتاب المقدس بالعربية والإنجليزية مع تفاسير آباء الكنيسة القبطية الأرثوذكسية لكل أصحاح وآية، والقراءات اليومية والسنكسار والأجبية والألحان والعظات.',
     sections: [
       { h: 'القراءة بدون إنترنت', p: ['كل أصحاح تفتحه يُحفظ على هاتفك. ولحفظ الكتاب المقدس كله مرة واحدة: الإعدادات، ثم تحميل الكتاب المقدس كاملًا.'] },
       { h: 'اللغات', p: ['في الإعدادات اختيارات منفصلة للغة التطبيق ولغة قراءة الكتاب المقدس ولغة التفاسير (العربية أو الإنجليزية).'] },
@@ -46,7 +46,7 @@ function page({ title, body, lang = 'en', head = '' }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} · Agape Bible</title>
+<title>${esc(title)} · Ask Holy Bible</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/holy-bible-32.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 ${head}<style>
@@ -74,7 +74,7 @@ p { margin: 6px 0; }
 </head>
 <body>
 <main>
-<header><img src="icons/holy-bible-192.png" alt=""><b>Agape Bible · الكتاب المقدس</b></header>
+<header><img src="icons/holy-bible-192.png" alt=""><b>Ask Holy Bible · الكتاب المقدس</b></header>
 <nav><a href="./">Website · الموقع</a><a href="support.html">Support · الدعم</a><a href="privacy.html">Privacy · الخصوصية</a></nav>
 ${body}
 </main>

@@ -9,7 +9,7 @@ Apply these to every template:
 - **Sender name:** `Ask Holy Bible`
 - **From:** `noreply@askholybible.firebaseapp.com` for now. Using `noreply@askholybible.com` needs the domain verified in Firebase
   (Templates → Customize domain), with the DNS records it gives added in Cloudflare.
-- **Reply to:** the support address in `mobile/src/lib/privacy.json`.
+- **Reply to:** `wael.egypt@gmail.com` (the support address in `mobile/src/lib/privacy.json`).
 
 ---
 
