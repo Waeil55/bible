@@ -15,6 +15,7 @@ export interface Session {
   accessToken: string;
   refreshToken: string;
   expiresAt: number; // ms
+  signedInAt?: number; // ms: when the password was last typed (Firebase deletes accounts only after a recent sign-in)
 }
 
 const KEY = 'agape.session';
@@ -57,6 +58,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_EMAIL: 'This email address is not valid.',
   OPERATION_NOT_ALLOWED: 'Accounts are not switched on yet.',
   CONFIGURATION_NOT_FOUND: 'Accounts are not switched on yet.',
+  CREDENTIAL_TOO_OLD_LOGIN_AGAIN: 'For your safety, sign out and sign in again, then delete the account.',
 };
 
 /** One request; a 404 gives null when allowed (a user with no synced data yet). */
@@ -108,6 +110,7 @@ const toSession = (t: TokenResponse, name?: string): Session => ({
   accessToken: t.idToken,
   refreshToken: t.refreshToken,
   expiresAt: Date.now() + (Number(t.expiresIn) || 3600) * 1000,
+  signedInAt: Date.now(),
 });
 
 export async function signIn(email: string, password: string): Promise<Session> {
@@ -154,6 +157,8 @@ export async function signOut(_s: Session | null): Promise<void> {
 
 /** Deletes the synced data and the account for good, then forgets the session. */
 export async function deleteAccount(s: Session): Promise<void> {
+  // Checked first, so nothing is removed when Firebase would then refuse to delete the account itself.
+  if (!s.signedInAt || Date.now() - s.signedInAt > 4 * 60_000) throw new AuthError(MESSAGES.CREDENTIAL_TOO_OLD_LOGIN_AGAIN, 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN');
   const live = (await fresh(s)) || s;
   await call(docUrl(live), { method: 'DELETE', headers: bearer(live) }, true);
   await account('delete', { idToken: live.accessToken });

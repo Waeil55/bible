@@ -68,6 +68,9 @@ run('accounts in the Firebase emulators', () => {
     await expect(auth.pull({ ...other, userId: s.userId })).rejects.toThrow();
 
     await auth.resetPassword(email);
+    // An old sign-in is refused before anything is removed.
+    await expect(auth.deleteAccount({ ...refreshed, signedInAt: 0 })).rejects.toThrow('sign in again');
+    expect((await auth.pull<any>(refreshed))!.data.marks['John 3:16']).toBe('bookmark');
     await auth.deleteAccount(refreshed);
     await expect(auth.signIn(email, 'secret123')).rejects.toThrow('Wrong email or password.');
   }, 30000);
