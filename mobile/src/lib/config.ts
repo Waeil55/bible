@@ -27,6 +27,15 @@ export const CONFIG = {
   /** Accounts and sync (optional): a Supabase project. Without it, the profile lives on this device. */
   supabaseUrl: env(process.env.EXPO_PUBLIC_SUPABASE_URL, '').replace(/\/$/, ''),
   supabaseAnonKey: env(process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY, ''),
+  /** Firebase (accounts and churches, Task1 Phase 2): the web app's settings from the Firebase console. These are public identifiers; access is decided by firebase/firestore.rules. */
+  firebase: {
+    apiKey: env(process.env.EXPO_PUBLIC_FIREBASE_API_KEY, ''),
+    authDomain: env(process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN, ''),
+    projectId: env(process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID, ''),
+    storageBucket: env(process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET, ''),
+    messagingSenderId: env(process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID, ''),
+    appId: env(process.env.EXPO_PUBLIC_FIREBASE_APP_ID, ''),
+  },
   /**
    * The helper server holding the AI key: by default the online one (../helper/url.txt, helper/server.js); or the
    * project's server.js on this computer, e.g. http://192.168.1.20:3000 while testing on the home network. The Bible Helper's answers are then written by that AI from the stored

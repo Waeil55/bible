@@ -64,6 +64,8 @@ services:
         sync: false
       - key: ASK_ORIGINS
         value: https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com,https://askholybible.pages.dev
+      - key: PROXY_KEY
+        sync: false
       - key: ASK_LIMIT
         value: "30"
     buildFilter:

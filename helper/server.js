@@ -10,6 +10,7 @@
 //   AI_PROVIDER     openai | gemini | builtin (default: the key that is set)
 //   OPENAI_API_KEY / OPENAI_MODEL, GEMINI_API_KEY / GEMINI_MODEL
 //   ASK_ORIGINS     web pages allowed to ask (default the site: askholybible.com, www, agape-bible.onrender.com), comma separated
+//   PROXY_KEY       shared secret with the askholybible.com proxy (functions/api), so it can pass on the visitor's address
 //   ASK_LIMIT       questions per device per 10 minutes (default 30)
 //   IMAGE_LIMIT     AI pictures per device per day (default 8), with OPENAI_IMAGE_MODEL (helper/images.js)
 'use strict';
@@ -239,8 +240,17 @@ async function ask(body, send, isClosed) {
 
 // The device asking. Render's edge (Cloudflare) sets CF-Connecting-IP / True-Client-IP itself, so callers cannot fake
 // them; X-Forwarded-For keeps whatever the caller sent at its start, so only its last entry (added by the proxy) counts.
+function safeEqual(a, b) {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && require('crypto').timingSafeEqual(x, y);
+}
+
 function clientIp(req) {
   const h = req.headers;
+  // The askholybible.com proxy (functions/api) reaches us from Cloudflare's own address, so it passes the
+  // visitor's address with the shared PROXY_KEY; without the right key the header is ignored.
+  const key = process.env.PROXY_KEY;
+  if (key && h['x-proxy-key'] && h['x-visitor-ip'] && safeEqual(String(h['x-proxy-key']), key)) return String(h['x-visitor-ip']).trim();
   const cf = String(h['cf-connecting-ip'] || h['true-client-ip'] || '').trim();
   if (cf) return cf;
   const xff = String(h['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);

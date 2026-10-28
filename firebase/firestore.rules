@@ -1,0 +1,111 @@
+rules_version = '2';
+// Ask Holy Bible — Firestore rules (SCHEMA.md). Default deny: anything not allowed below is refused.
+// Roles never come from a document the user can write: the owner is a custom claim, church roles are memberships
+// written by the backend (the Admin SDK, which these rules do not restrict).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner() { return signedIn() && request.auth.token.owner == true; }
+    function membership(churchId) {
+      return get(/databases/$(database)/documents/memberships/$(churchId + '_' + request.auth.uid));
+    }
+    function hasMembership(churchId) {
+      return signedIn() && exists(/databases/$(database)/documents/memberships/$(churchId + '_' + request.auth.uid));
+    }
+    function activeRole(churchId, roles) {
+      return hasMembership(churchId) && membership(churchId).data.status == 'active'
+        && membership(churchId).data.role in roles;
+    }
+    function churchActive(churchId) {
+      return get(/databases/$(database)/documents/churches/$(churchId)).data.status == 'active';
+    }
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'photoURL', 'lang', 'createdAt']);
+      allow update: if signedIn() && request.auth.uid == uid && onlyChanges(['displayName', 'photoURL', 'lang']);
+    }
+
+    match /churches/{churchId} {
+      allow read: if resource.data.status == 'active' || isOwner() || activeRole(churchId, ['pastor']);
+      // Creating churches, verification and status changes are backend actions (invitation redemption).
+      allow update: if activeRole(churchId, ['pastor']) && churchActive(churchId)
+        && onlyChanges(['about', 'logoURL', 'joinPolicy'])
+        && request.resource.data.joinPolicy in ['open', 'approval', 'code'];
+    }
+
+    match /memberships/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid
+        || activeRole(resource.data.churchId, ['pastor', 'teacher']) || isOwner());
+      // The only thing a user may write: a request to join, as a plain pending member, for themselves.
+      allow create: if signedIn()
+        && id == request.resource.data.churchId + '_' + request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == 'member'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['churchId', 'uid', 'role', 'status', 'createdAt'])
+        && churchActive(request.resource.data.churchId);
+    }
+
+    match /posts/{postId} {
+      function canSee(p) {
+        return p.status == 'visible' && churchActive(p.churchId) && (
+          p.visibility == 'public'
+          || (p.visibility == 'members' && activeRole(p.churchId, ['pastor', 'teacher', 'member']))
+          || (p.visibility == 'teachers' && activeRole(p.churchId, ['pastor', 'teacher'])));
+      }
+      allow read: if canSee(resource.data)
+        || (signedIn() && resource.data.authorId == request.auth.uid)
+        || activeRole(resource.data.churchId, ['pastor']);
+      allow create: if activeRole(request.resource.data.churchId, ['pastor', 'teacher'])
+        && churchActive(request.resource.data.churchId)
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.status == 'visible'
+        && request.resource.data.visibility in ['public', 'members', 'teachers']
+        && request.resource.data.keys().hasOnly(['churchId', 'authorId', 'visibility', 'text', 'attachments', 'status', 'createdAt'])
+        && request.resource.data.text is string && request.resource.data.text.size() <= 5000;
+      // The author edits text and visibility; the pastor may hide or restore. Nobody moves a post to another church.
+      allow update: if (resource.data.authorId == request.auth.uid
+            && activeRole(resource.data.churchId, ['pastor', 'teacher'])
+            && onlyChanges(['text', 'visibility', 'attachments']))
+        || (activeRole(resource.data.churchId, ['pastor']) && onlyChanges(['status'])
+            && request.resource.data.status in ['visible', 'hidden']);
+
+      match /comments/{commentId} {
+        function post() { return get(/databases/$(database)/documents/posts/$(postId)).data; }
+        allow read: if canSee(post()) || activeRole(post().churchId, ['pastor']);
+        allow create: if canSee(post()) && activeRole(post().churchId, ['pastor', 'teacher', 'member'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.status == 'visible'
+          && request.resource.data.keys().hasOnly(['authorId', 'text', 'status', 'createdAt'])
+          && request.resource.data.text is string && request.resource.data.text.size() <= 2000;
+        allow update: if activeRole(post().churchId, ['pastor', 'teacher']) && onlyChanges(['status'])
+          && request.resource.data.status in ['visible', 'hidden'];
+      }
+
+      match /reactions/{uid} {
+        function post() { return get(/databases/$(database)/documents/posts/$(postId)).data; }
+        allow read: if canSee(post());
+        allow create, update: if signedIn() && uid == request.auth.uid && canSee(post())
+          && activeRole(post().churchId, ['pastor', 'teacher', 'member'])
+          && request.resource.data.keys().hasOnly(['kind', 'createdAt'])
+          && request.resource.data.kind in ['amen', 'like', 'pray', 'heart'];
+        allow delete: if signedIn() && uid == request.auth.uid;
+      }
+    }
+
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['reporterId', 'target', 'category', 'note', 'createdAt'])
+        && request.resource.data.category in ['spam', 'abuse', 'impersonation', 'minor-safety', 'illegal', 'other'];
+      allow read: if isOwner();
+    }
+
+    // invitations, auditEvents, moderationActions and everything else: backend only (default deny).
+  }
+}
