@@ -31,6 +31,14 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid && onlyChanges(['displayName', 'photoURL', 'lang']);
     }
 
+    // The reader's own saved verses, plans and settings (mobile/src/lib/auth.ts): theirs alone, nobody else's.
+    match /userData/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['json', 'updatedAt'])
+        && request.resource.data.json is string && request.resource.data.json.size() < 900000;
+    }
+
     match /churches/{churchId} {
       allow read: if resource.data.status == 'active' || isOwner() || activeRole(churchId, ['pastor']);
       // Creating churches, verification and status changes are backend actions (invitation redemption).

@@ -99,7 +99,7 @@ find everything on all their devices:
 1. Create a free project at [supabase.com](https://supabase.com).
 2. In the project's SQL editor, run [`supabase/schema.sql`](supabase/schema.sql). It creates one row per reader,
    protected by Row Level Security.
-3. Copy `.env.example` to `.env.local` and fill in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+3. Copy `.env.example` to `.env.local` and fill in the `EXPO_PUBLIC_FIREBASE_*` settings (Firebase console → Project settings → Your apps)
    (Project Settings → API).
 4. Restart `npm start`.
 

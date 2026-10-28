@@ -61,6 +61,17 @@ test('a user profile cannot carry role fields', async () => {
   await assertFails(setDoc(doc(as('eve'), 'users/bob'), { displayName: 'Bob' }));
 });
 
+test('synced reader data belongs to its owner alone', async () => {
+  const d = { json: '{}', updatedAt: 'now' };
+  await assertSucceeds(setDoc(doc(as('eve'), 'userData/eve'), d));
+  await assertSucceeds(getDoc(doc(as('eve'), 'userData/eve')));
+  await assertFails(getDoc(doc(as('bob'), 'userData/eve')));
+  await assertFails(setDoc(doc(as('bob'), 'userData/eve'), d));
+  await assertFails(getDoc(doc(asOwner(), 'userData/eve')));
+  await assertFails(setDoc(doc(as('eve'), 'userData/eve'), { ...d, owner: true }));
+  await assertSucceeds(deleteDoc(doc(as('eve'), 'userData/eve')));
+});
+
 // --- churches ---
 test('nobody creates an official church from the app, and a pastor cannot change another church', async () => {
   await assertFails(setDoc(doc(as('eve'), 'churches/X'), { name: 'Fake', status: 'active' }));

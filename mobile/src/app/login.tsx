@@ -1,11 +1,11 @@
-// Sign in / create an account (Supabase). When accounts are not set up, the profile name is kept on the phone.
+// Sign in / create an account (Firebase, src/lib/auth.ts). When accounts are not set up, the profile name is kept on the phone.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Button, Field, Page, Segmented } from '@/components/ui';
-import { AuthError, signIn, signUp } from '@/lib/auth';
+import { AuthError, resetPassword, signIn, signUp } from '@/lib/auth';
 import { cloudConfigured } from '@/lib/config';
 import { useT, useTheme } from '@/lib/hooks';
 import { setProfile, signedIn, useApp } from '@/lib/store';
@@ -58,6 +58,23 @@ export default function LoginScreen() {
     }
   };
 
+  const forgot = async () => {
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      setMessage(t('email'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await resetPassword(email);
+      setMessage(t('resetSent'));
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const good = message === t('checkEmail') || message === t('resetSent');
+
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Page>
@@ -78,7 +95,12 @@ export default function LoginScreen() {
             </>
           ) : null}
           {busy ? <ActivityIndicator color={c.tint} /> : <Button title={cloud ? (mode === 'in' ? t('signIn') : t('signUp')) : t('save')} onPress={() => void submit()} />}
-          {message ? <Text style={[styles.message, { color: message === t('checkEmail') ? c.tint : '#c0392b' }]}>{message}</Text> : null}
+          {cloud && mode === 'in' && !busy ? (
+            <Pressable onPress={() => void forgot()} accessibilityRole="button">
+              <Text style={[styles.message, { color: c.tint }]}>{t('forgotPassword')}</Text>
+            </Pressable>
+          ) : null}
+          {message ? <Text style={[styles.message, { color: good ? c.tint : '#c0392b' }]}>{message}</Text> : null}
         </View>
       </Page>
     </KeyboardAvoidingView>

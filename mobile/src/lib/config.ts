@@ -24,10 +24,7 @@ export const CONFIG = {
   supportUrl: 'https://askholybible.com/support.html',
   /** The public contact address (privacy policy, support page, store listings): src/lib/privacy.json. */
   contactEmail: privacy.contact,
-  /** Accounts and sync (optional): a Supabase project. Without it, the profile lives on this device. */
-  supabaseUrl: env(process.env.EXPO_PUBLIC_SUPABASE_URL, '').replace(/\/$/, ''),
-  supabaseAnonKey: env(process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY, ''),
-  /** Firebase (accounts and churches, Task1 Phase 2): the web app's settings from the Firebase console. These are public identifiers; access is decided by firebase/firestore.rules. */
+  /** Firebase (accounts, sync and churches; optional: without it the profile lives on this device): the web app's settings from the Firebase console. These are public identifiers; access is decided by firebase/firestore.rules. */
   firebase: {
     apiKey: env(process.env.EXPO_PUBLIC_FIREBASE_API_KEY, ''),
     authDomain: env(process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN, ''),
@@ -45,4 +42,4 @@ export const CONFIG = {
   helperUrl: env(process.env.EXPO_PUBLIC_HELPER_URL, HELPER_URL).replace(/\/+$/, ''),
 } as const;
 
-export const cloudConfigured = (): boolean => Boolean(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey);
+export const cloudConfigured = (): boolean => Boolean(CONFIG.firebase.apiKey && CONFIG.firebase.projectId);
