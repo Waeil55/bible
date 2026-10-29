@@ -23,10 +23,14 @@ run('the church network from the app, in the emulators', () => {
     process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET = `${PROJECT}.appspot.com`;
     // The app's modules first: loading them installs Expo's own fetch, which is then replaced below.
     jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       church = require('@/lib/church');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       auth = require('@/lib/auth');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       store = require('@/lib/store');
     });
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const http = require('http');
     // Google's addresses → the emulators (Jest's own fetch is Expo's stand-in, so Node's http carries the requests).
     globalThis.fetch = ((url: string, init: RequestInit = {}) => {

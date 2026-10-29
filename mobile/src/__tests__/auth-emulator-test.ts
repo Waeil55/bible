@@ -16,6 +16,7 @@ run('accounts in the Firebase emulators', () => {
     process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID = 'demo-askholybible';
     // The emulators answer the same paths as Google, under their own host. Jest's fetch is Expo's stand-in, so
     // requests go through Node's http (auth.ts only reads ok, status and text()).
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const http = require('http');
     globalThis.fetch = ((url: string, init: RequestInit = {}) => {
       const to = url
@@ -34,6 +35,7 @@ run('accounts in the Firebase emulators', () => {
       });
     }) as unknown as typeof fetch;
     jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       auth = require('@/lib/auth');
     });
   });

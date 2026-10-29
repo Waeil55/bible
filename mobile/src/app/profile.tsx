@@ -30,8 +30,11 @@ export default function ProfileScreen() {
 
   // Whether the account's email is confirmed: until it is, the reader can ask for the email again.
   useEffect(() => {
-    setVerified(null);
-    if (session) void emailVerified(session).then(setVerified);
+    let live = true;
+    if (session) void emailVerified(session).then((v) => live && setVerified(v));
+    return () => {
+      live = false;
+    };
   }, [session]);
   const resend = async () => {
     if (!session) return;
