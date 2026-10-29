@@ -1,0 +1,370 @@
+// The trusted backend (functions/src) end to end in the emulators: real sign-ins, real callable requests, real
+// triggers. Run with `npm run test:functions` in firebase/. Task1 §21 and §31 list what is checked here.
+const { test, before } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+
+process.env.GCLOUD_PROJECT = process.env.GCLOUD_PROJECT || 'demo-askholybible';
+// The functions' own packages (firebase-admin, sharp), loaded as the functions load them.
+const fnRequire = require('module').createRequire(path.join(__dirname, '..', 'functions', 'package.json'));
+const { initializeApp } = fnRequire('firebase-admin/app');
+const { getFirestore, Timestamp } = fnRequire('firebase-admin/firestore');
+const { getAuth } = fnRequire('firebase-admin/auth');
+const { getStorage } = fnRequire('firebase-admin/storage');
+const sharp = fnRequire('sharp');
+
+const PROJECT = 'demo-askholybible';
+const AUTH = process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9195';
+const FUNCS = 'http://127.0.0.1:5095';
+const app = initializeApp({ projectId: PROJECT, storageBucket: `${PROJECT}.appspot.com` }, 'test');
+const db = getFirestore(app);
+const auth = getAuth(app);
+const bucket = getStorage(app).bucket();
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function until(check, what, ms = 20000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await check();
+    if (v) return v;
+    if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+    await wait(250);
+  }
+}
+
+// ---------- people ----------
+async function idp(op, body) {
+  const r = await fetch(`http://${AUTH}/identitytoolkit.googleapis.com/v1/accounts:${op}?key=test`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, returnSecureToken: true }) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(JSON.stringify(j));
+  return j;
+}
+/** A signed-in person: { uid, email, token, call(name, data) }. verified: whether the email is confirmed. */
+async function person(name, { verified = true } = {}) {
+  const email = `${name}.${Math.random().toString(36).slice(2, 8)}@example.com`;
+  const s = await idp('signUp', { email, password: 'secret123' });
+  await auth.updateUser(s.localId, { displayName: name, emailVerified: verified });
+  const p = { uid: s.localId, email, name };
+  p.refresh = async () => { p.token = (await idp('signInWithPassword', { email, password: 'secret123' })).idToken; };
+  await p.refresh();
+  p.call = (fn, data = {}) => call(fn, data, p.token);
+  return p;
+}
+async function call(fn, data, token) {
+  const r = await fetch(`${FUNCS}/${PROJECT}/us-central1/${fn}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ data }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (j.error) { const e = new Error(j.error.message); e.status = j.error.status; throw e; }
+  return j.result;
+}
+const refused = async (p, status) => {
+  try { await p; } catch (e) { if (status) assert.equal(e.status, status, e.message); return e; }
+  throw new Error('expected a refusal');
+};
+const tokenOf = (link) => Object.fromEntries(new URLSearchParams(link.split('#')[1]));
+
+let owner;
+before(async () => {
+  // The owner: an account whose confirmed email is in OWNER_EMAILS (functions/.env.demo-askholybible).
+  const s = await idp('signUp', { email: 'owner@example.com', password: 'secret123' }).catch(() => idp('signInWithPassword', { email: 'owner@example.com', password: 'secret123' }));
+  await auth.updateUser(s.localId, { displayName: 'Owner', emailVerified: true });
+  owner = { uid: s.localId, email: 'owner@example.com' };
+  owner.refresh = async () => { owner.token = (await idp('signInWithPassword', { email: 'owner@example.com', password: 'secret123' })).idToken; };
+  await owner.refresh();
+  owner.call = (fn, data = {}) => call(fn, data, owner.token);
+  await owner.call('claimOwner');
+  await owner.refresh();
+});
+
+/** A new active church with its pastor (through a real owner invitation). */
+async function churchWithPastor(label) {
+  const pastor = await person(`pastor${label}`);
+  const inv = await owner.call('createInvitation', { kind: 'pastor', email: pastor.email });
+  const t = tokenOf(inv.link);
+  const r = await pastor.call('redeemInvitation', { id: t.i, token: t.t, church: { name: `St. ${label}`, city: 'Cairo', language: 'ar' } });
+  return { pastor, churchId: r.churchId };
+}
+async function addMember(churchId, p, role = 'member') {
+  await db.doc(`memberships/${churchId}_${p.uid}`).set({ churchId, uid: p.uid, role, status: 'active', displayName: p.name, createdAt: Timestamp.now() });
+}
+async function addPost(churchId, authorId, extra = {}) {
+  const ref = db.collection('posts').doc();
+  await ref.set({ churchId, authorId, kind: 'post', visibility: 'members', text: 'Peace', status: 'visible', churchOk: true, createdAt: Timestamp.now(), ...extra });
+  return ref.id;
+}
+
+// ---------- owner ----------
+test('only listed, confirmed emails become the owner', async () => {
+  const eve = await person('eve');
+  await refused(eve.call('claimOwner'), 'PERMISSION_DENIED');
+  const claims = (await auth.getUser(owner.uid)).customClaims;
+  assert.equal(claims.owner, true);
+  await refused(eve.call('setChurchStatus', { churchId: 'x', status: 'active' }), 'PERMISSION_DENIED');
+  await refused(eve.call('ownerOverview'), 'PERMISSION_DENIED');
+});
+
+// ---------- invitations ----------
+test('a pastor invitation: preview, wrong person, unconfirmed email, redemption, and never twice', async () => {
+  const anna = await person('anna');
+  const mallory = await person('mallory');
+  const inv = await owner.call('createInvitation', { kind: 'pastor', email: anna.email.toUpperCase() });
+  assert.match(inv.link, /^https:\/\/askholybible\.com\/invite\.html#i=\w+&t=[\w-]{40,}$/);
+  const t = tokenOf(inv.link);
+  const stored = (await db.doc(`invitations/${t.i}`).get()).data();
+  assert.equal(stored.email, anna.email);
+  assert.ok(!JSON.stringify(stored).includes(t.t), 'the token itself is never stored');
+  assert.ok(stored.expiresAt.toMillis() - Date.now() > 23.9 * 3_600_000 && stored.expiresAt.toMillis() - Date.now() <= 24 * 3_600_000);
+
+  const preview = await mallory.call('previewInvitation', { id: t.i, token: t.t });
+  assert.equal(preview.state, 'valid');
+  assert.equal(preview.forYou, false);
+  assert.ok(!preview.emailHint.includes(anna.email.split('@')[0]));
+  await refused(mallory.call('redeemInvitation', { id: t.i, token: t.t, church: { name: 'Fake' } }), 'PERMISSION_DENIED');
+  await refused(anna.call('redeemInvitation', { id: t.i, token: 'x'.repeat(43), church: { name: 'Mine' } }), 'NOT_FOUND');
+  await refused(call('redeemInvitation', { id: t.i, token: t.t, church: { name: 'Mine' } }), 'UNAUTHENTICATED');
+
+  const r = await anna.call('redeemInvitation', { id: t.i, token: t.t, church: { name: 'St. Anna', city: 'Alexandria', language: 'ar' } });
+  assert.equal(r.churchStatus, 'active'); // invited by the owner
+  const church = (await db.doc(`churches/${r.churchId}`).get()).data();
+  assert.equal(church.pastorUid, anna.uid);
+  assert.ok(church.searchTokens.includes('st') && church.searchTokens.includes('alex'));
+  assert.equal((await db.doc(`memberships/${r.churchId}_${anna.uid}`).get()).get('role'), 'pastor');
+  await refused(anna.call('redeemInvitation', { id: t.i, token: t.t, church: { name: 'Again' } }), 'FAILED_PRECONDITION');
+  assert.equal((await mallory.call('previewInvitation', { id: t.i, token: t.t })).state, 'used');
+  const audit = await db.collection('auditEvents').where('invitationId', '==', t.i).get();
+  assert.deepEqual(audit.docs.map((d) => d.get('event')).sort(), ['invitation.created', 'invitation.redeemed']);
+});
+
+test('an unconfirmed email cannot redeem, and nobody can create an invitation without the right role', async () => {
+  const unverified = await person('ursula', { verified: false });
+  const inv = await owner.call('createInvitation', { kind: 'pastor', email: unverified.email });
+  const t = tokenOf(inv.link);
+  await refused(unverified.call('redeemInvitation', { id: t.i, token: t.t, church: { name: 'X' } }), 'FAILED_PRECONDITION');
+  const member = await person('mike');
+  await refused(member.call('createInvitation', { kind: 'pastor', email: 'a@b.cd' }), 'PERMISSION_DENIED');
+  await refused(unverified.call('createInvitation', { kind: 'pastor', email: 'a@b.cd' }), 'FAILED_PRECONDITION');
+});
+
+test('expired and revoked invitations never work', async () => {
+  const bea = await person('bea');
+  const a = tokenOf((await owner.call('createInvitation', { kind: 'pastor', email: bea.email })).link);
+  await db.doc(`invitations/${a.i}`).update({ expiresAt: Timestamp.fromMillis(Date.now() - 1000) });
+  await refused(bea.call('redeemInvitation', { id: a.i, token: a.t, church: { name: 'Late' } }), 'DEADLINE_EXCEEDED');
+  const b = tokenOf((await owner.call('createInvitation', { kind: 'pastor', email: bea.email })).link);
+  await refused(bea.call('revokeInvitation', { id: b.i }), 'PERMISSION_DENIED'); // only its sender
+  await owner.call('revokeInvitation', { id: b.i });
+  await refused(bea.call('redeemInvitation', { id: b.i, token: b.t, church: { name: 'Revoked' } }), 'FAILED_PRECONDITION');
+  await refused(owner.call('revokeInvitation', { id: b.i }), 'FAILED_PRECONDITION');
+});
+
+test('two redemptions of one invitation at the same moment: exactly one succeeds', async () => {
+  const cara = await person('cara');
+  const t = tokenOf((await owner.call('createInvitation', { kind: 'pastor', email: cara.email })).link);
+  const tries = await Promise.allSettled([1, 2, 3, 4].map((n) => cara.call('redeemInvitation', { id: t.i, token: t.t, church: { name: `Race ${n}` } })));
+  assert.equal(tries.filter((x) => x.status === 'fulfilled').length, 1);
+  const churches = await db.collection('churches').where('pastorUid', '==', cara.uid).get();
+  assert.equal(churches.size, 1);
+});
+
+test('pastors invite pastors (pending until the owner approves, limited per day) and teachers for their own church only', async () => {
+  const { pastor, churchId } = await churchWithPastor('Mina');
+  const other = await churchWithPastor('Kyrillos');
+  const dan = await person('dan');
+  const t = tokenOf((await pastor.call('createInvitation', { kind: 'pastor', email: dan.email })).link);
+  const r = await dan.call('redeemInvitation', { id: t.i, token: t.t, church: { name: 'St. Dan' } });
+  assert.equal(r.churchStatus, 'pending');
+  await refused(dan.call('createInvitation', { kind: 'pastor', email: 'z@z.zz' }), 'FAILED_PRECONDITION');
+  await owner.call('setChurchStatus', { churchId: r.churchId, status: 'active' });
+  assert.equal((await db.doc(`churches/${r.churchId}`).get()).get('status'), 'active');
+  // per-day limit (3 by default; one used above)
+  await pastor.call('createInvitation', { kind: 'pastor', email: 'p2@example.com' });
+  await pastor.call('createInvitation', { kind: 'pastor', email: 'p3@example.com' });
+  await refused(pastor.call('createInvitation', { kind: 'pastor', email: 'p4@example.com' }), 'RESOURCE_EXHAUSTED');
+
+  const tess = await person('tess');
+  await refused(pastor.call('createInvitation', { kind: 'teacher', email: tess.email, churchId: other.churchId }), 'PERMISSION_DENIED');
+  const tt = tokenOf((await pastor.call('createInvitation', { kind: 'teacher', email: tess.email, churchId })).link);
+  const tr = await tess.call('redeemInvitation', { id: tt.i, token: tt.t });
+  assert.equal(tr.role, 'teacher');
+  assert.equal((await db.doc(`memberships/${churchId}_${tess.uid}`).get()).get('role'), 'teacher');
+  await refused(tess.call('createInvitation', { kind: 'teacher', email: 'q@q.qq', churchId }), 'PERMISSION_DENIED');
+  await until(async () => (await db.doc(`churches/${churchId}`).get()).get('teacherCount') === 1, 'teacher count');
+});
+
+// ---------- members and teachers ----------
+test('a pastor manages only their own church\'s people; teachers and other pastors cannot', async () => {
+  const { pastor, churchId } = await churchWithPastor('Paul');
+  const other = await churchWithPastor('Peter');
+  const teacher = await person('tim');
+  const joiner = await person('joy');
+  await addMember(churchId, teacher, 'teacher');
+  await db.doc(`memberships/${churchId}_${joiner.uid}`).set({ churchId, uid: joiner.uid, role: 'member', status: 'pending', createdAt: Timestamp.now() });
+  await refused(teacher.call('setMember', { churchId, uid: joiner.uid, action: 'approve' }), 'PERMISSION_DENIED');
+  await refused(other.pastor.call('setMember', { churchId, uid: joiner.uid, action: 'approve' }), 'PERMISSION_DENIED');
+  await refused(joiner.call('setMember', { churchId, uid: joiner.uid, action: 'approve' }), 'INVALID_ARGUMENT');
+  await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'approve' });
+  await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'makeTeacher' });
+  assert.equal((await db.doc(`memberships/${churchId}_${joiner.uid}`).get()).get('role'), 'teacher');
+  await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'makeMember' });
+  await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'ban' });
+  assert.equal((await db.doc(`memberships/${churchId}_${joiner.uid}`).get()).get('status'), 'banned');
+  await refused(other.pastor.call('setMember', { churchId, uid: pastor.uid, action: 'remove' }), 'PERMISSION_DENIED');
+  const n = await until(async () => (await db.collection(`users/${joiner.uid}/notifications`).where('kind', '==', 'membershipApproved').get()).size, 'approval notice');
+  assert.equal(n, 1);
+});
+
+test('the owner hands a church to another member; the old pastor becomes a member', async () => {
+  const { pastor, churchId } = await churchWithPastor('Moses');
+  const aaron = await person('aaron');
+  await addMember(churchId, aaron);
+  await refused(pastor.call('transferPastor', { churchId, toUid: aaron.uid }), 'PERMISSION_DENIED');
+  await owner.call('transferPastor', { churchId, toUid: aaron.uid });
+  assert.equal((await db.doc(`churches/${churchId}`).get()).get('pastorUid'), aaron.uid);
+  assert.equal((await db.doc(`memberships/${churchId}_${pastor.uid}`).get()).get('role'), 'member');
+});
+
+test('a church without an invitation can ask; only the owner\'s approval creates it', async () => {
+  const req = await person('ruth');
+  const { id } = await req.call('requestChurch', { name: 'St. Ruth', city: 'Giza', language: 'ar', contact: '+20 100' });
+  await refused(req.call('requestChurch', { name: 'Again' }), 'ALREADY_EXISTS'); // one open request at a time
+  assert.equal((await db.collection('churches').where('pastorUid', '==', req.uid).get()).size, 0);
+  await refused(req.call('reviewChurchRequest', { id, approve: true }), 'PERMISSION_DENIED');
+  const { churchId } = await owner.call('reviewChurchRequest', { id, approve: true });
+  assert.equal((await db.doc(`churches/${churchId}`).get()).get('status'), 'active');
+});
+
+test('a YouTube channel is used only after the owner approves it', async () => {
+  const { pastor, churchId } = await churchWithPastor('Luke');
+  await refused(pastor.call('proposeChannel', { churchId, channel: 'https://youtube.com/@somebody' }), 'INVALID_ARGUMENT');
+  const { channelId } = await pastor.call('proposeChannel', { churchId, channel: 'https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv' });
+  const ch = (await db.doc(`churches/${churchId}`).get()).data();
+  assert.equal(ch.youtubeChannelId, null);
+  assert.equal(ch.youtubeRequest.channelId, channelId);
+  await refused(pastor.call('updateChurchAdmin', { churchId, youtubeChannelId: channelId }), 'PERMISSION_DENIED');
+  await owner.call('updateChurchAdmin', { churchId, youtubeChannelId: channelId });
+  assert.equal((await db.doc(`churches/${churchId}`).get()).get('youtubeChannelId'), channelId);
+});
+
+// ---------- comments, reactions, reports, moderation ----------
+test('comments: members of the church only, no links from members, one level of replies, counted by the backend', async () => {
+  const { pastor, churchId } = await churchWithPastor('John');
+  const mary = await person('mary');
+  const stranger = await person('stranger');
+  await addMember(churchId, mary);
+  const postId = await addPost(churchId, pastor.uid, { visibility: 'public' });
+  await refused(stranger.call('addComment', { postId, text: 'hello' }), 'PERMISSION_DENIED');
+  await refused(mary.call('addComment', { postId, text: 'see https://evil.example/win' }), 'INVALID_ARGUMENT');
+  await refused(mary.call('addComment', { postId, text: 'x'.repeat(2001) }), 'INVALID_ARGUMENT');
+  const { id } = await mary.call('addComment', { postId, text: 'Amen, thank you' });
+  await refused(mary.call('addComment', { postId, text: 'again' }), 'RESOURCE_EXHAUSTED'); // the cooldown
+  const reply = await pastor.call('addComment', { postId, text: 'Welcome, Mary', parentId: id });
+  await wait(15_500);
+  await refused(mary.call('addComment', { postId, text: 'reply to a reply', parentId: reply.id }), 'INVALID_ARGUMENT');
+  await until(async () => (await db.doc(`posts/${postId}`).get()).get('commentCount') === 2, 'comment count');
+  await until(async () => (await db.collection(`users/${mary.uid}/notifications`).where('kind', '==', 'reply').get()).size === 1, 'reply notice');
+});
+
+test('reactions are counted by the backend, and the author hears once a day', async () => {
+  const { pastor, churchId } = await churchWithPastor('James');
+  const postId = await addPost(churchId, pastor.uid);
+  for (const [uid, kind] of [['u1', 'amen'], ['u2', 'amen'], ['u3', 'pray']]) await db.doc(`posts/${postId}/reactions/${uid}`).set({ kind });
+  await until(async () => (await db.doc(`posts/${postId}`).get()).get('reactionCount') === 3, 'reaction count');
+  await db.doc(`posts/${postId}/reactions/u2`).set({ kind: 'heart' });
+  await db.doc(`posts/${postId}/reactions/u3`).delete();
+  await until(async () => {
+    const p = (await db.doc(`posts/${postId}`).get()).data();
+    return p.reactionCount === 2 && p.reactions.amen === 1 && p.reactions.heart === 1 && p.reactions.pray === 0;
+  }, 'reaction totals');
+  const notes = await db.collection(`users/${pastor.uid}/notifications`).where('kind', '==', 'reactions').get();
+  assert.equal(notes.size, 1);
+});
+
+test('reports are filed under the real church, and enough reports hide the item', async () => {
+  const { pastor, churchId } = await churchWithPastor('Jude');
+  const postId = await addPost(churchId, pastor.uid, { visibility: 'public' });
+  for (const who of ['r1', 'r2', 'r3']) await db.collection('reports').add({ reporterId: who, target: `posts/${postId}`, category: 'spam', createdAt: Timestamp.now() });
+  await until(async () => (await db.doc(`posts/${postId}`).get()).get('status') === 'hidden', 'auto-hide');
+  const reports = await db.collection('reports').where('target', '==', `posts/${postId}`).get();
+  assert.ok(reports.docs.every((d) => d.get('churchId') === churchId));
+});
+
+test('moderation: the church\'s own pastor or the owner; a removed item stays removed for pastors', async () => {
+  const { pastor, churchId } = await churchWithPastor('Mark');
+  const other = await churchWithPastor('Thomas');
+  const postId = await addPost(churchId, pastor.uid);
+  await refused(other.pastor.call('moderate', { target: `posts/${postId}`, action: 'hide' }), 'PERMISSION_DENIED');
+  await pastor.call('moderate', { target: `posts/${postId}`, action: 'hide', reason: 'off topic' });
+  await owner.call('moderate', { target: `posts/${postId}`, action: 'remove', reason: 'abuse' });
+  await refused(pastor.call('moderate', { target: `posts/${postId}`, action: 'restore' }), 'PERMISSION_DENIED');
+  const actions = await db.collection('moderationActions').where('target', '==', `posts/${postId}`).get();
+  assert.equal(actions.size, 2);
+});
+
+test('suspending a church takes its posts out of public lists, and restoring brings them back', async () => {
+  const { pastor, churchId } = await churchWithPastor('Silas');
+  const postId = await addPost(churchId, pastor.uid, { visibility: 'public' });
+  await owner.call('setChurchStatus', { churchId, status: 'suspended', reason: 'impersonation report' });
+  await until(async () => (await db.doc(`posts/${postId}`).get()).get('churchOk') === false, 'posts hidden');
+  await owner.call('setChurchStatus', { churchId, status: 'active' });
+  await until(async () => (await db.doc(`posts/${postId}`).get()).get('churchOk') === true, 'posts back');
+});
+
+// ---------- photos ----------
+test('a photo is resized, its location removed, a thumbnail made, and the original deleted', async () => {
+  const { pastor, churchId } = await churchWithPastor('Luke2');
+  const postId = await addPost(churchId, pastor.uid, { attachments: [{ name: 'p1', status: 'pending' }, { name: 'bad', status: 'pending' }] });
+  const jpeg = await sharp({ create: { width: 3000, height: 2000, channels: 3, background: '#a33' } })
+    .withExif({ IFD0: { Copyright: 'Someone', ImageDescription: 'GPS here' } }).jpeg().toBuffer();
+  await bucket.file(`uploads/${churchId}/${pastor.uid}/${postId}/p1.jpg`).save(jpeg, { contentType: 'image/jpeg' });
+  await bucket.file(`uploads/${churchId}/${pastor.uid}/${postId}/bad.jpg`).save(Buffer.from('<html>not an image</html>'), { contentType: 'image/jpeg' });
+  const att = await until(async () => {
+    const a = (await db.doc(`posts/${postId}`).get()).get('attachments');
+    return a.every((x) => x.status !== 'pending') && a;
+  }, 'processing', 40000);
+  const good = att.find((a) => a.name === 'p1');
+  assert.equal(good.status, 'ready');
+  assert.equal(good.w, 1600);
+  assert.equal(att.find((a) => a.name === 'bad').status, 'failed');
+  const [full] = await bucket.file(good.path).download();
+  const meta = await sharp(full).metadata();
+  assert.equal(meta.format, 'webp');
+  assert.equal(meta.exif, undefined);
+  const [thumb] = await bucket.file(good.thumb).download();
+  assert.ok((await sharp(thumb).metadata()).width <= 480);
+  const [left] = await bucket.getFiles({ prefix: `uploads/${churchId}/` });
+  assert.equal(left.length, 0);
+});
+
+test('an upload for a post that is not the uploader\'s is thrown away', async () => {
+  const { pastor, churchId } = await churchWithPastor('Titus');
+  const postId = await addPost(churchId, 'someoneElse', { attachments: [{ name: 'p1', status: 'pending' }] });
+  const jpeg = await sharp({ create: { width: 10, height: 10, channels: 3, background: '#000' } }).jpeg().toBuffer();
+  await bucket.file(`uploads/${churchId}/${pastor.uid}/${postId}/p1.jpg`).save(jpeg, { contentType: 'image/jpeg' });
+  await until(async () => !(await bucket.file(`uploads/${churchId}/${pastor.uid}/${postId}/p1.jpg`).exists())[0], 'deletion');
+  assert.equal((await db.doc(`posts/${postId}`).get()).get('attachments')[0].status, 'pending');
+});
+
+// ---------- accounts and dashboard ----------
+test('deleting an account erases its data and memberships, keeps comments anonymous, and flags a pastorless church', async () => {
+  const { pastor, churchId } = await churchWithPastor('Gone');
+  const postId = await addPost(churchId, pastor.uid);
+  await db.collection(`posts/${postId}/comments`).add({ authorId: pastor.uid, authorName: 'Pastor Gone', text: 'hi', status: 'visible', parentId: null });
+  await db.doc(`userData/${pastor.uid}`).set({ json: '{}' });
+  await until(async () => (await db.doc(`users/${pastor.uid}`).get()).exists, 'profile row');
+  await auth.deleteUser(pastor.uid);
+  await until(async () => !(await db.doc(`memberships/${churchId}_${pastor.uid}`).get()).exists, 'membership removed');
+  assert.equal((await db.doc(`userData/${pastor.uid}`).get()).exists, false);
+  assert.equal((await db.doc(`churches/${churchId}`).get()).get('needsPastor'), true);
+  const c = await db.collection(`posts/${postId}/comments`).get();
+  assert.equal(c.docs[0].get('authorName'), 'Former member');
+});
+
+test('the owner sees real counts and changes limits; others cannot', async () => {
+  const o = await owner.call('ownerOverview');
+  assert.ok(o.churches.active >= 1 && o.users >= 1 && typeof o.openReports === 'number');
+  await refused(owner.call('setPlatformConfig', { inviteTtlHours: 1000 }), 'INVALID_ARGUMENT');
+  await owner.call('setPlatformConfig', { autoHideReports: 3, commentCooldownSeconds: 15 });
+  const eve = await person('eve2');
+  await refused(eve.call('setPlatformConfig', { aiEnabled: false }), 'PERMISSION_DENIED');
+});

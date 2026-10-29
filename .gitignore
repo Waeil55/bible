@@ -13,3 +13,4 @@ dist-web/
 data/dictionary/.raw/
 data/media/.cache/
 data/library/.raw/
+!firebase/functions/.env.demo-askholybible

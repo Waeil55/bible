@@ -1,0 +1,50 @@
+rules_version = '2';
+// Ask Holy Bible — Storage rules. Photos live here; their metadata lives in Firestore (Task1 §16).
+// Paths carry the church and the uploader, and every path is checked against the uploader's real membership, so
+// changing a path in a request cannot reach another church or another person's files (Task1 §21).
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function membership(churchId) {
+      return firestore.get(/databases/(default)/documents/memberships/$(churchId + '_' + request.auth.uid));
+    }
+    function activeRole(churchId, roles) {
+      return signedIn() && membership(churchId) != null
+        && membership(churchId).data.status == 'active' && membership(churchId).data.role in roles;
+    }
+    // The real file type is checked again by the backend (sharp) before anything is published.
+    function isImage() { return request.resource.contentType.matches('image/(jpeg|png|webp|heic|heif)'); }
+
+    // Originals: only into the uploader's own folder, by an active pastor or teacher of that church, as a photo of a
+    // post they already created. The backend resizes them, removes location data, checks them and deletes them.
+    match /uploads/{churchId}/{uid}/{postId}/{name} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && activeRole(churchId, ['pastor', 'teacher'])
+        && firestore.get(/databases/(default)/documents/posts/$(postId)).data.authorId == uid
+        && firestore.get(/databases/(default)/documents/posts/$(postId)).data.churchId == churchId
+        && isImage() && request.resource.size < 15 * 1024 * 1024
+        && name.matches('[A-Za-z0-9_-]{1,40}[.](jpg|jpeg|png|webp|heic|heif)');
+    }
+
+    // Processed photos: readable exactly as their post is (public, members, teachers), never by a guessed URL alone.
+    match /media/{churchId}/{postId}/{name} {
+      function post() { return firestore.get(/databases/(default)/documents/posts/$(postId)).data; }
+      allow read: if post().churchId == churchId && (
+        (post().status == 'visible' && post().churchOk == true && (
+          post().visibility == 'public'
+          || (post().visibility == 'members' && activeRole(churchId, ['pastor', 'teacher', 'member']))
+          || (post().visibility == 'teachers' && activeRole(churchId, ['pastor', 'teacher']))))
+        || (signedIn() && post().authorId == request.auth.uid)
+        || activeRole(churchId, ['pastor'])
+        || (signedIn() && request.auth.token.get('owner', false) == true));
+    }
+
+    // A church's logo and cover picture: public, replaced only by that church's pastor.
+    match /churchAssets/{churchId}/{name} {
+      allow read: if true;
+      allow write: if activeRole(churchId, ['pastor'])
+        && isImage() && request.resource.size < 3 * 1024 * 1024
+        && name.matches('(logo|cover)[.](jpg|jpeg|png|webp)');
+    }
+  }
+}

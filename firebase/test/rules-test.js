@@ -1,42 +1,59 @@
-// Firestore rules (firestore.rules) in the emulator: run with `npm test` in firebase/.
+// Firestore and Storage rules (firestore.rules, storage.rules) in the emulators: run with `npm test` in firebase/.
 // Most checks are refusals: the things Task1 §21 says users must never be able to do.
 const { test, before, after, beforeEach } = require('node:test');
 const fs = require('fs');
 const path = require('path');
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
-const { doc, getDoc, setDoc, updateDoc, deleteDoc } = require('firebase/firestore');
+const {
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, getDocs, serverTimestamp, Timestamp,
+} = require('firebase/firestore');
+const { ref: sref, uploadBytes, getBytes } = require('firebase/storage');
 
 let env;
 before(async () => {
   env = await initializeTestEnvironment({
     projectId: 'demo-askholybible',
     firestore: { rules: fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8') },
+    storage: { rules: fs.readFileSync(path.join(__dirname, '..', 'storage.rules'), 'utf8') },
   });
 });
 after(() => env.cleanup());
 
-// Church A (active) with a pastor, a teacher, a member, a pending member and a banned member; church B (active,
-// another pastor); church S (suspended). Posts in A at each visibility.
+// Church A (active, approval) with a pastor, a teacher, a member, a pending member and a banned member; church B
+// (active, open, another pastor); church S (suspended). Posts in A at each visibility.
 beforeEach(async () => {
   await env.clearFirestore();
-  await env.withSecurityRulesDisabled(async ctx => {
+  await env.clearStorage();
+  await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     const put = (p, d) => setDoc(doc(db, p), d);
     await put('churches/A', { name: 'St. Mark', status: 'active', joinPolicy: 'approval', about: '' });
-    await put('churches/B', { name: 'St. George', status: 'active', joinPolicy: 'approval', about: '' });
-    await put('churches/S', { name: 'Suspended', status: 'suspended', joinPolicy: 'approval', about: '' });
+    await put('churches/B', { name: 'St. George', status: 'active', joinPolicy: 'open', about: '' });
+    await put('churches/S', { name: 'Suspended', status: 'suspended', joinPolicy: 'open', about: '' });
+    await put('churchPrivate/A', { notes: 'verification evidence' });
     const m = (c, uid, role, status = 'active') => put(`memberships/${c}_${uid}`, { churchId: c, uid, role, status });
     await m('A', 'pastorA', 'pastor'); await m('A', 'teacherA', 'teacher'); await m('A', 'memberA', 'member');
     await m('A', 'pendingA', 'member', 'pending'); await m('A', 'bannedA', 'member', 'banned');
     await m('B', 'pastorB', 'pastor');
-    const post = (id, visibility, status = 'visible') => put(`posts/${id}`, { churchId: 'A', authorId: 'teacherA', visibility, text: 'hi', status });
-    await post('pub', 'public'); await post('mem', 'members'); await post('tch', 'teachers'); await post('hid', 'members', 'hidden');
-    await put('invitations/i1', { email: 'x@y.z', kind: 'pastor' });
+    const post = (id, visibility, extra = {}) => put(`posts/${id}`, { churchId: 'A', authorId: 'teacherA', kind: 'post', visibility, text: 'hi', status: 'visible', churchOk: true, createdAt: Timestamp.now(), ...extra });
+    await post('pub', 'public'); await post('mem', 'members'); await post('tch', 'teachers'); await post('hid', 'members', { status: 'hidden' });
+    await post('gone', 'public', { status: 'removed' });
+    await put('posts/sus', { churchId: 'S', authorId: 'x', kind: 'post', visibility: 'public', text: 'hi', status: 'visible', churchOk: false, createdAt: Timestamp.now() });
+    await put('invitations/i1', { email: 'x@y.z', kind: 'pastor', invitedBy: 'pastorA', tokenHash: 'h' });
+    await put('invitations/i2', { email: 'x@y.z', kind: 'pastor', invitedBy: 'pastorB', tokenHash: 'h' });
+    await put('videos/v1', { churchId: 'A', churchOk: true, available: true, title: 'Sunday' });
+    await put('videos/v2', { churchId: 'S', churchOk: false, available: true, title: 'Hidden' });
+    await put('users/memberA/notifications/n1', { kind: 'reply', read: false });
+    await put('reports/r0', { reporterId: 'x', target: 'posts/mem', category: 'abuse', churchId: 'A', status: 'open' });
+    await put('auditEvents/e0', { event: 'x' });
+    await put('config/platform', { aiEnabled: true });
+    await put('config/owners', { uids: ['owner'] });
   });
 });
 
-const as = uid => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
+const as = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
 const asOwner = () => env.authenticatedContext('owner', { owner: true }).firestore();
+const newPost = (author, extra = {}) => ({ churchId: 'A', authorId: author, kind: 'post', visibility: 'members', text: 'x', status: 'visible', churchOk: true, createdAt: serverTimestamp(), ...extra });
 
 // --- roles: nobody promotes themselves ---
 test('a user cannot make themselves pastor or teacher, or approve their own membership', async () => {
@@ -46,19 +63,177 @@ test('a user cannot make themselves pastor or teacher, or approve their own memb
   await assertFails(updateDoc(doc(as('pendingA'), 'memberships/A_pendingA'), { status: 'active' }));
   await assertFails(updateDoc(doc(as('memberA'), 'memberships/A_memberA'), { role: 'pastor' }));
   await assertFails(updateDoc(doc(as('teacherA'), 'memberships/A_memberA'), { role: 'teacher' }));
+  await assertFails(updateDoc(doc(as('pastorA'), 'memberships/A_memberA'), { role: 'teacher' })); // through the backend only
 });
 
-test('a join request is allowed only as a pending member, for yourself, of an active church', async () => {
-  await assertSucceeds(setDoc(doc(as('eve'), 'memberships/A_eve'), { churchId: 'A', uid: 'eve', role: 'member', status: 'pending' }));
+test('joining: pending in an approval church, active at once in an open one, never in a suspended one', async () => {
+  await assertSucceeds(setDoc(doc(as('eve'), 'memberships/A_eve'), { churchId: 'A', uid: 'eve', role: 'member', status: 'pending', displayName: 'Eve' }));
+  await assertSucceeds(setDoc(doc(as('eve'), 'memberships/B_eve'), { churchId: 'B', uid: 'eve', role: 'member', status: 'active' }));
   await assertFails(setDoc(doc(as('eve'), 'memberships/A_bob'), { churchId: 'A', uid: 'bob', role: 'member', status: 'pending' }));
   await assertFails(setDoc(doc(as('eve'), 'memberships/S_eve'), { churchId: 'S', uid: 'eve', role: 'member', status: 'pending' }));
 });
 
-test('a user profile cannot carry role fields', async () => {
+test('leaving: members and teachers may leave; a pastor cannot, and a ban cannot be erased by leaving', async () => {
+  await assertSucceeds(deleteDoc(doc(as('memberA'), 'memberships/A_memberA')));
+  await assertSucceeds(deleteDoc(doc(as('teacherA'), 'memberships/A_teacherA')));
+  await assertFails(deleteDoc(doc(as('pastorA'), 'memberships/A_pastorA')));
+  await assertFails(deleteDoc(doc(as('bannedA'), 'memberships/A_bannedA')));
+  await assertFails(deleteDoc(doc(as('memberA'), 'memberships/A_pendingA')));
+});
+
+test('membership lists are private to the church\'s pastor and teachers', async () => {
+  await assertSucceeds(getDocs(query(collection(as('pastorA'), 'memberships'), where('churchId', '==', 'A'))));
+  await assertFails(getDocs(query(collection(as('memberA'), 'memberships'), where('churchId', '==', 'A'))));
+  await assertFails(getDocs(query(collection(as('pastorB'), 'memberships'), where('churchId', '==', 'A'))));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'memberships/A_memberA')));
+});
+
+test('a user profile cannot carry role fields, and nobody reads someone else\'s', async () => {
   await assertFails(setDoc(doc(as('eve'), 'users/eve'), { displayName: 'Eve', owner: true }));
-  await assertSucceeds(setDoc(doc(as('eve'), 'users/eve'), { displayName: 'Eve' }));
+  await assertSucceeds(setDoc(doc(as('eve'), 'users/eve'), { displayName: 'Eve', preferredChurchId: 'A' }));
   await assertFails(updateDoc(doc(as('eve'), 'users/eve'), { role: 'pastor' }));
   await assertFails(setDoc(doc(as('eve'), 'users/bob'), { displayName: 'Bob' }));
+  await assertFails(getDoc(doc(as('bob'), 'users/eve')));
+  // choosing a preferred church grants nothing: Eve still cannot see A's members-only posts
+  await assertFails(getDoc(doc(as('eve'), 'posts/mem')));
+});
+
+// --- churches ---
+test('nobody creates an official church from the app, and a pastor cannot change another church', async () => {
+  await assertFails(setDoc(doc(as('eve'), 'churches/X'), { name: 'Fake', status: 'active' }));
+  await assertFails(setDoc(doc(as('pastorA'), 'churches/X'), { name: 'Mine', status: 'active' }));
+  await assertFails(updateDoc(doc(as('pastorB'), 'churches/A'), { about: 'taken over' }));
+  await assertFails(updateDoc(doc(as('pastorA'), 'churches/A'), { status: 'active', verifiedUntil: 99 }));
+  await assertFails(updateDoc(doc(as('pastorA'), 'churches/A'), { pastorUid: 'eve' }));
+  await assertFails(updateDoc(doc(as('pastorA'), 'churches/A'), { name: 'Renamed' }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'churches/A'), { about: 'x' }));
+  await assertSucceeds(updateDoc(doc(as('pastorA'), 'churches/A'), { about: 'Welcome', city: 'Cairo', joinPolicy: 'open' }));
+});
+
+test('a suspended church is hidden from the public; private administration is for its pastor and the owner', async () => {
+  await assertSucceeds(getDoc(doc(as(null), 'churches/A')));
+  await assertFails(getDoc(doc(as(null), 'churches/S')));
+  await assertSucceeds(getDoc(doc(as('pastorA'), 'churchPrivate/A')));
+  await assertSucceeds(getDoc(doc(asOwner(), 'churchPrivate/A')));
+  await assertFails(getDoc(doc(as('teacherA'), 'churchPrivate/A')));
+  await assertFails(getDoc(doc(as('pastorB'), 'churchPrivate/A')));
+});
+
+// --- invitations: backend only ---
+test('invitations cannot be created, reused or redeemed from the app; only the inviter and the owner list them', async () => {
+  await assertSucceeds(getDoc(doc(as('pastorA'), 'invitations/i1')));
+  await assertFails(getDoc(doc(as('pastorA'), 'invitations/i2')));
+  await assertFails(getDoc(doc(as('eve'), 'invitations/i1')));
+  await assertSucceeds(getDoc(doc(asOwner(), 'invitations/i2')));
+  await assertFails(setDoc(doc(as('pastorA'), 'invitations/i3'), { email: 'a@b.c', kind: 'pastor', invitedBy: 'pastorA' }));
+  await assertFails(updateDoc(doc(as('eve'), 'invitations/i1'), { status: 'used' }));
+  await assertFails(updateDoc(doc(as('pastorA'), 'invitations/i1'), { status: 'revoked' }));
+});
+
+// --- posts: no mixing of churches, visibility respected ---
+test('post visibility: public, members, teachers, hidden, removed, suspended church', async () => {
+  await assertSucceeds(getDoc(doc(as(null), 'posts/pub')));
+  await assertFails(getDoc(doc(as(null), 'posts/mem')));
+  await assertFails(getDoc(doc(as('pastorB'), 'posts/mem')));
+  await assertFails(getDoc(doc(as('pendingA'), 'posts/mem')));
+  await assertFails(getDoc(doc(as('bannedA'), 'posts/mem')));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'posts/mem')));
+  await assertFails(getDoc(doc(as('memberA'), 'posts/tch')));
+  await assertSucceeds(getDoc(doc(as('teacherA'), 'posts/tch')));
+  await assertFails(getDoc(doc(as('memberA'), 'posts/hid')));
+  await assertSucceeds(getDoc(doc(as('pastorA'), 'posts/hid')));
+  await assertFails(getDoc(doc(as(null), 'posts/gone')));
+  await assertFails(getDoc(doc(as(null), 'posts/sus')));
+});
+
+test('feeds: the church feed and Discover work as queries; asking for more than you may see is refused', async () => {
+  const feed = (db, levels) => getDocs(query(collection(db, 'posts'), where('churchId', '==', 'A'), where('churchOk', '==', true),
+    where('status', '==', 'visible'), where('visibility', 'in', levels), orderBy('createdAt', 'desc')));
+  await assertSucceeds(feed(as('memberA'), ['public', 'members']));
+  await assertSucceeds(feed(as('teacherA'), ['public', 'members', 'teachers']));
+  await assertFails(feed(as('memberA'), ['public', 'members', 'teachers']));
+  await assertFails(feed(as('pastorB'), ['public', 'members']));
+  await assertSucceeds(feed(as(null), ['public']));
+  const discover = await assertSucceeds(getDocs(query(collection(as(null), 'posts'), where('churchOk', '==', true), where('status', '==', 'visible'),
+    where('visibility', '==', 'public'), orderBy('createdAt', 'desc'))));
+  if (discover.docs.some((d) => d.get('churchId') === 'S')) throw new Error('a suspended church leaked into Discover');
+  await assertFails(getDocs(query(collection(as(null), 'posts'), where('visibility', '==', 'public'))));
+});
+
+test('only an active pastor or teacher posts, as themselves, into their own church', async () => {
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/n1'), newPost('teacherA')));
+  await assertFails(setDoc(doc(as('memberA'), 'posts/n2'), newPost('memberA')));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/n3'), newPost('pastorA')));
+  await assertFails(setDoc(doc(as('pastorB'), 'posts/n4'), newPost('pastorB')));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/n5'), { ...newPost('teacherA'), reactionCount: 1000 }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/n6'), { ...newPost('teacherA'), status: 'hidden' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/n7'), { ...newPost('teacherA'), churchOk: false }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/n8'), { ...newPost('teacherA'), kind: 'announcement' }));
+  await assertSucceeds(setDoc(doc(as('pastorA'), 'posts/n9'), { ...newPost('pastorA'), kind: 'announcement' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/n10'), { ...newPost('teacherA'), createdAt: Timestamp.fromMillis(0) }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem'), { churchId: 'B' }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem'), { status: 'hidden' }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem'), { reactionCount: 99 }));
+  await assertSucceeds(updateDoc(doc(as('pastorA'), 'posts/mem'), { status: 'hidden' }));
+  await assertFails(updateDoc(doc(as('pastorA'), 'posts/gone'), { status: 'visible' })); // removed by moderation
+  await assertFails(deleteDoc(doc(as('memberA'), 'posts/mem')));
+  await assertSucceeds(deleteDoc(doc(as('teacherA'), 'posts/tch')));
+  await assertSucceeds(deleteDoc(doc(as('pastorA'), 'posts/pub')));
+});
+
+test('a video link must be a YouTube id, and a story must expire within a day', async () => {
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/v1'), { ...newPost('teacherA', { kind: 'video' }), video: { youtubeId: 'dQw4w9WgXcQ', title: 'x' } }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/v2'), { ...newPost('teacherA', { kind: 'video' }), video: { youtubeId: 'https://evil.example/x' } }));
+  const inHours = (h) => Timestamp.fromMillis(Date.now() + h * 3_600_000);
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/s1'), newPost('teacherA', { kind: 'story', expiresAt: inHours(24) })));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/s2'), newPost('teacherA', { kind: 'story', expiresAt: inHours(24 * 30) })));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/s3'), newPost('teacherA', { kind: 'story' })));
+});
+
+test('photos go public only through the pastor', async () => {
+  const p = (author, visibility) => newPost(author, { visibility, attachments: [{ name: 'a', status: 'pending' }] });
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/ph1'), p('teacherA', 'public')));
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/ph2'), p('teacherA', 'members')));
+  await assertFails(updateDoc(doc(as('teacherA'), 'posts/ph2'), { visibility: 'public' }));
+  await assertSucceeds(setDoc(doc(as('pastorA'), 'posts/ph3'), p('pastorA', 'public')));
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/tx1'), newPost('teacherA', { visibility: 'public' })));
+});
+
+// --- comments and reactions ---
+test('comments are written only by the backend; authors delete their own; only the pastor hides', async () => {
+  await assertFails(setDoc(doc(as('memberA'), 'posts/mem/comments/c1'), { authorId: 'memberA', text: 'x', status: 'visible' }));
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'posts/mem/comments/k'), { authorId: 'memberA', text: 'x', status: 'visible' }));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'posts/mem/comments/k')));
+  await assertFails(getDoc(doc(as('pastorB'), 'posts/mem/comments/k')));
+  await assertFails(updateDoc(doc(as('memberA'), 'posts/mem/comments/k'), { text: 'edited by someone' }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem/comments/k'), { status: 'hidden' }));
+  await assertFails(deleteDoc(doc(as('teacherA'), 'posts/mem/comments/k')));
+  await assertSucceeds(updateDoc(doc(as('pastorA'), 'posts/mem/comments/k'), { status: 'hidden' }));
+  await assertSucceeds(deleteDoc(doc(as('memberA'), 'posts/mem/comments/k')));
+});
+
+test('one reaction per person, nobody reacts for someone else, and banned members lose access at once', async () => {
+  await assertSucceeds(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen' }));
+  await assertFails(setDoc(doc(as('memberA'), 'posts/mem/reactions/teacherA'), { kind: 'amen' }));
+  await assertFails(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen', weight: 50 }));
+  await assertFails(setDoc(doc(as('bannedA'), 'posts/mem/reactions/bannedA'), { kind: 'amen' }));
+  await assertFails(setDoc(doc(as('pastorB'), 'posts/pub/reactions/pastorB'), { kind: 'amen' }));
+});
+
+test('saved posts and notifications are private to their owner', async () => {
+  await assertSucceeds(setDoc(doc(as('memberA'), 'users/memberA/saved/mem'), { postId: 'mem', churchId: 'A', savedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(as('memberA'), 'users/teacherA/saved/mem'), { postId: 'mem', churchId: 'A' }));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'users/memberA/notifications/n1')));
+  await assertFails(getDoc(doc(as('teacherA'), 'users/memberA/notifications/n1')));
+  await assertSucceeds(updateDoc(doc(as('memberA'), 'users/memberA/notifications/n1'), { read: true }));
+  await assertFails(updateDoc(doc(as('memberA'), 'users/memberA/notifications/n1'), { kind: 'invitation' }));
+  await assertFails(setDoc(doc(as('memberA'), 'users/memberA/notifications/n2'), { kind: 'invitation' }));
+});
+
+test('videos of suspended churches are hidden; nobody writes videos from the app', async () => {
+  await assertSucceeds(getDoc(doc(as(null), 'videos/v1')));
+  await assertFails(getDoc(doc(as(null), 'videos/v2')));
+  await assertFails(setDoc(doc(as('pastorA'), 'videos/v3'), { churchId: 'A', churchOk: true, liveStatus: 'live' }));
 });
 
 test('synced reader data belongs to its owner alone', async () => {
@@ -72,103 +247,65 @@ test('synced reader data belongs to its owner alone', async () => {
   await assertSucceeds(deleteDoc(doc(as('eve'), 'userData/eve')));
 });
 
-// --- churches ---
-test('nobody creates an official church from the app, and a pastor cannot change another church', async () => {
-  await assertFails(setDoc(doc(as('eve'), 'churches/X'), { name: 'Fake', status: 'active' }));
-  await assertFails(setDoc(doc(as('pastorA'), 'churches/X'), { name: 'Mine', status: 'active' }));
-  await assertFails(updateDoc(doc(as('pastorB'), 'churches/A'), { about: 'taken over' }));
-  await assertFails(updateDoc(doc(as('pastorA'), 'churches/A'), { status: 'active', verifiedUntil: 99 }));
-  await assertFails(updateDoc(doc(as('teacherA'), 'churches/A'), { about: 'x' }));
-  await assertSucceeds(updateDoc(doc(as('pastorA'), 'churches/A'), { about: 'Welcome' }));
-});
-
-test('a suspended church is hidden from the public', async () => {
-  await assertSucceeds(getDoc(doc(as(null), 'churches/A')));
-  await assertFails(getDoc(doc(as(null), 'churches/S')));
-});
-
-// --- invitations: backend only ---
-test('invitations cannot be read, created, reused or redeemed from the app', async () => {
-  await assertFails(getDoc(doc(as('pastorA'), 'invitations/i1')));
-  await assertFails(setDoc(doc(as('pastorA'), 'invitations/i2'), { email: 'a@b.c', kind: 'pastor' }));
-  await assertFails(updateDoc(doc(as('eve'), 'invitations/i1'), { usedAt: 1 }));
-  await assertFails(getDoc(doc(asOwner(), 'invitations/i1')));
-});
-
-// --- posts: no mixing of churches, visibility respected ---
-test('post visibility: public, members, teachers, hidden', async () => {
-  await assertSucceeds(getDoc(doc(as(null), 'posts/pub')));
-  await assertFails(getDoc(doc(as(null), 'posts/mem')));
-  await assertFails(getDoc(doc(as('pastorB'), 'posts/mem')));
-  await assertFails(getDoc(doc(as('pendingA'), 'posts/mem')));
-  await assertFails(getDoc(doc(as('bannedA'), 'posts/mem')));
-  await assertSucceeds(getDoc(doc(as('memberA'), 'posts/mem')));
-  await assertFails(getDoc(doc(as('memberA'), 'posts/tch')));
-  await assertSucceeds(getDoc(doc(as('teacherA'), 'posts/tch')));
-  await assertFails(getDoc(doc(as('memberA'), 'posts/hid')));
-  await assertSucceeds(getDoc(doc(as('pastorA'), 'posts/hid')));
-});
-
-test('only an active pastor or teacher posts, as themselves, into their own church', async () => {
-  const p = (author, church = 'A') => ({ churchId: church, authorId: author, visibility: 'members', text: 'x', status: 'visible' });
-  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/n1'), p('teacherA')));
-  await assertFails(setDoc(doc(as('memberA'), 'posts/n2'), p('memberA')));
-  await assertFails(setDoc(doc(as('teacherA'), 'posts/n3'), p('pastorA')));
-  await assertFails(setDoc(doc(as('pastorB'), 'posts/n4'), p('pastorB', 'A')));
-  await assertFails(setDoc(doc(as('teacherA'), 'posts/n5'), { ...p('teacherA'), likeCount: 1000 }));
-  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem'), { churchId: 'B' }));
-  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem'), { status: 'hidden' }));
-  await assertSucceeds(updateDoc(doc(as('pastorA'), 'posts/mem'), { status: 'hidden' }));
-  await assertFails(deleteDoc(doc(as('teacherA'), 'posts/mem')));
-});
-
-test('a banned member loses access at once, whatever their sign-in token says', async () => {
-  await assertFails(setDoc(doc(as('bannedA'), 'posts/mem/comments/c1'), { authorId: 'bannedA', text: 'x', status: 'visible' }));
-  await assertSucceeds(setDoc(doc(as('memberA'), 'posts/mem/comments/c2'), { authorId: 'memberA', text: 'x', status: 'visible' }));
-});
-
-// --- comments and reactions ---
-test('comments: members of that church only, as themselves; outsiders cannot comment on public posts', async () => {
-  await assertFails(setDoc(doc(as('pastorB'), 'posts/pub/comments/c1'), { authorId: 'pastorB', text: 'x', status: 'visible' }));
-  await assertFails(setDoc(doc(as('memberA'), 'posts/mem/comments/c3'), { authorId: 'teacherA', text: 'x', status: 'visible' }));
-  await assertFails(setDoc(doc(as('memberA'), 'posts/tch/comments/c4'), { authorId: 'memberA', text: 'x', status: 'visible' }));
-});
-
-test('one reaction per person, and nobody reacts for someone else', async () => {
-  await assertSucceeds(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen' }));
-  await assertFails(setDoc(doc(as('memberA'), 'posts/mem/reactions/teacherA'), { kind: 'amen' }));
-  await assertFails(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen', weight: 50 }));
-});
-
-// --- decisions from the Task1 deliberation (DECISIONS-Task1.md) ---
-test('photos go public only through the pastor', async () => {
-  const p = (author, visibility) => ({ churchId: 'A', authorId: author, visibility, text: 'x', status: 'visible', attachments: ['a.jpg'] });
-  await assertFails(setDoc(doc(as('teacherA'), 'posts/ph1'), p('teacherA', 'public')));
-  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/ph2'), p('teacherA', 'members')));
-  await assertFails(updateDoc(doc(as('teacherA'), 'posts/ph2'), { visibility: 'public' }));
-  await assertSucceeds(setDoc(doc(as('pastorA'), 'posts/ph3'), p('pastorA', 'public')));
-  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/tx1'), { churchId: 'A', authorId: 'teacherA', visibility: 'public', text: 'x', status: 'visible' }));
-});
-
-test('only the pastor hides a comment; teachers cannot', async () => {
-  await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'posts/mem/comments/k'), { authorId: 'memberA', text: 'x', status: 'visible' }));
-  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem/comments/k'), { status: 'hidden' }));
-  await assertSucceeds(updateDoc(doc(as('pastorA'), 'posts/mem/comments/k'), { status: 'hidden' }));
-});
-
-test('the YouTube channel and verification are not pastor-editable', async () => {
-  await assertFails(updateDoc(doc(as('pastorA'), 'churches/A'), { youtubeChannelId: 'UCfake' }));
-  await assertFails(updateDoc(doc(as('pastorA'), 'churches/A'), { verifiedUntil: 99 }));
-});
-
 // --- reports and logs ---
-test('anyone signed in can report; only the owner reads reports; logs are backend only', async () => {
+test('anyone signed in can report; the owner and the church\'s own pastor read reports; logs are backend only', async () => {
   const r = { reporterId: 'memberA', target: 'posts/mem', category: 'abuse' };
   await assertSucceeds(setDoc(doc(as('memberA'), 'reports/r1'), r));
   await assertFails(setDoc(doc(as('memberA'), 'reports/r2'), { ...r, reporterId: 'pastorA' }));
-  await assertFails(setDoc(doc(as(null), 'reports/r3'), r));
-  await assertFails(getDoc(doc(as('pastorA'), 'reports/r1')));
-  await assertSucceeds(getDoc(doc(asOwner(), 'reports/r1')));
+  await assertFails(setDoc(doc(as('memberA'), 'reports/r3'), { ...r, churchId: 'B' }));
+  await assertFails(setDoc(doc(as('memberA'), 'reports/r4'), { ...r, target: '../../users/x' }));
+  await assertFails(setDoc(doc(as(null), 'reports/r5'), r));
+  await assertSucceeds(getDoc(doc(as('pastorA'), 'reports/r0')));
+  await assertFails(getDoc(doc(as('pastorB'), 'reports/r0')));
+  await assertFails(getDoc(doc(as('teacherA'), 'reports/r0')));
+  await assertSucceeds(getDoc(doc(asOwner(), 'reports/r0')));
+  await assertFails(getDoc(doc(as('pastorA'), 'auditEvents/e0')));
+  await assertSucceeds(getDoc(doc(asOwner(), 'auditEvents/e0')));
   await assertFails(setDoc(doc(as('pastorA'), 'auditEvents/e1'), { what: 'x' }));
   await assertFails(setDoc(doc(as('pastorA'), 'moderationActions/m1'), { what: 'x' }));
+  await assertFails(setDoc(doc(asOwner(), 'config/platform'), { aiEnabled: false })); // through setPlatformConfig only
+  await assertSucceeds(getDoc(doc(as(null), 'config/platform')));
+  await assertFails(getDoc(doc(as('pastorA'), 'config/owners')));
+});
+
+// --- Storage: photos ---
+const img = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]);
+const st = (uid, claims) => (uid ? env.authenticatedContext(uid, claims) : env.unauthenticatedContext()).storage();
+
+test('uploads: only a pastor or teacher, into their own folder, for their own post, images under 15 MB', async () => {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'posts/up'), { churchId: 'A', authorId: 'teacherA', kind: 'post', visibility: 'members', text: '', status: 'visible', churchOk: true }));
+  const up = (uid, p, type = 'image/jpeg', bytes = img) => uploadBytes(sref(st(uid), p), bytes, { contentType: type });
+  await assertSucceeds(up('teacherA', 'uploads/A/teacherA/up/p1.jpg'));
+  await assertFails(up('memberA', 'uploads/A/memberA/up/p1.jpg'));
+  await assertFails(up('teacherA', 'uploads/A/pastorA/up/p1.jpg'));
+  await assertFails(up('teacherA', 'uploads/B/teacherA/up/p1.jpg'));
+  await assertFails(up('pastorA', 'uploads/A/pastorA/up/p1.jpg')); // not the post's author
+  await assertFails(up('teacherA', 'uploads/A/teacherA/up/p1.html', 'text/html'));
+  await assertFails(up('teacherA', 'uploads/A/teacherA/up/p2.jpg', 'text/html'));
+  await assertFails(up('teacherA', 'uploads/A/teacherA/up/big.jpg', 'image/jpeg', new Uint8Array(16 * 1024 * 1024)));
+  await assertFails(getBytes(sref(st('teacherA'), 'uploads/A/teacherA/up/p1.jpg')));
+});
+
+test('processed photos are readable exactly as their post is', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    for (const id of ['mem', 'pub', 'tch', 'hid']) await uploadBytes(sref(ctx.storage(), `media/A/${id}/p.webp`), img, { contentType: 'image/webp' });
+  });
+  const read = (uid, id) => getBytes(sref(st(uid), `media/A/${id}/p.webp`));
+  await assertSucceeds(read(null, 'pub'));
+  await assertFails(read(null, 'mem'));
+  await assertSucceeds(read('memberA', 'mem'));
+  await assertFails(read('pastorB', 'mem'));
+  await assertFails(read('memberA', 'tch'));
+  await assertSucceeds(read('teacherA', 'tch'));
+  await assertFails(read('memberA', 'hid'));
+  await assertSucceeds(read('pastorA', 'hid'));
+  await assertFails(getBytes(sref(st(null), 'media/B/pub/p.webp'))); // the path's church must be the post's church
+  await assertFails(uploadBytes(sref(st('pastorA'), 'media/A/pub/x.webp'), img, { contentType: 'image/webp' }));
+});
+
+test('a church\'s logo is public and replaced only by its pastor', async () => {
+  await assertSucceeds(uploadBytes(sref(st('pastorA'), 'churchAssets/A/logo.png'), img, { contentType: 'image/png' }));
+  await assertFails(uploadBytes(sref(st('teacherA'), 'churchAssets/A/logo.png'), img, { contentType: 'image/png' }));
+  await assertFails(uploadBytes(sref(st('pastorB'), 'churchAssets/A/logo.png'), img, { contentType: 'image/png' }));
+  await assertSucceeds(getBytes(sref(st(null), 'churchAssets/A/logo.png')));
 });
