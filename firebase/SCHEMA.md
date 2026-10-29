@@ -1,37 +1,61 @@
-# Firestore schema — churches, members, posts (Task1 §19–§21)
+# Firestore and Storage schema — the church network (Task1 §19–§21)
 
-The Bible, commentaries, dictionary, library and AI stay where they are: static files plus the helper. Firestore holds only **people and church data**.
+The Bible, commentaries, dictionary, library and AI stay where they are: static files plus the helper. Firestore holds
+only **people and church data**. The rules are `firestore.rules` and `storage.rules`; the trusted backend is
+`functions/src`; tests are in `test/`. Decisions referenced as Dn are in `../DECISIONS-Task1.md`.
 
 ## Rules that hold everywhere
 
-- **No role lives in a document the user can write.**
-  - The platform owner is a custom claim (`owner: true`), set only by a server.
-  - Church roles live in `memberships`, which only trusted backend code writes — except a member's own *join request*.
-- **Every church document carries `churchId`.** Access is decided from the membership for that church.
-- **Nothing is hard-deleted by clients.** Content is hidden (`status: 'hidden'`). Removal is a backend action, logged in `auditEvents`.
-- **Invitations, verification, role changes and moderation are backend-only.** Clients can't read or write `invitations`, `auditEvents` or `moderationActions` at all.
+- **No role lives in a document the user can write.** The owner is a custom claim (`owner: true`, set by `claimOwner`
+  for confirmed emails in `OWNER_EMAILS`); church roles live in `memberships`, written by the backend — except a
+  reader's own join request (pending, or active in an open church).
+- **Every church resource carries `churchId`**, and access is decided from the reader's membership read on the
+  server, never from what the app sends.
+- **Counts are the backend's** (reactions, comments, members, teachers); the app cannot write them.
+- **Invitations, roles, church status, the YouTube channel, comments and moderation are backend actions**, logged in
+  `auditEvents` / `moderationActions`.
+- **AI questions are not stored.**
 
 ## Collections
 
 | Collection | Key | Fields | Who writes |
 |---|---|---|---|
-| `users/{uid}` | auth uid | `displayName`, `photoURL`, `lang`, `createdAt` | the user (these fields only) |
-| `churches/{churchId}` | random | `name`, `city`, `country`, `tradition`, `about`, `logoURL`, `status` (pending · active · suspended · lapsed), `verifiedUntil`, `invitedBy`, `youtubeChannelId`, `joinPolicy` (open · approval · code), `createdAt` | backend; the pastor may edit `about`, `logoURL`, `joinPolicy` |
-| `memberships/{churchId}_{uid}` | composite | `churchId`, `uid`, `role` (pastor · teacher · member), `status` (pending · active · banned), `createdAt` | backend; a user may create **their own** `member` + `pending` request |
-| `invitations/{id}` | random | `email`, `tokenHash`, `invitedBy`, `churchId?`, `kind` (pastor · teacher), `expiresAt`, `usedAt`, `revokedAt` | backend only (single-use redemption inside a transaction) |
-| `posts/{postId}` | random | `churchId`, `authorId`, `visibility` (public · members · teachers), `text`, `attachments[]` (photo paths, YouTube ids, Bible refs), `status` (visible · hidden), `createdAt` | an active pastor or teacher of that church |
-| `posts/{postId}/comments/{id}` | random | `authorId`, `text`, `status`, `createdAt` | an active member who can see the post |
-| `posts/{postId}/reactions/{uid}` | uid | `kind`, `createdAt` | the member (one reaction per person, enforced by the key) |
-| `reports/{id}` | random | `reporterId`, `target` (path), `category`, `note`, `createdAt` | any signed-in user; only the owner reads them |
-| `auditEvents`, `moderationActions` | random | append-only log | backend only |
+| `config/platform` | — | switches and limits (`aiEnabled`, `uploadsEnabled`, `youtubeSyncEnabled`, `safeSearch`, `inviteTtlHours`, `pastorInvitesPerDay`, `pastorInvitesTotal`, `teacherInvitesPerDay`, `pastorInvitedChurchNeedsApproval`, `autoHideReports`, `commentCooldownSeconds`, `commentsPerDay`, `storyHours`, `killSwitchAt`) | backend (`setPlatformConfig`, `budgetGuard`); anyone reads |
+| `config/owners`, `config/youtube`, `config/billing` | — | owner uids; quota units used today; last budget message | backend only |
+| `users/{uid}` | auth uid | `displayName`, `photoURL`, `lang`, `preferredChurchId`, `createdAt` | the user (these fields); readable by them and the owner |
+| `users/{uid}/saved/{postId}` | post id | `postId`, `churchId`, `savedAt` | the user |
+| `users/{uid}/notifications/{id}` | random | `kind`, details, `read`, `createdAt`, `expireAt` (TTL 60 days) | backend; the user marks read or deletes |
+| `userData/{uid}` | auth uid | `json` (synced app settings, bookmarks, plans), `updatedAt` | the user only |
+| `churches/{churchId}` | random | `name`, `nameLower`, `searchTokens[]`, `about`, `city`, `country`, `language`, `website`, `contact`, `logoURL`, `coverURL`, `joinPolicy` (open · approval), `status` (pending · active · suspended), `statusReason`, `verifiedUntil`, `pastorUid`, `pastorName`, `needsPastor`, `invitedBy`, `youtubeChannelId`, `youtubeRequest`, `isLive`, `live`, `upcoming`, `memberCount`, `teacherCount`, `lastPostAt`, `createdAt` | backend; the pastor edits `about`, `logoURL`, `coverURL`, `joinPolicy`, `city`, `country`, `language`, `website`, `contact` |
+| `churchPrivate/{churchId}` | church id | verification evidence, notes | backend; the owner and that pastor read |
+| `memberships/{churchId}_{uid}` | composite | `churchId`, `uid`, `role` (pastor · teacher · member), `status` (pending · active · banned), `displayName`, `createdAt`, `updatedAt` | backend; a reader creates their own join request and may leave (not a pastor, not when banned) |
+| `invitations/{id}` | random | `kind`, `email`, `churchId`, `churchName`, `invitedBy`, `inviterName`, `inviterIsOwner`, `tokenHash`, `status` (pending · used · revoked), `createdAt`, `expiresAt`, `usedBy`, `usedAt`, `churchId` (created), `revokedBy`, `revokedAt` | backend only; the inviter and the owner read |
+| `churchRequests/{id}` | random | church details, `contact`, `uid`, `email`, `status` (pending · approved · declined), `churchId`, `note` | backend (`requestChurch`, `reviewChurchRequest`); the requester and the owner read |
+| `posts/{postId}` | random | `churchId`, `churchName`, `authorId`, `authorName`, `authorRole`, `kind` (post · announcement · story · video), `visibility` (public · members · teachers), `text`, `attachments[]` (`name`, `status`, `path`, `thumb`, `w`, `h`), `video` (`youtubeId`, `isShort`), `verse` (`ref`, `text`), `status` (visible · hidden · removed), `churchOk`, `createdAt`, `expiresAt` (stories), `reactionCount`, `reactions`, `commentCount` | an active pastor/teacher of the church (announcements: pastor); counts and attachment results: backend |
+| `posts/{postId}/comments/{id}` | random | `authorId`, `authorName`, `authorRole`, `text`, `parentId` (one level of replies), `status`, `createdAt` | backend (`addComment`); the author deletes; the pastor hides |
+| `posts/{postId}/reactions/{uid}` | uid | `kind` (amen · pray · heart · like), `createdAt` | the member (one per person by the key) |
+| `videos/{videoId}` | YouTube id | `churchId`, `churchName`, `churchOk`, `title`, `thumb`, `isShort`, `publishedAt`, `liveStatus` (none · upcoming · live · ended), `scheduledStart`, `actualStart`, `actualEnd`, `duration`, `available` | backend (`syncYouTube`) |
+| `reports/{id}` | random | `reporterId`, `target`, `category`, `note`, `createdAt`; backend adds `churchId`, `status`, `resolution` | any signed-in reader; the owner and that church's pastor read |
+| `auditEvents`, `moderationActions`, `rate/{uid}` | random / uid | append-only logs; rate-limit buckets | backend only (the owner reads `auditEvents`) |
 
-Counts (likes, comments) are derived by backend triggers and never written by clients.
+## Who can read a post (and its photos)
 
-AI questions are **not stored**. Only aggregate counters are kept (Task1 §25, privacy).
+- `public`: anyone, while the post is visible and its church active (`churchOk`, kept by the backend).
+- `members`: active members, teachers and the pastor of that church.
+- `teachers`: the church's active pastor and teachers.
+- `hidden`: its author and the church's pastor. `removed`: the owner only.
+- Stories expire after 24 hours and are deleted hourly with their photos.
 
-## Who can read posts
+## Storage
 
-- **`public`:** anyone, as long as the church is `active`.
-- **`members`:** active members of that church.
-- **`teachers`:** the church's active pastor and teachers.
-- **`hidden` posts:** only the author and the church's pastor.
+| Path | Who writes | Who reads |
+|---|---|---|
+| `uploads/{church}/{uploader}/{post}/{name}` | the uploader, an active pastor/teacher, for their own post; images ≤ 15 MB | nobody (the backend processes and deletes it) |
+| `media/{church}/{post}/{name}.webp`, `_t.webp` | backend | exactly as the post is readable |
+| `churchAssets/{church}/logo·cover` | that church's pastor; images ≤ 3 MB | anyone |
+
+## Indexes
+
+`firestore.indexes.json` lists one index per query the apps and backend run (feeds, Discover, church search, live
+churches, members, invitations, requests, reports, videos, story expiry), plus the TTL on notifications and a
+collection-group index for a deleted account's comments.
