@@ -17,6 +17,7 @@ export default function TabLayout() {
     <Tabs.Screen key="bible" name="bible" options={{ title: t('bibleTab'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="book" color={color} size={21} /> }} />,
     <Tabs.Screen key="listen" name="listen" options={{ title: t('listenTab'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="listen" color={color} size={21} /> }} />,
     <Tabs.Screen key="ask" name="ask" options={{ title: t('ask'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="ask" color={color} size={21} /> }} />,
+    <Tabs.Screen key="church" name="church" options={{ title: t('chTab'), headerShown: false, tabBarIcon: ({ color }) => <Icon name="church" color={color} size={21} /> }} />,
     <Tabs.Screen key="more" name="more" options={{ title: t('more'), tabBarIcon: ({ color }) => <Icon name="more" color={color} size={21} /> }} />,
   ];
   return (

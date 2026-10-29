@@ -108,7 +108,7 @@ function notify(uid, kind, data, id) {
   const col = db.collection(`users/${uid}/notifications`);
   const ref = id ? col.doc(id) : col.doc();
   return ref.set(
-    { kind, ...data, read: false, createdAt: FieldValue.serverTimestamp(), expireAt: Timestamp.fromMillis(Date.now() + 60 * 86_400_000) },
+    { ...data, kind, read: false, createdAt: FieldValue.serverTimestamp(), expireAt: Timestamp.fromMillis(Date.now() + 60 * 86_400_000) },
     { merge: true },
   );
 }

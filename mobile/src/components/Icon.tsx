@@ -75,6 +75,19 @@ const ICONS = {
   compare: { ios: 'arrow.left.arrow.right', android: 'compare_arrows', web: 'compare_arrows' },
   idea: { ios: 'lightbulb', android: 'lightbulb', web: 'lightbulb' },
   audiobook: { ios: 'book.circle', android: 'auto_stories', web: 'auto_stories' },
+  // the church network
+  church: { ios: 'building.columns', android: 'church', web: 'church' },
+  bell: { ios: 'bell', android: 'notifications', web: 'notifications' },
+  video: { ios: 'play.rectangle', android: 'smart_display', web: 'smart_display' },
+  live: { ios: 'dot.radiowaves.left.and.right', android: 'sensors', web: 'sensors' },
+  shield: { ios: 'checkmark.shield', android: 'verified_user', web: 'verified_user' },
+  flag: { ios: 'flag', android: 'flag', web: 'flag' },
+  people: { ios: 'person.2', android: 'group', web: 'group' },
+  hide: { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' },
+  comment: { ios: 'bubble.left', android: 'chat_bubble_outline', web: 'chat_bubble_outline' },
+  heart: { ios: 'heart', android: 'favorite_border', web: 'favorite_border' },
+  mail: { ios: 'envelope', android: 'mail', web: 'mail' },
+  edit: { ios: 'square.and.pencil', android: 'edit', web: 'edit' },
 } satisfies Record<string, Name>;
 
 export type IconName = keyof typeof ICONS;

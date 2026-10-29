@@ -137,7 +137,15 @@
       "expo-font",
       "expo-asset",
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ask Holy Bible lets pastors and teachers choose photos to share with their church.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

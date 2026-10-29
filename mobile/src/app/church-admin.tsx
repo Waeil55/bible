@@ -1,0 +1,212 @@
+// The pastor's console for their own church (Task1 §11, §30): its profile and logo, who joins, members and teachers,
+// invitations, the YouTube channel and reports about its content. Every action is checked by the backend against the
+// pastor's real role in this church; another church's console is refused.
+import * as ImageManipulator from 'expo-image-manipulator';
+import * as ImagePicker from 'expo-image-picker';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Share, StyleSheet, Text, View } from 'react-native';
+
+import { ChurchAvatar, actionSheet, ago } from '@/components/church/bits';
+import { Button, ErrorView, Field, Group, Loading, Page, Row, SectionTitle, Segmented } from '@/components/ui';
+import {
+  churchReports, createInvitation, getChurch, members, moderate, myInvitations, myMembership, proposeChannel, refreshVideos, resolveReport,
+  revokeInvitation, setMember, updateChurch, type Church, type Invitation, type Membership, type Report,
+} from '@/lib/church';
+import { upload, type Doc } from '@/lib/cloud';
+import { CONFIG } from '@/lib/config';
+import { useLang, useT, useTheme } from '@/lib/hooks';
+
+export default function ChurchAdminScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const churchId = String(id);
+  const c = useTheme();
+  const t = useT();
+  const lang = useLang();
+  const rtl = lang === 'ar';
+  const align = { textAlign: rtl ? ('right' as const) : ('left' as const) };
+  const [church, setChurch] = useState<Church | null>(null);
+  const [people, setPeople] = useState<Doc<Membership>[]>([]);
+  const [invites, setInvites] = useState<Doc<Invitation>[]>([]);
+  const [reports, setReports] = useState<Doc<Report>[]>([]);
+  const [error, setError] = useState<Error | null>(null);
+  const [form, setForm] = useState<Partial<Church>>({});
+  const [email, setEmail] = useState('');
+  const [channel, setChannel] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const [now, setNow] = useState(0);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let live = true;
+    fetchAdmin(churchId).then(
+      (r) => {
+        if (!live) return;
+        setChurch(r.church);
+        setForm({ about: r.church.about, city: r.church.city, country: r.church.country, language: r.church.language, website: r.church.website || '', contact: r.church.contact || '', joinPolicy: r.church.joinPolicy });
+        setPeople(r.people);
+        setInvites(r.invites);
+        setReports(r.reports);
+        setNow(Date.now());
+        setError(null);
+      },
+      (e: unknown) => live && setError(e instanceof Error ? e : new Error(String(e))),
+    );
+    return () => {
+      live = false;
+    };
+  }, [churchId, tick]);
+  const load = useCallback(() => setTick((x) => x + 1), []);
+
+  if (error) return <ErrorView error={error} onRetry={load} />;
+  if (!church) return <Loading />;
+
+  const run = async (fn: () => Promise<unknown>, done?: string) => {
+    setBusy(true);
+    try {
+      await fn();
+      if (done) Alert.alert(church.name, done);
+      load();
+    } catch (e) {
+      Alert.alert(church.name, e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const set = (k: keyof Church) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const saveProfile = () => run(() => updateChurch(churchId, form), t('chDone'));
+  const changeLogo = async () => {
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsEditing: true, aspect: [1, 1], exif: false });
+    if (r.canceled) return;
+    await run(async () => {
+      const small = await ImageManipulator.manipulateAsync(r.assets[0].uri, [{ resize: { width: 512 } }], { compress: 0.85, format: ImageManipulator.SaveFormat.JPEG });
+      await upload(`churchAssets/${churchId}/logo.jpg`, small.uri, 'image/jpeg');
+      const bucket = CONFIG.firebase.storageBucket;
+      await updateChurch(churchId, { logoURL: `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(`churchAssets/${churchId}/logo.jpg`)}?alt=media&v=${Date.now()}` });
+    });
+  };
+  const invite = (kind: 'pastor' | 'teacher') => run(async () => {
+    const r = await createInvitation(kind, email.trim(), kind === 'teacher' ? churchId : undefined);
+    setEmail('');
+    await Share.share({ message: t('chInviteShareText', { email: email.trim(), link: r.link }) }).catch(() => undefined);
+  });
+  const personMenu = (d: Doc<Membership>) => {
+    const m = d.data;
+    const opts = [];
+    if (m.status === 'pending') opts.push({ text: t('chApprove'), onPress: () => void run(() => setMember(churchId, m.uid, 'approve')) });
+    if (m.status === 'active' && m.role === 'member') opts.push({ text: t('chMakeTeacher'), onPress: () => void run(() => setMember(churchId, m.uid, 'makeTeacher')) });
+    if (m.status === 'active' && m.role === 'teacher') opts.push({ text: t('chMakeMember'), onPress: () => void run(() => setMember(churchId, m.uid, 'makeMember')) });
+    if (m.status === 'banned') opts.push({ text: t('chUnban'), onPress: () => void run(() => setMember(churchId, m.uid, 'unban')) });
+    else opts.push({ text: t('chBan'), style: 'destructive' as const, onPress: () => void run(() => setMember(churchId, m.uid, 'ban')) });
+    opts.push({ text: t('chRemoveMember'), style: 'destructive' as const, onPress: () => void run(() => setMember(churchId, m.uid, 'remove')) });
+    opts.push({ text: t('cancel'), style: 'cancel' as const });
+    actionSheet(m.displayName || m.uid.slice(0, 6), opts);
+  };
+  const roleLabel = (m: Membership) => (m.status === 'banned' ? t('chBannedLabel') : m.status === 'pending' ? t('chPendingMembers') : m.role === 'pastor' ? t('rolePastor') : m.role === 'teacher' ? t('roleTeacher') : t('roleMember'));
+  const invState = (i: Invitation) => (i.status === 'used' ? t('chInvUsed') : i.status === 'revoked' ? t('chInvRevoked') : i.expiresAt < now ? t('chInvExpired') : t('chInvPending'));
+  const pending = people.filter((p) => p.data.status === 'pending');
+  const others = people.filter((p) => p.data.status !== 'pending' && p.data.role !== 'pastor');
+
+  return (
+    <Page>
+      <View style={[styles.head, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+        <ChurchAvatar church={church} size={56} />
+        <View style={{ flex: 1 }}>
+          <Text style={[{ color: c.text, fontSize: 20, fontWeight: '800' }, align]}>{church.name}</Text>
+          <Text style={[{ color: c.muted }, align]}>{[t('chMembers', { n: church.memberCount || 0 }), t('chTeachers', { n: church.teacherCount || 0 })].join(' · ')}</Text>
+        </View>
+        {busy ? <ActivityIndicator color={c.tint} /> : null}
+      </View>
+      {church.status === 'pending' ? <Text style={[styles.note, { backgroundColor: c.chip, color: c.text }]}>{t('chStatusPending')}</Text> : null}
+
+      <SectionTitle>{t('chProfileEdit')}</SectionTitle>
+      <View style={{ gap: 10 }}>
+        <Button title={t('chLogo')} icon="photo" kind="soft" small onPress={() => void changeLogo()} />
+        <Field value={form.about} onChangeText={set('about')} placeholder={t('chAboutField')} multiline maxLength={2000} style={{ minHeight: 90 }} />
+        <Field value={form.city} onChangeText={set('city')} placeholder={t('chCity')} maxLength={80} />
+        <Field value={form.country} onChangeText={set('country')} placeholder={t('chCountry')} maxLength={80} />
+        <Field value={form.language} onChangeText={set('language')} placeholder={t('chLanguage')} maxLength={8} autoCapitalize="none" />
+        <Field value={form.website} onChangeText={set('website')} placeholder={t('chWebsite')} maxLength={300} autoCapitalize="none" keyboardType="url" />
+        <Field value={form.contact} onChangeText={set('contact')} placeholder={t('chContact')} maxLength={200} />
+        <Text style={[{ color: c.muted, fontWeight: '700' }, align]}>{t('chJoinPolicy')}</Text>
+        <Segmented value={form.joinPolicy || 'approval'} onChange={(v) => setForm((f) => ({ ...f, joinPolicy: v }))} options={[{ value: 'approval' as const, label: t('chJoinApproval') }, { value: 'open' as const, label: t('chJoinOpen') }]} />
+        <Button title={t('save')} onPress={() => void saveProfile()} disabled={busy} />
+      </View>
+
+      {pending.length ? (
+        <>
+          <SectionTitle>{t('chPendingMembers')}</SectionTitle>
+          <Group>
+            {pending.map((p, i) => (
+              <Row key={p.id} icon="person" title={p.data.displayName || p.data.uid.slice(0, 6)} detail={p.data.createdAt ? ago(p.data.createdAt, lang) : undefined} onPress={() => personMenu(p)} last={i === pending.length - 1} />
+            ))}
+          </Group>
+        </>
+      ) : null}
+
+      <SectionTitle>{t('chAllMembers')}</SectionTitle>
+      <Group>
+        {others.length ? others.map((p, i) => (
+          <Row key={p.id} icon={p.data.role === 'teacher' ? 'shield' : 'person'} title={p.data.displayName || p.data.uid.slice(0, 6)} detail={roleLabel(p.data)} onPress={() => personMenu(p)} last={i === others.length - 1} />
+        )) : <Row title="—" last />}
+      </Group>
+
+      <SectionTitle>{t('chInvitesSent')}</SectionTitle>
+      <View style={{ gap: 10 }}>
+        <Text style={[{ color: c.muted, fontSize: 13.5, lineHeight: 20 }, align]}>{t('chInviteNote')}</Text>
+        <Field value={email} onChangeText={setEmail} placeholder={t('chInviteEmail')} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
+        <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 8, flexWrap: 'wrap' }}>
+          <Button small title={t('chInviteTeacher')} icon="mail" onPress={() => void invite('teacher')} disabled={busy || !email.includes('@')} />
+          {church.status === 'active' ? <Button small kind="soft" title={t('chInvitePastor')} icon="mail" onPress={() => void invite('pastor')} disabled={busy || !email.includes('@')} /> : null}
+        </View>
+        {invites.length ? (
+          <Group>
+            {invites.map((d, i) => (
+              <Row key={d.id} icon="mail" title={d.data.email} detail={`${d.data.kind === 'pastor' ? t('rolePastor') : t('roleTeacher')} · ${invState(d.data)}`}
+                onPress={d.data.status === 'pending' && d.data.expiresAt > now ? () => actionSheet(d.data.email, [{ text: t('chRevoke'), style: 'destructive', onPress: () => void run(() => revokeInvitation(d.id)) }, { text: t('cancel'), style: 'cancel' }]) : undefined}
+                last={i === invites.length - 1} />
+            ))}
+          </Group>
+        ) : null}
+      </View>
+
+      <SectionTitle>{t('chYoutubeChannel')}</SectionTitle>
+      <View style={{ gap: 10 }}>
+        <Text style={[{ color: c.muted, fontSize: 13.5, lineHeight: 20 }, align]}>{t('chYoutubeIntro')}</Text>
+        {church.youtubeChannelId ? <Text style={[{ color: c.text }, align]}>{t('chChannelOk')}: {church.youtubeChannelId}</Text> : null}
+        {church.youtubeRequest ? <Text style={[{ color: c.muted }, align]}>{t('chChannelPending')}: {church.youtubeRequest.channelId}</Text> : null}
+        <Field value={channel} onChangeText={setChannel} placeholder="https://www.youtube.com/channel/UC…" autoCapitalize="none" autoCorrect={false} />
+        <Button small kind="soft" title={t('chPropose')} onPress={() => void run(() => proposeChannel(churchId, channel), t('chChannelPending'))} disabled={busy || !channel.trim()} />
+        {church.youtubeChannelId ? <Button small kind="ghost" title={t('chRefreshVideos')} icon="sync" onPress={() => void run(() => refreshVideos(churchId), t('chDone'))} disabled={busy} /> : null}
+      </View>
+
+      <SectionTitle>{t('chReports')}</SectionTitle>
+      {reports.length ? (
+        <Group>
+          {reports.map((d, i) => (
+            <Row key={d.id} icon="flag" title={d.data.category} detail={[d.data.note, ago(d.data.createdAt, lang)].filter(Boolean).join(' · ')}
+              onPress={() => actionSheet(d.data.category, [
+                ...(d.data.target.startsWith('posts/') ? [{ text: t('chOpenItem'), onPress: () => router.push({ pathname: '/post/[id]', params: { id: d.data.target.split('/')[1] } }) }] : []),
+                ...(d.data.target.startsWith('posts/') ? [{ text: t('chHide'), onPress: () => void run(() => moderate(d.data.target, 'hide')) }] : []),
+                { text: t('chDismiss'), onPress: () => void run(() => resolveReport(d.id)) },
+                { text: t('cancel'), style: 'cancel' },
+              ])} last={i === reports.length - 1} />
+          ))}
+        </Group>
+      ) : <Text style={[{ color: c.muted }, align]}>{t('chNoReports')}</Text>}
+    </Page>
+  );
+}
+
+/** The church and its people, invitations and reports — only for its active pastor. */
+async function fetchAdmin(churchId: string) {
+  const [ch, me] = await Promise.all([getChurch(churchId), myMembership(churchId)]);
+  if (!ch || !me || me.role !== 'pastor' || me.status !== 'active') throw new Error("Only this church's pastor can manage it.");
+  const [people, invites, reports] = await Promise.all([members(churchId), myInvitations(), churchReports(churchId).catch(() => [])]);
+  return { church: ch.data, people, invites, reports };
+}
+
+const styles = StyleSheet.create({
+  head: { alignItems: 'center', gap: 12, marginBottom: 6 },
+  note: { borderRadius: 12, padding: 12, marginVertical: 8, textAlign: 'center' },
+});

@@ -65,7 +65,7 @@ exports.createInvitation = onCall(async (request) => {
   // Tell the recipient in the app if they already have an account (never the link itself: it comes from the inviter).
   try {
     const u = await auth.getUserByEmail(email);
-    await notify(u.uid, 'invitation', { kind, inviterName: c.name, churchName });
+    await notify(u.uid, 'invitation', { role: kind, inviterName: c.name, churchName });
   } catch {
     /* no account yet: they will sign up from the link */
   }
@@ -179,7 +179,7 @@ exports.redeemInvitation = onCall(async (request) => {
     return { churchId: inv.churchId, churchStatus: 'active', role: 'teacher', invitedBy: inv.invitedBy };
   });
 
-  await notify(result.invitedBy, 'invitationAccepted', { kind: result.role, name: c.name, churchId: result.churchId });
+  await notify(result.invitedBy, 'invitationAccepted', { role: result.role, name: c.name, churchId: result.churchId });
   delete result.invitedBy;
   return result;
 });

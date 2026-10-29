@@ -125,6 +125,19 @@ function Nav() {
         <Stack.Screen name="memorize" options={{ title: t('memorize') }} />
         <Stack.Screen name="helper" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="versions" options={{ ...over, title: t('versions') }} />
+        {/* the church network (Task1): lib/church.ts */}
+        <Stack.Screen name="church/[id]" options={{ title: '' }} />
+        <Stack.Screen name="churches" options={{ title: t('chDiscover') }} />
+        <Stack.Screen name="post/[id]" options={{ title: t('chPost') }} />
+        <Stack.Screen name="compose" options={{ ...over, title: t('chNew') }} />
+        <Stack.Screen name="video" options={{ title: t('chVideo') }} />
+        <Stack.Screen name="notifications" options={{ title: t('chNotifications') }} />
+        <Stack.Screen name="saved-posts" options={{ title: t('chSavedPosts') }} />
+        <Stack.Screen name="invite" options={{ ...over, title: t('chOpenInvite') }} />
+        <Stack.Screen name="church-admin" options={{ title: t('chAdmin') }} />
+        <Stack.Screen name="owner" options={{ title: t('chOwner') }} />
+        <Stack.Screen name="request-church" options={{ ...over, title: t('chRequest') }} />
+        <Stack.Screen name="report" options={{ ...over, title: t('chReport') }} />
         <Stack.Screen name="+not-found" options={{ title: '' }} />
       </Stack>
       {/* the Ask button on every page, and Listen above it on the pages made to be read */}

@@ -1,0 +1,116 @@
+// Opening an invitation (Task1 §10): from a link (askholybible://invite?i=…&t=…, or the website's invite page) or
+// pasted by hand. The backend checks that it is unused, unexpired, not cancelled and meant for this (confirmed) email;
+// a pastor then fills in their church, a teacher simply accepts. A forwarded link is useless to anyone else.
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+
+import { Button, Field, Page, SectionTitle } from '@/components/ui';
+import { choose, parseInviteLink, previewInvitation, redeemInvitation } from '@/lib/church';
+import { useLang, useT, useTheme } from '@/lib/hooks';
+import { useApp } from '@/lib/store';
+
+type Preview = Awaited<ReturnType<typeof previewInvitation>>;
+
+export default function InviteScreen() {
+  const params = useLocalSearchParams<{ i?: string; t?: string }>();
+  const c = useTheme();
+  const t = useT();
+  const lang = useLang();
+  const rtl = lang === 'ar';
+  const align = { textAlign: rtl ? ('right' as const) : ('left' as const) };
+  const session = useApp((s) => s.session);
+  const [link, setLink] = useState('');
+  const [inv, setInv] = useState<{ id: string; token: string } | null>(params.i && params.t ? { id: String(params.i), token: String(params.t) } : null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [f, setF] = useState({ name: '', city: '', country: '', language: lang, about: '' });
+  const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
+
+  useEffect(() => {
+    if (!inv || !session) return;
+    previewInvitation(inv.id, inv.token).then(
+      (p) => { setError(''); setPreview(p); },
+      (e: Error) => { setPreview(null); setError(e.message); },
+    );
+  }, [inv, session]);
+
+  const accept = async () => {
+    if (!inv || !preview) return;
+    setBusy(true);
+    try {
+      const r = await redeemInvitation(inv.id, inv.token, preview.kind === 'pastor' ? f : undefined);
+      choose(r.churchId);
+      Alert.alert(t('chAccept'), r.role === 'pastor' ? `${t('chWelcomePastor')}${r.churchStatus === 'pending' ? `\n${t('chWaitApproval')}` : ''}` : t('chWelcomeTeacher'));
+      router.replace({ pathname: '/church/[id]', params: { id: r.churchId } });
+    } catch (e) {
+      Alert.alert(t('chAccept'), e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!inv) {
+    return (
+      <Page>
+        <Field value={link} onChangeText={setLink} placeholder={t('chPasteLink')} autoCapitalize="none" autoCorrect={false} />
+        {error ? <Text style={[styles.err, align]}>{error}</Text> : null}
+        <Button title={t('chOpenInvite')} icon="mail" onPress={() => {
+          const p = parseInviteLink(link);
+          if (p) setInv(p);
+          else setError(t('chInviteBadLink'));
+        }} />
+      </Page>
+    );
+  }
+  if (!session) {
+    return (
+      <Page>
+        <Text style={[styles.text, { color: c.text }, align]}>{t('chInviteSignIn')}</Text>
+        <Button title={t('signIn')} onPress={() => router.push('/login')} />
+      </Page>
+    );
+  }
+  if (error) return <Page><Text style={[styles.err, align]}>{error}</Text></Page>;
+  if (!preview) return <Page><ActivityIndicator color={c.tint} /></Page>;
+
+  const role = preview.kind === 'pastor' ? t('rolePastor') : t('roleTeacher');
+  const states = { used: t('chInvUsed'), revoked: t('chInvRevoked'), expired: t('chInvExpired'), valid: '' };
+  return (
+    <Page>
+      <Text style={[styles.title, { color: c.text }, align]}>{t('chInviteFor', { name: preview.inviterName, role })}</Text>
+      {preview.churchName ? <Text style={[{ color: c.muted }, align]}>{t('chInviteAt', { church: preview.churchName })}</Text> : null}
+      {preview.state !== 'valid' ? (
+        <Text style={[styles.err, align]}>{states[preview.state]}</Text>
+      ) : !preview.forYou ? (
+        <Text style={[styles.err, align]}>{t('chInviteWrongEmail', { hint: preview.emailHint })}</Text>
+      ) : !preview.emailVerified ? (
+        <View style={{ gap: 10 }}>
+          <Text style={[styles.err, align]}>{t('chInviteVerify')}</Text>
+          <Button title={t('profile')} kind="soft" onPress={() => router.push('/profile')} />
+        </View>
+      ) : (
+        <View style={{ gap: 10 }}>
+          {preview.kind === 'pastor' ? (
+            <>
+              <SectionTitle>{t('chChurchDetails')}</SectionTitle>
+              <Field value={f.name} onChangeText={set('name')} placeholder={t('chChurchName')} maxLength={120} />
+              <Field value={f.city} onChangeText={set('city')} placeholder={t('chCity')} maxLength={80} />
+              <Field value={f.country} onChangeText={set('country')} placeholder={t('chCountry')} maxLength={80} />
+              <Field value={f.language} onChangeText={set('language')} placeholder={t('chLanguage')} maxLength={8} autoCapitalize="none" />
+              <Field value={f.about} onChangeText={set('about')} placeholder={t('chAboutField')} multiline maxLength={2000} style={{ minHeight: 90 }} />
+            </>
+          ) : null}
+          {busy ? <ActivityIndicator color={c.tint} /> : <Button title={t('chAccept')} icon="check" onPress={() => void accept()} disabled={preview.kind === 'pastor' && !f.name.trim()} />}
+        </View>
+      )}
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { fontSize: 21, fontWeight: '800', marginBottom: 6 },
+  text: { fontSize: 16, lineHeight: 24, marginBottom: 14 },
+  err: { color: '#c0392b', fontSize: 15, lineHeight: 22, marginVertical: 12 },
+});

@@ -8,6 +8,7 @@ import { Group, Page, Row, SectionTitle } from '@/components/ui';
 import { bookById } from '@/engine';
 import { askHelper } from '@/lib/askHelper';
 import { useChats } from '@/lib/chats';
+import { isOwner } from '@/lib/church';
 import { cloudConfigured } from '@/lib/config';
 import { t as translate } from '@/lib/i18n';
 import { useLang, useT, useTheme } from '@/lib/hooks';
@@ -54,6 +55,20 @@ export default function MoreScreen() {
         <Row icon="history" title={t('chats')} detail={chats.length ? String(chats.length) : undefined} onPress={() => router.push('/chats')} last />
       </Group>
 
+      {cloudConfigured() ? (
+        <>
+          <SectionTitle>{t('chMy')}</SectionTitle>
+          <Group>
+            <Row icon="church" title={t('chMy')} onPress={() => router.navigate('/church')} />
+            <Row icon="search" title={t('chDiscoverChurches')} onPress={() => router.push('/churches')} />
+            <Row icon="bell" title={t('chNotifications')} onPress={() => router.push('/notifications')} />
+            <Row icon="bookmark" title={t('chSavedPosts')} onPress={() => router.push('/saved-posts')} />
+            <Row icon="mail" title={t('chOpenInvite')} onPress={() => router.push('/invite')} />
+            <Row icon="plus" title={t('chRequest')} onPress={() => router.push('/request-church')} last={!session} />
+            {session ? <Row icon="shield" title={t('chOwner')} detail={isOwner() ? undefined : t('chBecomeOwner')} onPress={() => router.push('/owner')} last /> : null}
+          </Group>
+        </>
+      ) : null}
       <SectionTitle>{t('aiTools')}</SectionTitle>
       <Group>
         <Row icon="sparkles" title={t('helperTitle')} detail={t('toolsHint')} onPress={() => router.navigate('/ask')} />
