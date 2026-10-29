@@ -8,17 +8,41 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyDXJ7vfj2ldWd1XOCHeYU9IefQKkbuu088",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "askholybible.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "askholybible",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "askholybible.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "1082961281756",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:1082961281756:web:350dc0c55708be6f6c6a19"
       }
     },
     "simulator": {
       "ios": {
         "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyDXJ7vfj2ldWd1XOCHeYU9IefQKkbuu088",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "askholybible.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "askholybible",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "askholybible.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "1082961281756",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:1082961281756:web:350dc0c55708be6f6c6a19"
       }
     },
     "production": {
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyDXJ7vfj2ldWd1XOCHeYU9IefQKkbuu088",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "askholybible.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "askholybible",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "askholybible.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "1082961281756",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:1082961281756:web:350dc0c55708be6f6c6a19"
       }
     }
   },

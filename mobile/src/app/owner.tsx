@@ -99,7 +99,7 @@ export default function OwnerScreen() {
       <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>{label}</Text>
     </View>
   );
-  const toggle = (key: 'uploadsEnabled' | 'aiEnabled' | 'youtubeSyncEnabled', label: string) => (
+  const toggle = (key: 'uploadsEnabled' | 'aiEnabled' | 'youtubeSyncEnabled' | 'safeSearch', label: string) => (
     <Row key={key} title={label} right={<Switch value={cfg[key] !== false} onValueChange={(v) => void run(() => setPlatformConfig({ [key]: v }))} />} />
   );
   const churchMenu = (d: Doc<Church>) => {
@@ -140,6 +140,7 @@ export default function OwnerScreen() {
         {toggle('uploadsEnabled', t('chUploads'))}
         {toggle('aiEnabled', t('chAI'))}
         {toggle('youtubeSyncEnabled', t('chYtSync'))}
+        {toggle('safeSearch', 'SafeSearch')}
       </Group>
 
       <SectionTitle>{t('chPendingChurches')}</SectionTitle>

@@ -30,7 +30,8 @@ async function safeSearch(bytes) {
   }
 }
 
-exports.onUploadFinalized = onObjectFinalized({ memory: '1GiB', timeoutSeconds: 120, cpu: 1 }, async (event) => {
+// Two photos at a time per instance: each can take a few hundred MB while it is resized.
+exports.onUploadFinalized = onObjectFinalized({ memory: '1GiB', timeoutSeconds: 120, cpu: 1, concurrency: 2 }, async (event) => {
   const path = event.data.name || '';
   const m = path.match(UPLOAD);
   if (!m) return;
@@ -62,7 +63,8 @@ exports.onUploadFinalized = onObjectFinalized({ memory: '1GiB', timeoutSeconds: 
     return drop();
   }
 
-  const verdict = await safeSearch(thumb.data);
+  // With SafeSearch switched off (config), photos still go out only as their post allows; reports and the pastor remain.
+  const verdict = cfg.safeSearch ? await safeSearch(thumb.data) : 'ok';
   const base = `media/${churchId}/${postId}/${name}`;
   const opts = (buf) => ({ contentType: 'image/webp', resumable: false, metadata: { cacheControl: 'private, max-age=86400' } });
   await bucket.file(`${base}.webp`).save(full.data, opts(full));

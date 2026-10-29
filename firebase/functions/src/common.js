@@ -9,8 +9,9 @@ const { setGlobalOptions } = require('firebase-functions/v2');
 if (!getApps().length) initializeApp();
 
 // CLAUDE.md: never idle instances (0), never more than 2, CPU only while a request runs (Cloud Run's default for
-// gen-2 functions). Small memory: these functions only read and write documents.
-setGlobalOptions({ region: 'us-central1', minInstances: 0, maxInstances: 2, memory: '256MiB', timeoutSeconds: 60 });
+// gen-2 functions). One whole vCPU lets an instance serve up to 40 requests at once (below 1 vCPU, Cloud Functions
+// serves one at a time, so two instances would mean two readers at a time); billing still stops between requests.
+setGlobalOptions({ region: 'us-central1', minInstances: 0, maxInstances: 2, cpu: 1, concurrency: 40, memory: '512MiB', timeoutSeconds: 60 });
 
 const db = getFirestore();
 const auth = getAuth();
@@ -27,6 +28,8 @@ const DEFAULTS = {
   commentsPerDay: 60,
   storyHours: 24,
   uploadsEnabled: true,
+  // SafeSearch on every photo (Cloud Vision: the first 1,000 a month free, then about $1.50 per 1,000; docs/COSTS.md)
+  safeSearch: true,
   youtubeSyncEnabled: true,
   aiEnabled: true,
 };
