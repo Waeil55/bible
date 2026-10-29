@@ -11,6 +11,7 @@
 //   OPENAI_API_KEY / OPENAI_MODEL, GEMINI_API_KEY / GEMINI_MODEL
 //   ASK_ORIGINS     web pages allowed to ask (default the site: askholybible.com, www, agape-bible.onrender.com), comma separated
 //   PROXY_KEY       shared secret with the askholybible.com proxy (functions/api), so it can pass on the visitor's address
+//   FIREBASE_PROJECT_ID  the Firebase project whose config/platform switches the paid AI off (lib/platform.js)
 //   ASK_LIMIT       questions per device per 10 minutes (default 30)
 //   IMAGE_LIMIT     AI pictures per device per day (default 8), with OPENAI_IMAGE_MODEL (helper/images.js)
 'use strict';
@@ -173,7 +174,11 @@ async function ask(body, send, isClosed) {
   const builtin = req('./builtin');
   const engine = await req('./providers').active({ geminiKey: body.geminiKey });
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
-  const key = !history.length && !body.geminiKey ? answerKey(body, lang) : null;
+  // A question about suicide, self-harm or abuse: a fixed message pointing to real people comes first, and the answer
+  // is personal, so it is never cached (lib/safety.js).
+  const crisis = req('./safety').crisis(question);
+  if (crisis) send({ type: 'delta', text: `${req('./safety').message(crisis, lang)}\n\n---\n\n` });
+  const key = !history.length && !body.geminiKey && !crisis ? answerKey(body, lang) : null;
   const hit = key && answered.get(key);
   if (hit && Date.now() - hit.at < ANSWER_TTL) {
     // the same words again, a paragraph at a time
@@ -231,7 +236,7 @@ async function ask(body, send, isClosed) {
   // only the times, never the question
   console.log(`ask ${lang} ${r.engine}: ${Object.entries(took).map(([k, v]) => `${k} ${v}`).join(', ')} ms`);
   const next = r.fallback ? [] : await Promise.race([nextP, new Promise((ok) => setTimeout(() => ok([]), 3000))]);
-  send({ type: 'done', sources: r.sources, model: r.model, engine: r.engine, fallback: r.fallback || null, next });
+  send({ type: 'done', sources: r.sources, model: r.model, engine: r.engine, fallback: r.fallback || null, next, safety: crisis || null });
   if (key && r.engine !== 'builtin' && !r.fallback && r.text) {
     answered.set(key, { at: Date.now(), text: r.text, sources: r.sources, model: r.model, engine: r.engine, next });
     if (answered.size > 300) answered.delete(answered.keys().next().value);

@@ -66,6 +66,9 @@ services:
         value: https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com,https://askholybible.pages.dev
       - key: PROXY_KEY
         sync: false
+      # the owner's AI switch and the budget guard (Firestore config/platform, lib/platform.js)
+      - key: FIREBASE_PROJECT_ID
+        value: askholybible
       - key: ASK_LIMIT
         value: "30"
     buildFilter:

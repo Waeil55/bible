@@ -9,7 +9,7 @@ const path = require('path');
 const LIB = path.join(__dirname, '..', '..', 'lib');
 const OUT = path.join(__dirname, '..', 'src', 'engine', 'modules.generated.js');
 // the same list as tools/build-static.js (the website's static build)
-const MODULES = ['coptic', 'refs', 'verses', 'question', 'answer', 'cite-check', 'builtin', 'search', 'providers', 'ai'];
+const MODULES = ['coptic', 'refs', 'verses', 'question', 'answer', 'cite-check', 'builtin', 'search', 'platform', 'safety', 'providers', 'ai'];
 // search.js keeps its index in module variables: these lines let the app hand it the index
 const EXTRA = { search: 'module.exports.__setIndex = (x) => { index = x; lastCheck = Date.now(); }; module.exports.__queryTerms = queryTerms;' };
 

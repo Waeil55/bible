@@ -2,6 +2,7 @@
 //   ../public/privacy.html  the privacy policy (src/lib/privacy.json, the same text as the app's Privacy screen)
 //   ../public/support.html  help and contact (the App Store's "Support URL")
 //   ../public/app.html      the QR codes on shared verse pictures land here and go on to the right store
+//   ../public/invite.html   church invitation links (Task1 §10) land here and open the invitation in the app
 //                           (store/links.json: put the App Store address in "appStore" once Apple gives the app its number)
 // Run: npm run web-pages (then push, and Render publishes them).
 const fs = require('fs');
@@ -127,6 +128,40 @@ write('app.html', page({
 <h1>حمّل تطبيق الكتاب المقدس</h1>
 <p>الكتاب المقدس بالعربية والإنجليزية مع تفاسير آباء الكنيسة القبطية الأرثوذكسية، والقراءات اليومية والسنكسار والأجبية.</p>
 <div class="stores">${storeButton(links.appStore, 'App Store')}${storeButton(links.googlePlay, 'Google Play')}<a href="./">الموقع</a></div>
+</section>`,
+}));
+
+// Church invitation links (Task1 §10): invite.html#i=…&t=… opens the invitation in the app. The id and token travel
+// after "#", which browsers never send to any server, and this page only hands them to the app on this phone.
+write('invite.html', page({
+  title: 'Church invitation',
+  head: `<meta name="referrer" content="no-referrer">
+<script>
+(function () {
+  var m = location.hash.match(/i=([A-Za-z0-9]{10,40})&t=([A-Za-z0-9_-]{20,100})/);
+  window.__inviteLink = m ? 'askholybible://invite?i=' + m[1] + '&t=' + m[2] : '';
+  document.addEventListener('DOMContentLoaded', function () {
+    var ok = Boolean(window.__inviteLink);
+    document.querySelectorAll('[data-open]').forEach(function (a) { if (ok) a.href = window.__inviteLink; else a.style.display = 'none'; });
+    document.querySelectorAll('[data-bad]').forEach(function (p) { p.style.display = ok ? 'none' : 'block'; });
+    if (ok && /android|iphone|ipad|ipod/i.test(navigator.userAgent || '')) location.href = window.__inviteLink;
+  });
+})();
+</script>
+`,
+  body: `<section dir="ltr" lang="en">
+<h1>You are invited to Ask Holy Bible</h1>
+<p>A pastor invited you to lead your church, or to teach in theirs, on Ask Holy Bible. The invitation works once, for 24 hours, and only for the email address it was sent to.</p>
+<p data-bad style="display:none"><b>This link is incomplete.</b> Ask the person who invited you to send it again.</p>
+<ol><li>Install the app (below), and sign in with the invited email.</li><li>Confirm your email address (the app sends the message).</li><li>Come back to this page and press <b>Open in the app</b>.</li></ol>
+<div class="stores"><a data-open href="#">Open in the app</a>${storeButton(links.appStore, 'App Store')}${storeButton(links.googlePlay, 'Google Play')}</div>
+</section>
+<section dir="rtl" lang="ar">
+<h1>أنت مدعو إلى Ask Holy Bible</h1>
+<p>دعاك كاهن لتقود كنيستك أو لتخدم في كنيسته على Ask Holy Bible. الدعوة تصلح مرة واحدة، لمدة 24 ساعة، وللبريد الذي أُرسلت إليه فقط.</p>
+<p data-bad style="display:none"><b>هذا الرابط ناقص.</b> اطلب من صاحب الدعوة أن يرسله مرة أخرى.</p>
+<ol><li>ثبّت التطبيق (بالأسفل) وسجّل الدخول بالبريد المدعو.</li><li>أكّد بريدك (يرسل التطبيق الرسالة).</li><li>عد إلى هذه الصفحة واضغط <b>افتح في التطبيق</b>.</li></ol>
+<div class="stores"><a data-open href="#">افتح في التطبيق</a>${storeButton(links.appStore, 'App Store')}${storeButton(links.googlePlay, 'Google Play')}</div>
 </section>`,
 }));
 
