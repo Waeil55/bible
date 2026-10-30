@@ -303,6 +303,8 @@
   // Timings measured in this browser are kept in this browser (there is no server to keep them for everyone).
   const tKey = (kind, l, id) => `agape-timing:${kind}:${l}:${id}`;
   const localTiming = (kind, l, id) => { try { const s = localStorage.getItem(tKey(kind, l, id)); return s ? JSON.parse(s) : null; } catch { return null; } };
+  // the site's own word-by-word timing (tools/timings/align.py) wins over one this browser measured
+  const offline = (t) => !!t && t.method === 'align-1';
   function saveTiming(kind, l, id, t) {
     if (!['bible', 'agpeya'].includes(kind) || !t || !Array.isArray(t.starts) || !t.starts.length) return json({ error: 'bad timing' }, 400);
     const rec = { ...t, saved: Date.now() };
@@ -311,7 +313,7 @@
   }
   async function chapterAudio(l, book, c) {
     const a = await getJ(`audio/${l}/${enc(book)}/${Number(c)}.json`); if (!a) return null;
-    const t = a.url ? localTiming('bible', l, a.id) : null;
+    const t = a.url && !offline(a.timing) ? localTiming('bible', l, a.id) : null;
     return t ? { ...a, start: t.start, end: t.end, timing: t.url === a.url ? t : a.timing } : a;
   }
   async function agpeyaAudio(l, id) {
@@ -355,7 +357,7 @@
       case 'katameros': return json(await katameros(a, p.get('date')));
       case 'synaxarium': { const s = await synaxarium(a, p); return s ? json(s) : notFound(); }
       case 'synaxarium-audio': return json(null); // no recordings are kept on this site
-      case 'timing': return json(localTiming(a, alng(b), c) || await getJ(`timing/${enc(a)}/${alng(b)}/${enc(c)}.json`));
+      case 'timing': { const site = await getJ(`timing/${enc(a)}/${alng(b)}/${enc(c)}.json`); return json((!offline(site) && localTiming(a, alng(b), c)) || site); }
       case 'audio-proxy': {
         // no server to pass a recording through: read it directly where the recording's site allows it (archive.org does)
         // (www.archive.org redirects without allowing it, so go to archive.org itself; st-takla.org and anchor.fm do not allow it)

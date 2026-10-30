@@ -1031,7 +1031,8 @@
   })();
 
   // ---------- Following the recordings: where each verse, phrase and word is really spoken ----------
-  // The first time a recording plays, the app measures it: it finds the reader's pauses and matches them to the ends
+  // Most recordings come already timed word by word (tools/timings/align.py, method "align-1", in the recording's info).
+  // Otherwise, the first time a recording plays, the app measures it: it finds the reader's pauses and matches them to the ends
   // of the text's phrases (punctuation) and verses, so every verse and phrase gets its real start and end. The result is
   // kept on the server (/api/timing) for every later play. With it the Player:
   //  - plays a chapter from where it really starts (several English chapters share one file),
@@ -1183,6 +1184,8 @@
       return t.starts[k] + u * (unitEnd(t, k) - t.starts[k]);
     }
     const realFrac = (seg, p) => clamp((p - (seg.start || 0)) / Math.max(0.05, (seg.end || P.el.duration || 1) - (seg.start || 0)), 0, 1);
+    // every word already timed: recognised here (asr-1) or measured offline for every recording (align-1, tools/timings/align.py)
+    const exact = (t) => !!t && (t.method === 'asr-1' || t.method === 'align-1') && !!t.wd;
 
     // ----- the word being read -----
     function wordify(el) {
@@ -1478,7 +1481,7 @@
       const [b, c] = seg.id.split('.'); const bk = A.bookOf(b); if (!bk || Number(c) >= bk.chapters) return;
       try {
         const n = await (await fetch(`/api/audio/${seg.lang}/${b}/${Number(c) + 1}`)).json();
-        if (!n || !n.url || n.sc || (n.timing && (n.lang !== 'en' || n.timing.method === 'asr-1'))) return;
+        if (!n || !n.url || n.sc || (n.timing && (n.lang !== 'en' || exact(n.timing)))) return;
         if (n.lang !== 'en') { if (!n.timing && !n.est) await measure(n); return; } // est: hours long, too big to measure
         const texts = await chapterTexts(n.lang, n.id);
         const t = n.timing && n.timing.starts.length === texts.length ? n.timing : await estimateTiming(n, texts);
@@ -1520,7 +1523,7 @@
       ready(c).then(async (t) => {
         if (my !== gen) return;
         c.t = t; if (!started) clearTimeout(timer);
-        if (seg.lang === 'en' && t.method !== 'asr-1') {
+        if (seg.lang === 'en' && !exact(t)) {
           // English: the words are recognised; wait (a few seconds) for the first stretch so even the first words are exact
           let ok; const gotFirst = new Promise(r => { ok = r; });
           // the chapter's real beginning found after it started (a slow first lookup): go back to it once
