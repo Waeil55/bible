@@ -103,17 +103,20 @@ export function useChapterAudio(book: string, chapter: number, lang: string, tit
     }
   }, [player]);
 
+  const { verse, word } = active ? placeIn(info?.timing, status.currentTime) : { verse: 0, word: -1 };
+  return { play, stop, active: active && !!info, loading: loading || (active && status.isBuffering), playing: active && !!info && status.playing, verse, word, unavailable, credit: info?.credit };
+}
+
+// the verse (1-based, 0: before the first) and the word in it (0-based, -1: not timed word by word) at a time in the recording
+export function placeIn(timing: AudioInfo['timing'], time: number): { verse: number; word: number } {
   let verse = 0;
-  const starts = info?.timing?.starts;
-  if (active && starts && starts.length) {
-    for (let i = 0; i < starts.length; i++) if (starts[i] <= status.currentTime + 0.15) verse = i + 1;
-  }
-  // the word being read in that verse (-1: not timed word by word)
+  const starts = timing?.starts;
+  if (starts) for (let i = 0; i < starts.length; i++) if (starts[i] <= time + 0.15) verse = i + 1;
   let word = -1;
-  const times = verse ? info?.timing?.wd?.[verse - 1] : undefined;
+  const times = verse ? timing?.wd?.[verse - 1] : undefined;
   if (times && times.length) {
     word = 0;
-    for (let i = 1; i < times.length; i++) if (times[i] <= status.currentTime + 0.1) word = i;
+    for (let i = 1; i < times.length; i++) if (times[i] <= time + 0.1) word = i;
   }
-  return { play, stop, active: active && !!info, loading: loading || (active && status.isBuffering), playing: active && !!info && status.playing, verse, word, unavailable, credit: info?.credit };
+  return { verse, word };
 }
