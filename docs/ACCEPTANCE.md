@@ -101,4 +101,6 @@ waits on something outside the code; the blocker is named.
 1. **Owner access:** in the app, More → Owner console → Activate owner access (signed in as waeil.usa@gmail.com).
 2. **Budget alert:** Cloud Billing budget → Actions → connect Pub/Sub topic `budget-alerts` (project askholybible).
 3. **Gemini (optional):** a Gemini API key on the helper, then `npm run audit:helper` before switching (D12).
-4. **Store builds:** an EAS build from a clean checkout, so the phone app carries the church features (`store/` guide).
+4. **Store release:** the Android build with the church features and classes is done (EAS build 42a55129, versionCode 6,
+   from 45b29c2e). Uploading it to Google Play needs your Play Console account. iOS store builds need your Apple
+   Developer account. The `mobile/store/README.md` guide covers both.
