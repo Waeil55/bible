@@ -317,6 +317,31 @@ def longest_in_time(pairs, heard):
     return out[::-1]
 
 
+def drop_strays(pairs, flat, heard):
+    """Drop a few matches that stand apart from the rest (e.g. LibriVox's "Book of Tobit" announcement taken for the
+    first verse's "The book of"): matches go in groups wherever reading them that far apart would be far too slow."""
+    if len(pairs) < 10:
+        return pairs
+    cum = [0.0]
+    for f in flat:
+        cum.append(cum[-1] + f['ch'] + 1.5)
+    steps = [(heard[j2][0] - heard[j1][0], cum[i2] - cum[i1]) for (i1, j1), (i2, j2) in zip(pairs, pairs[1:])]
+    rates = sorted(t / c for t, c in steps if t > 0 and c > 0)
+    rate = rates[len(rates) // 2]
+    groups = [[pairs[0]]]
+    for p, (t, c) in zip(pairs[1:], steps):
+        if t > 4 * c * rate + 3:
+            groups.append([])
+        groups[-1].append(p)
+    out = []
+    for n, g in enumerate(groups):
+        near = [len(groups[m]) for m in (n - 1, n + 1) if 0 <= m < len(groups)]
+        if len(g) < 5 and near and max(near) >= 20:
+            continue
+        out += g
+    return out
+
+
 def place_words(flat, pairs, heard, speech=None):
     """Every text word's time: matched ones from the recognition; the others between them by their length."""
     N = len(flat)
@@ -418,7 +443,7 @@ def align_recording(rec, heard, dur, min_q, speech=None):
                 h[0] = round(h[1] - need, 2)
     hn = [norm(h[2], lang) for h in hw]
     tn = [f['n'] for f in flat]
-    pairs = longest_in_time(match(tn, hn, lang), hw)
+    pairs = drop_strays(longest_in_time(match(tn, hn, lang), hw), flat, hw)
     results = {}
     for c, ch in enumerate(rec['chapters']):
         lo = next((i for i, f in enumerate(flat) if f['c'] == c), None)
@@ -572,7 +597,15 @@ def main():
                     heard = kept['words']
                 else:
                     t0 = time.time()
-                    heard = recognise(audio, r['lang'], a.model_ar if r['lang'] == 'ar' else a.model_en, a.threads, speech)
+                    for attempt in range(4):  # little free memory on this PC: wait and try again
+                        try:
+                            heard = recognise(audio, r['lang'], a.model_ar if r['lang'] == 'ar' else a.model_en, a.threads, speech)
+                            break
+                        except (RuntimeError, MemoryError) as e:
+                            if 'alloc' not in str(e) or attempt == 3:
+                                raise
+                            log(f'  out of memory ({e}); waiting to try again')
+                            time.sleep(120)
                     el = time.time() - t0
                     audio_secs += dur
                     log(f'[{n + 1}/{len(todo)}] {r["lang"]} {ids}: heard {len(heard)} words in {dur:.0f}s of audio ({dur / max(1, el):.1f}x)')
