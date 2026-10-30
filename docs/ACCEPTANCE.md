@@ -4,7 +4,7 @@ The brief's rule: each capability must be **implemented and tested, or explicitl
 external dependency**. Checked on 2026-10-29 against the deployed system (Firebase project `askholybible`,
 askholybible.com on Cloudflare Pages, the helper on Render).
 
-**Test suites and results on 2026-10-29**
+**Test suites and results on 2026-10-30** (load: 2026-10-29; no backend code changed since)
 
 | Suite | Command | Result |
 |---|---|---|
@@ -12,8 +12,8 @@ askholybible.com on Cloudflare Pages, the helper on Render).
 | Backend end to end (real sign-ins, callables, triggers) | `npm run test:functions` in `firebase/` | 26/26 |
 | Load | `npm run test:load` in `firebase/` | 4/4 |
 | The app's own code against the emulators | `npm run test:app` in `firebase/` | 2/2 |
-| App unit tests | `npx jest` in `mobile/` | 49/49 (2 suites skipped: the emulator ones, run above) |
-| Reader, helper, safety | `npm test` in the root | 26/26 |
+| App unit tests | `npx jest` in `mobile/` | 51/51 (2 suites skipped: the emulator ones, run above) |
+| Reader, helper, safety, Gemini request | `npm test` in the root | 27/27 |
 
 Status key: **Done**, meaning implemented and tested (the evidence column names the test). **Blocked**, meaning it
 waits on something outside the code; the blocker is named.
