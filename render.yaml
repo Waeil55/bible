@@ -11,10 +11,7 @@ services:
     # no npm packages: the build reads data/ and lib/ only
     buildCommand: node tools/build-static.js dist
     staticPublishPath: ./dist
-    # the site's own address (its DNS at Cloudflare points here: askholybible.com and www, CNAME to agape-bible.onrender.com;
-    # Render adds www and sends it to askholybible.com)
-    domains:
-      - askholybible.com
+    # (askholybible.com is the Cloudflare Pages site, npm run build:pages: its Pages Function reads these data files)
     envVars:
       - key: NODE_VERSION
         value: "22"

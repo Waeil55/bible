@@ -66,6 +66,9 @@ helperUrl = helperUrl.trim().replace(/\/+$/, '');
 if (helperUrl && !/^(https:\/\/[^\s'"\\]+|http:\/\/localhost(:\d+)?)$/.test(helperUrl)) throw new Error(`helper/url.txt must be one https:// address, not "${helperUrl}"`);
 fs.writeFileSync(path.join(OUT, 'static-api.js'), shim.replace('/*__LIB_MODULES__*/', () => mods).replace("/*__HELPER_URL__*/''", () => JSON.stringify(helperUrl)));
 step('app files');
+// SITE_ONLY: the site's own files only (index.html with the shim, static-api.js, sw.js); its data files are served
+// from elsewhere (askholybible.com on Cloudflare Pages: functions/api/[[path]].js fetches them from the Render site)
+if (process.env.SITE_ONLY) { console.log(`site only: ${OUT}`); process.exit(0); }
 
 // ---------- books, config ----------
 writeJson('books.json', bible.publicBooks());
