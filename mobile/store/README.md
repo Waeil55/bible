@@ -12,7 +12,7 @@ still missing. It also writes [`LISTING.md`](LISTING.md), the listing texts read
 | Store addresses used by the QR codes | [`links.json`](links.json) |
 | Tools that remake the screenshots and graphics | `tools/` (see the end of this page) |
 
-App identity: name **Agape Bible**, bundle id and package **`org.agapecare.bible`**, EAS project
+App identity: name **Ask Holy Bible** (`app.json`; on Google Play "Ask Holy Bible Coptic Orthodox"), bundle id and package **`org.agapecare.bible`**, EAS project
 **@waeil/agape-bible**, version **1.0.0** (`app.json`). EAS counts the build numbers by itself.
 
 ---
