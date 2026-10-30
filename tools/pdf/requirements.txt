@@ -1,0 +1,8 @@
+# Python tools that read the pastors' published PDFs (tools/pdf/README.md)
+#   python -m pip install --user -r tools/pdf/requirements.txt
+pdfplumber==0.11.10
+pypdfium2==5.14.0
+# OCR of scanned pages (only used when a page has no text layer); needs the Tesseract program itself,
+# from its official Windows build, with the eng and ara language data
+pytesseract==0.3.13
+Pillow==13.0.0

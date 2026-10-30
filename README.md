@@ -15,7 +15,7 @@ Bible Helper write a fuller answer from those same texts.
 | Bible text | `data/bible/ar_svd.json`, `data/bible/en_kjv.json` | Arabic Smith & Van Dyke + English KJV, 66 books, verse-aligned |
 | Deuterocanon | `data/bible/ar_deutero.json`, `data/bible/en_deutero.json` | Tobit, Judith, Wisdom, Sirach, Baruch, 1-2 Maccabees: Arabic text from st-takla.org, English KJV Apocrypha (ebible.org). Built by `node tools/fetch-deutero.js`; listed in `books.json` with testament `DC` |
 | Arabic explanations | `data/commentary/ar/<pastor>/<Book>/<chapter>.json` | Collected from st-takla.org (`0.json` = book introduction): Fr. Tadros Yacoub Malaty (`malaty`) and Fr. Antonious Fekry (`fekry`) on every book; the Church Encyclopedia of Bible Commentary of St. Mark Church, Heliopolis (`encyclopedia`, 57 books: all of the New Testament and the Old Testament except Isaiah, Daniel, the minor prophets and Maccabees); H.G. Bishop Makarios (`makarios`: Tobit, Judith, 1-2 Maccabees); Fr. Yoannes Anba Bola (`yoannes`: Tobit, Baruch); Fr. Dawood Lamey (`lamey`: Acts 1-14, James); Fr. Youhanna Fayez Zakhary (`fayez`: James, 1 Peter, Jude, Philemon); H.H. Pope Shenouda III's contemplations (`shenouda`: Jonah, Song of Songs, Psalms 3, 6, 20, 51, 120, 121, 123, 130, 134, 147, plus his English Jonah in `data/commentary/en/shenouda`, by `tools/crawl-shenouda.js`). Pastor names live in `lib/commentary.js` |
-| English explanations | `data/commentary/en/malaty/<Book>/<chapter>.json` | Fr. Malaty's own published English edition (Coptic Treasures Project PDFs), split by chapter with `tools/build-malaty-en.js`. Fr. Fekry has no English edition, so his explanations show in Arabic |
+| English explanations | `data/commentary/en/malaty/<Book>/<chapter>.json` | Fr. Malaty's own published English edition (Coptic Treasures Project PDFs), split by chapter with `tools/build-malaty-en.js`; chapters those volumes lack come from his other English volumes (`tools/pdf/`, Python). Each record names its volume. Fr. Fekry has no English edition, so his explanations show in Arabic |
 | Verse explanations | `verseIndex` inside each chapter file | Arabic: the verse anchors of the original pages (99% of chapters). English: the edition's chapter outline and quoted verses (`tools/index-en-verses.js`). `lib/verses.js` cuts out the explanation of one verse |
 | Search index | `data/search-index.json` | Built automatically from the Arabic and English explanations, refreshed when files change |
 | Fonts | `public/fonts` | Amiri, Noto Naskh Arabic, Crimson Pro, Cairo, stored locally (`node tools/fetch-fonts.js`) |
@@ -136,7 +136,43 @@ node tools/build-malaty-en.js
 
 The first command downloads Fr. Malaty's English PDFs (about 340 MB) into `sources/`. The second splits them at their chapter headings and prints a coverage report. No AI is involved.
 
-English coverage today is 1,046 of the 1,189 chapters. The English volumes stop early for Jeremiah (chapters 1-4), Ezekiel (1-5) and Luke (1-9), there is no English 2 Chronicles, and 1 Kings 22 is missing. Those chapters show Fr. Malaty's Arabic. Where the English edition explains several chapters under one heading, each of them shows that section with a note.
+Chapters the Coptic Treasures volumes lack come from his other published English volumes, listed in
+`tools/pdf/sources.json` and built with Python (3.10 or newer):
+
+```bash
+python -m pip install --user -r tools/pdf/requirements.txt
+```
+
+```bash
+python tools/pdf/fetch_sources.py
+```
+
+```bash
+python tools/pdf/build_malaty_en.py
+```
+
+```bash
+node tools/index-en-verses.js 2Chr Ezek Luke
+```
+
+`build_malaty_en.py` reads the PDFs with pdfplumber and splits them exactly as `build-malaty-en.js` does (same
+headings, footnotes, running headers and paragraphs; on Luke 1 both give the same text), then writes only the chapters
+`sources.json` lists. Those records carry `"tool"`, and `build-malaty-en.js` keeps them when it rebuilds a book. Pages
+without a text layer would be read by Tesseract OCR (`eng` or `ara`) and kept only when its mean confidence is 80% or
+more; none of today's sources needs it (their only image page is a cover). `--report` prints what would be written.
+
+| Chapters | Volume |
+|---|---|
+| 2 Chronicles 0-19, 21-36 | Coptic Orthodox Diocese of the Midlands, UK (`ukmidcopts.org`) |
+| Ezekiel 6-48 | the same diocese: the full 2004 Patristic Commentary, tr. Dr. George Botros (chapters 1-5 stay from the longer Coptic Treasures edition) |
+| Luke 1, 10-12 | the Coptic Treasures volume itself, which prints chapters 10-12 between 1 and 2 (the old split had filed them under chapter 1) |
+| Luke 13-24 | a second, plainer English translation from his church, St. George, Sporting (via `myorthodoxbooks.org`), which covers all 24 chapters |
+
+English coverage today is 1,139 of the 1,189 chapters. Still without English (they show Fr. Malaty's Arabic):
+Jeremiah 5-52 (every copy found, on Coptic Treasures, the Midlands diocese, myorthodoxbooks.org and his church's own
+site, is the same 73-page volume that stops after chapter 4), 1 Kings 22 (every copy, including his church's own,
+ends at chapter 21) and 2 Chronicles 20 (the only English file prints chapter 19 twice where chapter 20 should be). Where
+the English edition explains several chapters under one heading, each of them shows that section with a note.
 
 ## Reading background
 
