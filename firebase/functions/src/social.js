@@ -6,6 +6,7 @@ const { getStorage } = require('firebase-admin/storage');
 const {
   db, FieldValue, HttpsError, config, caller, membershipOf, audit, rateLimit, notify, cleanText, LINK, searchTokens,
 } = require('./common');
+const { _leaveChurchClasses } = require('./classes');
 
 const PATH = /^posts\/([A-Za-z0-9_-]{1,64})(?:\/comments\/([A-Za-z0-9_-]{1,64}))?$/;
 const day = () => new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -177,13 +178,14 @@ exports.resolveReport = onCall(async (request) => {
   return { ok: true };
 });
 
-/** Member and teacher counts on each church, and church search words, kept by the backend. */
+/** Member and teacher counts on each church, kept by the backend; someone who leaves or is banned leaves its classes. */
 exports.onMembershipWritten = onDocumentWritten('memberships/{id}', async (event) => {
   const b = event.data.before.exists ? event.data.before.data() : null;
   const a = event.data.after.exists ? event.data.after.data() : null;
   const churchId = (a || b).churchId;
   const active = (d) => Boolean(d && d.status === 'active');
   const teacher = (d) => active(d) && d.role === 'teacher';
+  if (b && (!a || a.status === 'banned')) await _leaveChurchClasses(churchId, b.uid);
   const dm = (active(a) ? 1 : 0) - (active(b) ? 1 : 0);
   const dt = (teacher(a) ? 1 : 0) - (teacher(b) ? 1 : 0);
   if (!dm && !dt) return;
@@ -208,7 +210,7 @@ exports.onChurchWritten = onDocumentWritten('churches/{churchId}', async (event)
   const okBefore = Boolean(b && b.status === 'active');
   const okAfter = a.status === 'active';
   if (b && okBefore !== okAfter) {
-    for (const col of ['posts', 'videos']) {
+    for (const col of ['posts', 'videos', 'classes']) {
       const docs = await db.collection(col).where('churchId', '==', event.params.churchId).get();
       for (let i = 0; i < docs.size; i += 400) {
         const batch = db.batch();

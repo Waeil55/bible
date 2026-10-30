@@ -137,6 +137,9 @@ function Nav() {
         <Stack.Screen name="church-admin" options={{ title: t('chAdmin') }} />
         <Stack.Screen name="owner" options={{ title: t('chOwner') }} />
         <Stack.Screen name="request-church" options={{ ...over, title: t('chRequest') }} />
+        <Stack.Screen name="classes" options={{ title: t('clClasses') }} />
+        <Stack.Screen name="class/[id]" options={{ title: t('clClass') }} />
+        <Stack.Screen name="class-edit" options={{ ...over, title: t('clNew') }} />
         <Stack.Screen name="report" options={{ ...over, title: t('chReport') }} />
         <Stack.Screen name="+not-found" options={{ title: '' }} />
       </Stack>

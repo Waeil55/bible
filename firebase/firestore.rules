@@ -207,6 +207,77 @@ service cloud.firestore {
       allow read: if resource.data.churchOk == true;
     }
 
+    // Church classes (Sunday school, Bible study, catechism…). The pastor or a teacher opens a class and teaches it;
+    // the church's active members join, at once in an open class or with the teacher's approval; only those admitted,
+    // the teacher, the pastor and the owner see its lessons. Member counts and notices are kept by the backend.
+    match /classes/{classId} {
+      function teaches(x) { return signedIn() && x.teacherId == request.auth.uid && activeRole(x.churchId, ['pastor', 'teacher']); }
+      function leads(x) { return teaches(x) || activeRole(x.churchId, ['pastor']); }
+      function classOk(d) {
+        return str(d.title, 120) && d.title.size() > 0 && optStr(d, 'description', 3000) && optStr(d, 'schedule', 200)
+          && d.access in ['open', 'approval'];
+      }
+      function cls() { return get(/databases/$(database)/documents/classes/$(classId)).data; }
+
+      allow read: if (resource.data.churchOk == true && resource.data.status == 'active') || leads(resource.data) || isOwner();
+      allow create: if activeRole(request.resource.data.churchId, ['pastor', 'teacher'])
+        && churchActive(request.resource.data.churchId)
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.status == 'active' && request.resource.data.churchOk == true
+        && request.resource.data.keys().hasOnly(['churchId', 'churchName', 'teacherId', 'teacherName', 'title', 'description',
+          'schedule', 'access', 'status', 'churchOk', 'createdAt'])
+        && optStr(request.resource.data, 'teacherName', 80) && optStr(request.resource.data, 'churchName', 120)
+        && request.resource.data.createdAt == request.time
+        && classOk(request.resource.data);
+      // Its teacher or the pastor edits it and closes or reopens it; nobody moves it, renames its teacher or its counts.
+      allow update: if leads(resource.data) && churchActive(resource.data.churchId)
+        && onlyChanges(['title', 'description', 'schedule', 'access', 'status'])
+        && request.resource.data.status in ['active', 'archived']
+        && classOk(request.resource.data);
+      allow delete: if leads(resource.data) || isOwner();
+
+      // One enrollment per person (the id is their user id). A reader enrols only themselves, only while an active
+      // member of the class's church; the teacher or the pastor admits, declines or removes.
+      match /enrollments/{uid} {
+        allow read: if signedIn() && (uid == request.auth.uid || leads(cls()) || isOwner());
+        allow create: if signedIn() && uid == request.auth.uid
+          && cls().status == 'active' && cls().churchOk == true
+          && activeRole(cls().churchId, ['pastor', 'teacher', 'member'])
+          && request.resource.data.keys().hasOnly(['uid', 'churchId', 'displayName', 'status', 'createdAt'])
+          && request.resource.data.uid == uid && request.resource.data.churchId == cls().churchId
+          && optStr(request.resource.data, 'displayName', 80)
+          && request.resource.data.createdAt == request.time
+          && (request.resource.data.status == 'pending'
+            || (request.resource.data.status == 'active' && cls().access == 'open'));
+        allow update: if leads(cls()) && onlyChanges(['status'])
+          && resource.data.status == 'pending' && request.resource.data.status == 'active';
+        allow delete: if signedIn() && (uid == request.auth.uid || leads(cls()) || isOwner());
+      }
+
+      // Lessons, notes and homework: written by the teacher or the pastor, read by those admitted to the class.
+      match /lessons/{lessonId} {
+        function admitted() {
+          return activeRole(cls().churchId, ['pastor', 'teacher', 'member'])
+            && exists(/databases/$(database)/documents/classes/$(classId)/enrollments/$(request.auth.uid))
+            && get(/databases/$(database)/documents/classes/$(classId)/enrollments/$(request.auth.uid)).data.status == 'active';
+        }
+        function lessonOk(d) {
+          return str(d.title, 200) && d.title.size() > 0 && optStr(d, 'body', 10000)
+            && (!('youtubeId' in d) || d.youtubeId == null || (d.youtubeId is string && d.youtubeId.matches('[A-Za-z0-9_-]{11}')));
+        }
+        allow read: if leads(cls()) || isOwner() || (cls().status == 'active' && cls().churchOk == true && admitted());
+        allow create: if leads(cls()) && cls().status == 'active'
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['title', 'body', 'youtubeId', 'authorId', 'authorName', 'createdAt'])
+          && optStr(request.resource.data, 'authorName', 80)
+          && request.resource.data.createdAt == request.time
+          && lessonOk(request.resource.data);
+        allow update: if resource.data.authorId == request.auth.uid && leads(cls())
+          && onlyChanges(['title', 'body', 'youtubeId']) && lessonOk(request.resource.data);
+        allow delete: if leads(cls()) || isOwner();
+      }
+    }
+
     // Anyone signed in can report; the owner reads every report, a pastor the reports about their church (the
     // backend sets churchId from the reported item, never the reporter).
     match /reports/{id} {

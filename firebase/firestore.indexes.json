@@ -59,7 +59,19 @@
     { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [
       { "fieldPath": "churchId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
     { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [
-      { "fieldPath": "target", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" } ] }
+      { "fieldPath": "target", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" } ] },
+
+    { "collectionGroup": "classes", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "churchId", "order": "ASCENDING" }, { "fieldPath": "churchOk", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" },
+      { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "classes", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "churchId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "classes", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "churchId", "order": "ASCENDING" }, { "fieldPath": "teacherId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "enrollments", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] },
+    { "collectionGroup": "enrollments", "queryScope": "COLLECTION_GROUP", "fields": [
+      { "fieldPath": "uid", "order": "ASCENDING" }, { "fieldPath": "churchId", "order": "ASCENDING" } ] }
   ],
   "fieldOverrides": [
     { "collectionGroup": "notifications", "fieldPath": "expireAt", "ttl": true, "indexes": [] },

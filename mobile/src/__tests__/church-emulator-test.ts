@@ -152,5 +152,31 @@ run('the church network from the app, in the emulators', () => {
     await expect(church.setMember(churchId, pastor.userId, 'ban')).rejects.toThrow();
     await expect(church.publish({ churchId, churchName: 'x', role: 'member', kind: 'post', visibility: 'public', text: 'mine', photos: [] })).rejects.toThrow();
     await expect(church.updateChurch(churchId, { about: 'taken over' })).rejects.toThrow();
-  }, 90_000);
+
+    // Classes: the pastor opens one; the member asks to join, is admitted, and only then reads the lessons.
+    await expect(church.createClass(churchId, 'x', { title: 'Mine', description: '', schedule: '', access: 'open' })).rejects.toThrow();
+    as(pastor);
+    const classId = await church.createClass(churchId, `St. Mark ${stamp}`, { title: 'Sunday school', description: 'Juniors', schedule: 'Fridays 10', access: 'approval' });
+    await church.addLesson(classId, { title: 'Lesson 1', body: 'Read John 1', youtube: 'https://youtu.be/dQw4w9WgXcQ' });
+    as(member);
+    expect((await church.churchClasses(churchId, await church.myMembership(churchId))).map((d) => d.id)).toContain(classId);
+    const k = (await church.getClass(classId))!.data;
+    expect(await church.enroll(classId, k)).toBe('pending');
+    await expect(church.lessons(classId)).rejects.toThrow();
+    as(pastor);
+    expect((await church.enrollments(classId, 'pending')).map((d) => d.id)).toContain(member.userId);
+    expect((await church.churchClasses(churchId, await church.myMembership(churchId))).map((d) => d.id)).toContain(classId);
+    await church.admit(classId, member.userId);
+    as(member);
+    expect(await church.myEnrollment(classId)).toMatchObject({ status: 'active' });
+    const ls = await church.lessons(classId);
+    expect(ls[0].data).toMatchObject({ title: 'Lesson 1', youtubeId: 'dQw4w9WgXcQ' });
+    await until(async () => (await church.notifications()).some((n) => n.data.kind === 'classApproved'));
+    as(pastor);
+    await church.updateClass(classId, { status: 'archived' });
+    as(member);
+    await expect(church.lessons(classId)).rejects.toThrow();
+    await church.unenroll(classId);
+    expect(await church.myEnrollment(classId)).toBeNull();
+  }, 120_000);
 });

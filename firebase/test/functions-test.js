@@ -280,6 +280,33 @@ test('reactions are counted by the backend, and the author hears once a day', as
   assert.equal(notes.size, 1);
 });
 
+test('classes: the backend counts admitted members, tells the teacher and the class, and cleans up after them', async () => {
+  const { pastor, churchId } = await churchWithPastor('Timothy');
+  const k = db.collection('classes').doc();
+  await k.set({ churchId, churchName: 'x', teacherId: pastor.uid, teacherName: 'Pastor', title: 'Bible study', access: 'approval', status: 'active', churchOk: true, createdAt: Timestamp.now() });
+  for (const uid of ['s1', 's2']) await db.doc(`memberships/${churchId}_${uid}`).set({ churchId, uid, role: 'member', status: 'active' });
+  await k.collection('enrollments').doc('s1').set({ uid: 's1', churchId, displayName: 'Sara', status: 'pending', createdAt: Timestamp.now() });
+  await k.collection('enrollments').doc('s2').set({ uid: 's2', churchId, displayName: 'Sam', status: 'active', createdAt: Timestamp.now() });
+  await until(async () => (await db.doc(`users/${pastor.uid}/notifications/class_${k.id}_s1`).get()).exists, 'the teacher hears about the request');
+  await until(async () => (await k.get()).get('memberCount') === 1, 'one admitted');
+  await k.collection('enrollments').doc('s1').update({ status: 'active' });
+  await until(async () => (await k.get()).get('memberCount') === 2, 'two admitted');
+  await until(async () => (await db.collection('users/s1/notifications').where('kind', '==', 'classApproved').get()).size === 1, 'the reader hears they were admitted');
+  // A new lesson: everyone admitted hears, its author does not.
+  const l = await k.collection('lessons').add({ title: 'Lesson 1', body: '', authorId: pastor.uid, createdAt: Timestamp.now() });
+  await until(async () => (await db.doc(`users/s1/notifications/lesson_${l.id}`).get()).exists && (await db.doc(`users/s2/notifications/lesson_${l.id}`).get()).exists, 'lesson notices');
+  assert.equal((await db.doc(`users/${pastor.uid}/notifications/lesson_${l.id}`).get()).exists, false);
+  // Leaving the church leaves its classes.
+  await db.doc(`memberships/${churchId}_s2`).delete();
+  await until(async () => !(await k.collection('enrollments').doc('s2').get()).exists, 'enrollment removed with the membership');
+  await until(async () => (await k.get()).get('memberCount') === 1, 'count after leaving');
+  // A suspended church's classes leave the public list; a deleted class takes its lessons and enrollments with it.
+  await owner.call('setChurchStatus', { churchId, status: 'suspended', reason: 'test' });
+  await until(async () => (await k.get()).get('churchOk') === false, 'the class follows its church');
+  await k.delete();
+  await until(async () => (await k.collection('lessons').get()).empty && (await k.collection('enrollments').get()).empty, 'class contents removed');
+});
+
 test('reports are filed under the real church, and enough reports hide the item', async () => {
   const { pastor, churchId } = await churchWithPastor('Jude');
   const postId = await addPost(churchId, pastor.uid, { visibility: 'public' });

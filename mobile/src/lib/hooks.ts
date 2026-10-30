@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { t as translate, type StringKey } from './i18n';
@@ -51,4 +52,15 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[]): AsyncState
   const reload = useCallback(() => setTick((x) => x + 1), []);
   const current = result.key === key;
   return { data: result.data, error: current ? result.error : null, loading: !current, reload };
+}
+
+/** Calls `reload` whenever the screen comes back into view (after a screen opened from it closes), not on the first view. */
+export function useReloadOnReturn(reload: () => void) {
+  const first = useRef(true);
+  useFocusEffect(
+    useCallback(() => {
+      if (first.current) first.current = false;
+      else reload();
+    }, [reload]),
+  );
 }

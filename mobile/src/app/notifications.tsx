@@ -39,6 +39,9 @@ export default function NotificationsScreen() {
       case 'channelRequest': return ['video', t('nChannelRequest')];
       case 'urgentReport': return ['flag', t('nUrgentReport')];
       case 'budget': return ['info', t('nBudget', { cost: n.cost ?? '', budget: n.budget ?? '' })];
+      case 'classRequest': return ['people', t('nClassRequest', { name: n.name || '', cls: n.className || '' })];
+      case 'classApproved': return ['check', t('nClassApproved', { cls: n.className || '' })];
+      case 'lesson': return ['book', t('nLesson', { cls: n.className || '', title: n.title || '' })];
       default: return ['bell', t('nOther')];
     }
   };
@@ -46,6 +49,7 @@ export default function NotificationsScreen() {
     if (!d.data.read) void markRead(d.id).catch(() => undefined);
     const n = d.data;
     if (n.postId) router.push({ pathname: '/post/[id]', params: { id: n.postId } });
+    else if (n.classId) router.push({ pathname: '/class/[id]', params: { id: n.classId } });
     else if (n.kind === 'invitation') router.push('/invite');
     else if (n.kind === 'channelRequest' || n.kind === 'urgentReport' || n.kind === 'budget') router.push('/owner');
     else if (n.churchId) router.push({ pathname: '/church/[id]', params: { id: n.churchId } });

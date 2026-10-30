@@ -8,6 +8,7 @@ Object.assign(
   pick(require('./invitations')),
   pick(require('./churches')),
   pick(require('./social')),
+  pick(require('./classes')),
   pick(require('./media')),
   pick(require('./youtube')),
   pick(require('./maintenance')),

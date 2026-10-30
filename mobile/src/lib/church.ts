@@ -109,6 +109,38 @@ export interface Notice {
   note?: string;
   cost?: number;
   budget?: number;
+  classId?: string;
+  className?: string;
+  title?: string;
+}
+export interface ChurchClass {
+  churchId: string;
+  churchName?: string;
+  teacherId: string;
+  teacherName?: string;
+  title: string;
+  description?: string;
+  schedule?: string;
+  access: 'open' | 'approval';
+  status: 'active' | 'archived';
+  churchOk: boolean;
+  memberCount?: number;
+  createdAt: number;
+}
+export interface Enrollment {
+  uid: string;
+  churchId: string;
+  displayName?: string;
+  status: 'pending' | 'active';
+  createdAt: number;
+}
+export interface Lesson {
+  title: string;
+  body?: string;
+  youtubeId?: string | null;
+  authorId: string;
+  authorName?: string;
+  createdAt: number;
 }
 export interface Invitation {
   kind: 'pastor' | 'teacher';
@@ -277,6 +309,60 @@ export const discoverVideos = (shorts: boolean, after?: number) =>
     orderBy: [['publishedAt', 'desc']], limit: PAGE, after: after ? [after] : undefined,
   });
 export const liveChurches = () => listChurches({ liveOnly: true });
+
+// ---------- classes ----------
+const myName = () => (getState().profile.name || getState().session?.name || '').slice(0, 80);
+/** A church's classes: the open ones for everyone; the pastor also sees closed ones, and a teacher their own. */
+export async function churchClasses(churchId: string, m: Membership | null): Promise<Doc<ChurchClass>[]> {
+  const role = m && m.status === 'active' ? m.role : null;
+  if (role === 'pastor') return query<ChurchClass>('classes', { where: [['churchId', '==', churchId]], orderBy: [['createdAt', 'desc']], limit: 100 });
+  const open = await query<ChurchClass>('classes', { where: [['churchId', '==', churchId], ['churchOk', '==', true], ['status', '==', 'active']], orderBy: [['createdAt', 'desc']], limit: 100 });
+  if (role !== 'teacher') return open;
+  const mine = await query<ChurchClass>('classes', { where: [['churchId', '==', churchId], ['teacherId', '==', myUid()]], orderBy: [['createdAt', 'desc']], limit: 50 });
+  const seen = new Set(open.map((d) => d.id));
+  return [...open, ...mine.filter((d) => !seen.has(d.id))];
+}
+export const getClass = (id: string) => getDoc<ChurchClass>(`classes/${id}`);
+export async function createClass(churchId: string, churchName: string, d: Pick<ChurchClass, 'title' | 'description' | 'schedule' | 'access'>): Promise<string> {
+  const uid = myUid();
+  if (!uid) throw new Error('Sign in first.');
+  return create('classes', {
+    churchId, churchName: churchName.slice(0, 120), teacherId: uid, teacherName: myName(), title: d.title.trim(),
+    description: (d.description || '').trim(), schedule: (d.schedule || '').trim(), access: d.access, status: 'active', churchOk: true,
+  }, { serverTime: ['createdAt'] });
+}
+export const updateClass = (id: string, patch: Partial<Pick<ChurchClass, 'title' | 'description' | 'schedule' | 'access' | 'status'>>) => update(`classes/${id}`, patch);
+export const deleteClass = (id: string) => remove(`classes/${id}`);
+
+/** The reader's own place in a class (null when they have not asked to join). */
+export async function myEnrollment(classId: string): Promise<Enrollment | null> {
+  const uid = myUid();
+  if (!uid) return null;
+  return (await getDoc<Enrollment>(`classes/${classId}/enrollments/${uid}`))?.data ?? null;
+}
+/** Joins a class: at once when it is open, otherwise as a request the teacher answers. */
+export async function enroll(classId: string, k: ChurchClass): Promise<Enrollment['status']> {
+  const uid = myUid();
+  if (!uid) throw new Error('Sign in first.');
+  const status = k.access === 'open' ? 'active' : 'pending';
+  await create(`classes/${classId}/enrollments`, { uid, churchId: k.churchId, displayName: myName(), status }, { id: uid, serverTime: ['createdAt'] });
+  return status;
+}
+/** Leaves a class (or, for its teacher, declines a request or removes someone). */
+export const unenroll = (classId: string, uid = myUid()) => remove(`classes/${classId}/enrollments/${uid}`);
+export const enrollments = (classId: string, status: Enrollment['status']) =>
+  query<Enrollment>('enrollments', { where: [['status', '==', status]], orderBy: [['createdAt', 'asc']], limit: 200 }, `classes/${classId}`);
+export const admit = (classId: string, uid: string) => update(`classes/${classId}/enrollments/${uid}`, { status: 'active' });
+
+export const lessons = (classId: string) => query<Lesson>('lessons', { orderBy: [['createdAt', 'desc']], limit: 50 }, `classes/${classId}`);
+export async function addLesson(classId: string, d: { title: string; body: string; youtube?: string }): Promise<string> {
+  const uid = myUid();
+  if (!uid) throw new Error('Sign in first.');
+  const yt = d.youtube?.trim() ? youtubeId(d.youtube) : null;
+  if (d.youtube?.trim() && !yt) throw new Error('This is not a YouTube link.');
+  return create(`classes/${classId}/lessons`, { title: d.title.trim(), body: d.body.trim(), youtubeId: yt?.id ?? null, authorId: uid, authorName: myName() }, { serverTime: ['createdAt'] });
+}
+export const deleteLesson = (classId: string, id: string) => remove(`classes/${classId}/lessons/${id}`);
 
 // ---------- notifications ----------
 export async function notifications(): Promise<Doc<Notice>[]> {

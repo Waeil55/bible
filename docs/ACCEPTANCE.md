@@ -1,0 +1,104 @@
+# Task1 acceptance checklist (Task1 Part 33, §34)
+
+The brief's rule: each capability must be **implemented and tested, or explicitly identified as blocked by an
+external dependency**. Checked on 2026-10-29 against the deployed system (Firebase project `askholybible`,
+askholybible.com on Cloudflare Pages, the helper on Render).
+
+**Test suites and results on 2026-10-29**
+
+| Suite | Command | Result |
+|---|---|---|
+| Firestore and Storage rules | `npm test` in `firebase/` | 25/25 |
+| Backend end to end (real sign-ins, callables, triggers) | `npm run test:functions` in `firebase/` | 26/26 |
+| Load | `npm run test:load` in `firebase/` | 4/4 |
+| The app's own code against the emulators | `npm run test:app` in `firebase/` | 2/2 |
+| App unit tests | `npx jest` in `mobile/` | 49/49 (2 suites skipped: the emulator ones, run above) |
+| Reader, helper, safety | `npm test` in the root | 26/26 |
+
+Status key: **Done**, meaning implemented and tested (the evidence column names the test). **Blocked**, meaning it
+waits on something outside the code; the blocker is named.
+
+## Core application
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Existing Bible features are preserved | Done | Root suite 26/26 (engine, data); app tests 49/49; askholybible.com home and `/api/books` answer 200 |
+| Existing verse-sharing features continue to work | Done | Not changed by Task1; app tests pass. The picture itself has no automated test |
+| The existing audio library remains functional | Done | Not changed by Task1; `voices-test`, `miniplayer-test` |
+| Gemini integration works where implemented | **Blocked**: no Gemini API key | The Gemini provider is in `lib/providers.js`, and choosing it is tested (`safety-test`). The live helper runs on OpenAI (`render.yaml`). Switching needs the owner's key, then `npm run audit:helper` (D12) |
+| Answers use the approved pastor sources | Done | The helper answers from the stored Coptic commentaries (`engine-test`: verse explanations, follow-ups, both languages) |
+| Source attribution is accurate | Done | Citation check (`engine-test`: "a verse quoted a few words after its reference is checked too") |
+| Supported languages render correctly | Done | `i18n-test`: every key has Arabic and English with the same placeholders and one script per screen; `translations-test` |
+
+## Church network
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Authorized pastors can create or manage their own church profiles | Done | functions: "a pastor invitation: preview, wrong person, unconfirmed email, redemption, and never twice"; "a pastor manages only their own church" |
+| Unauthorized people cannot create official churches | Done | rules: "nobody creates an official church from the app"; functions: "a church without an invitation can ask; only the owner…" |
+| Invitations expire after 24 hours | Done | functions: "expired and revoked invitations never work" |
+| Invitations are single-use | Done | functions: "…redemption, and never twice"; load: "one invitation, 10 simultaneous redemptions: exactly one church is created" |
+| Invitations cannot be reused by a second person | Done | functions: "two redemptions of one invitation at the same moment: exactly one succeeds" |
+| Unauthorized recipients cannot redeem restricted invitations | Done | functions: "…wrong person, unconfirmed email…"; "an unconfirmed email cannot redeem" |
+| Pastors can manage their own teachers | Done | functions: "pastors invite pastors… and teachers for their own church only"; `setMember` (make teacher / member, ban, remove) |
+| Teachers can publish only within their authorized scope | Done | rules: "only an active pastor or teacher posts, as themselves, into their own church"; "photos go public only through the pastor"; "classes: only the pastor or a teacher opens one…" |
+| Members cannot grant themselves administrative permissions | Done | rules: "a user cannot make themselves pastor or teacher, or approve their own membership" |
+| Church A cannot access Church B's protected administration data | Done | rules: "membership lists are private to the church"; "…private administration is for its pastor and the owner"; "a pastor cannot change another church" |
+
+## Community
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Users can select their preferred church | Done | App: "Make this my church" (synced preference, never a role); rules: "a user profile cannot carry role fields" |
+| My Church displays the appropriate church content | Done | app test: the guest and member feeds differ exactly by visibility |
+| Discover Churches allows intentional exploration | Done | app test: church search and Discover; rules: "feeds: the church feed and Discover work as queries" |
+| Authorized content can be published | Done | app test: announcement, members' post, story |
+| Photos are stored in object storage rather than in Firestore | Done | Storage rules tests (uploads, processed photos); functions: "a photo is resized, its location removed, a thumbnail made, and the original deleted"; `onUploadFinalized` live in us-east1 next to the bucket |
+| Posts, reactions, comments and sharing work | Done | app test: comments, replies, reactions, saved posts; load: "100 people react to one post at the same moment: the total is exact". The share sheet has no automated test |
+| Inappropriate content can be reported and moderated | Done | rules: "anyone signed in can report…"; functions: "reports are filed under the real church, and enough reports hide the item", "moderation…" |
+| Church classes (added 2026-10-29): members join and see lessons only when admitted | Done | rules: three "classes:" tests; functions: "classes: the backend counts admitted members…"; app test: open, request, admit, read lessons, close |
+
+## Video
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Eligible churches can connect their authorized YouTube channels | Done | functions: "a YouTube channel is used only after the owner approves it" |
+| Official livestreams are associated with the correct church | Done | units: "live and upcoming streams appear on the church…" |
+| Users can watch eligible streams inside the application | Done | App video screen (YouTube's privacy-enhanced player). The player itself has no automated test |
+| Available recordings can be displayed | Done | units: "the feed is read: titles decoded, Shorts recognised"; rules: videos of suspended churches are hidden |
+| Unauthorized users cannot publish official church streams | Done | rules: "nobody writes videos from the app"; the channel must be approved by the owner |
+| Video upload workflows comply with the platform's restrictions | Done | No direct video hosting. Videos are YouTube links (rules: "a video link must be a YouTube id"); `docs/YOUTUBE.md` |
+| API quotas and failures are handled correctly | Done | units: "an exhausted quota is remembered…", "without an API key only the free feed is used", "a stream deleted or made private stops being shown" |
+| The application does not falsely promise YouTube monetization | Done | `docs/YOUTUBE.md` (Monetization); the app's note: ads and view counts belong to YouTube and the channel owner |
+
+## Infrastructure
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| The domain remains properly configured | Done | askholybible.com and www served by Cloudflare Pages (deployment 8ee166c9), checked 2026-10-29 |
+| DNS records are not accidentally destroyed | Done | Task1 made no DNS changes (Pages deploys only) |
+| Hosting is documented | Done | `docs/ARCHITECTURE.md` §1, §5; `docs/OPERATIONS.md` §1 |
+| Secrets are protected | Done | `functions/.env.askholybible` is git-ignored; AI keys live only in Render; helper test: "health tells the engine without any secret". The Firebase web settings are public identifiers by design |
+| Firestore and Storage rules are tested | Done | rules suite 25/25 |
+| Backups and recovery procedures are documented | Done | Daily Firestore backups kept 14 days (live since 2026-10-29); `docs/OPERATIONS.md` §3 |
+| Cost monitoring is configured where appropriate | Done, and one step left for the owner | `budgetGuard` live; units: "the spending guard switches paid features off when the budget is reached, and only then". The owner still has to create the Cloud Billing budget linked to Pub/Sub topic `budget-alerts` (`docs/COSTS.md` §5) |
+| Performance has been measured | Done | load suite 4/4 (100 simultaneous reactions, 50 readers loading a feed, 10 simultaneous redemptions) |
+| Critical security tests pass | Done | rules 25/25, backend 26/26, app 2/2 |
+
+## Financial transparency
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| The current architecture is documented | Done | `docs/ARCHITECTURE.md` |
+| Actual charges are distinguished from estimates | Done | `docs/COSTS.md` §1 (billed today) versus §3–§4 (estimates) |
+| Monthly cost estimates state their assumptions | Done | `docs/COSTS.md` §2 (unit prices, dated), §4 (scenarios) |
+| Expensive usage patterns are identified | Done | `docs/COSTS.md` §3–§5 |
+| Free allowances are distinguished from paid usage | Done | `docs/COSTS.md` §2 |
+| The application can be monitored as usage grows | Done | Owner console (real counts, YouTube units); `config/billing` from the budget messages; `docs/OPERATIONS.md` §4 |
+
+## Waiting on the owner (not code)
+
+1. **Owner access:** in the app, More → Owner console → Activate owner access (signed in as waeil.usa@gmail.com).
+2. **Budget alert:** Cloud Billing budget → Actions → connect Pub/Sub topic `budget-alerts` (project askholybible).
+3. **Gemini (optional):** a Gemini API key on the helper, then `npm run audit:helper` before switching (D12).
+4. **Store builds:** an EAS build from a clean checkout, so the phone app carries the church features (`store/` guide).
