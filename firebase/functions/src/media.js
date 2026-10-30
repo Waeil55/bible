@@ -31,7 +31,8 @@ async function safeSearch(bytes) {
 }
 
 // Two photos at a time per instance: each can take a few hundred MB while it is resized.
-exports.onUploadFinalized = onObjectFinalized({ memory: '1GiB', timeoutSeconds: 120, cpu: 1, concurrency: 2 }, async (event) => {
+// It runs where the bucket is (us-east1); a Storage trigger cannot listen to a bucket in another region.
+exports.onUploadFinalized = onObjectFinalized({ region: 'us-east1', memory: '1GiB', timeoutSeconds: 120, cpu: 1, concurrency: 2 }, async (event) => {
   const path = event.data.name || '';
   const m = path.match(UPLOAD);
   if (!m) return;
