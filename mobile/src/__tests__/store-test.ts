@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getState, loadState, overlay, setPrefs, setReadLang, setSameLang } from '@/lib/store';
+import { block, getState, loadState, overlay, setPrefs, setReadLang, setSameLang, unblock } from '@/lib/store';
 
 describe('saved settings over the defaults', () => {
   const def = { readLang: 'ar', version: '', fontScale: 1, keepAwake: true, plan: null as null | { id: string } };
@@ -44,5 +44,24 @@ describe('one language for the whole app', () => {
     await AsyncStorage.setItem('agape.prefs', JSON.stringify({ uiLang: 'en', readLang: 'ar', exLang: 'en', sameLang: true }));
     await loadState();
     expect(getState().prefs).toMatchObject({ readLang: 'ar', uiLang: 'en', exLang: 'en' });
+  });
+});
+
+describe('blocking a person', () => {
+  test('blocked people are kept with their names, saved, and can be unblocked one by one', async () => {
+    block('u1', 'Mina');
+    block('u2', 'Mariam');
+    block('', 'nobody');
+    expect(getState().prefs.blocked).toEqual({ u1: 'Mina', u2: 'Mariam' });
+    unblock('u1');
+    expect(getState().prefs.blocked).toEqual({ u2: 'Mariam' });
+    await new Promise((r) => setTimeout(r, 400)); // the store saves 300 ms after the last change
+    expect(JSON.parse((await AsyncStorage.getItem('agape.prefs')) || '{}').blocked).toEqual({ u2: 'Mariam' });
+  });
+
+  test('settings saved before blocking existed start with nobody blocked', async () => {
+    await AsyncStorage.setItem('agape.prefs', JSON.stringify({ uiLang: 'en', readLang: 'en', exLang: 'en', sameLang: true }));
+    await loadState();
+    expect(getState().prefs.blocked).toEqual({});
   });
 });

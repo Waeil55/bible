@@ -6,9 +6,9 @@ Made by `npm run release-check` from `store/listing.json`. Edit that file, not t
 
 ### App Store Connect
 
-**Name** (11/30)
+**Name** (14/30)
 ```text
-Agape Bible
+Ask Holy Bible
 ```
 **Subtitle** (30/30)
 ```text
@@ -22,9 +22,9 @@ The Holy Bible in Arabic and English with the Coptic Fathers' explanations of ev
 ```text
 coptic,orthodox,agpeya,arabic,katameros,synaxarium,tafsir,commentary,church,hymns,sermons,kjv
 ```
-**Description** (1683/4000)
+**Description** (1686/4000)
 ```text
-Agape Bible brings the Holy Bible together with the explanations of the Coptic Orthodox Church: read any chapter, tap a verse, and see what the Fathers say about it.
+Ask Holy Bible brings the Holy Bible together with the explanations of the Coptic Orthodox Church: read any chapter, tap a verse, and see what the Fathers say about it.
 
 THE HOLY BIBLE
 • The Arabic Van Dyck Bible and the King James Version, with the deuterocanonical books (Tobit, Judith, Wisdom, Sirach, Baruch, Maccabees)
@@ -57,9 +57,9 @@ Free, with no ads, no tracking and no account needed.
 
 ### Google Play Console
 
-**App name** (28/30)
+**App name** (30/30)
 ```text
-Agape Bible: Coptic Orthodox
+Ask Holy Bible Coptic Orthodox
 ```
 **Short description** (80/80)
 ```text
@@ -71,9 +71,9 @@ The Holy Bible in Arabic and English with Coptic explanations, Agpeya & readings
 
 ### App Store Connect
 
-**Name** (19/30)
+**Name** (30/30)
 ```text
-أغابي للكتاب المقدس
+Ask Holy Bible · الكتاب المقدس
 ```
 **Subtitle** (28/30)
 ```text
@@ -87,9 +87,9 @@ The Holy Bible in Arabic and English with Coptic explanations, Agpeya & readings
 ```text
 قبطي,أرثوذكس,أجبية,قطمارس,سنكسار,تفسير,ملطي,فكري,كنيسة,ألحان,عظات,إنجيل
 ```
-**Description** (1458/4000)
+**Description** (1453/4000)
 ```text
-أغابي للكتاب المقدس يجمع الكتاب المقدس مع تفاسير الكنيسة القبطية الأرثوذكسية: اقرأ أي أصحاح، والمس أي آية لترى ما يقوله الآباء عنها.
+Ask Holy Bible يجمع الكتاب المقدس مع تفاسير الكنيسة القبطية الأرثوذكسية: اقرأ أي أصحاح، والمس أي آية لترى ما يقوله الآباء عنها.
 
 الكتاب المقدس
 • ترجمة فان دايك العربية وترجمة الملك جيمس الإنجليزية، مع الأسفار القانونية الثانية (طوبيا ويهوديت والحكمة ويشوع بن سيراخ وباروخ والمكابيين)
@@ -122,9 +122,9 @@ The Holy Bible in Arabic and English with Coptic explanations, Agpeya & readings
 
 ### Google Play Console
 
-**App name** (19/30)
+**App name** (30/30)
 ```text
-أغابي للكتاب المقدس
+Ask Holy Bible · الكتاب المقدس
 ```
 **Short description** (73/80)
 ```text

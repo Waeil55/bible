@@ -14,7 +14,7 @@ import {
 import { myUid, type Doc } from '@/lib/cloud';
 import { CONFIG } from '@/lib/config';
 import { useLang, useT, useTheme } from '@/lib/hooks';
-import { useApp } from '@/lib/store';
+import { block, unblock, useApp } from '@/lib/store';
 
 const LABEL: Record<Reaction, 'chAmen' | 'chPray' | 'chHeart' | 'chLike'> = { amen: 'chAmen', pray: 'chPray', heart: 'chHeart', like: 'chLike' };
 
@@ -27,6 +27,7 @@ export default function PostScreen() {
   const rtl = lang === 'ar';
   const align = { textAlign: rtl ? ('right' as const) : ('left' as const) };
   const session = useApp((s) => s.session);
+  const blocked = useApp((s) => s.prefs.blocked);
   const token = useToken();
   const [post, setPost] = useState<Post | null>(null);
   const [m, setM] = useState<Membership | null>(null);
@@ -74,6 +75,14 @@ export default function PostScreen() {
   const active = m?.status === 'active';
   const pastor = active && m?.role === 'pastor';
   const author = post.authorId === uid;
+  if (!author && blocked[post.authorId]) {
+    return (
+      <View style={[styles.pad, { flex: 1, backgroundColor: c.bg, alignItems: 'center' }]}>
+        <Empty text={t('chBlockedPost')} />
+        <Button title={t('chUnblock')} kind="soft" onPress={() => unblock(post.authorId)} />
+      </View>
+    );
+  }
   const can = active && (post.visibility !== 'teachers' || m?.role !== 'member');
   const need = () => {
     if (!session) {
@@ -119,9 +128,17 @@ export default function PostScreen() {
     const message = post.visibility === 'public' ? `${post.text}${post.verse ? `\n\n${post.verse.text} (${post.verse.ref})` : ''}\n\n— ${church} · Ask Holy Bible\n${CONFIG.siteUrl}` : `${t('chFromChurch', { church })} · Ask Holy Bible\n${CONFIG.siteUrl}`;
     void Share.share({ message }).catch(() => undefined);
   };
+  // Blocking hides the person's posts and comments at once; "Block and report" also tells the pastor and the owner.
+  const askBlock = (who: string, name: string, target: string) =>
+    Alert.alert(t('chBlock', { name }), t('chBlockQ'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('chBlockOnly'), onPress: () => block(who, name) },
+      { text: t('chBlockReport'), style: 'destructive', onPress: () => { block(who, name); router.push({ pathname: '/report', params: { target } }); } },
+    ]);
   const menu = () => {
     const options: { text: string; style?: 'destructive' | 'cancel'; onPress?: () => void }[] = [];
     options.push({ text: t('chReport'), onPress: () => router.push({ pathname: '/report', params: { target: `posts/${postId}` } }) });
+    if (!author) options.push({ text: t('chBlock', { name: post.authorName || t('guest') }), onPress: () => askBlock(post.authorId, post.authorName || '', `posts/${postId}`) });
     if (pastor && post.status === 'visible') options.push({ text: t('chHide'), onPress: () => setPostStatus(postId, 'hidden').then(load, fail) });
     if (pastor && post.status === 'hidden') options.push({ text: t('chRestore'), onPress: () => setPostStatus(postId, 'visible').then(load, fail) });
     if (isOwner()) options.push({ text: t('chRemove'), style: 'destructive', onPress: () => moderate(`posts/${postId}`, 'remove').then(load, fail) });
@@ -140,12 +157,14 @@ export default function PostScreen() {
     if (cm.data.authorId === uid) options.push({ text: t('delete'), style: 'destructive', onPress: () => deleteComment(postId, cm.id).then(load, fail) });
     else if (pastor) options.push({ text: t('chHide'), onPress: () => moderate(`posts/${postId}/comments/${cm.id}`, 'hide').then(load, fail) });
     else options.push({ text: t('chReport'), onPress: () => router.push({ pathname: '/report', params: { target: `posts/${postId}/comments/${cm.id}` } }) });
+    if (cm.data.authorId !== uid) options.push({ text: t('chBlock', { name: cm.data.authorName }), onPress: () => askBlock(cm.data.authorId, cm.data.authorName, `posts/${postId}/comments/${cm.id}`) });
     options.push({ text: t('cancel'), style: 'cancel' });
     actionSheet(cm.data.authorName, options);
   };
 
-  const top = list.filter((x) => !x.data.parentId && x.data.status === 'visible');
-  const replies = (pid: string) => list.filter((x) => x.data.parentId === pid && x.data.status === 'visible');
+  const shown = list.filter((x) => x.data.status === 'visible' && !blocked[x.data.authorId]);
+  const top = shown.filter((x) => !x.data.parentId);
+  const replies = (pid: string) => shown.filter((x) => x.data.parentId === pid);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
@@ -199,7 +218,7 @@ export default function PostScreen() {
           <Button small kind="soft" icon="share" title={t('share')} onPress={share} />
         </View>
 
-        <Text style={[styles.section, { color: c.muted }, align]}>{t('chComments', { n: top.length + list.filter((x) => x.data.parentId && x.data.status === 'visible').length })}</Text>
+        <Text style={[styles.section, { color: c.muted }, align]}>{t('chComments', { n: shown.length })}</Text>
         {top.length ? top.map((cm) => (
           <View key={cm.id}>
             <CommentRow cm={cm} onPress={() => commentMenu(cm)} />

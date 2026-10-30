@@ -25,7 +25,7 @@ only **people and church data**. The rules are `firestore.rules` and `storage.ru
 | `users/{uid}` | auth uid | `displayName`, `photoURL`, `lang`, `preferredChurchId`, `createdAt` | the user (these fields); readable by them and the owner |
 | `users/{uid}/saved/{postId}` | post id | `postId`, `churchId`, `savedAt` | the user |
 | `users/{uid}/notifications/{id}` | random | `kind`, details, `read`, `createdAt`, `expireAt` (TTL 60 days) | backend; the user marks read or deletes |
-| `userData/{uid}` | auth uid | `json` (synced app settings, bookmarks, plans), `updatedAt` | the user only |
+| `userData/{uid}` | auth uid | `json` (synced app settings, bookmarks, plans; the settings include the people the reader blocked, `prefs.blocked`), `updatedAt` | the user only |
 | `churches/{churchId}` | random | `name`, `nameLower`, `searchTokens[]`, `about`, `city`, `country`, `language`, `website`, `contact`, `logoURL`, `coverURL`, `joinPolicy` (open · approval), `status` (pending · active · suspended), `statusReason`, `verifiedUntil`, `pastorUid`, `pastorName`, `needsPastor`, `invitedBy`, `youtubeChannelId`, `youtubeRequest`, `isLive`, `live`, `upcoming`, `memberCount`, `teacherCount`, `lastPostAt`, `createdAt` | backend; the pastor edits `about`, `logoURL`, `coverURL`, `joinPolicy`, `city`, `country`, `language`, `website`, `contact` |
 | `churchPrivate/{churchId}` | church id | verification evidence, notes | backend; the owner and that pastor read |
 | `memberships/{churchId}_{uid}` | composite | `churchId`, `uid`, `role` (pastor · teacher · member), `status` (pending · active · banned), `displayName`, `createdAt`, `updatedAt` | backend; a reader creates their own join request and may leave (not a pastor, not when banned) |

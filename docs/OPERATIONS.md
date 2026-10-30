@@ -60,16 +60,21 @@ In Google Cloud console → Monitoring → **Alerting**, create (after Blaze):
 - the **budget** alerts of `docs/COSTS.md` §5 (with the automatic kill switch).
 AI usage: the OpenAI (or Gemini) usage page; the helper logs only timings, never questions.
 
+**Account deletion asked for by email.** The support page (`support.html#delete-account`, the Delete account URL
+given to Google Play) promises deletion within 7 days for people who write from their account's email. Check the
+sender matches the account, then Firebase console → Authentication → find the email → ⋮ → **Delete account**.
+`onAccountDeleted` then erases the same data as the in-app button. Reply when it is done.
+
 ## 5. Tests (Task1 §31)
 
-| Command | What it proves | Result 2026-10-28 |
+| Command | What it proves | Result 2026-10-30 |
 |---|---|---|
-| `npm test` (root) | Bible engine, helper, safety layer, AI switch | 26/26 |
-| `firebase/ npm test` | Firestore + Storage rules: every forbidden action of Task1 §21 is refused | 22/22 |
-| `firebase/ npm run test:functions` | All backend functions end to end in the emulators (invitations incl. races, roles, moderation, photos, deletion, YouTube sync with recorded answers, budget guard) | 25/25 |
+| `npm test` (root) | Bible engine, helper, safety layer, AI switch, the Gemini request and its streamed reply | 27/27 |
+| `firebase/ npm test` | Firestore + Storage rules: every forbidden action of Task1 §21 is refused | 25/25 |
+| `firebase/ npm run test:functions` | All backend functions end to end in the emulators (invitations incl. races, roles, moderation, photos, deletion, classes, YouTube sync with recorded answers, budget guard) | 26/26 |
 | `firebase/ npm run test:app` | The app's own code (`lib/church.ts`, `lib/auth.ts`) against real rules + functions | 2/2 |
 | `firebase/ npm run test:load` | 100 simultaneous reactions (exact counts), 50 simultaneous feed loads, 10 simultaneous redemptions of one invitation (exactly one wins) | 4/4 |
-| `mobile/ npx jest`, `tsc`, `eslint` | App unit tests, types, lint | 49/49, clean |
+| `mobile/ npx jest`, `tsc`, `eslint` | App unit tests (incl. blocking a person), types, lint | 51/51, clean |
 
 **Load figures are emulator figures** (one local process, functions run one at a time in that mode): 100 reactions
 p50 ≈ 2.1 s, 50 feed loads p50 ≈ 0.7 s. They show correctness under concurrency, **not production speed**.

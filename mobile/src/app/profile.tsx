@@ -9,7 +9,7 @@ import { authorName, bookById } from '@/engine';
 import { deleteAccount, emailVerified, sendVerification } from '@/lib/auth';
 import { cloudConfigured } from '@/lib/config';
 import { useLang, useT, useTheme } from '@/lib/hooks';
-import { focusPassage, setProfile, setState, signOut, syncDown, useApp } from '@/lib/store';
+import { focusPassage, setProfile, setState, signOut, syncDown, unblock, useApp } from '@/lib/store';
 
 export default function ProfileScreen() {
   const c = useTheme();
@@ -118,6 +118,21 @@ export default function ProfileScreen() {
           <Row icon="person" title={t('editProfile')} detail={t('cloudOff')} onPress={() => { setName(profile.name); setEditing(true); }} last />
         )}
       </Group>
+
+      {Object.keys(prefs.blocked).length ? (
+        <>
+          <SectionTitle>{t('chBlockedPeople')}</SectionTitle>
+          <Group>
+            {Object.entries(prefs.blocked).map(([uid, who], i, a) => (
+              <Row key={uid} icon="person" title={who || t('guest')} detail={t('chUnblock')} last={i === a.length - 1}
+                onPress={() => Alert.alert(t('chUnblock'), t('chUnblockQ', { name: who || t('guest') }), [
+                  { text: t('cancel'), style: 'cancel' },
+                  { text: t('chUnblock'), onPress: () => unblock(uid) },
+                ])} />
+            ))}
+          </Group>
+        </>
+      ) : null}
 
       <SectionTitle>{t('recentChapters')}</SectionTitle>
       <Group>

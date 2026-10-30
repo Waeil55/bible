@@ -24,6 +24,7 @@ export function ChurchView({ churchId, bottom = 48 }: { churchId: string; bottom
   const align = { textAlign: rtl ? ('right' as const) : ('left' as const) };
   const session = useApp((s) => s.session);
   const mine = useApp((s) => s.prefs.churchId) === churchId;
+  const blocked = useApp((s) => s.prefs.blocked);
   const token = useToken();
   const [tab, setTab] = useState<Tab>('posts');
   const [church, setChurch] = useState<Church | null>(null);
@@ -82,7 +83,7 @@ export function ChurchView({ churchId, bottom = 48 }: { churchId: string; bottom
 
   const role = membership?.status === 'active' ? membership.role : null;
   const canPost = church.status === 'active' && (role === 'pastor' || role === 'teacher');
-  const stories = posts.filter((p) => isLiveStory(p.data));
+  const stories = posts.filter((p) => isLiveStory(p.data) && !blocked[p.data.authorId]);
   const feed = posts.filter((p) => p.data.kind !== 'story');
 
   const act = async (fn: () => Promise<unknown>) => {

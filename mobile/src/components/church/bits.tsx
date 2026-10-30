@@ -134,14 +134,16 @@ export function VideoTile({ v, showChurch }: { v: Video; showChurch?: boolean })
 
 const total = (p: Post) => p.reactionCount || 0;
 
-/** A post in a feed; tapping it opens the post with its comments. */
+/** A post in a feed; tapping it opens the post with its comments. Posts by someone the reader blocked are left out. */
 export function PostCard({ id, post, token, showChurch }: { id: string; post: Post; token: string | null; showChurch?: boolean }) {
   const c = useTheme();
   const t = useT();
   const lang = useLang();
+  const blocked = useApp((st) => !!st.prefs.blocked[post.authorId]);
   const rtl = lang === 'ar';
   const align = { textAlign: rtl ? ('right' as const) : ('left' as const) };
   const open = () => router.push({ pathname: '/post/[id]', params: { id: id } });
+  if (blocked) return null;
   return (
     <Pressable onPress={open} style={({ pressed }) => [s.card, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.85 : 1 }]} accessibilityRole="button">
       <View style={[s.head, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>

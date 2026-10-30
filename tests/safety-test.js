@@ -56,3 +56,40 @@ test('the AI switch: on without a project; off when config/platform says so; the
     platform.reset();
   }
 });
+
+// Google's streamGenerateContent API, played back: the request it documents and a reply split mid-line, as the network
+// delivers it. A live call needs a key (GEMINI_API_KEY on the helper, or the reader's own in Settings).
+test('Gemini: the request Google expects, and a streamed answer read across broken chunks', async () => {
+  const realFetch = global.fetch;
+  const sent = [];
+  const sse = [
+    'data: {"candidates":[{"content":{"parts":[{"text":"In the beginning "}],"role":"model"}}]}\n\n',
+    'data: {"candidates":[{"content":{"parts":[{"text":"was the Word"}],"role":"model"}}]}\n\n',
+    'data: {"candidates":[{"content":{"parts":[],"role":"model"},"finishReason":"STOP"}]}\n\n',
+  ].join('');
+  const chunks = [sse.slice(0, 37), sse.slice(37, 120), sse.slice(120)];
+  try {
+    global.fetch = async (url, init) => {
+      sent.push({ url, init });
+      return new Response(new ReadableStream({ start(c) { for (const x of chunks) c.enqueue(new TextEncoder().encode(x)); c.close(); } }), { status: 200 });
+    };
+    const { streamGemini } = require('../lib/providers');
+    const deltas = [];
+    const r = await streamGemini({ model: 'gemini-flash-latest', system: 'Answer from the Fathers.', key: 'readers-key',
+      messages: [{ role: 'user', content: 'John 1:1?' }, { role: 'assistant', content: 'It speaks of Christ.' }, { role: 'user', content: 'More?' }] }, (t) => deltas.push(t));
+    assert.equal(r.text, 'In the beginning was the Word');
+    assert.deepEqual(deltas, ['In the beginning ', 'was the Word']);
+    assert.equal(sent[0].url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:streamGenerateContent?alt=sse');
+    assert.equal(sent[0].init.headers['x-goog-api-key'], 'readers-key');
+    const body = JSON.parse(sent[0].init.body);
+    assert.deepEqual(body.systemInstruction, { parts: [{ text: 'Answer from the Fathers.' }] });
+    assert.deepEqual(body.contents.map((m) => m.role), ['user', 'model', 'user']);
+    assert.equal(body.contents[2].parts[0].text, 'More?');
+
+    // a refused key surfaces Google's message instead of an empty answer
+    global.fetch = async () => new Response('{"error":{"code":400,"message":"API key not valid."}}', { status: 400 });
+    await assert.rejects(streamGemini({ model: 'gemini-flash-latest', system: '', key: 'bad', messages: [{ role: 'user', content: 'x' }] }), /Gemini error 400: .*API key not valid/);
+  } finally {
+    global.fetch = realFetch;
+  }
+});

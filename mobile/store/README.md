@@ -48,16 +48,17 @@ npx eas-cli@latest submit --platform ios --latest
 1. **App Information.** Name and subtitle from `LISTING.md`. Category: **Reference**; secondary: **Books**.
    Content Rights: see below. Age Rating: [answers](#age-rating).
 2. **Pricing and Availability.** Free, all countries.
-3. **App Privacy.** Privacy policy URL `https://agape-bible.onrender.com/privacy.html`, then the
+3. **App Privacy.** Privacy policy URL `https://askholybible.com/privacy.html`, then the
    [answers below](#app-privacy-apple).
 4. **Version 1.0.0.**
    - Screenshots: `screenshots/iphone-6.9/` for the 6.9" iPhone, `screenshots/ipad-13/` for the 13" iPad. Add the
      Arabic set to the Arabic localisation (add Arabic under "Localizable information" first).
    - Promotional text, description and keywords from `LISTING.md`.
-   - Support URL `https://agape-bible.onrender.com/support.html`; marketing URL `https://agape-bible.onrender.com/`.
+   - Support URL `https://askholybible.com/support.html`; marketing URL `https://askholybible.com/`.
    - Copyright: `2026` followed by your name or your organisation's.
    - Build: the one `submit` uploaded.
-   - App Review Information: no sign-in is needed. Give your contact details and paste the [review notes](#app-review-notes).
+   - App Review Information: tick **Sign-in required** and give the [demo account](#the-demo-account-for-reviewers).
+     Give your contact details and paste the [review notes](#app-review-notes).
 5. **Submit for Review.**
 
 As soon as the app exists in App Store Connect, it has an Apple ID number (App Information → General). Put
@@ -66,7 +67,7 @@ codes on shared verse pictures then lead to the App Store. Until then they show 
 
 ## 3. Android (Google Play)
 
-1. In the [Play Console](https://play.google.com/console), **Create app**: name **Agape Bible: Coptic Orthodox**,
+1. In the [Play Console](https://play.google.com/console), **Create app**: name **Ask Holy Bible Coptic Orthodox** (the `googlePlay` title in `listing.json`, 30 characters at most),
    default language English (United States), App, Free.
 2. **The app bundle.** Make it with the command below, or use the last one EAS made (expo.dev → agape-bible → Builds).
    Download the `.aab` from the build page.
@@ -83,11 +84,13 @@ codes on shared verse pictures then lead to the App Store. Until then they show 
    description is the App Store description). Add Arabic under "Manage translations". App icon
    `graphics/play-icon-512.png`, feature graphic `graphics/feature-graphic.png`, phone screenshots
    `screenshots/android-phone/`. Category: **Books & Reference**. Contact email and website as above. Privacy policy URL
-   `https://agape-bible.onrender.com/privacy.html`.
+   `https://askholybible.com/privacy.html`.
 4. **App content** (Policy → App content):
    - Privacy policy: the URL above.
    - Ads: **No**.
-   - App access: **All functionality is available without special access**.
+   - App access: **All or some functionality is restricted**. Add one set of instructions: name "Church features",
+     the [demo account](#the-demo-account-for-reviewers)'s email and password, and "Open the Church tab: the account
+     is the pastor of the demo church. Reading, readings, prayers and the Bible Helper need no account."
    - Content rating: the [IARC answers](#content-rating-google-play).
    - Target audience: **13 and over** (13–15, 16–17, 18+). Choosing under-13 groups would put the app in the Families
      programme, with extra rules for the AI helper. "Could the app appeal to children?": No.
@@ -103,16 +106,43 @@ codes on shared verse pictures then lead to the App Store. Until then they show 
 
 ---
 
+## The demo account for reviewers
+
+Both stores need to see the church features, which need an account, and the pastor's tools, which need an invitation.
+Make one account for them, once, after owner access is active:
+
+1. In the app, signed in as the owner: More → Owner console → **Invite a pastor**. Type a new email you control (for
+   example a `+review` address of your own) and send the link to yourself from the share sheet. It works for 24 hours.
+2. On a phone, open the link. Create the account with that email and a strong password you keep only for the
+   reviewers, confirm the email, then accept the invitation and name the church "Demo Church (App Review)". The account
+   is now that church's pastor.
+3. As that pastor, publish one announcement, one post with a photo, and one class with a lesson, so the reviewers find
+   content.
+
+Give that email and password in App Store Connect (App Review Information) and in Play Console (App access). Never
+use your owner account for this.
+
 ## App Review notes
 
 Paste into App Store Connect → App Review Information → Notes. Fill in the line about the texts.
 
 ```text
-Agape Bible is a free Bible app for Coptic Orthodox Christians: the Holy Bible in Arabic and English with the
+Ask Holy Bible is a free Bible app for Coptic Orthodox Christians: the Holy Bible in Arabic and English with the
 explanations of Coptic Orthodox pastors for every chapter and verse, the daily readings (Katameros), the Synaxarium,
-the Agpeya prayers, and Coptic hymns and sermons.
+the Agpeya prayers, Coptic hymns and sermons, and a network of churches.
 
-No account or sign-in is needed. Every feature works right away.
+Reading, the readings, the prayers and the Bible Helper need no account. The Church tab needs a free account (email
+and password) to join a church, comment, react, save posts and join classes. The demo account above is the pastor of
+"Demo Church (App Review)", so it also shows the pastor's tools (posting, members, classes, reports).
+
+User-generated content (guideline 1.2):
+- Only invited pastors and teachers post; members may comment, and links are refused in members' comments. Photos are
+  checked automatically (Google Cloud Vision SafeSearch) before anyone sees them.
+- Every post, comment and church has Report in its menu. Reports go to the church's pastor and to us; enough reports
+  from different people hide the item at once until it is reviewed.
+- Every post and comment by someone else has Block in its menu: that person's posts and comments disappear for the
+  reader at once, and "Block and report" also files a report. Profile lists the people blocked, with Unblock.
+- Contact: the support page and the email below. Accounts can be deleted in the app: Profile > Delete account.
 
 To try the main features:
 - Bible tab: tap any verse for its explanation, or to bookmark, highlight, add a note or share it.
@@ -134,39 +164,49 @@ the app.
 ## App Privacy (Apple)
 
 - Do you or your third-party partners collect data from this app? **Yes**.
-- Data type: **User Content → Other User Content** (the questions asked to the Bible Helper, when the reader allows
-  AI answers). Purpose: **App Functionality**. Linked to the user's identity: **No**. Used for tracking: **No**.
-- Nothing else is collected: no contact info, identifiers, location, usage data, diagnostics or purchases.
-- If you later turn on accounts (Supabase, see `../README.md`), add **Contact Info → Email Address** and **Name**, and mark
-  User Content as linked to the user. All purposes are App Functionality.
+- For every type below: purpose **App Functionality** only, used for tracking **No**.
+  - **Contact Info → Email Address**: linked to the user **Yes** (the account).
+  - **Contact Info → Name**: linked **Yes** (the name shown with comments and memberships).
+  - **Identifiers → User ID**: linked **Yes** (the account id).
+  - **User Content → Photos or Videos**: linked **Yes** (photos pastors and teachers post for their church).
+  - **User Content → Other User Content**: linked **Yes** (posts, comments, class lessons; and the Bible Helper questions,
+    which are sent without any identity, when the reader allows AI answers).
+- Not collected: location, contacts, health, financial info, browsing or search history, usage data, diagnostics,
+  purchases.
 
 ## Data safety (Google Play)
 
 - Does your app collect or share any of the required user data types? **Yes**.
 - Is all of the user data encrypted in transit? **Yes** (https only).
-- Do you provide a way for users to request that their data is deleted? **Yes**: by email. The helper server keeps no
-  questions, and OpenAI deletes API data within 30 days.
-- Account creation: **No** (until you turn on accounts; then Profile → Delete account deletes it in the app).
-- Data type **App activity → Other user-generated content**:
-  - collected **Yes**; shared **No** (OpenAI processes it for us as a service provider);
-  - processed ephemerally **No**;
-  - **Optional** (the reader can refuse AI answers);
-  - purpose **App functionality**.
+- Do you provide a way for users to request that their data is deleted? **Yes**: in the app, or by email. The helper
+  server keeps no questions, and OpenAI deletes API data within 30 days.
+- Account creation: **Yes**, username (email) and password. Delete account URL:
+  `https://askholybible.com/support.html#delete-account`. In the app: Profile → Delete account.
+- Every type below: collected **Yes**, shared **No** (Google Firebase and OpenAI process it for us as service
+  providers), processed ephemerally **No**, purposes **App functionality** and, for the first three, **Account
+  management**.
+  - **Personal info → Email address**: **Optional** (only with an account).
+  - **Personal info → Name**: **Optional**.
+  - **Personal info → User IDs**: **Optional**.
+  - **Photos and videos → Photos**: **Optional** (only pastors and teachers post photos).
+  - **App activity → Other user-generated content** (posts, comments, lessons, Bible Helper questions): **Optional**.
 - Everything else: not collected.
 
 ## Age rating
 
-App Store: answer **None** or **No** to every question: no violence, mature or medical content, no gambling, no
-unrestricted web access, no messaging between users, no user-generated content shared with others, no ads. If asked
-about an AI assistant: the Bible Helper writes text answers only from the stored Church explanations. Expected rating:
-**4+**.
+App Store: violence, mature or medical content, gambling, unrestricted web access, private messaging, ads: **None** or
+**No**. **User-generated content: Yes**: church members comment on their church's posts, with the moderation in the
+review notes (report, block, links refused, photo checks). If asked about an AI assistant: the Bible Helper writes text
+answers only from the stored Church explanations. Apple sets the age from these answers. It may come out higher than
+4+ because of the comments.
 
 ## Content rating (Google Play)
 
 Category **Reference, News, or Educational**. Violence, sexuality, language, controlled substances, gambling: **No**.
-Users interact or exchange content: **No**. Shares the user's location: **No**. Digital purchases: **No**. Unrestricted
-internet access: **No**. Generative AI (if asked): **Yes**, text answers from the stored explanations, with a consent
-prompt. Expected rating: **Everyone / PEGI 3**.
+Users interact or exchange content: **Yes** (comments on church posts; moderated, with report and block). Shares the
+user's location: **No**. Digital purchases: **No**. Unrestricted internet access: **No**. Generative AI (if asked):
+**Yes**, text answers from the stored explanations, with a consent prompt. Expected rating: **Everyone / PEGI 3**, with
+the notice "Users Interact".
 
 ## Content rights
 

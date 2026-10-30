@@ -25,6 +25,16 @@ const SUPPORT = {
       { h: 'Languages', p: ['Settings has separate choices for the app language, the Bible reading language and the explanations language (Arabic or English).'] },
       { h: 'The Bible Helper', p: ['The helper answers from the stored explanations and names the source of every point. AI-written answers are sent to our helper server only if you allow it; you can turn them on or off in Settings, under AI-written answers.'] },
       { h: 'Your data', p: ['Bookmarks, highlights, notes and your reading plan are kept on your phone. Settings can clear the offline copy, and deleting the app removes everything. If you use an account, Profile, then Delete account, removes it and everything synced to it.'] },
+      // The stores ask for a page where an account can be deleted without the app (Google Play's "Delete account URL").
+      {
+        id: 'delete-account',
+        h: 'Delete your Ask Holy Bible account',
+        p: [
+          'In the app: Profile, then Delete account. The account is deleted at once.',
+          'Without the app: write to {contact} from the email address of your account and ask us to delete it. We delete it within 7 days and reply when it is done.',
+          'Deleting the account erases your profile, your synced bookmarks, highlights, notes, plan and history, your saved posts, your notifications and your church memberships, and takes you out of your classes. Comments you wrote stay in their conversations under the name "Former member", and your reactions stay in the totals without your name. Copies can remain in our encrypted backups for up to 14 days, then they are gone.',
+        ],
+      },
       { h: 'Report a mistake or ask a question', p: ['Write to {contact}. Please name the book, chapter and verse, or the page, and say which phone you use.'] },
     ],
   },
@@ -36,6 +46,15 @@ const SUPPORT = {
       { h: 'اللغات', p: ['في الإعدادات اختيارات منفصلة للغة التطبيق ولغة قراءة الكتاب المقدس ولغة التفاسير (العربية أو الإنجليزية).'] },
       { h: 'مساعد الكتاب المقدس', p: ['يجيب المساعد من التفاسير المحفوظة ويذكر مصدر كل نقطة. ولا تُرسل الأسئلة إلى خادم المساعد ليكتب الذكاء الاصطناعي الإجابة إلا إذا سمحت بذلك، ويمكنك تشغيل ذلك أو إيقافه من الإعدادات في «إجابات يكتبها الذكاء الاصطناعي».'] },
       { h: 'بياناتك', p: ['العلامات والتظليلات والملاحظات وخطة القراءة محفوظة على هاتفك. يمكن حذف النسخة المحفوظة من الإعدادات، وحذف التطبيق يحذف كل شيء. وإذا كان لديك حساب، فمن الملف الشخصي ثم حذف الحساب يُحذف الحساب وكل ما تمت مزامنته معه.'] },
+      {
+        id: 'delete-account-ar',
+        h: 'حذف حسابك في Ask Holy Bible',
+        p: [
+          'من داخل التطبيق: الملف الشخصي، ثم حذف الحساب. ويُحذف الحساب فورًا.',
+          'بدون التطبيق: راسلنا على {contact} من البريد المسجل به حسابك واطلب حذفه. نحذفه خلال 7 أيام ونرد عليك عند الانتهاء.',
+          'يمحو حذف الحساب ملفك الشخصي وما تمت مزامنته من علامات وتظليلات وملاحظات وخطة وسجل، ومنشوراتك المحفوظة وإشعاراتك وعضويتك في الكنائس، ويخرجك من فصولك. تبقى التعليقات التي كتبتها في مكانها باسم «عضو سابق»، وتبقى تفاعلاتك ضمن الأعداد بدون اسمك. وقد تبقى نسخ في نسخنا الاحتياطية المشفّرة حتى 14 يومًا، ثم تُحذف.',
+        ],
+      },
       { h: 'الإبلاغ عن خطأ أو طرح سؤال', p: ['راسلنا على {contact}. اذكر السفر والأصحاح والآية أو الصفحة، ونوع هاتفك.'] },
     ],
   },
@@ -90,7 +109,7 @@ function doc(d, lang) {
   if (d.updated) parts.push(`<p class="muted">${esc(d.updated)}</p>`);
   parts.push(`<p>${mail(d.intro)}</p>`);
   for (const s of d.sections) {
-    parts.push(`<h2>${esc(s.h)}</h2>`);
+    parts.push(s.id ? `<h2 id="${esc(s.id)}">${esc(s.h)}</h2>` : `<h2>${esc(s.h)}</h2>`);
     for (const p of s.p) parts.push(`<p>${mail(p)}</p>`);
   }
   parts.push('</section>');

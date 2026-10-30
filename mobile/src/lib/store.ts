@@ -31,6 +31,8 @@ export interface Prefs {
   answerStyle: 'simple' | 'normal' | 'deep';
   /** the reader's preferred church (My Church): a preference only, it never grants any role (Task1 §12) */
   churchId: string;
+  /** people this reader blocked (uid → their name when blocked): their posts and comments are not shown (App Store 1.2) */
+  blocked: Record<string, string>;
 }
 
 export interface Mark {
@@ -86,7 +88,7 @@ const initial = (): AppState => {
   const lang = deviceLang();
   return {
     ready: false,
-    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '' },
+    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '', blocked: {} },
     marks: {},
     plan: { id: null, start: null, done: {}, read: {} },
     history: { last: { book: 'Gen', chapter: 1 }, chapters: [], readings: [], read: {} },
@@ -202,6 +204,18 @@ export function setMark(key: string, patch: Partial<Mark>) {
 // ---------- prefs ----------
 export function setPrefs(patch: Partial<Prefs>) {
   setState({ prefs: { ...state.prefs, ...patch } }, ['prefs']);
+}
+
+/** Stops showing a person's posts and comments to this reader. The list syncs with the reader's other settings. */
+export function block(uid: string, name: string) {
+  if (!uid) return;
+  setPrefs({ blocked: { ...state.prefs.blocked, [uid]: (name || '').slice(0, 80) } });
+}
+
+export function unblock(uid: string) {
+  const blocked = { ...state.prefs.blocked };
+  delete blocked[uid];
+  setPrefs({ blocked });
 }
 
 /** The language the Bible is read in; with one language for the whole app, the menus and explanations follow it. */
