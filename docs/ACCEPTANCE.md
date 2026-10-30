@@ -25,7 +25,7 @@ waits on something outside the code; the blocker is named.
 | Existing Bible features are preserved | Done | Root suite 26/26 (engine, data); app tests 49/49; askholybible.com home and `/api/books` answer 200 |
 | Existing verse-sharing features continue to work | Done | Not changed by Task1; app tests pass. The picture itself has no automated test |
 | The existing audio library remains functional | Done | Not changed by Task1; `voices-test`, `miniplayer-test` |
-| Gemini integration works where implemented | Done in code; a live call is blocked on a key | Gemini is used in two places: a reader's own Google AI Studio key in Settings, which comes first, and the helper's `GEMINI_API_KEY`. `safety-test` covers choosing it, plus Google's documented request and streamed reply played back: system instruction, roles, chunks broken mid-line, and a refused key. The live helper runs on OpenAI (`render.yaml`). A real Gemini call needs a key, then `npm run audit:helper` before switching the helper (D12) |
+| Gemini integration works where implemented | Done in code; a live call is blocked on a key | Gemini is used in two places: a reader's own Google AI Studio key in Settings, which comes first, and the helper's `GEMINI_API_KEY`. `safety-test` covers choosing it, plus Google's documented request and streamed reply played back: system instruction, roles, chunks broken mid-line, and a refused key. The live helper runs on OpenAI (`render.yaml`). A key is now in the local `.env` (2026-10-30), but a live call returns 403: the Gemini API (`generativelanguage.googleapis.com`) is disabled in the key's project, askholybible. Once the owner enables it, run `npm run audit:helper` with Gemini before switching the helper (D12) |
 | Answers use the approved pastor sources | Done | The helper answers from the stored Coptic commentaries (`engine-test`: verse explanations, follow-ups, both languages) |
 | Source attribution is accurate | Done | Citation check (`engine-test`: "a verse quoted a few words after its reference is checked too") |
 | Supported languages render correctly | Done | `i18n-test`: every key has Arabic and English with the same placeholders and one script per screen; `translations-test` |
@@ -102,7 +102,9 @@ waits on something outside the code; the blocker is named.
 
 1. **Owner access:** in the app, More → Owner console → Activate owner access (signed in as waeil.usa@gmail.com).
 2. **Budget alert:** Cloud Billing budget → Actions → connect Pub/Sub topic `budget-alerts` (project askholybible).
-3. **Gemini (optional):** a Gemini API key on the helper, then `npm run audit:helper` before switching (D12).
+3. **Gemini (optional):** the key is in `.env`; enable the Gemini API in project askholybible
+   (APIs & Services → Generative Language API → Enable). With billing on, its calls are charged; a key from a project
+   without billing stays on the free tier. Then `npm run audit:helper` before switching (D12).
 4. **Store release:** use the newest Android build, which includes blocking (see `mobile/store/README.md` and the
    EAS builds page). Uploading it to Google Play needs your Play Console account; Google takes the first upload only by
    hand. iOS store builds need your Apple Developer account. Both stores need the
