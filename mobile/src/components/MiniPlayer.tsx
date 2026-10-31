@@ -5,6 +5,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { ActivityIndicator, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { closePlayer, expandPlayer, minimizePlayer, next, relabel, toggle, usePlayer } from '../lib/player';
@@ -13,10 +14,14 @@ import { MediaArt } from './MediaArt';
 
 const smoothly = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 
+/** The bar docked at the foot of a page (the album page), above the home indicator: its edge, progress line and row. */
+export const DOCKED_HEIGHT = 59;
+
 export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const c = useTheme();
   const t = useT();
   const rtl = useLang() === 'ar';
+  const insets = useSafeAreaInsets();
   const album = usePlayer((s) => s.album);
   const track = usePlayer((s) => s.queue[s.index]);
   const playing = usePlayer((s) => s.playing);
@@ -43,7 +48,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   );
   if (!album || !track) return null;
   return (
-    <View style={floating ? null : [styles.wrap, { backgroundColor: c.card, borderTopColor: c.border }]} {...(floating ? swipe.panHandlers : {})}>
+    <View style={floating ? null : [styles.wrap, { backgroundColor: c.card, borderTopColor: c.border, paddingBottom: insets.bottom }]} {...(floating ? swipe.panHandlers : {})}>
       {floating ? (
         <Pressable
           onPress={() => {

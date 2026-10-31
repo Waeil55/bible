@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useButtonsRoom } from '@/components/AskFab';
 import { Icon } from '@/components/Icon';
 import { MediaArt } from '@/components/MediaArt';
 import { MiniPlayer } from '@/components/MiniPlayer';
@@ -34,6 +35,7 @@ export default function AlbumScreen() {
   const playingId = usePlayer((s) => (s.album?.id === id ? s.queue[s.index]?.url : null));
   const pageInfo = useMemo(() => (data ? { title: `${data.title} — ${data.by}`, text: data.tracks.map((x) => `${x.n}. ${x.title}`).join('\n') } : null), [data]);
   usePage(pageInfo);
+  const room = useButtonsRoom();
 
   if (loading && !data) return <Loading />;
   if (error || !data) return <ErrorView error={error || new Error(t('offlineError'))} onRetry={reload} />;
@@ -46,7 +48,7 @@ export default function AlbumScreen() {
       <FlatList
         data={tracks}
         keyExtractor={(x) => `${x.n}-${x.url}`}
-        contentContainerStyle={[styles.pad, wide]}
+        contentContainerStyle={[styles.pad, wide, { paddingBottom: Math.max(40, room) }]}
         ListHeaderComponent={
           <View style={styles.head}>
             <MediaArt id={data.id} cat={data.cat} size={180} radius={24} />

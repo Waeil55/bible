@@ -6,9 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { pinPage, useWholePage } from '../lib/page';
+import { usePlayer } from '../lib/player';
 import { ASK_BUTTON, GAP, useFabBottom } from '../lib/tabBar';
 import { Icon } from './Icon';
 import { FAB, listenShows } from './ListenFab';
+import { DOCKED_HEIGHT } from './MiniPlayer';
 
 const HIDDEN = ['/ask', '/helper', '/player', '/share', '/login', '/versions', '/books', '/chats', '/settings', '/profile', '/about', '/privacy', '/offline'];
 
@@ -36,8 +38,10 @@ export function AskFab() {
   const tabBottom = useFabBottom();
   // on every tab screen (all of app/(tabs)) the button sits above the floating tab bar, and the mini player when something plays
   const tab = (useSegments() as string[])[0] === '(tabs)';
+  // the album page has the mini player docked at its foot while something is loaded: above that too
+  const docked = usePlayer((s) => !!(s.album && s.queue[s.index])) && pathname.startsWith('/media/');
   if (hidden(pathname)) return null;
-  const bottom = tab ? tabBottom : insets.bottom + 16;
+  const bottom = tab ? tabBottom : insets.bottom + 16 + (docked ? DOCKED_HEIGHT : 0);
   return (
     <Pressable
       onPress={() => {
