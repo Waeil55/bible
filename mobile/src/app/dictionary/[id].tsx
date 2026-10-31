@@ -3,6 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useButtonsRoom } from '@/components/AskFab';
 import { Html } from '@/components/Html';
 import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
@@ -15,6 +16,7 @@ import type { DictionaryEntry, Lang } from '@/lib/types';
 
 export default function DictionaryEntryScreen() {
   const c = useTheme();
+  const room = useButtonsRoom();
   const t = useT();
   const { id, lang: l } = useLocalSearchParams<{ id: string; lang?: string }>();
   const lang: Lang = l === 'en' ? 'en' : 'ar';
@@ -29,7 +31,7 @@ export default function DictionaryEntryScreen() {
   return (
     <>
       <Stack.Screen options={{ title: data.t }} />
-      <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide]}>
+      <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide, { paddingBottom: Math.max(60, room) }]}>
         <Text selectable style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left', fontFamily: rtl ? 'Amiri_700Bold' : 'CrimsonPro_600SemiBold' }]}>{data.t}</Text>
         <Html html={data.h} onRef={openVerseRef} onEntry={(e) => router.push({ pathname: '/dictionary/[id]', params: { id: e, lang } })} />
         {/* the helper on this word, in the entry's language, reading the entry */}

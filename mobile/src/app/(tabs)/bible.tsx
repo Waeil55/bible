@@ -30,7 +30,7 @@ export default function BibleScreen() {
   const lang = useLang();
   const insets = useSafeAreaInsets();
   // room at the foot for the floating tab bar
-  const tabSpace = useTabBarSpace();
+  const tabSpace = useTabBarSpace(true);
   const navigation = useNavigation();
   const last = useApp((s) => s.history.last);
   const focus = useApp((s) => s.focus);

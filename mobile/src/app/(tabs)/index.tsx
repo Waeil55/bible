@@ -31,7 +31,7 @@ export default function TodayScreen() {
   const rtl = lang === 'ar';
   const insets = useSafeAreaInsets();
   // room at the foot for the floating tab bar
-  const tabSpace = useTabBarSpace();
+  const tabSpace = useTabBarSpace(true);
   const { width } = useWindowDimensions();
   const readLang = useApp((s) => s.prefs.readLang);
   const history = useApp((s) => s.history);

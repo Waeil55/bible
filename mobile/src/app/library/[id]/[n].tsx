@@ -3,6 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useButtonsRoom } from '@/components/AskFab';
 import { Html } from '@/components/Html';
 import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
@@ -13,6 +14,7 @@ import type { Lang, LibraryBook } from '@/lib/types';
 
 export default function LibraryChapterScreen() {
   const c = useTheme();
+  const room = useButtonsRoom();
   const t = useT();
   const { id, n: nParam, lang: l } = useLocalSearchParams<{ id: string; n: string; lang?: string }>();
   const lang: Lang = l === 'en' ? 'en' : 'ar';
@@ -32,7 +34,7 @@ export default function LibraryChapterScreen() {
   return (
     <>
       <Stack.Screen options={{ title: book.data?.t || t('library') }} />
-      <ScrollView key={n} style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide]}>
+      <ScrollView key={n} style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide, { paddingBottom: Math.max(60, room) }]}>
         <Text style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{ch.data.t}</Text>
         {total ? <Text style={{ color: c.muted, marginBottom: 12, textAlign: rtl ? 'right' : 'left' }}>{`${n} / ${total}`}</Text> : null}
         <Html html={ch.data.html} onRef={openVerseRef} />

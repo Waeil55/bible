@@ -21,7 +21,7 @@ export default function ListenScreen() {
   const rtl = lang === 'ar';
   const insets = useSafeAreaInsets();
   // room at the foot for the floating tab bar
-  const tabSpace = useTabBarSpace();
+  const tabSpace = useTabBarSpace(true);
   const { width } = useWindowDimensions();
   const [cat, setCat] = useState<string | null>(null);
   const { data, error, loading, reload } = useAsync(() => getJSON<MediaIndex>(`media/${lang}.json`), [lang]);
