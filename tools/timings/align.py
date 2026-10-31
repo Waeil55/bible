@@ -208,15 +208,24 @@ def voiced_in(speech, a, b):
     return sum(max(0.0, min(b, e) - max(a, s)) for s, e in speech if e > a and s < b)
 
 
+LOOP = re.compile(r'(.{1,4}?)\1{5,}')
+
+
+def looping(word):  # the recogniser stuck repeating a sound ("ههههه…" for "هه هه"), swallowing the seconds after it
+    return len(word) > 25 or bool(LOOP.search(word))
+
+
 def recognise(audio, lang, name, threads, speech):
     m = model(name, threads)
     language = None if name.endswith('.en') else lang
 
     def words_of(a, b, vad):
         segs, _ = m.transcribe(audio[a:b], language=language, word_timestamps=True, beam_size=1, temperature=0.0,
-                               condition_on_previous_text=False, vad_filter=vad, vad_parameters={'min_silence_duration_ms': 400})
+                               condition_on_previous_text=False, vad_filter=vad, vad_parameters={'min_silence_duration_ms': 400},
+                               no_repeat_ngram_size=0 if vad else 4)
         t0 = a / 16000
-        return [[round(t0 + w.start, 2), round(t0 + w.end, 2), w.word.strip(), round(w.probability, 2)] for s in segs for w in s.words]
+        return [[round(t0 + w.start, 2), round(t0 + w.end, 2), w.word.strip(), round(w.probability, 2)]
+                for s in segs for w in s.words if not looping(w.word.strip())]
 
     out = []
     for a, b in pieces(audio):
@@ -584,6 +593,8 @@ def main():
                     kept = json.load(f)
             if a.rematch and not kept:
                 continue
+            if kept and not a.rematch and any(looping(w[2]) for w in kept['words']):
+                kept = None  # heard before words that loop were dropped: heard again
             if not kept or ('speech' not in kept and not a.rematch):
                 th = pending.pop(r['url'] + '#t', None)
                 if th:
