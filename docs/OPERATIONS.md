@@ -16,7 +16,10 @@ capped at **0–2 instances**, billed only while serving (CLAUDE.md); nothing el
 ```
 npx firebase deploy --only firestore,storage,functions --project askholybible
 ```
-Then push `main`: Cloudflare Pages rebuilds the website (`npm run build:pages`) and Render redeploys the helper.
+Then push `main` (Render redeploys the helper) and publish the website. askholybible.com is a direct-upload Pages
+project, so pushing does not update it: from the repo root, with `mobile/node_modules` installed and `mobile/.env` in
+place (the phone app at `/m/` is built from `mobile/`), run `npm run build:pages`, then
+`npx wrangler pages deploy dist-web --project-name=askholybible --branch=main`.
 The phone app reaches people through a store build: from a clean checkout, `eas build --profile production`
 (the public Firebase settings are in `mobile/eas.json`).
 

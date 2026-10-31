@@ -9,6 +9,7 @@ data/*.log
 /sources/
 dist/
 dist-web/
+.wrangler/
 .claude/
 data/dictionary/.raw/
 data/media/.cache/
