@@ -24,7 +24,10 @@ const AR_CODES = {
   Phil: '50.PHI', Col: '51.COL', '1Thess': '52.1TH', '2Thess': '53.2TH', '1Tim': '54.1TI', '2Tim': '55.2TI', Titus: '56.TIT', Phlm: '57.PHM', Heb: '58.HEB',
   Jas: '59.JAM', '1Pet': '60.1PE', '2Pet': '61.2PE', '1John': '62.1JO', '2John': '63.2JO', '3John': '64.3JO', Jude: '65.JUD', Rev: '66.REV',
 };
-const AGPEYA_AR = 'https://st-takla.org/Multimedia/00-St-Takla.org_Coptic-Audio-Files/06-Arabic-Agbeya-Book-of-Prayers/Avva-Antonious-Team/St-Takla.org__Agbeya_';
+// chapters LibriVox's section titles include but the reader skipped (heard by tools/timings/align.py: the file goes from the
+// chapter before straight to "Chapter N+1"; Exodus 22 is in neither the 11-22 file nor the next one): no English recording
+const EN_NOT_READ = { Exod: [22], '2Chr': [4, 8], Job: [14] };
+const AGPEYA_AR ='https://st-takla.org/Multimedia/00-St-Takla.org_Coptic-Audio-Files/06-Arabic-Agbeya-Book-of-Prayers/Avva-Antonious-Team/St-Takla.org__Agbeya_';
 const AGPEYA_FILES = { prime: '01-Baker', terce: '02-El-Talta', sext: '03-El-Satta', none: '04-El-Tas3a', vespers: '05-El-Ghoroob', compline: '06-El-Noum', midnight: '07-Nos-El-Leil' };
 const AGPEYA_EN_FEED = 'https://anchor.fm/s/29e2d35c/podcast/rss';
 // episode titles "D02. The First Hour: Morning Prayer (English)" -> our hour ids
@@ -75,9 +78,10 @@ const INTRO = 16, OUTRO = 6;
     if (!id) { console.log('  ? book', s.title); continue; }
     const from = Number(m[2]), to = Number(m[3] || m[2]);
     const secs = Number(s.playtime);
+    const skipped = EN_NOT_READ[id] || [];
     // each chapter's share of the file, by the length of its text (plus a little for "Chapter N")
     const lens = [];
-    for (let c = from; c <= to; c++) { const ch = bible.getChapter(id, c); lens.push(ch ? ch.verses.reduce((n, v) => n + (v.en || '').length + 12, 40) : 0); }
+    for (let c = from; c <= to; c++) { const ch = !skipped.includes(c) && bible.getChapter(id, c); lens.push(ch ? ch.verses.reduce((n, v) => n + (v.en || '').length + 12, 40) : 0); }
     const total = lens.reduce((a, b) => a + b, 0) || 1;
     const usable = Math.max(1, secs - INTRO - OUTRO);
     map.en[id] = map.en[id] || {};
@@ -86,7 +90,7 @@ const INTRO = 16, OUTRO = 6;
       const c = from + k;
       const start = INTRO + usable * acc / total; acc += len;
       const end = INTRO + usable * acc / total;
-      if (!map.en[id][c]) { map.en[id][c] = { url: s.listen_url.replace('http://', 'https://'), start: Math.round(start * 10) / 10, end: Math.round(end * 10) / 10 }; mapped++; }
+      if (!map.en[id][c] && !skipped.includes(c)) { map.en[id][c] = { url: s.listen_url.replace('http://', 'https://'), start: Math.round(start * 10) / 10, end: Math.round(end * 10) / 10 }; mapped++; }
     });
   }
   // ---------- the deuterocanonical books (men's readings that play as plain audio files) ----------
