@@ -12,6 +12,7 @@ import 'react-native-reanimated';
 
 import { AskFab } from '@/components/AskFab';
 import { ListenFab } from '@/components/ListenFab';
+import { installWebAlerts, WebAlerts } from '@/components/WebAlerts';
 import { CloseButton, ErrorView } from '@/components/ui';
 import { boot, wakeHelper } from '@/engine';
 import { useAiChoice } from '@/lib/consent';
@@ -27,6 +28,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 const headerClose = () => <CloseButton />;
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+installWebAlerts();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold, CrimsonPro_400Regular, CrimsonPro_600SemiBold });
@@ -146,6 +148,8 @@ function Nav() {
       {/* the Ask button on every page, and Listen above it on the pages made to be read */}
       <AskFab />
       <ListenFab />
+      {/* on the web: the iPhone's alerts and action sheets (components/WebAlerts.tsx) */}
+      <WebAlerts />
     </ThemeProvider>
   );
 }
