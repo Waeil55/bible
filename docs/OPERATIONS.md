@@ -63,6 +63,12 @@ In Google Cloud console → Monitoring → **Alerting**, create (after Blaze):
 - the **budget** alerts of `docs/COSTS.md` §5 (with the automatic kill switch).
 AI usage: the OpenAI (or Gemini) usage page; the helper logs only timings, never questions.
 
+**The helper stays awake.** Render's free plan puts a server to sleep after 15 minutes without a visit, and waking it
+took about a minute (the reader's question waited). The helper visits its own `/ping` every 10 minutes
+(`RENDER_EXTERNAL_URL`, set by Render), so it is always on: about 744 of the workspace's 750 free instance hours a
+month. Another free web service in the same Render workspace would run the hours out (then every free service there
+stops until the month ends): set `KEEP_AWAKE=0` on the helper, or move it to a paid plan.
+
 **Account deletion asked for by email.** The support page (`support.html#delete-account`, the Delete account URL
 given to Google Play) promises deletion within 7 days for people who write from their account's email. Check the
 sender matches the account, then Firebase console → Authentication → find the email → ⋮ → **Delete account**.
