@@ -14,6 +14,7 @@
 //   FIREBASE_PROJECT_ID  the Firebase project whose config/platform switches the paid AI off (lib/platform.js)
 //   ASK_LIMIT       questions per device per 10 minutes (default 30)
 //   IMAGE_LIMIT     AI pictures per device per day (default 8), with OPENAI_IMAGE_MODEL (helper/images.js)
+//   KEEP_AWAKE      0: let the free host put the server to sleep (by default it visits itself to stay awake)
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -243,6 +244,24 @@ async function ask(body, send, isClosed) {
   }
 }
 
+// Answers that outlive a dropped connection. On a weak signal or a change of network the reader's request can drop in
+// the middle of an answer. A question sent with an id is answered to the end whatever happens to the connection, and
+// its events are kept ten minutes: asking again with the same id and the number of events already received ("resume")
+// sends the rest, then the answer as it goes on, so nothing is written twice and nothing is lost.
+const runs = new Map();
+const RUN_TTL = 10 * 60 * 1000;
+function startRun(id, body) {
+  const run = { events: [], done: false, subs: new Set(), at: Date.now() };
+  runs.set(id, run);
+  for (const [k, r] of runs) if (r.done && Date.now() - r.at > RUN_TTL) runs.delete(k);
+  if (runs.size > 300) runs.delete(runs.keys().next().value);
+  const push = (o) => { run.events.push(o); for (const s of run.subs) s(o); };
+  ask(body, push, () => false)
+    .catch((e) => { console.error('ask:', e && e.message); push({ type: 'error', code: (e && e.code) || 'ERROR', message: 'The helper could not answer. Try again.' }); })
+    .finally(() => { run.done = true; run.at = Date.now(); for (const s of run.subs) s(null); });
+  return run;
+}
+
 // The device asking. Render's edge (Cloudflare) sets CF-Connecting-IP / True-Client-IP itself, so callers cannot fake
 // them; X-Forwarded-For keeps whatever the caller sent at its start, so only its last entry (added by the proxy) counts.
 function safeEqual(a, b) {
@@ -283,10 +302,14 @@ const server = http.createServer(async (req_, res) => {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gemini-key');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Expose-Headers', 'X-Resumable');
+    // the browser asks this once, not before every question (one trip less each time on a slow line)
+    res.setHeader('Access-Control-Max-Age', '86400');
     res.setHeader('Vary', 'Origin');
   }
   const url = new URL(req_.url, 'http://x');
   if (req_.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  if (req_.method === 'GET' && url.pathname === '/ping') { res.writeHead(204); return res.end(); }
   if (req_.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
     void warm();
     const e = await req('./providers').active().catch(() => ({ id: 'builtin' }));
@@ -316,20 +339,42 @@ const server = http.createServer(async (req_, res) => {
   // the study tools: a chapter quiz, related verses, verses found by meaning
   if (req_.method === 'POST' && url.pathname === '/api/tool') return tool(req_, res);
   if (req_.method !== 'POST' || url.pathname !== '/api/ask') { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not found"}'); }
-  const ip = clientIp(req_);
-  if (!allowed(ip)) { res.writeHead(429, { 'Content-Type': 'application/json' }); return res.end('{"error":"too many questions, try again in a few minutes"}'); }
   let raw = '';
   for await (const chunk of req_) { raw += chunk; if (raw.length > 1e6) { res.writeHead(413); return res.end(); } }
   let body;
   try { body = JSON.parse(raw || '{}'); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end('{"error":"bad json"}'); }
   if (!body.question || typeof body.question !== 'string' || !body.question.trim()) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end('{"error":"question required"}'); }
+  const id = typeof body.id === 'string' && /^[\w-]{8,64}$/.test(body.id) ? body.id : null;
+  const known = id ? runs.get(id) : null;
+  // (taking up an answer already being written asks the AI nothing more: only a new question counts)
+  if (!known && !allowed(clientIp(req_))) { res.writeHead(429, { 'Content-Type': 'application/json' }); return res.end('{"error":"too many questions, try again in a few minutes"}'); }
   const gk = String(req_.headers['x-gemini-key'] || '').trim().slice(0, 200);
   body.geminiKey = gk || undefined;
-  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
+  // (X-Resumable: this answer can be taken up again, so the app goes on with the words it has rather than start again)
+  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no', ...(id ? { 'X-Resumable': '1' } : {}) });
   let closed = false; res.on('close', () => { closed = true; });
   const send = (o) => { if (!closed) res.write(`data: ${JSON.stringify(o)}\n\n`); };
-  try { await ask(body, send, () => closed); }
+  // a line every 10 s while nothing else comes, so a slow network or a proxy does not take the quiet stream for a dead one
+  const beat = setInterval(() => { if (!closed) res.write(': ·\n\n'); }, 10000);
+  try {
+    if (!id) await ask(body, send, () => closed);
+    else {
+      const run = known || startRun(id, body);
+      // asked to go on with an answer this server no longer has (it was restarted): the answer starts again
+      const resume = Math.max(0, Math.floor(Number(body.resume) || 0));
+      if (resume && !known) send({ type: 'restart' });
+      await new Promise((done) => {
+        for (const o of run.events.slice(known ? resume : 0)) send(o);
+        if (run.done) return done();
+        const finish = () => { run.subs.delete(sub); done(); };
+        const sub = (o) => { if (o) send(o); else finish(); };
+        run.subs.add(sub);
+        res.on('close', finish);
+      });
+    }
+  }
   catch (e) { if (!e || e.code !== 'CLOSED') { console.error('ask:', e && e.message); send({ type: 'error', code: (e && e.code) || 'ERROR', message: 'The helper could not answer. Try again.' }); } }
+  finally { clearInterval(beat); }
   res.end();
 });
 
@@ -431,8 +476,14 @@ function warm() {
   return warmed;
 }
 
+// The free host puts a server to sleep after 15 minutes without a visit, and waking it takes about a minute: a reader's
+// question after a quiet spell waited all that time. Where the host gives the server's own address
+// (RENDER_EXTERNAL_URL), the server visits itself every 10 minutes through it and stays awake.
+const SELF = process.env.KEEP_AWAKE === '0' ? '' : (process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
+if (SELF) setInterval(() => { fetch(`${SELF}/ping`, { signal: AbortSignal.timeout(30000) }).catch((e) => console.error('keep awake:', e.message)); }, 10 * 60 * 1000).unref();
+
 server.listen(PORT, async () => {
   const e = await req('./providers').active();
-  console.log(`Bible Helper server on port ${PORT} · engine: ${e.label || e.id} · data: ${API_DIR || API_BASE}`);
+  console.log(`Bible Helper server on port ${PORT} · engine: ${e.label || e.id} · data: ${API_DIR || API_BASE}${SELF ? ' · kept awake' : ''}`);
   void warm();
 });
