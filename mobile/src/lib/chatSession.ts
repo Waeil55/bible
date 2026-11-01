@@ -18,6 +18,8 @@ export interface Msg {
   error?: boolean;
   pending?: boolean;
   stopped?: boolean;
+  /** the connection was lost for good before the answer was finished (the words that came stay) */
+  cut?: boolean;
   /** what the helper is doing before its words come */
   step?: HelperStep;
   /** questions the reader may ask next */
@@ -44,7 +46,7 @@ const away = new Map<string, Msg[]>();
 const fromSaved = (m: ChatMsg): Msg => ({ id: nextId++, role: m.role, text: m.text, sources: m.sources, error: m.error, stopped: m.stopped, next: m.next });
 // (an answer not finished when the app closes is kept as stopped)
 const toSaved = (msgs: Msg[]): ChatMsg[] =>
-  msgs.filter((m) => m.text.trim()).map((m) => ({ role: m.role, text: m.text, sources: m.sources, error: m.error, stopped: m.stopped || m.pending || undefined, next: m.next }));
+  msgs.filter((m) => m.text.trim()).map((m) => ({ role: m.role, text: m.text, sources: m.sources, error: m.error, stopped: m.stopped || m.pending || m.cut || undefined, next: m.next }));
 
 function show(patch: Partial<ChatSession>) {
   state = { ...state, ...patch };
@@ -203,7 +205,7 @@ export async function sendQuestion(o: AskOptions): Promise<void> {
         if (!ctrl.signal.aborted) patch({ text, step: undefined });
       },
     );
-    done = { text: r.text, sources: r.sources, next: r.next, pending: false, step: undefined };
+    done = { text: r.text, sources: r.sources, next: r.next, pending: false, step: undefined, cut: r.cut || undefined };
   } catch (e) {
     done = { text: e instanceof Error ? e.message : String(e), error: true, pending: false, step: undefined, fresh: false };
   }
