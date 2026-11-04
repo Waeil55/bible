@@ -34,7 +34,7 @@ export default function ClassScreen() {
 
   const { data, error, loading, reload } = useAsync(async () => {
     const k = await getClass(classId);
-    if (!k) throw new Error(t('chUnavailable'));
+    if (!k) throw new Error(t('clUnavailable'));
     const meeting = classKind(k.data) === 'meeting';
     const [m, e] = await Promise.all([myMembership(k.data.churchId), meeting ? Promise.resolve(null) : myEnrollment(classId)]);
     const role = m?.status === 'active' ? m.role : null;

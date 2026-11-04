@@ -32,7 +32,7 @@ export default function ClassEditScreen() {
     (async () => {
       if (params.id) {
         const k = await getClass(String(params.id));
-        if (!k) throw new Error(t('chUnavailable'));
+        if (!k) throw new Error(t('clUnavailable'));
         if (!live) return;
         setChurchId(k.data.churchId);
         setKind(classKind(k.data));
@@ -42,7 +42,7 @@ export default function ClassEditScreen() {
         setChurchName(k.data.churchName || '');
       } else {
         const ch = await getChurch(String(params.churchId));
-        if (!ch) throw new Error(t('chUnavailable'));
+        if (!ch) throw new Error(t('chChurchUnavailable'));
         if (live) setChurchName(ch.data.name);
       }
     })().catch((e: unknown) => live && setError(e instanceof Error ? e : new Error(String(e))));

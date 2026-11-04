@@ -1,9 +1,9 @@
 {
-  "updated": "2026-10-30",
+  "updated": "2026-11-04",
   "contact": "wael.egypt@gmail.com",
   "en": {
     "title": "Privacy Policy",
-    "updated": "Last updated: 30 October 2026",
+    "updated": "Last updated: 4 November 2026",
     "intro": "Ask Holy Bible is a free app for reading the Holy Bible with the explanations of Coptic Orthodox pastors. It has no ads, no analytics and no tracking. This policy explains what happens to your information in the iPhone, iPad and Android apps and on the website askholybible.com.",
     "sections": [
       {
@@ -34,16 +34,16 @@
       {
         "h": "Accounts (optional)",
         "p": [
-          "You can read the Bible, the explanations, the readings and the prayers without an account. An account is needed only to sync your saved data between devices and to take part in a church: join it, comment, react, save posts, join its classes or report something.",
+          "You can read the Bible, the explanations, the readings and the prayers without an account. An account is needed only to sync your saved data between devices and to take part in a church: join it, comment, react, save posts, join its classes, follow its meetings or report something.",
           "When you create an account, your email, the name you give and your synced data (preferences, bookmarks, highlights, notes, reading plan and history) are stored with Google Firebase, our account and database provider, in the United States. Your password is handled by Firebase; we never see or store it. Your email is never shown to other people.",
           "You can delete your account at any time in the app: Profile, then Delete account. This erases your profile, your synced data, your saved posts, your notifications and your church memberships, and takes you out of your classes. Comments you wrote stay in their conversations under the name \"Former member\", and your reactions stay in the totals without your name. Deleted data can remain in our encrypted backups for up to 14 days."
         ]
       },
       {
-        "h": "Churches, posts and classes",
+        "h": "Churches, posts, classes and meetings",
         "p": [
-          "Churches, their pastors and their teachers publish posts, photos, videos and class lessons. The author chooses who sees a post: everyone, the church's members, or its pastor and teachers, and the app shows it only to them. Public posts and church pages can be seen without an account.",
-          "Your name appears with what you write: a comment can be seen by everyone who can see its post. Reactions are shown as totals. Your membership of a church and of its classes is seen by you and by that church's pastor and teachers, not by other members.",
+          "Churches, their pastors and their teachers publish posts, photos, videos, class lessons and meeting topics. The author chooses who sees a post: everyone, the church's members, or its pastor and teachers, and the app shows it only to them. Public posts and church pages can be seen without an account.",
+          "Your name appears with what you write: a comment can be seen by everyone who can see its post. Reactions are shown as totals. Your membership of a church and of its classes is seen by you and by that church's pastor and teachers, not by other members. You join a class with a code from its teacher. The times of wrong codes are kept only to limit guessing, and are erased with your account.",
           "Photos shared with a church are resized, their location and other hidden details are removed, and they are checked automatically for adult or violent content (Google Cloud Vision) before anyone sees them. Stories disappear after 24 hours, and notifications are deleted after 60 days.",
           "You can report a post, a comment or a church. The report goes to that church's pastor and to the app's owner, who can hide or remove what was reported. You can also block a person: their posts and comments are then hidden from you. Profile lists the people you blocked, and you can unblock them there.",
           "Church videos and live streams play from YouTube in its privacy-enhanced mode. When you play one, YouTube receives your IP address under Google's privacy policy."
@@ -84,7 +84,7 @@
   },
   "ar": {
     "title": "سياسة الخصوصية",
-    "updated": "آخر تحديث: 30 أكتوبر 2026",
+    "updated": "آخر تحديث: 4 نوفمبر 2026",
     "intro": "تطبيق Ask Holy Bible (الكتاب المقدس) تطبيق مجاني لقراءة الكتاب المقدس مع تفاسير آباء الكنيسة القبطية الأرثوذكسية. لا يحتوي على إعلانات ولا أدوات تحليل ولا تتبع. توضح هذه السياسة ما يحدث لمعلوماتك في تطبيقات آيفون وآيباد وأندرويد وفي الموقع askholybible.com.",
     "sections": [
       {
@@ -115,16 +115,16 @@
       {
         "h": "الحسابات (اختيارية)",
         "p": [
-          "يمكنك قراءة الكتاب المقدس والتفاسير والقراءات والصلوات بدون حساب. الحساب مطلوب فقط لمزامنة بياناتك المحفوظة بين أجهزتك وللمشاركة في كنيسة: الانضمام إليها والتعليق والتفاعل وحفظ المنشورات والاشتراك في فصولها أو الإبلاغ عن شيء.",
+          "يمكنك قراءة الكتاب المقدس والتفاسير والقراءات والصلوات بدون حساب. الحساب مطلوب فقط لمزامنة بياناتك المحفوظة بين أجهزتك وللمشاركة في كنيسة: الانضمام إليها والتعليق والتفاعل وحفظ المنشورات والاشتراك في فصولها ومتابعة اجتماعاتها أو الإبلاغ عن شيء.",
           "عندما تنشئ حسابًا، يُحفظ بريدك والاسم الذي تكتبه وبياناتك المتزامنة (التفضيلات والعلامات والتظليلات والملاحظات وخطة القراءة والسجل) لدى Google Firebase، مزود الحسابات وقاعدة البيانات، في الولايات المتحدة. تتولى Firebase كلمة المرور، فلا نراها ولا نحفظها أبدًا. ولا يظهر بريدك لأي شخص آخر.",
           "يمكنك حذف حسابك في أي وقت من داخل التطبيق: الملف الشخصي، ثم حذف الحساب. يمحو ذلك ملفك الشخصي وبياناتك المتزامنة ومنشوراتك المحفوظة وإشعاراتك وعضويتك في الكنائس، ويخرجك من فصولك. تبقى التعليقات التي كتبتها في مكانها باسم «عضو سابق»، وتبقى تفاعلاتك ضمن الأعداد بدون اسمك. وقد تبقى البيانات المحذوفة في نسخنا الاحتياطية المشفّرة حتى 14 يومًا."
         ]
       },
       {
-        "h": "الكنائس والمنشورات والفصول",
+        "h": "الكنائس والمنشورات والفصول والاجتماعات",
         "p": [
-          "تنشر الكنائس وكهنتها وخدامها منشورات وصورًا وفيديوهات ودروسًا للفصول. يختار الكاتب من يرى المنشور: الجميع، أو أعضاء الكنيسة، أو كاهنها وخدامها، ولا يعرضه التطبيق إلا لهم. ويمكن رؤية المنشورات العامة وصفحات الكنائس بدون حساب.",
-          "يظهر اسمك مع ما تكتبه: يرى التعليقَ كلُّ من يستطيع رؤية منشوره. وتظهر التفاعلات أعدادًا فقط. أما عضويتك في كنيسة وفي فصولها فيراها أنت وكاهن تلك الكنيسة وخدامها، ولا يراها باقي الأعضاء.",
+          "تنشر الكنائس وكهنتها وخدامها منشورات وصورًا وفيديوهات ودروسًا للفصول وموضوعات للاجتماعات. يختار الكاتب من يرى المنشور: الجميع، أو أعضاء الكنيسة، أو كاهنها وخدامها، ولا يعرضه التطبيق إلا لهم. ويمكن رؤية المنشورات العامة وصفحات الكنائس بدون حساب.",
+          "يظهر اسمك مع ما تكتبه: يرى التعليقَ كلُّ من يستطيع رؤية منشوره. وتظهر التفاعلات أعدادًا فقط. أما عضويتك في كنيسة وفي فصولها فيراها أنت وكاهن تلك الكنيسة وخدامها، ولا يراها باقي الأعضاء. وتنضم إلى الفصل بكود من خادمه. ونحتفظ بأوقات الأكواد الخاطئة فقط للحد من التخمين، وتُمحى مع حسابك.",
           "الصور التي تُشارَك مع كنيسة يُصغَّر حجمها، ويُحذف منها الموقع وغيره من البيانات المخفية، وتُفحص آليًا بحثًا عن محتوى للبالغين أو عنيف (Google Cloud Vision) قبل أن يراها أحد. وتختفي القصص بعد 24 ساعة، وتُحذف الإشعارات بعد 60 يومًا.",
           "يمكنك الإبلاغ عن منشور أو تعليق أو كنيسة. يصل البلاغ إلى كاهن تلك الكنيسة وإلى مالك التطبيق، ويمكنهما إخفاء ما أُبلغ عنه أو حذفه. ويمكنك أيضًا حظر شخص، فلا تظهر لك منشوراته وتعليقاته. وتجد في الملف الشخصي قائمة بمن حظرتهم، ويمكنك إلغاء الحظر من هناك.",
           "تُشغَّل فيديوهات الكنائس وبثها المباشر من YouTube في وضع الخصوصية المحسّن. وعندما تشغّل فيديو، يستقبل YouTube عنوان IP لجهازك بحسب سياسة خصوصية Google."

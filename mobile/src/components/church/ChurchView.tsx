@@ -79,7 +79,7 @@ export function ChurchView({ churchId, bottom = 48 }: { churchId: string; bottom
 
   if (loading && !church) return <Loading />;
   if (error && !church) return <ErrorView error={error} onRetry={load} />;
-  if (!church) return <Empty text={t('chUnavailable')} />;
+  if (!church) return <Empty text={t('chChurchUnavailable')} />;
 
   const role = membership?.status === 'active' ? membership.role : null;
   const canPost = church.status === 'active' && (role === 'pastor' || role === 'teacher');

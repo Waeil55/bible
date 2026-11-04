@@ -22,7 +22,7 @@ export default function ClassesScreen() {
   const session = useApp((s) => s.session);
   const { data, error, loading, reload } = useAsync(async () => {
     const [ch, m] = await Promise.all([getChurch(id), myMembership(id)]);
-    if (!ch) throw new Error(t('chUnavailable'));
+    if (!ch) throw new Error(t('chChurchUnavailable'));
     const active = m?.status === 'active';
     const [classes, mine] = await Promise.all([churchClasses(id, m), active ? myClasses(id).catch(() => new Map<string, Enrollment['status']>()) : Promise.resolve(new Map<string, Enrollment['status']>())]);
     return { church: ch.data, m, classes, mine };
