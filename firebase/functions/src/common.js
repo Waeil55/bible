@@ -26,6 +26,9 @@ const DEFAULTS = {
   autoHideReports: 3,
   commentCooldownSeconds: 15,
   commentsPerDay: 60,
+  // Wrong class codes (joinClass) per person: a 4-digit code has 10,000 values, so guessing has to stay slow.
+  classCodeTries: 5,
+  classCodeTriesPerDay: 20,
   storyHours: 24,
   uploadsEnabled: true,
   // SafeSearch on every photo (Cloud Vision: the first 1,000 a month free, then about $1.50 per 1,000; docs/COSTS.md)

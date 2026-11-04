@@ -113,6 +113,8 @@ export interface Notice {
   className?: string;
   title?: string;
 }
+/** A class: a Sunday school class, the teacher's own students, who join with a code. A meeting: open to every member. */
+export type ClassKind = 'class' | 'meeting';
 export interface ChurchClass {
   churchId: string;
   churchName?: string;
@@ -121,7 +123,10 @@ export interface ChurchClass {
   title: string;
   description?: string;
   schedule?: string;
-  access: 'open' | 'approval';
+  /** Missing on classes made before meetings existed: those are classes. */
+  kind?: ClassKind;
+  /** Written by older app versions; it no longer decides anything. */
+  access?: 'open' | 'approval';
   status: 'active' | 'archived';
   churchOk: boolean;
   memberCount?: number;
@@ -132,6 +137,7 @@ export interface Enrollment {
   churchId: string;
   displayName?: string;
   status: 'pending' | 'active';
+  via?: 'code';
   createdAt: number;
 }
 export interface Lesson {
@@ -323,30 +329,58 @@ export async function churchClasses(churchId: string, m: Membership | null): Pro
   return [...open, ...mine.filter((d) => !seen.has(d.id))];
 }
 export const getClass = (id: string) => getDoc<ChurchClass>(`classes/${id}`);
-export async function createClass(churchId: string, churchName: string, d: Pick<ChurchClass, 'title' | 'description' | 'schedule' | 'access'>): Promise<string> {
+export const classKind = (k: Pick<ChurchClass, 'kind'>): ClassKind => (k.kind === 'meeting' ? 'meeting' : 'class');
+export type CodeLength = 4 | 5 | 6;
+/**
+ * Opens a class or a meeting, led by the reader (the server checks they are the church's pastor or one of its
+ * teachers). A class gets its join code at once; `code` is null when that step failed (the class page offers it again).
+ */
+export async function createClass(
+  churchId: string, churchName: string, d: { title: string; description?: string; schedule?: string; kind: ClassKind }, codeLength: CodeLength = 6,
+): Promise<{ id: string; code: string | null }> {
   const uid = myUid();
   if (!uid) throw new Error('Sign in first.');
-  return create('classes', {
+  const id = await create('classes', {
     churchId, churchName: churchName.slice(0, 120), teacherId: uid, teacherName: myName(), title: d.title.trim(),
-    description: (d.description || '').trim(), schedule: (d.schedule || '').trim(), access: d.access, status: 'active', churchOk: true,
+    description: (d.description || '').trim(), schedule: (d.schedule || '').trim(), kind: d.kind, status: 'active', churchOk: true,
   }, { serverTime: ['createdAt'] });
+  if (d.kind !== 'class') return { id, code: null };
+  const code = await newClassCode(id, codeLength).then((r) => r.code, () => null);
+  return { id, code };
 }
-export const updateClass = (id: string, patch: Partial<Pick<ChurchClass, 'title' | 'description' | 'schedule' | 'access' | 'status'>>) => update(`classes/${id}`, patch);
+export const updateClass = (id: string, patch: Partial<Pick<ChurchClass, 'title' | 'description' | 'schedule' | 'status'>>) => update(`classes/${id}`, patch);
 export const deleteClass = (id: string) => remove(`classes/${id}`);
 
-/** The reader's own place in a class (null when they have not asked to join). */
+/** A class's join code, for its own teacher and the pastor (null when it has none yet, and for anyone else: the rules refuse). */
+export async function classCode(classId: string): Promise<{ code: string; length: CodeLength } | null> {
+  return (await getDoc<{ code: string; length: CodeLength }>(`classes/${classId}/secret/code`))?.data ?? null;
+}
+/** A new join code of 4, 5 or 6 digits; the old one stops working. */
+export const newClassCode = (classId: string, length: CodeLength = 6) => call<{ code: string }>('newClassCode', { classId, length });
+/** Digits as typed on any keyboard: Arabic-Indic and Persian digits become 0–9, everything else is dropped. */
+export const codeDigits = (s: string) =>
+  s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/\D/g, '');
+export const validCode = (s: string) => /^\d{4,6}$/.test(codeDigits(s));
+/**
+ * Joins the class of the church whose code this is (the server checks the code and limits wrong tries). The error's
+ * `code` is NOT_FOUND for a wrong code, RESOURCE_EXHAUSTED after too many, FAILED_PRECONDITION when the reader is not
+ * an active member of the church or the class is closed.
+ */
+export const joinClass = (churchId: string, code: string) =>
+  call<{ classId: string; title: string; already: boolean }>('joinClass', { churchId, code: codeDigits(code) });
+/** The classes of a church the reader is in (admitted or, in an older class, asked to join), by class id. */
+export async function myClasses(churchId: string): Promise<Map<string, Enrollment['status']>> {
+  const uid = myUid();
+  if (!uid) return new Map();
+  const rows = await query<Enrollment>('enrollments', { where: [['uid', '==', uid], ['churchId', '==', churchId]], limit: 100, group: true });
+  return new Map(rows.map((r) => [r.path.split('/').slice(-3)[0], r.data.status]));
+}
+
+/** The reader's own place in a class (null when they are not in it). */
 export async function myEnrollment(classId: string): Promise<Enrollment | null> {
   const uid = myUid();
   if (!uid) return null;
   return (await getDoc<Enrollment>(`classes/${classId}/enrollments/${uid}`))?.data ?? null;
-}
-/** Joins a class: at once when it is open, otherwise as a request the teacher answers. */
-export async function enroll(classId: string, k: ChurchClass): Promise<Enrollment['status']> {
-  const uid = myUid();
-  if (!uid) throw new Error('Sign in first.');
-  const status = k.access === 'open' ? 'active' : 'pending';
-  await create(`classes/${classId}/enrollments`, { uid, churchId: k.churchId, displayName: myName(), status }, { id: uid, serverTime: ['createdAt'] });
-  return status;
 }
 /** Leaves a class (or, for its teacher, declines a request or removes someone). */
 export const unenroll = (classId: string, uid = myUid()) => remove(`classes/${classId}/enrollments/${uid}`);

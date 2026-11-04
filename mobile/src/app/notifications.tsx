@@ -41,6 +41,7 @@ export default function NotificationsScreen() {
       case 'budget': return ['info', t('nBudget', { cost: n.cost ?? '', budget: n.budget ?? '' })];
       case 'classRequest': return ['people', t('nClassRequest', { name: n.name || '', cls: n.className || '' })];
       case 'classApproved': return ['check', t('nClassApproved', { cls: n.className || '' })];
+      case 'classJoined': return ['people', t('nClassJoined', { name: n.name || '', cls: n.className || '' })];
       case 'lesson': return ['book', t('nLesson', { cls: n.className || '', title: n.title || '' })];
       default: return ['bell', t('nOther')];
     }

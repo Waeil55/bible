@@ -307,6 +307,78 @@ test('classes: the backend counts admitted members, tells the teacher and the cl
   await until(async () => (await k.collection('lessons').get()).empty && (await k.collection('enrollments').get()).empty, 'class contents removed');
 });
 
+test('class codes: the teacher or the pastor makes them; members join with the right one; wrong tries are limited', async () => {
+  const { pastor, churchId } = await churchWithPastor('Philip');
+  const other = await churchWithPastor('Andrew');
+  const [teacher, teacher2, kid, guesser, racer, late, outsider] = await Promise.all(['tina', 'tom', 'kyrillos', 'gus', 'rita', 'lea', 'olga'].map((n) => person(n)));
+  await addMember(churchId, teacher, 'teacher');
+  await addMember(churchId, teacher2, 'teacher');
+  for (const p of [kid, guesser, racer, late]) await addMember(churchId, p);
+  const k = db.collection('classes').doc();
+  await k.set({ churchId, churchName: 'St. Philip', teacherId: teacher.uid, teacherName: 'Tina', title: 'Sunday school – juniors', kind: 'class', status: 'active', churchOk: true, createdAt: Timestamp.now() });
+  const meeting = db.collection('classes').doc();
+  await meeting.set({ churchId, churchName: 'St. Philip', teacherId: pastor.uid, teacherName: 'Pastor', title: 'Youth meeting', kind: 'meeting', status: 'active', churchOk: true, createdAt: Timestamp.now() });
+
+  // Only the class's own teacher or the church's pastor makes a code; a meeting has none.
+  await refused(teacher2.call('newClassCode', { classId: k.id }), 'PERMISSION_DENIED');
+  await refused(kid.call('newClassCode', { classId: k.id }), 'PERMISSION_DENIED');
+  await refused(other.pastor.call('newClassCode', { classId: k.id }), 'PERMISSION_DENIED');
+  await refused(teacher.call('newClassCode', { classId: k.id, length: 3 }), 'INVALID_ARGUMENT');
+  await refused(teacher.call('newClassCode', { classId: k.id, length: 7 }), 'INVALID_ARGUMENT');
+  await refused(pastor.call('newClassCode', { classId: meeting.id }), 'FAILED_PRECONDITION');
+  const first = (await teacher.call('newClassCode', { classId: k.id, length: 4 })).code;
+  assert.match(first, /^\d{4}$/);
+  assert.equal((await k.collection('secret').doc('code').get()).get('code'), first);
+  assert.equal((await db.doc(`classCodes/${churchId}_${first}`).get()).get('classId'), k.id);
+  assert.equal((await k.get()).get('code'), undefined, 'never on the public class page');
+  const code = (await pastor.call('newClassCode', { classId: k.id })).code; // 6 digits when no length is given
+  assert.match(code, /^\d{6}$/);
+  assert.equal((await db.doc(`classCodes/${churchId}_${first}`).get()).exists, false, 'the old code stops working');
+
+  // Joining: only an active member of the church, only with the right code (typed in Arabic digits too).
+  const wrong = code.replace(/^./, (d) => String((Number(d) + 1) % 10));
+  await refused(outsider.call('joinClass', { churchId, code }), 'FAILED_PRECONDITION');
+  await refused(kid.call('joinClass', { churchId, code: '12' }), 'INVALID_ARGUMENT');
+  await refused(kid.call('joinClass', { churchId: other.churchId, code }), 'FAILED_PRECONDITION');
+  await refused(kid.call('joinClass', { churchId, code: first }), 'NOT_FOUND');
+  const arabic = code.replace(/\d/g, (d) => String.fromCharCode(0x660 + Number(d)));
+  assert.deepEqual(await kid.call('joinClass', { churchId, code: arabic }), { classId: k.id, title: 'Sunday school – juniors', already: false });
+  const e = await k.collection('enrollments').doc(kid.uid).get();
+  assert.equal(e.get('status'), 'active');
+  assert.equal(e.get('via'), 'code');
+  assert.equal((await kid.call('joinClass', { churchId, code })).already, true);
+  assert.equal((await teacher.call('joinClass', { churchId, code })).already, true, 'its teacher leads it already');
+  assert.equal((await k.collection('enrollments').doc(teacher.uid).get()).exists, false);
+  assert.equal(((await db.doc(`rate/${kid.uid}`).get()).get('classCodeTries') || []).length, 1, 'only the wrong try counts');
+  await until(async () => (await k.get()).get('memberCount') === 1, 'one student');
+  await until(async () => (await db.doc(`users/${teacher.uid}/notifications/class_${k.id}_${kid.uid}`).get()).get('kind') === 'classJoined', 'the teacher hears who joined');
+
+  // Five wrong codes, then even the right one waits; many tries sent at the same moment are all counted.
+  for (let i = 0; i < 5; i++) await refused(guesser.call('joinClass', { churchId, code: wrong }), 'NOT_FOUND');
+  await refused(guesser.call('joinClass', { churchId, code }), 'RESOURCE_EXHAUSTED');
+  const burst = await Promise.allSettled(Array.from({ length: 12 }, () => racer.call('joinClass', { churchId, code: wrong })));
+  assert.ok(burst.every((r) => r.status === 'rejected'));
+  assert.ok(burst.filter((r) => r.reason.status === 'NOT_FOUND').length <= 5, 'no more than five codes were looked up');
+  await refused(racer.call('joinClass', { churchId, code }), 'RESOURCE_EXHAUSTED');
+
+  // A closed class takes nobody; reopened, its code works again.
+  await k.update({ status: 'archived' });
+  await refused(late.call('joinClass', { churchId, code }), 'FAILED_PRECONDITION');
+  await k.update({ status: 'active' });
+
+  // A class's lessons notify its students; a meeting's topics notify nobody.
+  await meeting.collection('lessons').add({ title: 'Topic 1', body: '', authorId: pastor.uid, createdAt: Timestamp.now() });
+  const l = await k.collection('lessons').add({ title: 'Lesson 1', body: '', authorId: teacher.uid, createdAt: Timestamp.now() });
+  await until(async () => (await db.doc(`users/${kid.uid}/notifications/lesson_${l.id}`).get()).exists, 'the student hears about the lesson');
+  await wait(1500);
+  assert.equal((await db.collection(`users/${kid.uid}/notifications`).where('className', '==', 'Youth meeting').get()).size, 0);
+
+  // Deleting the class takes its code with it.
+  await k.delete();
+  await until(async () => !(await db.doc(`classCodes/${churchId}_${code}`).get()).exists && !(await k.collection('secret').doc('code').get()).exists, 'the code goes with the class');
+  await refused(late.call('joinClass', { churchId, code }), 'NOT_FOUND');
+});
+
 test('reports are filed under the real church, and enough reports hide the item', async () => {
   const { pastor, churchId } = await churchWithPastor('Jude');
   const postId = await addPost(churchId, pastor.uid, { visibility: 'public' });

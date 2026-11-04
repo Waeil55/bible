@@ -153,26 +153,44 @@ run('the church network from the app, in the emulators', () => {
     await expect(church.publish({ churchId, churchName: 'x', role: 'member', kind: 'post', visibility: 'public', text: 'mine', photos: [] })).rejects.toThrow();
     await expect(church.updateChurch(churchId, { about: 'taken over' })).rejects.toThrow();
 
-    // Classes: the pastor opens one; the member asks to join, is admitted, and only then reads the lessons.
-    await expect(church.createClass(churchId, 'x', { title: 'Mine', description: '', schedule: '', access: 'open' })).rejects.toThrow();
+    // Classes and meetings. A member opens neither; the pastor opens a Sunday school class (its code comes with it)
+    // and a meeting.
+    await expect(church.createClass(churchId, 'x', { title: 'Mine', kind: 'meeting' })).rejects.toThrow();
     as(pastor);
-    const classId = await church.createClass(churchId, `St. Mark ${stamp}`, { title: 'Sunday school', description: 'Juniors', schedule: 'Fridays 10', access: 'approval' });
+    const made = await church.createClass(churchId, `St. Mark ${stamp}`, { title: 'Sunday school', description: 'Juniors', schedule: 'Fridays 10', kind: 'class' }, 4);
+    const classId = made.id;
+    expect(made.code).toMatch(/^\d{4}$/);
+    expect(await church.classCode(classId)).toMatchObject({ code: made.code, length: 4 });
+    const code = (await church.newClassCode(classId, 6)).code;
+    expect(code).toMatch(/^\d{6}$/);
     await church.addLesson(classId, { title: 'Lesson 1', body: 'Read John 1', youtube: 'https://youtu.be/dQw4w9WgXcQ' });
+    const meeting = await church.createClass(churchId, `St. Mark ${stamp}`, { title: 'Youth meeting', schedule: 'Saturdays 6', kind: 'meeting' });
+    expect(meeting.code).toBeNull();
+    await church.addLesson(meeting.id, { title: 'Topic 1', body: 'Prayer' });
+
+    // The member sees both; reads the meeting's topics at once; the class's lessons only after joining with its code.
     as(member);
-    expect((await church.churchClasses(churchId, await church.myMembership(churchId))).map((d) => d.id)).toContain(classId);
-    const k = (await church.getClass(classId))!.data;
-    expect(await church.enroll(classId, k)).toBe('pending');
+    const list = await church.churchClasses(churchId, await church.myMembership(churchId));
+    expect(list.map((d) => d.id)).toEqual(expect.arrayContaining([classId, meeting.id]));
+    expect(church.classKind(list.find((d) => d.id === meeting.id)!.data)).toBe('meeting');
+    expect((await church.lessons(meeting.id))[0].data.title).toBe('Topic 1');
     await expect(church.lessons(classId)).rejects.toThrow();
-    as(pastor);
-    expect((await church.enrollments(classId, 'pending')).map((d) => d.id)).toContain(member.userId);
-    expect((await church.churchClasses(churchId, await church.myMembership(churchId))).map((d) => d.id)).toContain(classId);
-    await church.admit(classId, member.userId);
-    as(member);
-    expect(await church.myEnrollment(classId)).toMatchObject({ status: 'active' });
+    expect(await church.classCode(classId)).toBeNull(); // refused: only its teacher and the pastor read it
+    const wrong = code.replace(/^./, (d) => String((Number(d) + 1) % 10));
+    await expect(church.joinClass(churchId, wrong)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(church.validCode('٤٨٢٩')).toBe(true);
+    const joined = await church.joinClass(churchId, code.replace(/\d/g, (d) => String.fromCharCode(0x660 + Number(d))));
+    expect(joined).toMatchObject({ classId, already: false });
+    expect(await church.myEnrollment(classId)).toMatchObject({ status: 'active', via: 'code' });
+    expect((await church.myClasses(churchId)).get(classId)).toBe('active');
     const ls = await church.lessons(classId);
     expect(ls[0].data).toMatchObject({ title: 'Lesson 1', youtubeId: 'dQw4w9WgXcQ' });
-    await until(async () => (await church.notifications()).some((n) => n.data.kind === 'classApproved'));
+
+    // The pastor sees the student and closes the class; its lessons close with it.
     as(pastor);
+    expect((await church.enrollments(classId, 'active')).map((d) => d.id)).toContain(member.userId);
+    await until(async () => (await church.notifications()).some((n) => n.data.kind === 'classJoined'));
+    expect((await church.notifications()).some((n) => n.data.kind === 'classJoined' && n.data.classId === classId)).toBe(true);
     await church.updateClass(classId, { status: 'archived' });
     as(member);
     await expect(church.lessons(classId)).rejects.toThrow();
