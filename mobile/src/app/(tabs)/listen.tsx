@@ -53,17 +53,23 @@ export default function ListenScreen() {
           <Text style={[styles.h1, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('media')}</Text>
           <Text style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{t('mediaSub')}</Text>
           {album && track ? (
-            <Pressable onPress={() => router.push('/player')} style={[styles.resume, { backgroundColor: c.card, borderColor: c.border, flexDirection: rtl ? 'row-reverse' : 'row' }]}>
-              <MediaArt id={album.id} size={56} radius={12} />
-              <View style={styles.flex}>
-                <Text style={{ color: c.tint, fontSize: 12, fontWeight: '800', textAlign: rtl ? 'right' : 'left' }}>{playing ? t('nowPlaying') : t('carryOn')}</Text>
-                <Text numberOfLines={1} style={{ color: c.text, fontSize: 16, fontWeight: '700', textAlign: rtl ? 'right' : 'left' }}>{track.title}</Text>
-                <Text numberOfLines={1} style={{ color: c.muted, fontSize: 13, textAlign: rtl ? 'right' : 'left' }}>{album.title}</Text>
-              </View>
-              <Pressable onPress={() => void toggle()} hitSlop={10} accessibilityLabel={playing ? t('pause') : t('play')}>
+            <View style={[styles.resume, { backgroundColor: c.card, borderColor: c.border, flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+              <Pressable
+                onPress={() => router.push('/player')}
+                accessibilityRole="button"
+                accessibilityLabel={`${playing ? t('nowPlaying') : t('carryOn')}: ${track.title}`}
+                style={[styles.resumeOpen, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+                <MediaArt id={album.id} size={56} radius={12} />
+                <View style={styles.flex}>
+                  <Text style={{ color: c.tint, fontSize: 12, fontWeight: '800', textAlign: rtl ? 'right' : 'left' }}>{playing ? t('nowPlaying') : t('carryOn')}</Text>
+                  <Text numberOfLines={1} style={{ color: c.text, fontSize: 16, fontWeight: '700', textAlign: rtl ? 'right' : 'left' }}>{track.title}</Text>
+                  <Text numberOfLines={1} style={{ color: c.muted, fontSize: 13, textAlign: rtl ? 'right' : 'left' }}>{album.title}</Text>
+                </View>
+              </Pressable>
+              <Pressable onPress={() => void toggle()} hitSlop={10} accessibilityRole="button" accessibilityLabel={playing ? t('pause') : t('play')}>
                 <Icon name={playing ? 'pause' : 'play'} size={30} color={c.tint} />
               </Pressable>
-            </Pressable>
+            </View>
           ) : null}
           <ChipRow style={styles.chips}>
             <Chip label={t('all')} active={!cat} onPress={() => setCat(null)} />
@@ -94,6 +100,7 @@ const styles = StyleSheet.create({
   h1: { fontSize: 32, fontWeight: '800' },
   sub: { fontSize: 15, lineHeight: 21 },
   resume: { alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth },
+  resumeOpen: { flex: 1, minWidth: 0, alignItems: 'center', gap: 12 },
   chips: { gap: 8, paddingVertical: 4 },
   aTitle: { fontSize: 15, fontWeight: '700', marginTop: 8 },
   aBy: { fontSize: 12, marginTop: 2 },

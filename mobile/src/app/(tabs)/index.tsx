@@ -158,7 +158,7 @@ export default function TodayScreen() {
       )}
 
       {/* the day's readings */}
-      <Card icon="readings" title={t('todaysReadings')} onPress={() => router.push('/readings')}>
+      <Card icon="readings" title={t('todaysReadings')} onPress={() => router.push('/readings')} action={lessons.length ? <AiLink icon="sparkles" label={t('explainReadings')} onPress={explainReadings} /> : null}>
         {lessons.length ? (
           lessons.slice(0, 6).map((l, i) => (
             <View key={i} style={[styles.lesson, { flexDirection: row }]}>
@@ -169,16 +169,14 @@ export default function TodayScreen() {
         ) : (
           <Text style={[styles.small, { color: c.muted, textAlign: align }]}>{day.loading ? t('loading') : t('noReadings')}</Text>
         )}
-        {lessons.length ? <AiLink icon="sparkles" label={t('explainReadings')} onPress={explainReadings} /> : null}
       </Card>
 
       {/* saint of the day */}
       {saint.data?.saints?.length ? (
-        <Card icon="saint" title={t('saintOfDay')} onPress={() => router.push({ pathname: '/readings', params: { tab: 'syn' } })}>
+        <Card icon="saint" title={t('saintOfDay')} onPress={() => router.push({ pathname: '/readings', params: { tab: 'syn' } })} action={<AiLink icon="saint" label={t('saintsToday')} onPress={aboutSaints} />}>
           {saint.data.saints.slice(0, 3).map((s, i) => (
             <Text key={i} numberOfLines={2} style={[styles.body, { color: c.text, textAlign: align }]}>{s.title}</Text>
           ))}
-          <AiLink icon="saint" label={t('saintsToday')} onPress={aboutSaints} />
         </Card>
       ) : null}
 
@@ -189,28 +187,33 @@ export default function TodayScreen() {
 
       {/* listen */}
       {album && track ? (
-        <Card icon="listen" title={playing ? t('nowPlaying') : t('carryOn')} onPress={() => router.push('/player')}>
+        <Card
+          icon="listen"
+          title={playing ? t('nowPlaying') : t('carryOn')}
+          onPress={() => router.push('/player')}
+          side={
+            <Pressable onPress={() => void toggle()} hitSlop={10} accessibilityRole="button" accessibilityLabel={playing ? t('pause') : t('play')}>
+              <Icon name={playing ? 'pause' : 'play'} size={28} color={c.tint} />
+            </Pressable>
+          }>
           <View style={[styles.mediaRow, { flexDirection: row }]}>
             <MediaArt id={album.id} size={52} radius={12} />
             <View style={styles.flex}>
               <Text numberOfLines={1} style={[styles.body, { color: c.text, fontWeight: '700', textAlign: align }]}>{track.title}</Text>
               <Text numberOfLines={1} style={[styles.small, { color: c.muted, textAlign: align }]}>{album.title}</Text>
             </View>
-            <Pressable onPress={() => void toggle()} hitSlop={10} accessibilityLabel={playing ? t('pause') : t('play')}>
-              <Icon name={playing ? 'pause' : 'play'} size={28} color={c.tint} />
-            </Pressable>
+            <View style={styles.sideGap} />
           </View>
         </Card>
       ) : featured ? (
-        <Card icon="listen" title={t('listenNow')} onPress={() => router.push({ pathname: '/media/[id]', params: { id: featured.id } })}>
-          <View style={[styles.mediaRow, { flexDirection: row }]}>
-            <MediaArt id={featured.id} cat={featured.cat} size={52} radius={12} />
-            <View style={styles.flex}>
-              <Text numberOfLines={1} style={[styles.body, { color: c.text, fontWeight: '700', textAlign: align }]}>{featured.title}</Text>
-              <Text numberOfLines={1} style={[styles.small, { color: c.muted, textAlign: align }]}>{featured.by}</Text>
-            </View>
+        <Card
+          icon="listen"
+          title={t('listenNow')}
+          onPress={() => router.push({ pathname: '/media/[id]', params: { id: featured.id } })}
+          side={
             <Pressable
               hitSlop={10}
+              accessibilityRole="button"
               accessibilityLabel={t('playAll')}
               onPress={async () => {
                 const a = await getJSON<MediaAlbum>(`media/${lang}/${encodeURIComponent(featured.id)}.json`);
@@ -218,6 +221,14 @@ export default function TodayScreen() {
               }}>
               <Icon name="play" size={28} color={c.tint} />
             </Pressable>
+          }>
+          <View style={[styles.mediaRow, { flexDirection: row }]}>
+            <MediaArt id={featured.id} cat={featured.cat} size={52} radius={12} />
+            <View style={styles.flex}>
+              <Text numberOfLines={1} style={[styles.body, { color: c.text, fontWeight: '700', textAlign: align }]}>{featured.title}</Text>
+              <Text numberOfLines={1} style={[styles.small, { color: c.muted, textAlign: align }]}>{featured.by}</Text>
+            </View>
+            <View style={styles.sideGap} />
           </View>
         </Card>
       ) : null}
@@ -231,23 +242,29 @@ export default function TodayScreen() {
   );
 }
 
-function Card({ icon, title, onPress, children }: { icon: IconName; title: string; onPress: () => void; children: ReactNode }) {
+// `action` (under the text) and `side` (beside it) are buttons of their own, so they sit outside the card's button:
+// a button inside a button is invalid on the web, and VoiceOver and TalkBack can't reach it.
+function Card({ icon, title, onPress, action, side, children }: { icon: IconName; title: string; onPress: () => void; action?: ReactNode; side?: ReactNode; children: ReactNode }) {
   const c = useTheme();
   const rtl = useLang() === 'ar';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={({ pressed }) => [styles.card, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.85 : 1 }]}>
-      <View style={[styles.cardHead, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
-        <Icon name={icon} size={17} color={c.tint} />
-        <Text style={[styles.cardTitle, { color: c.tint }]}>{title}</Text>
-        <View style={styles.flex} />
-        <Icon name={rtl ? 'left' : 'right'} size={13} color={c.muted} />
-      </View>
-      {children}
-    </Pressable>
+    <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={({ pressed }) => [styles.cardMain, { opacity: pressed ? 0.85 : 1 }]}>
+        <View style={[styles.cardHead, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+          <Icon name={icon} size={17} color={c.tint} />
+          <Text style={[styles.cardTitle, { color: c.tint }]}>{title}</Text>
+          <View style={styles.flex} />
+          <Icon name={rtl ? 'left' : 'right'} size={13} color={c.muted} />
+        </View>
+        {children}
+      </Pressable>
+      {action ? <View style={styles.cardAction}>{action}</View> : null}
+      {side ? <View style={[styles.cardSide, rtl ? { left: 16 } : { right: 16 }]}>{side}</View> : null}
+    </View>
   );
 }
 
-// a button inside a card that asks the helper about it
+// a card's button that asks the helper about it
 function AiLink({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   const c = useTheme();
   const rtl = useLang() === 'ar';
@@ -270,7 +287,7 @@ function Pill({ icon, label, onPress }: { icon: IconName; label: string; onPress
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  aiLink: { alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, marginTop: 8 },
+  aiLink: { alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
   pad: { paddingHorizontal: 16, paddingBottom: 30, gap: 14 },
   head: { alignItems: 'flex-start', gap: 12 },
   hello: { fontSize: 30, fontWeight: '800' },
@@ -285,7 +302,12 @@ const styles = StyleSheet.create({
   votdBtns: { gap: 8, flexWrap: 'wrap', marginTop: 4 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 },
   pillText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  card: { borderRadius: 20, padding: 16, borderWidth: StyleSheet.hairlineWidth, gap: 8 },
+  card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
+  cardMain: { padding: 16, gap: 8 },
+  cardAction: { paddingHorizontal: 16, paddingBottom: 16 },
+  // beside a 52-tall row at the card's bottom: 16 of padding, then (52 - 28) / 2
+  cardSide: { position: 'absolute', bottom: 28 },
+  sideGap: { width: 28 },
   cardHead: { alignItems: 'center', gap: 8 },
   cardTitle: { fontSize: 13, fontWeight: '800', letterSpacing: 0.3 },
   big: { fontSize: 20, fontWeight: '700' },
