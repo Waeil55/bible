@@ -78,7 +78,7 @@ sender matches the account, then Firebase console → Authentication → find th
 
 | Command | What it proves | Result 2026-11-05 |
 |---|---|---|
-| `npm test` (root) | Bible engine, helper, safety layer, AI switch, the Gemini request and its streamed reply | 27/27 |
+| `npm test` (root) | Bible engine, helper, safety layer, AI switch, the Gemini request and its streamed reply, and the page around the phone app | 35/35 |
 | `firebase/ npm test` | Firestore + Storage rules: every forbidden action of Task1 §21 is refused, and the emergency stop and a suspended account close writing | 28/28 |
 | `firebase/ npm run test:functions` | All backend functions end to end in the emulators (invitations incl. races, roles, moderation, photos, deletion, classes, class codes and their wrong-try limit, YouTube sync with recorded answers, budget guard, the owner's tools for people, limits, switches and the announcement) | 38/38 |
 | `firebase/ npm run test:app` | The app's own code (`lib/church.ts`, `lib/auth.ts`) against real rules + functions, including the owner finding and acting on a person | 3/3 |

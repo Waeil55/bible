@@ -19,6 +19,7 @@ import { useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { loadState, useApp } from '@/lib/store';
 import { loadResume } from '@/lib/player';
+import { paintWebShell } from '@/lib/webShell';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -74,6 +75,7 @@ function Boot({ error, retry }: { error: Error; retry: () => void }) {
 
 function Nav() {
   const c = useTheme();
+  useEffect(() => paintWebShell(c.bg, c.dark), [c.bg, c.dark]);
   const t = useT();
   const rtl = useLang() === 'ar';
   // the helper server wakes while the reader is still reading, so the first answer does not wait for it

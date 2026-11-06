@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync, execSync } = require('child_process');
 const png = require('./icon/png');
+const { shellHead } = require('./web-shell');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'dist-web');
@@ -52,7 +53,7 @@ function outOfNodeModules(dir, base) {
 function appShell(dir, base) {
   const expo = require(path.join(MOBILE, 'app.json')).expo;
   const splash = expo.plugins.find(p => Array.isArray(p) && p[0] === 'expo-splash-screen')[1];
-  const light = splash.backgroundColor, dark = splash.dark.backgroundColor;
+  const light = splash.backgroundColor;
   const img = (f) => png.decode(fs.readFileSync(path.join(MOBILE, 'assets', 'images', f)));
   fs.mkdirSync(path.join(dir, 'icons'), { recursive: true });
   const icon = img('icon.png');
@@ -68,17 +69,7 @@ function appShell(dir, base) {
   let html = fs.readFileSync(file, 'utf8');
   const viewport = 'content="width=device-width, initial-scale=1, shrink-to-fit=no"';
   if (!html.includes(viewport) || !html.includes('<div id="root"></div>')) throw new Error('the app page changed: see appShell in tools/build-pages.js');
-  html = html.replace(viewport, 'content="width=device-width, initial-scale=1, viewport-fit=cover"').replace('</head>', `<meta name="theme-color" content="${light}" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="${dark}" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="${base}manifest.webmanifest">
-<link rel="apple-touch-icon" href="${base}icons/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="${expo.name}">
-<style>
-html, body { background: ${light}; }
-#launch { position: fixed; inset: 0; z-index: 9999; background: ${light} url(${base}icons/splash.png) center / ${splash.imageWidth}px no-repeat; transition: opacity .25s; }
-@media (prefers-color-scheme: dark) { html, body, #launch { background-color: ${dark}; } }
-</style>
+  html = html.replace(viewport, 'content="width=device-width, initial-scale=1, viewport-fit=cover"').replace('</head>', `${shellHead({ base, title: expo.name, launchWidth: splash.imageWidth })}
 </head>`).replace('<div id="root"></div>', `<div id="root"></div>
 <div id="launch"></div>
 <script>
