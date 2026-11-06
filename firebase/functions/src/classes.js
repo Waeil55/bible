@@ -5,7 +5,7 @@
 const crypto = require('crypto');
 const { onCall } = require('firebase-functions/v2/https');
 const { onDocumentWritten, onDocumentCreated, onDocumentDeleted } = require('firebase-functions/v2/firestore');
-const { db, FieldValue, HttpsError, audit, caller, config, membershipOf, notify, rateLimit, requireChurchRole } = require('./common');
+const { db, FieldValue, HttpsError, audit, caller, config, membershipOf, notify, rateLimit, requireChurchRole, requireOpen } = require('./common');
 
 /** A class document without a kind is an older class: a class, never a meeting. */
 const kindOf = (d) => (d && d.kind === 'meeting' ? 'meeting' : 'class');
@@ -89,6 +89,7 @@ const giveBack = (uid, at) => db.doc(`rate/${uid}`).update({ classCodeTries: Fie
  */
 exports.joinClass = onCall(async (request) => {
   const c = caller(request);
+  await requireOpen(c);
   const d = request.data || {};
   const churchId = d.churchId;
   const code = digits(d.code);

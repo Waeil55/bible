@@ -470,3 +470,39 @@ test('classes: lessons are for the students admitted; a meeting\'s topics for ev
   await assertSucceeds(getDocs(collection(as('pastorA'), 'classes/km/lessons')));
   await assertSucceeds(getDocs(query(collection(as('pastorA'), 'classes'), where('churchId', '==', 'A'))));
 });
+
+// --- the owner's emergency stop, suspended accounts and the announcement ---
+test('the announcement is for everyone to read; the freeze and suspensions are backend only', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'config/announcement'), { en: 'Hello', ar: 'مرحبا' });
+    await setDoc(doc(ctx.firestore(), 'suspended/eve'), { by: 'owner' });
+  });
+  await assertSucceeds(getDoc(doc(as(null), 'config/announcement')));
+  await assertFails(setDoc(doc(asOwner(), 'config/announcement'), { en: 'Not through the rules' }));
+  await assertFails(getDoc(doc(as('eve'), 'config/frozen')));
+  await assertFails(getDoc(doc(as('eve'), 'suspended/eve')));
+  await assertFails(deleteDoc(doc(as('eve'), 'suspended/eve')));
+  await assertFails(setDoc(doc(as('memberA'), 'suspended/memberA'), { by: 'memberA' }));
+});
+
+test('while the network is frozen nobody posts, joins or reacts; reading still works', async () => {
+  const stamp = { createdAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/before'), { ...newPost('teacherA'), ...stamp }));
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'config/frozen'), { by: 'owner' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/during'), { ...newPost('teacherA'), ...stamp }));
+  await assertFails(setDoc(doc(as('pastorB'), 'memberships/A_pastorB'), { churchId: 'A', uid: 'pastorB', role: 'member', status: 'pending', ...stamp }));
+  await assertFails(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen', ...stamp }));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'posts/mem')));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'churches/A')));
+  await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'config/frozen')));
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/after'), { ...newPost('teacherA'), ...stamp }));
+});
+
+test('a suspended account writes nothing, even with a sign-in it still holds; others carry on', async () => {
+  const stamp = { createdAt: serverTimestamp() };
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'suspended/teacherA'), { by: 'owner' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/nope'), { ...newPost('teacherA'), ...stamp }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem'), { text: 'changed' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/mem/reactions/teacherA'), { kind: 'amen', ...stamp }));
+  await assertSucceeds(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen', ...stamp }));
+});

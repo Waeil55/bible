@@ -1,9 +1,9 @@
 {
-  "updated": "2026-11-04",
+  "updated": "2026-11-05",
   "contact": "wael.egypt@gmail.com",
   "en": {
     "title": "Privacy Policy",
-    "updated": "Last updated: 4 November 2026",
+    "updated": "Last updated: 5 November 2026",
     "intro": "Ask Holy Bible is a free app for reading the Holy Bible with the explanations of Coptic Orthodox pastors. It has no ads, no analytics and no tracking. This policy explains what happens to your information in the iPhone, iPad and Android apps and on the website askholybible.com.",
     "sections": [
       {
@@ -46,6 +46,7 @@
           "Your name appears with what you write: a comment can be seen by everyone who can see its post. Reactions are shown as totals. Your membership of a church and of its classes is seen by you and by that church's pastor and teachers, not by other members. You join a class with a code from its teacher. The times of wrong codes are kept only to limit guessing, and are erased with your account.",
           "Photos shared with a church are resized, their location and other hidden details are removed, and they are checked automatically for adult or violent content (Google Cloud Vision) before anyone sees them. Stories disappear after 24 hours, and notifications are deleted after 60 days.",
           "You can report a post, a comment or a church. The report goes to that church's pastor and to the app's owner, who can hide or remove what was reported. You can also block a person: their posts and comments are then hidden from you. Profile lists the people you blocked, and you can unblock them there.",
+          "The app's owner can see an account's email address and name, when it was created and last signed in, and the churches it belongs to. The owner uses this to answer requests and keep the network safe, and can suspend or delete an account that misuses the app.",
           "Church videos and live streams play from YouTube in its privacy-enhanced mode. When you play one, YouTube receives your IP address under Google's privacy policy."
         ]
       },
@@ -84,7 +85,7 @@
   },
   "ar": {
     "title": "سياسة الخصوصية",
-    "updated": "آخر تحديث: 4 نوفمبر 2026",
+    "updated": "آخر تحديث: 5 نوفمبر 2026",
     "intro": "تطبيق Ask Holy Bible (الكتاب المقدس) تطبيق مجاني لقراءة الكتاب المقدس مع تفاسير آباء الكنيسة القبطية الأرثوذكسية. لا يحتوي على إعلانات ولا أدوات تحليل ولا تتبع. توضح هذه السياسة ما يحدث لمعلوماتك في تطبيقات آيفون وآيباد وأندرويد وفي الموقع askholybible.com.",
     "sections": [
       {
@@ -127,6 +128,7 @@
           "يظهر اسمك مع ما تكتبه: يرى التعليقَ كلُّ من يستطيع رؤية منشوره. وتظهر التفاعلات أعدادًا فقط. أما عضويتك في كنيسة وفي فصولها فيراها أنت وكاهن تلك الكنيسة وخدامها، ولا يراها باقي الأعضاء. وتنضم إلى الفصل بكود من خادمه. ونحتفظ بأوقات الأكواد الخاطئة فقط للحد من التخمين، وتُمحى مع حسابك.",
           "الصور التي تُشارَك مع كنيسة يُصغَّر حجمها، ويُحذف منها الموقع وغيره من البيانات المخفية، وتُفحص آليًا بحثًا عن محتوى للبالغين أو عنيف (Google Cloud Vision) قبل أن يراها أحد. وتختفي القصص بعد 24 ساعة، وتُحذف الإشعارات بعد 60 يومًا.",
           "يمكنك الإبلاغ عن منشور أو تعليق أو كنيسة. يصل البلاغ إلى كاهن تلك الكنيسة وإلى مالك التطبيق، ويمكنهما إخفاء ما أُبلغ عنه أو حذفه. ويمكنك أيضًا حظر شخص، فلا تظهر لك منشوراته وتعليقاته. وتجد في الملف الشخصي قائمة بمن حظرتهم، ويمكنك إلغاء الحظر من هناك.",
+          "يستطيع مالك التطبيق رؤية البريد الإلكتروني للحساب واسمه، وتاريخ إنشائه وآخر دخول، والكنائس التي ينتمي إليها. يستخدم ذلك للرد على الطلبات والحفاظ على أمان الشبكة، ويمكنه إيقاف أو حذف الحساب الذي يسيء استخدام التطبيق.",
           "تُشغَّل فيديوهات الكنائس وبثها المباشر من YouTube في وضع الخصوصية المحسّن. وعندما تشغّل فيديو، يستقبل YouTube عنوان IP لجهازك بحسب سياسة خصوصية Google."
         ]
       },

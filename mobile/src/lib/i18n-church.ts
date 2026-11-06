@@ -149,7 +149,7 @@ export const churchEn: typeof churchAr = {
   chWelcomeTeacher: 'You are now a teacher at your church.',
   chRequest: 'My church is not here', chRequestIntro: "If you have no invitation, send your church's details to the platform owner. No church is created without the owner's approval.",
   chRequestContact: "A way to reach you (phone or the church's website)", chRequestSent: 'Your request was sent. You will hear back in Notifications.',
-  chAdmin: 'Manage church', chProfileEdit: 'Church profile', chJoinPolicy: 'Joining', chJoinOpen: 'Open to everyone', chJoinApproval: "With the pastor's approval",
+  chAdmin: 'Manage church', chProfileEdit: 'Church profile', chJoinPolicy: 'Joining', chJoinOpen: 'Open to everyone', chJoinApproval: 'Pastor approves',
   chPendingMembers: 'Waiting for approval', chAllMembers: 'Members and teachers', chApprove: 'Approve', chBan: 'Ban', chUnban: 'Lift ban',
   chRemoveMember: 'Remove from church', chMakeTeacher: 'Make a teacher', chMakeMember: 'Make a member', chBannedLabel: 'Banned',
   chYoutubeChannel: 'YouTube channel',

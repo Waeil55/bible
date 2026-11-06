@@ -138,6 +138,11 @@ function Nav() {
         <Stack.Screen name="invite" options={{ ...over, title: t('chOpenInvite') }} />
         <Stack.Screen name="church-admin" options={{ title: t('chAdmin') }} />
         <Stack.Screen name="owner" options={{ title: t('chOwner') }} />
+        <Stack.Screen name="owner-churches" options={{ title: t('owChurches') }} />
+        <Stack.Screen name="owner-people" options={{ title: t('owPeople') }} />
+        <Stack.Screen name="owner-person" options={{ title: t('owPersonPage') }} />
+        <Stack.Screen name="owner-settings" options={{ title: t('owSettings') }} />
+        <Stack.Screen name="owner-log" options={{ title: t('owLog') }} />
         <Stack.Screen name="request-church" options={{ ...over, title: t('chRequest') }} />
         <Stack.Screen name="classes" options={{ title: t('clClasses') }} />
         <Stack.Screen name="class/[id]" options={{ title: t('clClass') }} />

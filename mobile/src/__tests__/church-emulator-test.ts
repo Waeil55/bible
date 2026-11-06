@@ -197,4 +197,31 @@ run('the church network from the app, in the emulators', () => {
     await church.unenroll(classId);
     expect(await church.myEnrollment(classId)).toBeNull();
   }, 120_000);
+
+  test('the owner finds a person, acts on them, reads the log, and speaks to everyone', async () => {
+    const reader = await account(`reader${stamp}@example.com`, 'Findable Reader');
+    as(await account('owner@example.com', 'Owner'));
+    await church.claimOwner();
+    const found = await church.ownerPeople('findable');
+    expect(found.people.map((p) => p.uid)).toContain(reader.userId);
+    expect((await church.ownerPerson(reader.userId)).email).toBe(reader.email);
+    await church.ownerAccount(reader.userId, 'suspend', { reason: 'Test' });
+    expect((await church.ownerPerson(reader.userId))).toMatchObject({ suspended: true, suspendedReason: 'Test' });
+    await church.ownerAccount(reader.userId, 'restore');
+    expect((await church.ownerPerson(reader.userId)).suspended).toBe(false);
+    const log = await church.auditLog(undefined, 5);
+    expect(log.map((l) => l.data.event)).toContain('account.restore');
+    const older = await church.auditLog(log[log.length - 1].data.at, 5);
+    expect(older[0].data.at).toBeLessThanOrEqual(log[log.length - 1].data.at);
+    expect((await church.allChurches('active')).length).toBeGreaterThan(0);
+    await church.setAnnouncement({ en: 'Hello everyone', ar: 'سلام للجميع', days: 2 });
+    as(null); // a guest reads it too
+    expect(await church.currentAnnouncement()).toMatchObject({ en: 'Hello everyone', ar: 'سلام للجميع' });
+    as(await account('owner@example.com', 'Owner'));
+    await church.setAnnouncement({ clear: true });
+    expect(await church.currentAnnouncement()).toBeNull();
+    await expect(church.ownerPeople('')).resolves.toBeTruthy();
+    as(reader);
+    await expect(church.ownerPeople('')).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+  }, 120_000);
 });

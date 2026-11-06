@@ -23,10 +23,16 @@ service cloud.firestore {
     }
     function str(v, max) { return v is string && v.size() <= max; }
     function optStr(d, k, max) { return !(k in d) || str(d[k], max); }
+    // The owner's emergency stop (config/frozen exists while it is on), and accounts the owner suspended: nothing new from them.
+    function mayWrite() {
+      return !exists(/databases/$(database)/documents/config/frozen)
+        && !exists(/databases/$(database)/documents/suspended/$(request.auth.uid));
+    }
 
-    // Platform settings (kill switch, limits): readable by the apps, written only by the owner's backend calls.
+    // Platform settings (kill switch, limits) and the owner's announcement: readable by the apps, written only by the
+    // owner's backend calls.
     match /config/{doc} {
-      allow read: if doc == 'platform';
+      allow read: if doc == 'platform' || doc == 'announcement';
     }
 
     // A reader's own profile; the preferred church is a preference only and never grants a role (Task1 §12).
@@ -90,7 +96,7 @@ service cloud.firestore {
         || activeRole(resource.data.churchId, ['pastor', 'teacher']) || isOwner());
       // The only thing a reader may write: joining as a plain member, for themselves — active at once in an open
       // church, pending approval otherwise. Roles come only from the backend.
-      allow create: if signedIn()
+      allow create: if signedIn() && mayWrite()
         && id == request.resource.data.churchId + '_' + request.auth.uid
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.role == 'member'
@@ -149,7 +155,7 @@ service cloud.firestore {
         || (signedIn() && resource.data.authorId == request.auth.uid)
         || activeRole(resource.data.churchId, ['pastor'])
         || isOwner();
-      allow create: if activeRole(request.resource.data.churchId, ['pastor', 'teacher'])
+      allow create: if activeRole(request.resource.data.churchId, ['pastor', 'teacher']) && mayWrite()
         && churchActive(request.resource.data.churchId)
         && request.resource.data.authorId == request.auth.uid
         && request.resource.data.status == 'visible'
@@ -167,7 +173,7 @@ service cloud.firestore {
         && publicPhotosAllowed(request.resource.data);
       // The author edits text and visibility; the pastor may hide or restore (D2). Nobody moves a post to another
       // church, changes its counters, or edits the backend's attachment results.
-      allow update: if (resource.data.authorId == request.auth.uid
+      allow update: if (resource.data.authorId == request.auth.uid && mayWrite()
             && activeRole(resource.data.churchId, ['pastor', 'teacher'])
             && onlyChanges(['text', 'visibility'])
             && request.resource.data.visibility in ['public', 'members', 'teachers']
@@ -194,7 +200,7 @@ service cloud.firestore {
       match /reactions/{uid} {
         function post() { return get(/databases/$(database)/documents/posts/$(postId)).data; }
         allow read: if canSee(post());
-        allow create, update: if signedIn() && uid == request.auth.uid && canSee(post())
+        allow create, update: if signedIn() && uid == request.auth.uid && mayWrite() && canSee(post())
           && activeRole(post().churchId, ['pastor', 'teacher', 'member'])
           && request.resource.data.keys().hasOnly(['kind', 'createdAt'])
           && request.resource.data.kind in ['amen', 'like', 'pray', 'heart'];
@@ -225,7 +231,7 @@ service cloud.firestore {
       function cls() { return get(/databases/$(database)/documents/classes/$(classId)).data; }
 
       allow read: if (resource.data.churchOk == true && resource.data.status == 'active') || leads(resource.data) || isOwner();
-      allow create: if activeRole(request.resource.data.churchId, ['pastor', 'teacher'])
+      allow create: if activeRole(request.resource.data.churchId, ['pastor', 'teacher']) && mayWrite()
         && churchActive(request.resource.data.churchId)
         && request.resource.data.teacherId == request.auth.uid
         && request.resource.data.status == 'active' && request.resource.data.churchOk == true
@@ -275,7 +281,7 @@ service cloud.firestore {
         }
         allow read: if leads(cls()) || isOwner()
           || (cls().status == 'active' && cls().churchOk == true && (meetingMember() || admitted()));
-        allow create: if leads(cls()) && cls().status == 'active'
+        allow create: if leads(cls()) && mayWrite() && cls().status == 'active'
           && request.resource.data.authorId == request.auth.uid
           && request.resource.data.keys().hasOnly(['title', 'body', 'youtubeId', 'authorId', 'authorName', 'createdAt'])
           && optStr(request.resource.data, 'authorName', 80)
@@ -309,7 +315,7 @@ service cloud.firestore {
       allow read: if isOwner();
     }
 
-    // invitations' secrets, class codes (classCodes), moderationActions, rate limits and everything else: backend only
+    // invitations' secrets, class codes (classCodes), suspended accounts, moderationActions, rate limits and everything else: backend only
     // (default deny).
   }
 }

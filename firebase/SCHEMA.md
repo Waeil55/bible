@@ -21,7 +21,10 @@ only **people and church data**. The rules are `firestore.rules` and `storage.ru
 | Collection | Key | Fields | Who writes |
 |---|---|---|---|
 | `config/platform` | — | switches and limits (`aiEnabled`, `uploadsEnabled`, `youtubeSyncEnabled`, `safeSearch`, `inviteTtlHours`, `pastorInvitesPerDay`, `pastorInvitesTotal`, `teacherInvitesPerDay`, `pastorInvitedChurchNeedsApproval`, `autoHideReports`, `commentCooldownSeconds`, `commentsPerDay`, `storyHours`, `killSwitchAt`) | backend (`setPlatformConfig`, `budgetGuard`); anyone reads |
-| `config/owners`, `config/youtube`, `config/billing` | — | owner uids; quota units used today; last budget message | backend only |
+| `config/owners`, `config/youtube`, `config/billing` | — | owner uids and `removed` (addresses that may not claim the role again); quota units used today; last budget message | backend only |
+| `config/announcement` | — | the owner's message to everyone: `en`, `ar`, `until`, `by`, `at` | backend writes; anyone reads |
+| `config/frozen` | — | exists only while the emergency stop is on (`networkFrozen` in `config/platform`); the rules refuse new content while it exists | backend only |
+| `suspended/{uid}` | auth uid | an account the owner suspended: `by`, `reason`, `at`. The rules and callables refuse new content from it at once, even with a sign-in it still holds | backend only |
 | `users/{uid}` | auth uid | `displayName`, `photoURL`, `lang`, `preferredChurchId`, `createdAt` | the user (these fields); readable by them and the owner |
 | `users/{uid}/saved/{postId}` | post id | `postId`, `churchId`, `savedAt` | the user |
 | `users/{uid}/notifications/{id}` | random | `kind`, details, `read`, `createdAt`, `expireAt` (TTL 60 days) | backend; the user marks read or deletes |

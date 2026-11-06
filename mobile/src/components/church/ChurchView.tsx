@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
-  choose, churchFeed, churchVideos, getChurch, isLiveStory, join, leave, myMembership, type Church, type Membership, type Post, type Video,
+  choose, churchFeed, churchVideos, getChurch, isLiveStory, isOwner, join, leave, myMembership, type Church, type Membership, type Post, type Video,
 } from '../../lib/church';
 import type { Doc } from '../../lib/cloud';
 import { useLang, useT, useTheme } from '../../lib/hooks';
@@ -150,7 +150,7 @@ export function ChurchView({ churchId, bottom = 48 }: { churchId: string; bottom
         {membership?.status === 'banned' ? <Text style={{ color: c.muted }}>{t('chBanned')}</Text> : null}
         {canPost ? <Button title={t('chNew')} icon="edit" onPress={() => router.push({ pathname: '/compose', params: { churchId } })} small /> : null}
         {church.status === 'active' ? <Button title={t('clClasses')} icon="book" kind="soft" onPress={() => router.push({ pathname: '/classes', params: { churchId } })} small /> : null}
-        {role === 'pastor' ? <Button title={t('chAdmin')} icon="shield" kind="soft" onPress={() => router.push({ pathname: '/church-admin', params: { id: churchId } })} small /> : null}
+        {role === 'pastor' || isOwner() ? <Button title={t('chAdmin')} icon="shield" kind="soft" onPress={() => router.push({ pathname: '/church-admin', params: { id: churchId } })} small /> : null}
         {busy ? <ActivityIndicator color={c.tint} /> : null}
       </View>
 

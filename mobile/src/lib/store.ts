@@ -33,6 +33,8 @@ export interface Prefs {
   churchId: string;
   /** people this reader blocked (uid → their name when blocked): their posts and comments are not shown (App Store 1.2) */
   blocked: Record<string, string>;
+  /** the owner's announcement this reader closed */
+  announcementSeen?: string;
 }
 
 export interface Mark {

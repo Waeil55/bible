@@ -7,6 +7,7 @@ import { useMemo, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Announcement } from '@/components/Announcement';
 import { Icon, type IconName } from '@/components/Icon';
 import { MediaArt } from '@/components/MediaArt';
 import { bookById, getBooks, loadChapter, readings, synaxarium, todayIso } from '@/engine';
@@ -111,6 +112,8 @@ export default function TodayScreen() {
         </Pressable>
       </View>
       <Text style={[styles.streakText, { color: c.muted, textAlign: align }]}>{days ? t('streakDays', { n: days }) : t('noStreak')}</Text>
+
+      <Announcement />
 
       {/* verse of the day */}
       <View style={styles.votd}>
