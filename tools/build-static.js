@@ -239,6 +239,10 @@ for (const lang of ['ar', 'en']) {
 }
 step('library');
 
+// ---------- the Bible study data: cross-references, Hebrew and Greek words, topics (tools/build-study.js) ----------
+copyDir(path.join(ROOT, 'data', 'study'), path.join(OUT, 'study'));
+step('study');
+
 // the site's total, and the biggest files (GitHub Pages: 1 GB per site, 100 MB per file)
 let total = 0, big = [];
 (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { const s = fs.statSync(p).size; total += s; big.push([s, p]); } } })(OUT);
