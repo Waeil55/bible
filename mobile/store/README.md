@@ -219,12 +219,29 @@ is where each text comes from:
 | 28 other translations | the website's openly licensed or public-domain editions (licence shown in the app) | free to publish with the credit |
 | English daily readings | shown in the KJV (the collected text was the NKJV, which is © Thomas Nelson) | free to publish |
 | Easton's Bible Dictionary, the Church Fathers (Schaff) | public domain | free to publish |
+| Cross-references (Treasury of Scripture Knowledge), topics (Nave), word study (Strong's 1890, KJV with numbers, 1904 Patriarchal Greek NT) | public domain (`tools/build-study.js` names each source) | free to publish |
+| The free books in the English library (159: Project Gutenberg, the Internet Archive, tertullian.org) | every named writer and translator died at least 71 years ago; each book's page says why it is free (`tools/fetch-free-library.js`) | free to publish; they come from every Christian tradition, and the shelves say so, so have a priest look through them |
 | Arabic explanations, Arabic dictionary, Agpeya, Synaxarium, library books | St-Takla.org | **needs St-Takla.org's permission** |
 | Fr. Tadros Y. Malaty's English explanations | Coptic Treasures Project PDFs | **needs the publisher's permission** (St. George's Church, Sporting, Alexandria) |
 | Hymns and sermons | St-Takla.org, the Internet Archive, LibriVox, SoundCloud; some CC BY-NC-ND | credit shown; the app is free and does not change them |
 
 Ask St-Takla.org (their contact page) and the publisher of Fr. Malaty's works for written permission to show their texts
 in a free app with credit and links. Keep the replies; Apple may ask for them.
+
+---
+
+## More places to publish
+
+The same app and data can go further, each with its own account. None of these is needed for the App Store and Google Play.
+
+| Where | What it takes | Build |
+|---|---|---|
+| The web (installable on any phone or computer) | already live at askholybible.com/m/ | `npm run build:pages`, then publish to Cloudflare Pages |
+| Amazon Appstore (Fire tablets) | a free Amazon developer account | the same Android build, as an `.apk` (an EAS profile with `"android": { "buildType": "apk" }`) |
+| Huawei AppGallery | a Huawei developer account, identity checked | the same Android build; notifications and maps that rely on Google services need checking on a Huawei phone |
+| Samsung Galaxy Store | a free Samsung seller account | the same Android build |
+| Microsoft Store (Windows) | a Microsoft developer account | the web app packaged with PWABuilder (pwabuilder.com) from askholybible.com/m/ |
+| Mac | an Apple Developer account (the same one) | the iPad build can be offered on Apple silicon Macs: a tick box in App Store Connect |
 
 ---
 

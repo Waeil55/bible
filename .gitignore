@@ -15,3 +15,6 @@ data/dictionary/.raw/
 data/media/.cache/
 data/library/.raw/
 !firebase/functions/.env.demo-askholybible
+testsprite_tests/
+testsprite_tests/tmp/
+testsprite_tests/tmp/config.json
