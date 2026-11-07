@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const bible = require('../lib/bible');
 const { addLanguages } = require('./audio-langs');
+const { addEnglish } = require('./audio-en');
 
 const OUT = path.join(__dirname, '..', 'data', 'audio.json');
 const TAKLA = 'https://st-takla.org/Multimedia/BibleAudioFiles_normalized/person1_without_music/www.St-Takla.org--';
@@ -95,7 +96,7 @@ const INTRO = 16, OUTRO = 6;
   }
   // ---------- the deuterocanonical books (men's readings that play as plain audio files) ----------
   // English: LibriVox (public domain). Tobit: KJV read by Glenn O'Brien, one file per chapter (the app's own KJV text).
-  //   1-2 Maccabees: Douay-Rheims read by Ron Altman, one file per chapter. Judith, Wisdom, Sirach, Baruch: Ron Altman's
+  //   1-2 Maccabees (KJV) and the chapters Armenta skipped: tools/audio-en.js. Judith, Wisdom, Sirach, Baruch: Ron Altman's
   //   complete Douay-Rheims Bible (several chapters a file; each chapter's place estimated from the length of its text).
   // Arabic: Tobit and Judith read by Fr. Barsoum Ishak (archive.org, one file per chapter); his Wisdom, Sirach and
   //   1 Maccabees are on SoundCloud (below).
@@ -110,12 +111,8 @@ const INTRO = 16, OUTRO = 6;
     const c = Number((s.title.match(/(\d+)/) || [])[1]); if (!c) continue;
     (map.en.Tob = map.en.Tob || {})[c] = { url: https(s.listen_url), cr: 'enDeutero' }; dc++;
   }
-  // 1-2 Maccabees (Douay-Rheims), "Book 1, Chap.1" ... one file each
-  for (const s of (await lv(18031)).sections) {
-    const m = s.title.match(/Book\s*(\d)\D+(\d+)/); if (!m) continue;
-    const id = m[1] === '1' ? '1Macc' : '2Macc';
-    (map.en[id] = map.en[id] || {})[Number(m[2])] = { url: https(s.listen_url), cr: 'enDeutero' }; dc++;
-  }
+  // 1-2 Maccabees (KJV), and other men's readings of the chapters Armenta skipped
+  dc += await addEnglish(map);
   // Judith, Wisdom, Sirach, Baruch inside Ron Altman's complete reading ("Sirach 16-29")
   const DRA_IDS = { judith: 'Jdt', wisdom: 'Wis', sirach: 'Sir', baruch: 'Bar' };
   for (const s of (await lv(18352)).sections) {
