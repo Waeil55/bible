@@ -1,4 +1,4 @@
-// What can be done with a verse: its explanation, share as a picture, bookmark, highlight, note, copy, ask.
+// What can be done with a verse: listen from it, its explanation, share as a picture, bookmark, highlight, note, copy, ask.
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
@@ -16,7 +16,7 @@ import type { ReaderVerse } from '../lib/translations';
 import { Icon, type IconName } from './Icon';
 import { CloseButton } from './ui';
 
-export function VerseSheet({ book, chapter, verse, onClose }: { book: string; chapter: number; verse: ReaderVerse | null; onClose: () => void }) {
+export function VerseSheet({ book, chapter, verse, onClose, onListen }: { book: string; chapter: number; verse: ReaderVerse | null; onClose: () => void; onListen?: (n: number) => void }) {
   const c = useTheme();
   const t = useT();
   const lang = useLang();
@@ -53,6 +53,8 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
   };
 
   const actions: { icon: IconName; label: string; onPress: () => void; active?: boolean }[] = [
+    // the chapter's recording from this verse (the reader then follows it verse by verse)
+    ...(onListen ? [{ icon: 'play' as IconName, label: t('plListenFrom'), onPress: () => go(() => onListen(verse.n)) }] : []),
     { icon: 'sparkles', label: t('explanation'), onPress: () => go(() => router.push({ pathname: '/verse/[book]/[chapter]/[verse]', params: { book, chapter: String(chapter), verse: String(verse.n) } })) },
     { icon: 'word', label: t('studyVerse'), onPress: () => go(() => router.push({ pathname: '/study/[book]/[chapter]/[verse]', params: { book, chapter: String(chapter), verse: String(verse.n), tab: 'words' } })) },
     { icon: 'link', label: t('crossRefs'), onPress: () => go(() => router.push({ pathname: '/study/[book]/[chapter]/[verse]', params: { book, chapter: String(chapter), verse: String(verse.n), tab: 'refs' } })) },

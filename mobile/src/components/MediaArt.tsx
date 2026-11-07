@@ -1,4 +1,5 @@
-// The picture of an album: a liturgical colour of its own (the same every time for the same album) with an icon.
+// The picture of an album (or of whatever plays): a liturgical colour of its own (the same every time for the same
+// album) with an icon.
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
@@ -19,9 +20,17 @@ function hash(s: string) {
   return h;
 }
 
+// what the player holds besides albums (lib/player.ts names them so): a Bible chapter, an Agpeya hour, a text read aloud
+const KINDS: [string, IconName, number][] = [
+  ['bible:', 'book', 5],
+  ['agpeya:', 'pray', 1],
+  ['speech:', 'volume', 2],
+];
+
 export function MediaArt({ id, cat, size, radius = 16 }: { id: string; cat?: string; size: number; radius?: number }) {
-  const [a, b] = COLOURS[hash(id) % COLOURS.length];
-  const icon: IconName = cat === 'sermons' ? 'waveform' : 'music';
+  const kind = KINDS.find(([p]) => id.startsWith(p));
+  const [a, b] = COLOURS[kind ? kind[2] : hash(id) % COLOURS.length];
+  const icon: IconName = kind ? kind[1] : cat === 'sermons' ? 'waveform' : 'music';
   return (
     <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden' }}>
       <LinearGradient colors={[a, b]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />

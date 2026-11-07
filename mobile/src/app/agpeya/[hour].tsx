@@ -1,4 +1,5 @@
-// One Agpeya hour, with a contents menu that jumps to each prayer.
+// One Agpeya hour, with a contents menu that jumps to each prayer, and Listen: the hour's recording (or, with none,
+// the hour read aloud) in the app's one player.
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -11,6 +12,8 @@ import { CloseButton, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
 import { plainText, usePage } from '@/lib/page';
+import { getPlayer, playAgpeya, toggle, usePlayer } from '@/lib/player';
+import { readAloud } from '@/lib/readAloud';
 import { useApp } from '@/lib/store';
 import type { AgpeyaHour } from '@/lib/types';
 
@@ -20,6 +23,7 @@ export default function AgpeyaHourScreen() {
   const t = useT();
   const insets = useSafeAreaInsets();
   const readLang = useApp((s) => s.prefs.readLang);
+  const uiLang = useApp((s) => s.prefs.uiLang);
   const { data, error, loading, reload } = useAsync(() => getJSON<AgpeyaHour>(`agpeya/${readLang}/${enc(String(hour))}.json`), [readLang, hour]);
   const scroll = useRef<ScrollView>(null);
   const positions = useRef<number[]>([]);
@@ -27,6 +31,18 @@ export default function AgpeyaHourScreen() {
   const keepAwake = useApp((s) => s.prefs.keepAwake);
   const pageInfo = useMemo(() => (data ? { title: `${t('agpeya')} · ${data.title}`, text: plainText(data.html) } : null), [data, t]);
   usePage(pageInfo);
+  // listening: the hour's recording in the one player (lib/player.ts); an hour with no recording is read aloud
+  const here = usePlayer((s) => {
+    const q = s.queue[s.index];
+    return !!s.album && ((q?.kind === 'agpeya' && q.ref?.hour === hour && q.ref.lang === readLang) || q?.sayId === `agpeya:${readLang}:${hour}`);
+  });
+  const on = usePlayer((s) => s.want) && here;
+  const listen = async () => {
+    if (here) return toggle();
+    if (!data) return;
+    await playAgpeya(readLang, uiLang, [{ id: String(hour), title: data.title }], 0);
+    if (getPlayer().error === 'none') readAloud(`agpeya:${readLang}:${hour}`, plainText(data.html), readLang, data.title);
+  };
   useFocusEffect(
     useCallback(() => {
       if (!keepAwake) return undefined;
@@ -41,9 +57,14 @@ export default function AgpeyaHourScreen() {
         options={{
           title: data?.title || t('agpeya'),
           headerRight: () => (
-            <Pressable onPress={() => setMenu(true)} hitSlop={10} accessibilityLabel={t('contents')}>
-              <Icon name="more" color={c.tint} />
-            </Pressable>
+            <View style={styles.head}>
+              <Pressable onPress={() => void listen()} hitSlop={10} accessibilityRole="button" accessibilityLabel={on ? t('pause') : t('plListenHour')}>
+                <Icon name={on ? 'pause' : 'volume'} color={c.tint} />
+              </Pressable>
+              <Pressable onPress={() => setMenu(true)} hitSlop={10} accessibilityLabel={t('contents')}>
+                <Icon name="more" color={c.tint} />
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -80,6 +101,7 @@ export default function AgpeyaHourScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   pad: { padding: 18, paddingBottom: 60 },
   shade: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   menu: { maxHeight: '70%', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingHorizontal: 18, paddingTop: 14 },

@@ -13,6 +13,7 @@ import 'react-native-reanimated';
 
 import { AskFab } from '@/components/AskFab';
 import { ListenFab } from '@/components/ListenFab';
+import { PagePlayer } from '@/components/MiniPlayer';
 import { installWebAlerts, WebAlerts } from '@/components/WebAlerts';
 import { CloseButton, ErrorView } from '@/components/ui';
 import { boot, wakeHelper } from '@/engine';
@@ -181,6 +182,8 @@ function Nav() {
       {/* the Ask button on every page, and Listen above it on the pages made to be read */}
       <AskFab />
       <ListenFab />
+      {/* what plays (a chapter, a text read aloud, a hymn), on the pages that are not tabs */}
+      <PagePlayer />
       {/* on the web: the iPhone's alerts and action sheets (components/WebAlerts.tsx) */}
       <WebAlerts />
     </ThemeProvider>
