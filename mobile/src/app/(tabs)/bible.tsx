@@ -214,6 +214,7 @@ export default function BibleScreen() {
         palette={c}
         readMode={readMode}
         audioVerse={active ? audio.verse : 0}
+        audioWord={active ? audio.word : -1}
         credit={active ? audio.credit?.name : undefined}
         autoScroll={active && scrolling}
         speed={speed}
@@ -223,7 +224,7 @@ export default function BibleScreen() {
         onStopAutoScroll={stopAutoScroll}
       />
     ),
-    [code, version, c, readMode, audio.verse, audio.credit?.name, scrolling, speed, go, onScrolled, stopAutoScroll],
+    [code, version, c, readMode, audio.verse, audio.word, audio.credit?.name, scrolling, speed, go, onScrolled, stopAutoScroll],
   );
 
   const shade = paper ? PARCHMENT.edge : c.bg;
@@ -404,6 +405,7 @@ interface PageProps {
   palette: Palette;
   readMode: boolean;
   audioVerse: number;
+  audioWord: number;
   credit: string | undefined;
   autoScroll: boolean;
   speed: number;
@@ -413,7 +415,7 @@ interface PageProps {
   onStopAutoScroll: () => void;
 }
 
-const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, version, palette: c, readMode, audioVerse, credit, autoScroll, speed, go, onSelect, onScrolled, onStopAutoScroll }: PageProps) {
+const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, version, palette: c, readMode, audioVerse, audioWord, credit, autoScroll, speed, go, onSelect, onScrolled, onStopAutoScroll }: PageProps) {
   const t = useT();
   const lang = useLang();
   const insets = useSafeAreaInsets();
@@ -592,13 +594,14 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
         showNum={showNums}
         mark={marks[markKey(book, chapter, item.n)]}
         speaking={audioVerse === item.n}
+        word={audioVerse === item.n ? audioWord : -1}
         flash={flash === item.n}
         palette={c}
         rowRef={setRow}
         onPress={onSelect}
       />
     ),
-    [code, rtl, font, scale, spacing, showNums, marks, book, chapter, audioVerse, flash, c, onSelect, setRow, parallel, secondBook.data],
+    [code, rtl, font, scale, spacing, showNums, marks, book, chapter, audioVerse, audioWord, flash, c, onSelect, setRow, parallel, secondBook.data],
   );
 
   const bookName = own ? bookById(book)?.[lang] : vb?.name || bookById(book)?.[lang];
@@ -689,19 +692,30 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
   );
 });
 
-const VerseRow = memo(function VerseRow({ verse, text, second, secondFont, rtl, font, base, scale, spacing, showNum, mark, speaking, flash, palette: c, rowRef, onPress }: {
+// the verse's words (split at spaces, as the recording's word timings count them) with the one being read marked
+function wordsWithNow(text: string, now: number, style: object) {
+  let n = -1;
+  return text.split(/(\s+)/).map((part, i) => {
+    if (!part || /^\s+$/.test(part)) return part;
+    n++;
+    return n === now ? <Text key={i} style={style}>{part}</Text> : part;
+  });
+}
+
+const VerseRow = memo(function VerseRow({ verse, text, second, secondFont, rtl, font, base, scale, spacing, showNum, mark, speaking, word, flash, palette: c, rowRef, onPress }: {
   verse: ReaderVerse; text: string; second: string; secondFont: string | undefined; rtl: boolean; font: string | undefined; base: number; scale: number; spacing: number; showNum: boolean;
-  mark?: Mark; speaking: boolean; flash: boolean; palette: Palette; rowRef: (n: number, row: View | null) => void; onPress: (v: ReaderVerse) => void;
+  mark?: Mark; speaking: boolean; word: number; flash: boolean; palette: Palette; rowRef: (n: number, row: View | null) => void; onPress: (v: ReaderVerse) => void;
 }) {
   const n = verse.n;
   const ref = useCallback((row: View | null) => rowRef(n, row), [rowRef, n]);
   const fs = base * scale;
   const bg = speaking || flash ? c.chip : mark?.hl ? c.highlight[mark.hl] : 'transparent';
+  const now = { backgroundColor: c.dark ? 'rgba(214, 180, 90, 0.38)' : 'rgba(233, 196, 106, 0.55)', borderRadius: 4 };
   return (
     <Pressable ref={ref} onPress={() => onPress(verse)} accessibilityHint={String(verse.n)} style={({ pressed }) => [styles.verse, { backgroundColor: bg, opacity: pressed ? 0.7 : 1, borderColor: speaking ? c.tint : 'transparent' }]}>
       <Text style={{ color: c.text, fontSize: fs, lineHeight: fs * (rtl ? 1.85 : 1.62) * spacing, textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', fontFamily: font }}>
         {showNum ? <Text style={{ color: c.verseNum, fontSize: fs * 0.6, fontWeight: '600' }}>{verse.n} </Text> : null}
-        {text || '—'}
+        {speaking && word >= 0 && text ? wordsWithNow(text, word, now) : text || '—'}
         {mark?.bm ? <Text style={{ color: c.tint, fontSize: fs * 0.7 }}>  ★</Text> : null}
         {mark?.note ? <Text style={{ color: c.gold, fontSize: fs * 0.7 }}>  ✎</Text> : null}
       </Text>

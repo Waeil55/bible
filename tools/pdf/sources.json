@@ -1,0 +1,44 @@
+{
+  "_about": "Fr. Tadros Yacoub Malaty's own published English volumes that fill chapters the Coptic Treasures PDFs (tools/build-malaty-en.js) do not have. Built by tools/pdf/build_malaty_en.py. Only the chapters listed are written.",
+  "malaty": [
+    {
+      "book": "2Chr",
+      "file": "sources/malaty-en-ukmid/2Chr.pdf",
+      "download": "https://ukmidcopts.org/download/250/",
+      "source": "https://ukmidcopts.org/resources/bookstore/bible-study/",
+      "sourceName": "Coptic Orthodox Diocese of the Midlands, UK (English edition)",
+      "chapters": "0-19,21-36",
+      "skipPages": "342-358",
+      "_note": "pages 342-358 print chapter 19 a second time where chapter 20 should be (the contents list names chapter 20, but its text is not in the file; the copy on myorthodoxbooks.org is the same file), so 2 Chronicles 20 has no English text"
+    },
+    {
+      "book": "Ezek",
+      "file": "sources/malaty-en-ukmid/Ezek.pdf",
+      "download": "https://ukmidcopts.org/download/186/",
+      "source": "https://ukmidcopts.org/resources/bookstore/bible-study/",
+      "sourceName": "Coptic Orthodox Diocese of the Midlands, UK (English edition, 2004)",
+      "translator": "Dr. George Botros",
+      "chapters": "6-48"
+    },
+    {
+      "book": "Luke",
+      "file": "sources/malaty-en-pdf/Luke.pdf",
+      "download": "https://drive.usercontent.google.com/download?id=1LLF58b3X-9h3x79BYC55-8dst12R2dgW&export=download&confirm=t",
+      "source": "https://ml.coptic-treasures.com/author-speaker/father-tadros-yakoup-malaty/",
+      "sourceName": "Coptic Treasures Project (English edition)",
+      "translator": "Dr. George Botros",
+      "order": "any",
+      "chapters": "1,10-12",
+      "_note": "this volume prints chapters 10-12 between chapter 1 and chapter 2; the splitter in build-malaty-en.js reads headings in increasing order only, so it filed 10-12 under chapter 1"
+    },
+    {
+      "book": "Luke",
+      "file": "sources/malaty-en-other/Luke-sporting.pdf",
+      "download": "https://myorthodoxbooks.org/wp-content/uploads/2020/07/42.luke_.pdf",
+      "source": "https://myorthodoxbooks.org/english/",
+      "sourceName": "St. George Church, Sporting, Alexandria (English translation, via myorthodoxbooks.org)",
+      "chapters": "13-24",
+      "dropLines": ["^\\(?Page\\s*\\(?\\d+\\s*[-–:]\\s*\\d+\\)?\\)?$"]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# tools/timings/align.py. Python 3.12 (ctranslate2's wheel for 3.15 is new and Windows Application Control blocks it;
+# PyAV is not needed: align.py decodes audio with the ffmpeg that imageio-ffmpeg brings). On Windows, without changing
+# the installed Python, an embeddable Python 3.12 works:
+#   python -m pip install --target <py312>/Lib/site-packages --python-version 3.12 --only-binary=:all: --platform win_amd64 -r tools/timings/requirements.txt
+#   (and enable `import site` plus a `Lib/site-packages` line in <py312>/python312._pth)
+faster-whisper==1.2.1
+ctranslate2==4.8.4
+numpy
+imageio-ffmpeg==0.7.0
