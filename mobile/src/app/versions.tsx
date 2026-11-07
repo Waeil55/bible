@@ -28,8 +28,10 @@ export default function VersionsScreen() {
     const own = all.filter((v) => isOwn(v.code));
     const rest = all.filter((v) => !isOwn(v.code)).sort((a, b) => a[lang].localeCompare(b[lang], lang));
     const f = q.trim().toLowerCase();
-    return [...own, ...rest].filter((v) => !f || `${v.name} ${v.ar} ${v.en} ${v.title}`.toLowerCase().includes(f));
-  }, [data, lang, q]);
+    // the version being read is not offered as the second one: under each verse it would only repeat the verse
+    return [...own, ...rest].filter((v) => (!second || v.code !== reading) && (!f || `${v.name} ${v.ar} ${v.en} ${v.title}`.toLowerCase().includes(f)));
+  }, [data, lang, q, second, reading]);
+  const secondName = useMemo(() => (data || []).find((v) => v.code === parallel), [data, parallel]);
 
   const choose = (v: Version) => {
     if (second) {
@@ -63,7 +65,17 @@ export default function VersionsScreen() {
               <Text style={[styles.flex, styles.name, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('parallelNone')}</Text>
               {!parallel ? <Icon name="check" size={20} color={c.tint} /> : null}
             </Pressable>
-          ) : null}
+          ) : (
+            // reading two versions at once starts here too, not only in the reader's settings
+            <Pressable onPress={() => router.push({ pathname: '/versions', params: { pick: 'second' } })} accessibilityRole="button" style={({ pressed }) => [styles.row, { backgroundColor: c.card, borderColor: c.border, flexDirection: rtl ? 'row-reverse' : 'row', opacity: pressed ? 0.75 : 1 }]}>
+              <Icon name="globe" size={20} color={c.tint} />
+              <View style={styles.flex}>
+                <Text style={[styles.secondTitle, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('parallelVersion')}</Text>
+                <Text style={[styles.meta, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{secondName ? secondName.name : t('parallelNone')}</Text>
+              </View>
+              <Icon name={rtl ? 'left' : 'right'} size={18} color={c.muted} />
+            </Pressable>
+          )}
         </View>
       }
       renderItem={({ item: v }) => {
@@ -97,6 +109,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: 14, lineHeight: 20 },
   row: { alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1 },
   name: { fontSize: 18, fontWeight: '700' },
+  secondTitle: { fontSize: 15.5, fontWeight: '700' },
   meta: { fontSize: 13, marginTop: 2 },
   lic: { fontSize: 11, marginTop: 2 },
 });
