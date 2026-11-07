@@ -75,7 +75,7 @@ export interface AppState {
   session: auth.Session | null;
   syncedAt: number | null;
   /** A verse to show in the reader (set by search, readings, saved verses…); not saved. */
-  focus: { book: string; chapter: number; verse: number | null; t: number } | null;
+  focus: { book: string; chapter: number; verse: number | null; t: number; quiet?: boolean } | null;
 }
 
 const deviceLang = (): Lang => {
@@ -232,9 +232,9 @@ export function setSameLang(on: boolean) {
 }
 
 /** Opens a chapter (and a verse) in the reader; the caller then navigates to the Bible tab. */
-export function focusPassage(book: string, chapter: number, verse: number | null = null) {
+export function focusPassage(book: string, chapter: number, verse: number | null = null, quiet = false) {
   const chapters = [{ book, chapter, t: Date.now() }, ...state.history.chapters.filter((c) => !(c.book === book && c.chapter === chapter))].slice(0, 60);
-  setState({ focus: { book, chapter, verse, t: Date.now() }, history: { ...state.history, last: { book, chapter }, chapters } }, ['history']);
+  setState({ focus: { book, chapter, verse, t: Date.now(), quiet }, history: { ...state.history, last: { book, chapter }, chapters } }, ['history']);
 }
 
 // ---------- history ----------

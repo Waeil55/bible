@@ -11,7 +11,7 @@ import { askHelper } from '../lib/askHelper';
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { t as translate } from '../lib/i18n';
 import { markKey, setMark, useApp } from '../lib/store';
-import { HIGHLIGHT_COLORS, type HighlightColor } from '../lib/theme';
+import { bibleFont, HIGHLIGHT_COLORS, type HighlightColor } from '../lib/theme';
 import type { ReaderVerse } from '../lib/translations';
 import { Icon, type IconName } from './Icon';
 import { CloseButton } from './ui';
@@ -84,7 +84,7 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
           <View style={[styles.grip, { backgroundColor: c.border }]} />
           <CloseButton onPress={onClose} style={[styles.x, lang === 'ar' ? { left: 14 } : { right: 14 }]} />
           <Text style={[styles.ref, { color: c.tint }]}>{ref}</Text>
-          <Text numberOfLines={3} style={[styles.text, { color: c.text, textAlign: textRtl ? 'right' : 'left', writingDirection: textRtl ? 'rtl' : 'ltr', fontFamily: verse.x ? undefined : readLang === 'ar' ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{text}</Text>
+          <Text numberOfLines={3} style={[styles.text, { color: c.text, textAlign: textRtl ? 'right' : 'left', writingDirection: textRtl ? 'rtl' : 'ltr', fontFamily: verse.x ? undefined : bibleFont(readLang === 'ar') }]}>{text}</Text>
 
           <View style={styles.grid}>
             {actions.map((a) => (

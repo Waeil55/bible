@@ -81,7 +81,7 @@ ${earlyColours(themes)}
 ${fitCheck()}
 </script>
 <style>
-html, body { background: var(--shell, ${start}); }
+html, body { background: var(--shell, ${start}); overscroll-behavior-x: none; }
 #launch { position: fixed; inset: 0; z-index: 9999; background: var(--shell, ${start}) url(${base}icons/splash.png) center / ${launchWidth}px no-repeat; transition: opacity .25s; }
 @media (display-mode: standalone) {
   html:not(.short-screen) { height: min(100lvh, calc(100% + env(safe-area-inset-top))); }

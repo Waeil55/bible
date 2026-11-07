@@ -8,11 +8,12 @@ import { useLang, useT, useTheme } from '../lib/hooks';
 import { pinPage, useWholePage } from '../lib/page';
 import { usePlayer } from '../lib/player';
 import { ASK_BUTTON, GAP, useFabBottom } from '../lib/tabBar';
+import { BarsMotion } from './BarsMotion';
 import { Icon } from './Icon';
 import { FAB, listenShows } from './ListenFab';
 import { DOCKED_HEIGHT } from './MiniPlayer';
 
-const HIDDEN = ['/ask', '/helper', '/player', '/share', '/login', '/versions', '/books', '/chats', '/settings', '/profile', '/about', '/privacy', '/offline'];
+const HIDDEN = ['/', '/ask', '/helper', '/player', '/share', '/login', '/versions', '/books', '/chats', '/settings', '/profile', '/about', '/privacy', '/offline'];
 
 const hidden = (pathname: string) => HIDDEN.some((p) => pathname === p || pathname.startsWith(p + '/'));
 
@@ -43,22 +44,24 @@ export function AskFab() {
   if (hidden(pathname)) return null;
   const bottom = tab ? tabBottom : insets.bottom + 16 + (docked ? DOCKED_HEIGHT : 0);
   return (
-    <Pressable
-      onPress={() => {
-        pinPage();
-        router.push('/helper');
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={t('askAboutPage')}
-      style={({ pressed }) => [styles.fab, rtl ? { left: 16 } : { right: 16 }, { bottom, backgroundColor: c.tint, opacity: pressed ? 0.8 : 1 }]}>
-      <Icon name="sparkles" color={c.dark ? '#18130e' : '#fff'} size={24} />
-    </Pressable>
+    <BarsMotion style={[styles.place, rtl ? { left: 16 } : { right: 16 }, { bottom }]}>
+      <Pressable
+        onPress={() => {
+          pinPage();
+          router.push('/helper');
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={t('askAboutPage')}
+        style={({ pressed }) => [styles.fab, { backgroundColor: c.tint, opacity: pressed ? 0.8 : 1 }]}>
+        <Icon name="sparkles" color={c.dark ? '#18130e' : '#fff'} size={24} />
+      </Pressable>
+    </BarsMotion>
   );
 }
 
 const styles = StyleSheet.create({
+  place: { position: 'absolute' },
   fab: {
-    position: 'absolute',
     width: ASK_BUTTON,
     height: ASK_BUTTON,
     borderRadius: ASK_BUTTON / 2,

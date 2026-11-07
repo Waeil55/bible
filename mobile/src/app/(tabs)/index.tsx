@@ -1,12 +1,13 @@
-// Today: the first page. The date (civil and Coptic), the reading streak, the verse of the day, carry on reading,
-// today's part of the reading plan, the day's readings and saint, the Agpeya prayer of the hour, something to
-// listen to, and a question for the Bible Helper.
+// The first page: the date (civil and Coptic) and the reading streak, Continue (back to the exact place the reader left),
+// everything the app holds (components/AllContents.tsx), then today: the verse of the day, the reading plan, the day's
+// readings and saint, and something to listen to.
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AllContents, ContinueCard } from '@/components/AllContents';
 import { Announcement } from '@/components/Announcement';
 import { Icon, type IconName } from '@/components/Icon';
 import { MediaArt } from '@/components/MediaArt';
@@ -21,6 +22,7 @@ import { dayLabel, isPlanId, planDays, planStatus, streak } from '@/lib/plans';
 import { playAlbum, toggle, usePlayer } from '@/lib/player';
 import { openPassage } from '@/lib/refs';
 import { useApp } from '@/lib/store';
+import { bibleFont } from '@/lib/theme';
 import { useTabBarSpace } from '@/lib/tabBar';
 import type { AgpeyaHourInfo, MediaAlbum, MediaIndex } from '@/lib/types';
 import { dayNumber, verseOfTheDay } from '@/lib/votd';
@@ -115,6 +117,12 @@ export default function TodayScreen() {
 
       <Announcement />
 
+      <ContinueCard />
+
+      <AllContents notes={{ hour: hour?.title, saint: saint.data?.saints?.[0]?.title, coptic: copt, listening: track?.title || featured?.title }} />
+
+      <Text style={[styles.heading, { color: c.text, textAlign: align }]}>{t('today')}</Text>
+
       {/* verse of the day */}
       <View style={styles.votd}>
         <LinearGradient colors={c.dark ? ['#3a2412', '#1d140c'] : ['#7a2e12', '#b8892b']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -122,7 +130,7 @@ export default function TodayScreen() {
           <Icon name="quote" size={18} color="rgba(255,255,255,0.85)" />
           <Text style={styles.votdLabel}>{t('verseOfDay')}</Text>
         </View>
-        <Text selectable style={[styles.votdText, { textAlign: ar ? 'right' : 'left', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{vText || '…'}</Text>
+        <Text selectable style={[styles.votdText, { textAlign: ar ? 'right' : 'left', fontFamily: bibleFont(ar) }]}>{vText || '…'}</Text>
         <Text selectable style={[styles.votdRef, { textAlign: ar ? 'right' : 'left' }]}>{vRef}</Text>
         <View style={[styles.votdBtns, { flexDirection: row }]}>
           <Pill icon="book" label={t('read')} onPress={() => openPassage(votd.book, votd.chapter, votd.verse)} />
@@ -131,11 +139,6 @@ export default function TodayScreen() {
           <Pill icon="pray" label={t('reflectToday')} onPress={() => askHelper(translate(readLang, 'reflectQ', { b: bookById(votd.book)?.[readLang] || votd.book, c: votd.chapter, v: votd.verse }), { book: votd.book, chapter: votd.chapter, verse: votd.verse })} />
         </View>
       </View>
-
-      {/* carry on reading */}
-      <Card icon="book" title={t('continueRead')} onPress={() => openPassage(history.last.book, history.last.chapter)}>
-        <Text style={[styles.big, { color: c.text, textAlign: align }]}>{`${bookById(history.last.book)?.[lang] || history.last.book} ${history.last.chapter}`}</Text>
-      </Card>
 
       {/* reading plan */}
       {planInfo ? (
@@ -182,11 +185,6 @@ export default function TodayScreen() {
           ))}
         </Card>
       ) : null}
-
-      {/* the Agpeya hour */}
-      <Card icon="agpeya" title={t('nowHour')} onPress={() => router.push({ pathname: '/agpeya/[hour]', params: { hour: hourId } })}>
-        <Text style={[styles.big, { color: c.text, textAlign: align }]}>{hour?.title || t('agpeya')}</Text>
-      </Card>
 
       {/* listen */}
       {album && track ? (
@@ -236,11 +234,6 @@ export default function TodayScreen() {
         </Card>
       ) : null}
 
-      {/* ask */}
-      <Pressable onPress={() => router.push('/ask')} accessibilityRole="button" style={({ pressed }) => [styles.ask, { backgroundColor: c.card, borderColor: c.border, flexDirection: row, opacity: pressed ? 0.8 : 1 }]}>
-        <Icon name="ask" size={20} color={c.tint} />
-        <Text style={[styles.flex, { color: c.muted, fontSize: 16, textAlign: align }]}>{t('askPh')}</Text>
-      </Pressable>
     </ScrollView>
   );
 }
@@ -293,7 +286,7 @@ const styles = StyleSheet.create({
   aiLink: { alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
   pad: { paddingHorizontal: 16, paddingBottom: 30, gap: 14 },
   head: { alignItems: 'flex-start', gap: 12 },
-  hello: { fontSize: 30, fontWeight: '800' },
+  hello: { fontSize: 28, fontWeight: '800' },
   date: { fontSize: 14, marginTop: 2 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20 },
   streakText: { fontSize: 13, marginTop: -6 },
@@ -319,5 +312,5 @@ const styles = StyleSheet.create({
   bar: { height: 6, borderRadius: 3, overflow: 'hidden', marginTop: 2 },
   lesson: { gap: 10, alignItems: 'center' },
   mediaRow: { alignItems: 'center', gap: 12 },
-  ask: { alignItems: 'center', gap: 10, padding: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
+  heading: { fontSize: 20, fontWeight: '800', marginTop: 8 },
 });

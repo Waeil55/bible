@@ -3,6 +3,7 @@
 // translation is read in its own words, book names and direction, one language at a time.
 import { enc, getJSON } from './api';
 import type { Verse } from './types';
+import { bibleFont } from './theme';
 
 export interface Version {
   code: string;
@@ -48,4 +49,4 @@ export function versionVerses(base: Verse[], text: string[] | undefined): Reader
 export const verseText = (v: ReaderVerse, code: string) => (isOwn(code) ? (code === 'ar' ? v.ar : v.en) : v.x || '');
 
 /** Scripts the app's two text fonts do not cover read in the system font. */
-export const fontFor = (code: string): string | undefined => (code === 'ar' ? 'Amiri_400Regular' : isOwn(code) || /^(fr|es|de|it|pt|nl|la|pl|cs|hr|sr|sw|tl|vi)$/.test(code) ? 'CrimsonPro_400Regular' : undefined);
+export const fontFor = (code: string): string | undefined => (code === 'ar' ? bibleFont(true) : isOwn(code) || /^(fr|es|de|it|pt|nl|la|pl|cs|hr|sr|sw|tl|vi)$/.test(code) ? 'CrimsonPro_400Regular' : undefined);

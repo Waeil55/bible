@@ -8,6 +8,7 @@ import { Button, Chip, Field, Segmented, wide } from '@/components/ui';
 import { authorName, bookById, searchBible, searchExplanations, type SearchHit } from '@/engine';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { focusPassage, useApp } from '@/lib/store';
+import { bibleFont } from '@/lib/theme';
 
 type Mode = 'bible' | 'explanations' | 'meaning';
 type Hit = SearchHit | { author: string; book: string; chapter: number; score: number };
@@ -17,8 +18,8 @@ export default function SearchScreen() {
   const t = useT();
   const lang = useLang();
   const readLang = useApp((s) => s.prefs.readLang);
-  const [q, setQ] = useState('');
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; q?: string }>();
+  const [q, setQ] = useState(params.q || '');
   const [mode, setMode] = useState<Mode>(params.mode === 'meaning' ? 'meaning' : 'bible');
   const [testament, setTestament] = useState<string | null>(null);
   const [hits, setHits] = useState<Hit[]>([]);
@@ -88,7 +89,7 @@ export default function SearchScreen() {
             return (
               <Pressable onPress={() => { focusPassage(h.book, h.chapter, h.verse); router.navigate('/bible'); }} style={({ pressed }) => [styles.item, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.7 : 1 }]}>
                 <Text style={[styles.ref, { color: c.tint, textAlign: rtl ? 'right' : 'left' }]}>{`${bk ? bk[lang] : h.book} ${h.chapter}:${h.verse}`}</Text>
-                <Text style={{ color: c.text, fontSize: 16, lineHeight: ar ? 28 : 23, textAlign: ar ? 'right' : 'left', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }}>{h.text}</Text>
+                <Text style={{ color: c.text, fontSize: 16, lineHeight: ar ? 28 : 23, textAlign: ar ? 'right' : 'left', fontFamily: bibleFont(ar) }}>{h.text}</Text>
               </Pressable>
             );
           }

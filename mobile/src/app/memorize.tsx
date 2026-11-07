@@ -11,6 +11,7 @@ import { bookById, getBooks, loadChapter } from '@/engine';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { hiddenAt } from '@/lib/memorize';
 import { useApp } from '@/lib/store';
+import { bibleFont } from '@/lib/theme';
 import type { Lang } from '@/lib/types';
 
 const KEY = 'agape.memorized';
@@ -85,7 +86,7 @@ function Practice({ item, lang, title, known, onKnown, onBack }: { item: Pick; l
   const text = lang === 'ar' ? v.ar : v.en;
   const words = text.split(/\s+/).filter(Boolean);
   const ar = lang === 'ar';
-  const font = ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular';
+  const font = bibleFont(ar);
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide]}>
       <Pressable onPress={onBack} accessibilityRole="button" hitSlop={8} style={[styles.back, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>

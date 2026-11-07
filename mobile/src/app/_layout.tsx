@@ -2,12 +2,13 @@ import { Amiri_400Regular } from '@expo-google-fonts/amiri/400Regular';
 import { Amiri_700Bold } from '@expo-google-fonts/amiri/700Bold';
 import { CrimsonPro_400Regular } from '@expo-google-fonts/crimson-pro/400Regular';
 import { CrimsonPro_600SemiBold } from '@expo-google-fonts/crimson-pro/600SemiBold';
+import { NotoNaskhArabic_500Medium } from '@expo-google-fonts/noto-naskh-arabic/500Medium';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useGlobalSearchParams, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import 'react-native-reanimated';
 
 import { AskFab } from '@/components/AskFab';
@@ -17,6 +18,8 @@ import { CloseButton, ErrorView } from '@/components/ui';
 import { boot, wakeHelper } from '@/engine';
 import { useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
+import { useWholePage } from '@/lib/page';
+import { loadPlace, rememberPage } from '@/lib/place';
 import { loadState, useApp } from '@/lib/store';
 import { loadResume } from '@/lib/player';
 import { paintWebShell } from '@/lib/webShell';
@@ -26,13 +29,13 @@ export { ErrorBoundary } from 'expo-router';
 export const unstable_settings = { anchor: '(tabs)' };
 
 // the X in the header of every screen shown over another (iPhone shows no back button there)
-const headerClose = () => <CloseButton />;
+const headerClose = () => <CloseButton style={Platform.OS === 'web' ? { marginHorizontal: 14 } : undefined} />;
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 installWebAlerts();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold, CrimsonPro_400Regular, CrimsonPro_600SemiBold });
+  const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold, CrimsonPro_400Regular, CrimsonPro_600SemiBold, NotoNaskhArabic_500Medium });
   const ready = useApp((s) => s.ready);
   const [dataError, setDataError] = useState<Error | null>(null);
   const [dataReady, setDataReady] = useState(false);
@@ -40,6 +43,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void loadState();
+    void loadPlace();
     // what was playing last time, ready to carry on (not started)
     void loadResume();
   }, []);
@@ -73,6 +77,22 @@ function Boot({ error, retry }: { error: Error; retry: () => void }) {
   );
 }
 
+/**
+ * Keeps the last page read other than the Bible, for the Continue card. (On its own: the title changes at every chapter
+ * turned, and the navigator need not draw again for it.)
+ */
+function KeepLastPage() {
+  const pathname = usePathname();
+  const { tab, lang: bookLang, author } = useGlobalSearchParams<{ tab?: string; lang?: string; author?: string }>();
+  const pageTitle = useWholePage()?.title;
+  useEffect(() => {
+    if (!pageTitle) return;
+    const query = Object.entries({ tab, lang: bookLang, author }).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k}=${encodeURIComponent(v as string)}`).join('&');
+    rememberPage(query ? `${pathname}?${query}` : pathname, pageTitle);
+  }, [pathname, pageTitle, tab, bookLang, author]);
+  return null;
+}
+
 function Nav() {
   const c = useTheme();
   useEffect(() => paintWebShell(c.bg, c.dark), [c.bg, c.dark]);
@@ -98,6 +118,7 @@ function Nav() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
+      <KeepLastPage />
       <Stack screenOptions={header}>
         {/* (the title is what the back button of the next screen says) */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('appName') }} />

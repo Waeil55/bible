@@ -10,6 +10,7 @@ import { readings, synaxarium, todayIso } from '@/engine';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { usePage } from '@/lib/page';
 import { focusPassage, noteReadingsOpened, useApp } from '@/lib/store';
+import { bibleFont } from '@/lib/theme';
 import type { Lang, ReadingItem } from '@/lib/types';
 
 type Tab = 'katameros' | 'synaxarium';
@@ -74,7 +75,7 @@ function Katameros({ date, setDate, lang }: { date: string; setDate: (d: string)
   }, [data]);
   const ar = lang === 'ar';
   const align = ar ? 'right' : 'left';
-  const font = ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular';
+  const font = bibleFont(ar);
   const today = todayIso();
   const pageInfo = useMemo(
     () => (data ? { title: `${t('readings')} · ${civil(date, ui)}`, text: data.items.map((it) => (it.k === 'r' ? `${it.ref}: ${it.verses.map((v) => v[2]).join(' ')}` : it.t)).join('\n') } : null),

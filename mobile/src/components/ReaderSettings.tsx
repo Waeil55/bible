@@ -1,5 +1,6 @@
 // "Aa": the reader's own settings, at hand while reading: text size, line spacing, theme, verse numbers, keeping the
 // screen on, and read mode (the bars hide and the text fills the screen).
+import { router } from 'expo-router';
 import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -39,6 +40,17 @@ export function ReaderSettings({ open, onClose, onReadMode }: { open: boolean; o
             </Pressable>
           ))}
         </View>
+        <Pressable
+          onPress={() => {
+            onClose();
+            router.push('/versions');
+          }}
+          accessibilityRole="button"
+          style={[styles.line, { flexDirection: row }]}>
+          <Icon name="globe" size={18} color={c.muted} />
+          <Text style={[styles.label, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('versions')}</Text>
+          <Icon name={rtl ? 'left' : 'right'} size={14} color={c.muted} />
+        </Pressable>
         <View style={[styles.line, { flexDirection: row }]}>
           <Icon name="info" size={18} color={c.muted} />
           <Text style={[styles.label, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('verseNumbers')}</Text>

@@ -34,6 +34,31 @@ export const THEMES: Record<ThemeName, Palette> = {
   },
 };
 
+/**
+ * The font of Bible text, wherever it shows. In Arabic a plain book hand: Amiri stacks letters on each other and keeps
+ * its dots small, which suits a title (headings keep it) and slows the reading of a chapter. A step heavier than regular,
+ * so the letters hold on the parchment.
+ */
+export const bibleFont = (arabic: boolean) => (arabic ? 'NotoNaskhArabic_500Medium' : 'CrimsonPro_400Regular');
+
+/** The parchment behind the reader in the classic theme (components/Parchment.tsx): its middle, and its edges as shown. */
+export const PARCHMENT = { middle: '#f1d29c', edge: '#d29a50' };
+
+/**
+ * The classic theme for what stands on the parchment, which is darker than the theme's plain page: the theme's soft
+ * browns and its highlights would fade into it.
+ */
+export const onParchment = (c: Palette): Palette => ({
+  ...c,
+  bg: PARCHMENT.middle,
+  muted: '#5c4a33',
+  gold: '#80530f',
+  verseNum: c.tint,
+  border: 'rgba(43, 29, 14, 0.22)',
+  chip: 'rgba(122, 46, 18, 0.13)',
+  highlight: { yellow: 'rgba(255, 233, 70, 0.6)', green: 'rgba(74, 200, 110, 0.38)', blue: 'rgba(80, 150, 240, 0.36)', pink: 'rgba(240, 90, 160, 0.34)' },
+});
+
 export const HIGHLIGHT_COLORS = ['yellow', 'green', 'blue', 'pink'] as const;
 export type HighlightColor = (typeof HIGHLIGHT_COLORS)[number];
 
