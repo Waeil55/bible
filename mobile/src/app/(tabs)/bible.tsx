@@ -215,12 +215,13 @@ export default function BibleScreen() {
         showNum={showNums}
         mark={marks[markKey(book, chapter, item.n)]}
         speaking={audio.verse === item.n}
+        word={audio.verse === item.n ? audio.word : -1}
         flash={flash === item.n}
         palette={c}
         onPress={setSelected}
       />
     ),
-    [code, rtl, font, scale, spacing, showNums, marks, book, chapter, audio.verse, flash, c],
+    [code, rtl, font, scale, spacing, showNums, marks, book, chapter, audio.verse, audio.word, flash, c],
   );
 
   const header = useMemo(
@@ -351,17 +352,28 @@ export default function BibleScreen() {
   );
 }
 
-const VerseRow = memo(function VerseRow({ verse, text, rtl, font, base, scale, spacing, showNum, mark, speaking, flash, palette: c, onPress }: {
+// the verse's words (split at spaces, as the recording's word timings count them) with the one being read marked
+function wordsWithNow(text: string, now: number, style: object) {
+  let n = -1;
+  return text.split(/(\s+)/).map((part, i) => {
+    if (!part || /^\s+$/.test(part)) return part;
+    n++;
+    return n === now ? <Text key={i} style={style}>{part}</Text> : part;
+  });
+}
+
+const VerseRow = memo(function VerseRow({ verse, text, rtl, font, base, scale, spacing, showNum, mark, speaking, word, flash, palette: c, onPress }: {
   verse: ReaderVerse; text: string; rtl: boolean; font: string | undefined; base: number; scale: number; spacing: number; showNum: boolean;
-  mark?: Mark; speaking: boolean; flash: boolean; palette: Palette; onPress: (v: ReaderVerse) => void;
+  mark?: Mark; speaking: boolean; word: number; flash: boolean; palette: Palette; onPress: (v: ReaderVerse) => void;
 }) {
   const fs = base * scale;
   const bg = speaking || flash ? c.chip : mark?.hl ? c.highlight[mark.hl] : 'transparent';
+  const now = { backgroundColor: c.dark ? 'rgba(214, 180, 90, 0.38)' : 'rgba(233, 196, 106, 0.55)', borderRadius: 4 };
   return (
     <Pressable onPress={() => onPress(verse)} accessibilityHint={String(verse.n)} style={({ pressed }) => [styles.verse, { backgroundColor: bg, opacity: pressed ? 0.7 : 1, borderColor: speaking ? c.tint : 'transparent' }]}>
       <Text style={{ color: c.text, fontSize: fs, lineHeight: fs * (rtl ? 1.9 : 1.6) * spacing, textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', fontFamily: font }}>
         {showNum ? <Text style={{ color: c.verseNum, fontSize: fs * 0.62, fontWeight: '700' }}>{verse.n} </Text> : null}
-        {text || '—'}
+        {speaking && word >= 0 && text ? wordsWithNow(text, word, now) : text || '—'}
         {mark?.bm ? <Text style={{ color: c.tint, fontSize: fs * 0.7 }}>  ★</Text> : null}
         {mark?.note ? <Text style={{ color: c.gold, fontSize: fs * 0.7 }}>  ✎</Text> : null}
       </Text>
