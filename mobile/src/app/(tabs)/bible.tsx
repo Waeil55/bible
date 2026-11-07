@@ -699,8 +699,8 @@ const VerseRow = memo(function VerseRow({ verse, text, second, secondFont, rtl, 
   const bg = speaking || flash ? c.chip : mark?.hl ? c.highlight[mark.hl] : 'transparent';
   return (
     <Pressable ref={ref} onPress={() => onPress(verse)} accessibilityHint={String(verse.n)} style={({ pressed }) => [styles.verse, { backgroundColor: bg, opacity: pressed ? 0.7 : 1, borderColor: speaking ? c.tint : 'transparent' }]}>
-      <Text style={{ color: c.text, fontSize: fs, lineHeight: fs * (rtl ? 1.9 : 1.6) * spacing, textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', fontFamily: font }}>
-        {showNum ? <Text style={{ color: c.verseNum, fontSize: fs * 0.62, fontWeight: '700' }}>{verse.n} </Text> : null}
+      <Text style={{ color: c.text, fontSize: fs, lineHeight: fs * (rtl ? 1.85 : 1.62) * spacing, textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', fontFamily: font }}>
+        {showNum ? <Text style={{ color: c.verseNum, fontSize: fs * 0.6, fontWeight: '600' }}>{verse.n} </Text> : null}
         {text || '—'}
         {mark?.bm ? <Text style={{ color: c.tint, fontSize: fs * 0.7 }}>  ★</Text> : null}
         {mark?.note ? <Text style={{ color: c.gold, fontSize: fs * 0.7 }}>  ✎</Text> : null}

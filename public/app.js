@@ -7,7 +7,8 @@
     ar: { read: 'قراءة', explain: 'التفسير', ask: 'اسأل', helper: 'المساعد', prev: 'الأصحاح السابق', next: 'الأصحاح التالي', explainChapter: 'تفسير هذا الأصحاح',
       helperTitle: 'المساعد الكتابي', helperIntro: 'اسأل أي سؤال عن الكتاب المقدس، وستكون الإجابة مبنية على تفاسير آباء الكنيسة القبطية الأرثوذكسية المحفوظة في التطبيق، مع ذكر المرجع لكل نقطة.',
       display: 'العرض', done: 'تم', language: 'لغة التطبيق', bibleLang: 'لغة الكتاب المقدس', textSize: 'حجم النص', nightMode: 'الوضع الليلي', theme: 'المظهر', thClassic: 'كلاسيكي', thLight: 'فاتح', thDark: 'داكن', allSettings: 'كل الإعدادات', books: 'الأسفار', chapters: 'الأصحاحات',
-      tabBible: 'الكتاب', tabAgpeya: 'الأجبية', tabHelper: 'المساعد', tabSearch: 'البحث', tabSynax: 'السنكسار', tabAsk: 'اسأل الكتاب', tabMore: 'المزيد', ot: 'العهد القديم', nt: 'العهد الجديد', dc: 'الأسفار القانونية الثانية',
+      tabBible: 'الكتاب', tabAgpeya: 'الأجبية', tabHelper: 'المساعد', tabSearch: 'البحث', tabSynax: 'السنكسار', tabAsk: 'اسأل الكتاب', tabMore: 'المزيد', tabToday: 'اليوم', ot: 'العهد القديم', nt: 'العهد الجديد', dc: 'الأسفار القانونية الثانية',
+      flow: 'عرض الآيات', flowPara: 'فقرات', flowVerse: 'سطور',
       iRead: 'أقرأ', iListen: 'أستمع', readMode: 'أقرأ', listenMode: 'أستمع', talkSage: 'تحدّث بالصوت', sageName: '',
       sageListening: '🎙', sageThinking: '…', sageSpeaking: '🔊',
       listenExplain: 'استمع إلى التفسير', stopListening: 'إيقاف القراءة', say: 'استمع',
@@ -24,7 +25,8 @@
     en: { read: 'Read', explain: 'Explanation', ask: 'Ask', helper: 'Bible Helper', prev: 'Previous chapter', next: 'Next chapter', explainChapter: 'Explain this chapter',
       helperTitle: 'Bible Helper', helperIntro: 'Ask anything about the Bible. Answers are built on the Coptic Orthodox pastors\' explanations stored in the app, with a citation for each point.',
       display: 'Display', done: 'Done', language: 'App language', bibleLang: 'Bible language', textSize: 'Text size', nightMode: 'Dark mode', theme: 'Look', thClassic: 'Classic', thLight: 'Light', thDark: 'Dark', allSettings: 'All settings', books: 'Books', chapters: 'Chapters',
-      tabBible: 'Bible', tabAgpeya: 'Agpeya', tabHelper: 'Helper', tabSearch: 'Search', tabSynax: 'Synaxarium', tabAsk: 'Ask Bible', tabMore: 'More', ot: 'Old Testament', nt: 'New Testament', dc: 'Deuterocanon',
+      tabBible: 'Bible', tabAgpeya: 'Agpeya', tabHelper: 'Helper', tabSearch: 'Search', tabSynax: 'Synaxarium', tabAsk: 'Ask Bible', tabMore: 'More', tabToday: 'Today', ot: 'Old Testament', nt: 'New Testament', dc: 'Deuterocanon',
+      flow: 'Verses', flowPara: 'Paragraphs', flowVerse: 'Lines',
       iRead: 'I read', iListen: 'I listen', readMode: 'I read', listenMode: 'I listen', talkSage: 'Talk by voice', sageName: '',
       sageListening: '🎙', sageThinking: '…', sageSpeaking: '🔊',
       listenExplain: 'Listen to this explanation', stopListening: 'Stop reading', say: 'Listen',
@@ -132,6 +134,7 @@
 
   // ---------- Chapter loading ----------
   let chapterData = null;
+  const POETRY = new Set(['Job', 'Ps', 'Prov', 'Eccl', 'Song', 'Lam', 'Sir']); // printed line by line, as in every Bible
   async function loadChapter(book, chapter, { scrollTop = true } = {}) {
     const bk = bookOf(book); if (!bk) return;
     state.book = book; state.chapter = Math.min(Math.max(1, chapter), bk.chapters); state.verse = null; save();
@@ -147,12 +150,18 @@
     head.innerHTML = `<div class="book-tx" lang="${ui}" dir="${ui === 'ar' ? 'rtl' : 'ltr'}">${bk[ui]} ${state.chapter}</div><div class="ornament">✦ ✦ ✦</div>`;
     // only the active language's title is shown (see .lang-ar / .lang-en in styles.css)
     const v = $('#verses'); v.innerHTML = '';
+    // prose flows as paragraphs (body.flow-para, ios.css): a space between verses lets lines break there, and a break
+    // (.pb) ends a paragraph after a full sentence once it has grown long enough; poetry keeps a line per verse
+    document.body.classList.toggle('poetry', POETRY.has(book));
+    let run = 0;
     for (const vs of chapterData.verses) {
       const el = document.createElement('div'); el.className = 'verse'; el.dataset.n = vs.n; el.id = 'v' + vs.n;
       el.innerHTML = `<div class="ar"><span class="n">${vs.n}</span>${esc(vs.ar)}</div><div class="en"><span class="n">${vs.n}</span>${esc(vs.en)}</div>`
         + (!other ? '' : (vs.tx != null ? `<div class="tx" lang="${code}" dir="${info.dir}">` : `<div class="tx fb" lang="${uiLang()}" dir="${uiLang() === 'ar' ? 'rtl' : 'ltr'}">`) + `<span class="n">${vs.n}</span>${esc(verseOf(vs))}</div>`);
       el.onclick = (e) => { selectVerse(vs.n, el, e); if (play.mode === 'listen' && play.playing && !play.owner) speakFrom(vs.n); };
-      v.appendChild(el);
+      v.appendChild(el); v.appendChild(document.createTextNode(' '));
+      const txt = verseOf(vs) || ''; run += txt.length;
+      if (vs.n < chapterData.verses.length && ((run > 420 && /[.!?؟:]\s*$/.test(txt)) || run > 760)) { const pb = document.createElement('i'); pb.className = 'pb'; v.appendChild(pb); run = 0; }
     }
     hooks.chapter.forEach(fn => fn(chapterData));
     if (scrollTop) $('#reader').scrollTo({ top: 0 });

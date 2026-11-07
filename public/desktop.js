@@ -6,7 +6,7 @@
   const A = window.App, P = window.Pages;
   if (!A || !P) return;
   const $ = (s, r = document) => r.querySelector(s);
-  const MAIN = ['bible', 'agpeya', 'synax', 'pastors'];
+  const MAIN = ['home', 'bible', 'agpeya', 'pastors'];
   const SKIP = new Set([...MAIN, 'helper', 'more']);
   const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ICONS = {
