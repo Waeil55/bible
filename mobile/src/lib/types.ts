@@ -110,15 +110,19 @@ export interface ChapterAudio {
 }
 
 export interface LibraryCatalog {
-  categories: { id: string; title: string; sections: { title: string; books: string[] }[] }[];
-  books?: Record<string, { t: string; a?: string; chapters?: number }>;
+  categories: { id: string; title: string; note?: string; sections: { title: string; books: string[] }[] }[];
+  books?: Record<string, { t: string; a?: string; by?: string; chapters?: number }>;
 }
 
 export interface LibraryBook {
   id: string;
   t: string;
   a?: string;
+  /** its translator or editor */
+  by?: string;
   src?: string;
+  /** why it is free of copyright (the free books: tools/fetch-free-library.js) */
+  pd?: string;
   ch: { t: string; n: number }[];
 }
 

@@ -233,10 +233,15 @@ export interface HelperAnswer {
   engine: string;
   /** questions the reader may want to ask next (from the helper server's AI) */
   next?: string[];
+  /** the connection was lost for good before the answer was finished: these are the words that came */
+  cut?: boolean;
 }
 
-/** What the helper server is doing before the words come: finding the verses, reading the pastors, writing. */
-export type HelperStep = 'search' | 'read' | 'write';
+/**
+ * What the helper server is doing before the words come: being reached (a server waking from sleep, or a slow line),
+ * finding the verses, reading the pastors, writing.
+ */
+export type HelperStep = 'wake' | 'search' | 'read' | 'write';
 /** How the reader wants answers: plain words, the usual answer, or a fuller study. */
 export type AnswerStyle = 'simple' | 'normal' | 'deep';
 
@@ -252,58 +257,113 @@ type AskInput = {
   signal?: AbortSignal;
 };
 
+// On a slow or unsteady line: the waits before asking again after the connection drops, how long a silent connection
+// is given (the server sends a line at least every 10 s), how long the first reply may take (a free server waking from
+// sleep takes about a minute), and when to stop trying.
+const RETRY_WAITS = [1000, 2000, 4000, 6000, 8000];
+const QUIET_MS = 30000;
+const FIRST_REPLY_MS = 90000;
+const GIVE_UP_MS = 4 * 60000;
+
 /**
  * The answer written by the AI on the helper server (server.js /api/ask, EXPO_PUBLIC_HELPER_URL), whose key never
  * leaves that server. null when the server cannot be reached or does not answer, so the phone answers by itself.
+ * The question goes with an id: when the connection drops (a weak signal, a change of network), it is asked again
+ * with the id and the number of events already here, and the server sends the rest of the same answer (helper/server.js
+ * runs), so a bad line costs a pause, not the answer. If the line never comes back, the words that came are kept (cut).
  */
 async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise<HelperAnswer | null> {
   if (!CONFIG.helperUrl) return null;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 120000);
-  const stop = () => ctrl.abort();
-  q.signal?.addEventListener('abort', stop);
-  try {
-    const res = await expoFetch(`${CONFIG.helperUrl}/api/ask`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(q.geminiKey ? { 'x-gemini-key': q.geminiKey } : {}) },
-      body: JSON.stringify({ question: q.question, book: q.book, chapter: q.chapter, verse: q.verse, lang: q.lang, author: q.author, history: q.history || [], page: q.page, style: q.style && q.style !== 'normal' ? q.style : undefined }),
-      signal: ctrl.signal,
-    });
-    if (!res.ok || !res.body) return null;
-    const reader = res.body.getReader();
-    const dec = new TextDecoder();
-    let buf = '';
-    let text = '';
-    let done: { sources?: HelperSource[]; engine?: string; next?: string[] } | null = null;
-    const take = (line: string) => {
-      if (!line.startsWith('data:')) return;
-      const ev = JSON.parse(line.slice(5));
-      if (ev.type === 'delta') {
-        text += ev.text;
-        onDelta?.(text);
-      } else if (ev.type === 'status') q.onStatus?.(ev.step);
-      else if (ev.type === 'done') done = ev;
-      else if (ev.type === 'error') throw new Error(ev.message || 'helper server error');
-    };
-    for (;;) {
-      const { value, done: end } = await reader.read();
-      if (end) break;
-      buf += dec.decode(value, { stream: true });
-      let i;
-      while ((i = buf.indexOf('\n')) >= 0) {
-        take(buf.slice(0, i).trim());
-        buf = buf.slice(i + 1);
-      }
+  const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  const body = { question: q.question, book: q.book, chapter: q.chapter, verse: q.verse, lang: q.lang, author: q.author, history: q.history || [], page: q.page, style: q.style && q.style !== 'normal' ? q.style : undefined, id };
+  const started = Date.now();
+  let events = 0;
+  let text = '';
+  let reached = false;
+  let fin: { sources?: HelperSource[]; engine?: string; next?: string[] } | null = null;
+  let failed = false;
+  const take = (line: string) => {
+    if (!line.startsWith('data:')) return; // (": ·" lines only say the server is still there)
+    const ev = JSON.parse(line.slice(5));
+    // the server was restarted and no longer had this answer: it is written again from the start
+    if (ev.type === 'restart') {
+      events = 0;
+      text = '';
+      onDelta?.('');
+      return;
     }
-    take(buf.trim());
-    const fin = done as { sources?: HelperSource[]; engine?: string; next?: string[] } | null;
-    return fin && text.trim() ? { text: text.trim(), sources: fin.sources || [], engine: fin.engine || 'server', next: Array.isArray(fin.next) ? fin.next.filter((s) => typeof s === 'string').slice(0, 3) : [] } : null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-    q.signal?.removeEventListener('abort', stop);
+    events++;
+    if (ev.type === 'delta') {
+      text += ev.text;
+      onDelta?.(text);
+    } else if (ev.type === 'status') q.onStatus?.(ev.step);
+    else if (ev.type === 'done') fin = ev;
+    else if (ev.type === 'error') failed = true;
+  };
+  // one try: 'end' (the answer, or the server's own error), 'again' (the line dropped or went silent), 'stop'
+  const once = async (): Promise<'end' | 'again' | 'stop'> => {
+    const ctrl = new AbortController();
+    const stop = () => ctrl.abort();
+    q.signal?.addEventListener('abort', stop);
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+    const silence = (ms: number) => {
+      clearTimeout(quiet);
+      quiet = setTimeout(() => ctrl.abort(), ms);
+    };
+    // nothing yet after a few seconds: the reader is told the helper is being reached
+    const waking = events ? undefined : setTimeout(() => q.onStatus?.('wake'), 3500);
+    silence(reached ? QUIET_MS : FIRST_REPLY_MS);
+    try {
+      const res = await expoFetch(`${CONFIG.helperUrl}/api/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(q.geminiKey ? { 'x-gemini-key': q.geminiKey } : {}) },
+        body: JSON.stringify({ ...body, resume: events }),
+        signal: ctrl.signal,
+      });
+      clearTimeout(waking);
+      // a refusal (too many questions, a bad request): the phone answers instead; a server starting up: again
+      if (res.status >= 400 && res.status < 500) return 'end';
+      if (!res.ok || !res.body) return 'again';
+      // a server that cannot take an answer up again (an older one) writes it anew: so do the words here
+      if (events && res.headers.get('x-resumable') !== '1') take(`data:${JSON.stringify({ type: 'restart' })}`);
+      reached = true;
+      silence(QUIET_MS);
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        silence(QUIET_MS);
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          take(buf.slice(0, i).trim());
+          buf = buf.slice(i + 1);
+        }
+      }
+      take(buf.trim());
+      return fin || failed ? 'end' : 'again';
+    } catch {
+      return q.signal?.aborted ? 'stop' : 'again';
+    } finally {
+      clearTimeout(quiet);
+      clearTimeout(waking);
+      q.signal?.removeEventListener('abort', stop);
+    }
+  };
+  for (let n = 0; ; n++) {
+    const r = await once();
+    if (r !== 'again' || n >= RETRY_WAITS.length || Date.now() - started > GIVE_UP_MS) {
+      if (r === 'stop' || failed) return null;
+      break;
+    }
+    await new Promise((ok) => setTimeout(ok, RETRY_WAITS[n]));
+    if (q.signal?.aborted) return null;
   }
+  const done = fin as { sources?: HelperSource[]; engine?: string; next?: string[] } | null;
+  if (done && text.trim()) return { text: text.trim(), sources: done.sources || [], engine: done.engine || 'server', next: Array.isArray(done.next) ? done.next.filter((s) => typeof s === 'string').slice(0, 3) : [] };
+  return text.trim() ? { text: text.trim(), sources: [], engine: 'server', next: [], cut: true } : null;
 }
 
 /**

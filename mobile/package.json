@@ -5,6 +5,7 @@
   "dependencies": {
     "@expo-google-fonts/amiri": "^0.4.1",
     "@expo-google-fonts/crimson-pro": "^0.4.2",
+    "@expo-google-fonts/noto-naskh-arabic": "^0.4.5",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~57.0.0",
     "expo-asset": "~57.0.20",
@@ -23,6 +24,7 @@
     "expo-linking": "~57.0.13",
     "expo-localization": "~57.0.2",
     "expo-media-library": "~57.0.5",
+    "expo-notifications": "~57.0.25",
     "expo-router": "~57.0.29",
     "expo-secure-store": "~57.0.4",
     "expo-sharing": "~57.0.24",
@@ -31,7 +33,6 @@
     "expo-status-bar": "~57.0.1",
     "expo-symbols": "~57.0.3",
     "expo-web-browser": "~57.0.3",
-    "firebase": "^11.10.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
@@ -52,9 +53,11 @@
     "eslint-config-expo": "~57.0.2",
     "jest": "~29.7.0",
     "jest-expo": "~57.0.6",
+    "patch-package": "^8.0.1",
     "typescript": "~6.0.3"
   },
   "scripts": {
+    "postinstall": "patch-package",
     "engine": "node scripts/build-engine.js",
     "prestart": "node scripts/build-engine.js",
     "start": "expo start",

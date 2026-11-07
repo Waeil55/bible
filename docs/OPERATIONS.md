@@ -16,7 +16,10 @@ capped at **0–2 instances**, billed only while serving (CLAUDE.md); nothing el
 ```
 npx firebase deploy --only firestore,storage,functions --project askholybible
 ```
-Then push `main`: Cloudflare Pages rebuilds the website (`npm run build:pages`) and Render redeploys the helper.
+Then push `main` (Render redeploys the helper) and publish the website. askholybible.com is a direct-upload Pages
+project, so pushing does not update it: from the repo root, with `mobile/node_modules` installed and `mobile/.env` in
+place (the phone app at `/m/` is built from `mobile/`), run `npm run build:pages`, then
+`npx wrangler pages deploy dist-web --project-name=askholybible --branch=main`.
 The phone app reaches people through a store build: from a clean checkout, `eas build --profile production`
 (the public Firebase settings are in `mobile/eas.json`).
 
@@ -51,14 +54,20 @@ Test a restore once after the first backup exists (into a separate database name
 
 ## 4. Monitoring (Task1 §30)
 
-The owner console shows real counts (churches by status, users, pastors, teachers, open reports, requests,
-invitations and posts this week, YouTube units today), the switches, and the security log (`auditEvents`).
+The owner console shows real counts, whether the Helper answers, the month's cost against the budget, the switches, and
+the security log (`auditEvents`). `docs/OWNER.md` is the owner's complete guide to every control.
 In Google Cloud console → Monitoring → **Alerting**, create (after Blaze):
 - *Cloud Function error rate* > 5% over 10 minutes (all functions);
 - *Firestore document reads* > 2,000,000 a day (unexpected traffic);
 - *Cloud Functions instance count* = 2 for 15 minutes (at the cap: think about capacity);
 - the **budget** alerts of `docs/COSTS.md` §5 (with the automatic kill switch).
 AI usage: the OpenAI (or Gemini) usage page; the helper logs only timings, never questions.
+
+**The helper stays awake.** Render's free plan puts a server to sleep after 15 minutes without a visit, and waking it
+took about a minute (the reader's question waited). The helper visits its own `/ping` every 10 minutes
+(`RENDER_EXTERNAL_URL`, set by Render), so it is always on: about 744 of the workspace's 750 free instance hours a
+month. Another free web service in the same Render workspace would run the hours out (then every free service there
+stops until the month ends): set `KEEP_AWAKE=0` on the helper, or move it to a paid plan.
 
 **Account deletion asked for by email.** The support page (`support.html#delete-account`, the Delete account URL
 given to Google Play) promises deletion within 7 days for people who write from their account's email. Check the
@@ -67,14 +76,14 @@ sender matches the account, then Firebase console → Authentication → find th
 
 ## 5. Tests (Task1 §31)
 
-| Command | What it proves | Result 2026-10-30 |
+| Command | What it proves | Result 2026-11-05 |
 |---|---|---|
-| `npm test` (root) | Bible engine, helper, safety layer, AI switch, the Gemini request and its streamed reply | 27/27 |
-| `firebase/ npm test` | Firestore + Storage rules: every forbidden action of Task1 §21 is refused | 25/25 |
-| `firebase/ npm run test:functions` | All backend functions end to end in the emulators (invitations incl. races, roles, moderation, photos, deletion, classes, YouTube sync with recorded answers, budget guard) | 26/26 |
-| `firebase/ npm run test:app` | The app's own code (`lib/church.ts`, `lib/auth.ts`) against real rules + functions | 2/2 |
+| `npm test` (root) | Bible engine, helper, safety layer, AI switch, the Gemini request and its streamed reply, the page around the phone app, and the reader's look (parchment, Bible font, everything on the first page) | 50/50 |
+| `firebase/ npm test` | Firestore + Storage rules: every forbidden action of Task1 §21 is refused, and the emergency stop and a suspended account close writing | 28/28 |
+| `firebase/ npm run test:functions` | All backend functions end to end in the emulators (invitations incl. races, roles, moderation, photos, deletion, classes, class codes and their wrong-try limit, YouTube sync with recorded answers, budget guard, the owner's tools for people, limits, switches and the announcement) | 38/38 |
+| `firebase/ npm run test:app` | The app's own code (`lib/church.ts`, `lib/auth.ts`) against real rules + functions, including the owner finding and acting on a person | 3/3 |
 | `firebase/ npm run test:load` | 100 simultaneous reactions (exact counts), 50 simultaneous feed loads, 10 simultaneous redemptions of one invitation (exactly one wins) | 4/4 |
-| `mobile/ npx jest`, `tsc`, `eslint` | App unit tests (incl. blocking a person), types, lint | 51/51, clean |
+| `mobile/ npx jest`, `tsc`, `eslint` | App unit tests (incl. blocking a person), types, lint | 75 passed, 3 skipped, clean |
 
 **Load figures are emulator figures** (one local process, functions run one at a time in that mode): 100 reactions
 p50 ≈ 2.1 s, 50 feed loads p50 ≈ 0.7 s. They show correctness under concurrency, **not production speed**.

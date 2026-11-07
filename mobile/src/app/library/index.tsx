@@ -10,6 +10,11 @@ import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import type { Lang, LibraryCatalog } from '@/lib/types';
 import { useApp } from '@/lib/store';
 
+/** The letter on a book's little cover: the title's first word that says something. */
+const firstLetter = (title: string) => {
+  const words = title.replace(/^(the|a|an)\s+/i, '').replace(/^(كتاب|سفر)\s+/, '');
+  return (words.match(/[\p{L}]/u) || ['•'])[0].toUpperCase();
+};
 const fold = (s: string) => s.toLowerCase().replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 
 export default function LibraryScreen() {
@@ -39,6 +44,8 @@ export default function LibraryScreen() {
     return out;
   }, [data, cat, q]);
 
+  const note = cat ? data?.categories.find((k) => k.id === cat)?.note : '';
+
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
       <View style={[styles.top, wide]}>
@@ -58,14 +65,21 @@ export default function LibraryScreen() {
           contentContainerStyle={[styles.pad, wide]}
           keyboardShouldPersistTaps="handled"
           stickySectionHeadersEnabled={false}
-          ListHeaderComponent={<Text style={[styles.intro, { color: c.muted, textAlign: ui === 'ar' ? 'right' : 'left' }]}>{t('libraryIntro')}</Text>}
+          ListHeaderComponent={
+            <View>
+              <Text style={[styles.intro, { color: c.muted, textAlign: ui === 'ar' ? 'right' : 'left' }]}>{t('libraryIntro')}</Text>
+              {note ? <Text style={[styles.note, { color: c.text, backgroundColor: c.chip, textAlign: rtl ? 'right' : 'left' }]}>{note}</Text> : null}
+            </View>
+          }
           ListEmptyComponent={<Text style={[styles.intro, { color: c.muted, textAlign: 'center' }]}>{t('noResults')}</Text>}
           renderSectionHeader={({ section }) => (section.title ? <Text style={[styles.head, { color: c.tint, textAlign: rtl ? 'right' : 'left' }]}>{section.title}</Text> : null)}
           renderItem={({ item }) => (
             <Pressable
               onPress={() => router.push({ pathname: '/library/[id]', params: { id: item.id, lang } })}
               style={({ pressed }) => [styles.item, { backgroundColor: c.card, borderColor: c.border, flexDirection: rtl ? 'row-reverse' : 'row', opacity: pressed ? 0.7 : 1 }]}>
-              <Icon name="book" color={c.gold} size={20} />
+              <View style={[styles.cover, { backgroundColor: c.chip, borderColor: c.gold }]}>
+                <Text style={[styles.coverLetter, { color: c.tint }]}>{firstLetter(item.t)}</Text>
+              </View>
               <View style={styles.flex}>
                 <Text style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{item.t}</Text>
                 {item.a || item.n ? (
@@ -89,6 +103,9 @@ const styles = StyleSheet.create({
   pad: { paddingHorizontal: 16, paddingBottom: 48 },
   intro: { fontSize: 13, lineHeight: 19, marginVertical: 6 },
   head: { fontSize: 15, fontWeight: '800', marginTop: 16, marginBottom: 8 },
-  item: { alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, marginBottom: 8 },
+  note: { fontSize: 13, lineHeight: 19, padding: 12, borderRadius: 12, overflow: 'hidden', marginVertical: 6 },
+  cover: { width: 40, height: 54, borderRadius: 6, borderLeftWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  coverLetter: { fontSize: 20, fontWeight: '800' },
+  item: { alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, marginBottom: 8 },
   title: { fontSize: 16, fontWeight: '600' },
 });

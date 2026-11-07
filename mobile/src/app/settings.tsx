@@ -9,6 +9,7 @@ import { clearStored, prefetch, storedBytes } from '@/lib/api';
 import { setAiChoice, useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { setPrefs, setReadLang, setSameLang, useApp, type Prefs } from '@/lib/store';
+import { bibleFont } from '@/lib/theme';
 import type { Lang } from '@/lib/types';
 
 const size = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`);
@@ -66,7 +67,7 @@ export default function SettingsScreen() {
           <Pressable onPress={() => setPrefs({ fontScale: Math.max(0.8, +(prefs.fontScale - 0.1).toFixed(2)) })} style={[styles.step, { backgroundColor: c.chip }]} accessibilityLabel="A-">
             <Text style={{ color: c.tint, fontSize: 16, fontWeight: '800' }}>A−</Text>
           </Pressable>
-          <Text style={{ color: c.text, fontSize: 17 * prefs.fontScale, fontFamily: prefs.readLang === 'ar' ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }}>
+          <Text style={{ color: c.text, fontSize: 17 * prefs.fontScale, fontFamily: bibleFont(prefs.readLang === 'ar') }}>
             {prefs.readLang === 'ar' ? 'في البدء' : 'In the beginning'} · {Math.round(prefs.fontScale * 100)}%
           </Text>
           <Pressable onPress={() => setPrefs({ fontScale: Math.min(1.8, +(prefs.fontScale + 0.1).toFixed(2)) })} style={[styles.step, { backgroundColor: c.chip }]} accessibilityLabel="A+">

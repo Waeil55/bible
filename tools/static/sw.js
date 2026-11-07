@@ -13,6 +13,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request; const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin || req.headers.has('range')) return;
+  // the app for phones and tablets (/m/) is not this site: never answered from this site's cache
+  if (url.pathname.startsWith('/m/') || url.pathname === '/m') return;
   const page = req.mode === 'navigate';
   e.respondWith(fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }

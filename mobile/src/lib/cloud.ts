@@ -149,12 +149,14 @@ export interface Query {
   limit?: number;
   /** Values of the orderBy fields of the last item already shown (the next page starts after it). */
   after?: any[];
+  /** Every collection of this name, wherever it is (a collection-group query; the rules must allow it). */
+  group?: boolean;
 }
 
 /** A query on a collection (`parent` for a subcollection, e.g. posts/abc for its comments). */
 export async function query<T>(collection: string, q: Query = {}, parent = ''): Promise<Doc<T>[]> {
   const filters = (q.where || []).map(([field, op, value]) => ({ fieldFilter: { field: { fieldPath: field }, op: OPS[op], value: toValue(op === 'in' ? value : value) } }));
-  const structuredQuery: Record<string, any> = { from: [{ collectionId: collection }] };
+  const structuredQuery: Record<string, any> = { from: [{ collectionId: collection, ...(q.group ? { allDescendants: true } : {}) }] };
   if (filters.length === 1) structuredQuery.where = filters[0];
   if (filters.length > 1) structuredQuery.where = { compositeFilter: { op: 'AND', filters } };
   if (q.orderBy) structuredQuery.orderBy = q.orderBy.map(([f, dir]) => ({ field: { fieldPath: f }, direction: dir === 'desc' ? 'DESCENDING' : 'ASCENDING' }));

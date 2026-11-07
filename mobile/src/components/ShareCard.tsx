@@ -11,6 +11,7 @@ import { CONFIG } from '../lib/config';
 import { t } from '../lib/i18n';
 import { ScenePicture } from './ScenePicture';
 import type { Lang } from '../lib/types';
+import { bibleFont } from '../lib/theme';
 
 export const CARD_STYLES = [
   { name: 'parchment', colors: ['#f7efdf', '#ead7b3'] as const, text: '#2b1d0e', accent: '#7a2e12', soft: 'rgba(122,46,18,0.10)', qrBg: '#fffaf0' },
@@ -36,7 +37,7 @@ interface Props {
 
 /** Font size that keeps a long verse inside the card. */
 function fit(len: number, ar: boolean): number {
-  const base = ar ? 26 : 23;
+  const base = ar ? 24 : 23;
   if (len < 90) return base + 4;
   if (len < 160) return base;
   if (len < 260) return base - 4;
@@ -55,7 +56,7 @@ export const ShareCard = forwardRef<View, Props>(function ShareCard({ verses, re
   const ar = lang === 'ar';
   const many = verses.length > 1;
   const size = fit(verses.reduce((n, v) => n + v.text.length + (many ? 4 : 0), 0), ar);
-  const font = ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular';
+  const font = bibleFont(ar);
   return (
     <View ref={ref} collapsable={false} style={styles.card}>
       <LinearGradient colors={s.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />

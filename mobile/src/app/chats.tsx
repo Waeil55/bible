@@ -3,7 +3,7 @@
 // conversation goes back there with it open.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, FlatList, Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Button, Empty, wide } from '@/components/ui';
@@ -28,7 +28,6 @@ export default function ChatsScreen() {
     else router.navigate('/ask');
   };
   const confirmAll = () => {
-    if (Platform.OS === 'web') return deleteAllChats();
     Alert.alert(t('deleteAllChats'), '', [{ text: t('cancel'), style: 'cancel' }, { text: t('delete'), style: 'destructive', onPress: deleteAllChats }]);
   };
   const share = (x: Chat) => void Share.share({ message: chatText(x, { you: t('you'), helper: t('helperTitle') }) }).catch(() => undefined);

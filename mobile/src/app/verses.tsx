@@ -9,6 +9,7 @@ import { Empty, ErrorView, Loading, wide } from '@/components/ui';
 import { bookById, relatedVerses, versesByMeaning, type FoundVerse } from '@/engine';
 import { aiAllowed } from '@/lib/consent';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { bibleFont } from '@/lib/theme';
 import { openPassage } from '@/lib/refs';
 
 export default function VersesScreen() {
@@ -51,7 +52,7 @@ export default function VersesScreen() {
                   <Text style={[styles.ref, { color: c.tint }]}>{`${b ? b[lang] : v.book} ${v.chapter}:${v.verse}`}</Text>
                   <Icon name={rtl ? 'left' : 'right'} color={c.muted} size={14} />
                 </View>
-                <Text selectable style={[styles.text, { color: c.text, textAlign: ar ? 'right' : 'left', writingDirection: ar ? 'rtl' : 'ltr', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular', lineHeight: ar ? 30 : 25 }]}>{v.text}</Text>
+                <Text selectable style={[styles.text, { color: c.text, textAlign: ar ? 'right' : 'left', writingDirection: ar ? 'rtl' : 'ltr', fontFamily: bibleFont(ar), lineHeight: ar ? 30 : 25 }]}>{v.text}</Text>
                 {v.why ? <Text selectable style={[styles.why, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{v.why}</Text> : null}
               </Pressable>
             );

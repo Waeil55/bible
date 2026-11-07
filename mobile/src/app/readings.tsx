@@ -3,12 +3,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useButtonsRoom } from '@/components/AskFab';
 import { Icon } from '@/components/Icon';
 import { ErrorView, Loading, Segmented, wide } from '@/components/ui';
 import { readings, synaxarium, todayIso } from '@/engine';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
 import { usePage } from '@/lib/page';
 import { focusPassage, noteReadingsOpened, useApp } from '@/lib/store';
+import { bibleFont } from '@/lib/theme';
 import type { Lang, ReadingItem } from '@/lib/types';
 
 type Tab = 'katameros' | 'synaxarium';
@@ -64,6 +66,7 @@ function DateBar({ title, sub, onPrev, onNext, onToday, isToday }: { title: stri
 
 function Katameros({ date, setDate, lang }: { date: string; setDate: (d: string) => void; lang: Lang }) {
   const c = useTheme();
+  const room = useButtonsRoom();
   const t = useT();
   const ui = useLang();
   const { data, error, loading, reload } = useAsync(() => readings(lang, date), [lang, date]);
@@ -72,7 +75,7 @@ function Katameros({ date, setDate, lang }: { date: string; setDate: (d: string)
   }, [data]);
   const ar = lang === 'ar';
   const align = ar ? 'right' : 'left';
-  const font = ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular';
+  const font = bibleFont(ar);
   const today = todayIso();
   const pageInfo = useMemo(
     () => (data ? { title: `${t('readings')} · ${civil(date, ui)}`, text: data.items.map((it) => (it.k === 'r' ? `${it.ref}: ${it.verses.map((v) => v[2]).join(' ')}` : it.t)).join('\n') } : null),
@@ -81,7 +84,7 @@ function Katameros({ date, setDate, lang }: { date: string; setDate: (d: string)
   usePage(pageInfo);
 
   return (
-    <ScrollView contentContainerStyle={[styles.pad, wide]}>
+    <ScrollView contentContainerStyle={[styles.pad, wide, { paddingBottom: Math.max(48, room) }]}>
       <DateBar
         title={civil(date, ui)}
         sub={data ? `${data.coptic.d} ${data.coptic.month}${data.coptic.y ? ` ${data.coptic.y} ${t('copticEra')}` : ''}` : undefined}
@@ -123,6 +126,7 @@ function Katameros({ date, setDate, lang }: { date: string; setDate: (d: string)
 
 function SynaxariumView({ date, at, setAt, setDate, lang }: { date: string; at: { m: number; d: number } | null; setAt: (x: { m: number; d: number } | null) => void; setDate: (d: string) => void; lang: Lang }) {
   const c = useTheme();
+  const room = useButtonsRoom();
   const t = useT();
   const ui = useLang();
   // which saint is open; the first one for each new day
@@ -140,7 +144,7 @@ function SynaxariumView({ date, at, setAt, setDate, lang }: { date: string; at: 
   const setOpen = (i: number | null) => setOpened({ day: data, i });
 
   return (
-    <ScrollView contentContainerStyle={[styles.pad, wide]}>
+    <ScrollView contentContainerStyle={[styles.pad, wide, { paddingBottom: Math.max(48, room) }]}>
       <DateBar
         title={data ? `${data.coptic.d} ${data.coptic.month}${data.coptic.y ? ` ${data.coptic.y} ${t('copticEra')}` : ''}` : '…'}
         sub={data?.date ? civil(data.date, ui) : undefined}

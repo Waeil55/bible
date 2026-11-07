@@ -2,7 +2,7 @@
 // ask before anything is shared with a third-party AI. Kept on this device only, never synced to the account.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 
 export type AiChoice = 'yes' | 'no' | null;
 
@@ -54,11 +54,7 @@ export async function aiAllowed(text: { title: string; body: string; allow: stri
   const saved = await load();
   if (saved) return saved === 'yes';
   const yes = await new Promise<boolean>((resolve) => {
-    if (Platform.OS === 'web') {
-      // the web preview only (Alert has no buttons there)
-      resolve(typeof globalThis.confirm === 'function' ? globalThis.confirm(`${text.title}\n\n${text.body}`) : false);
-      return;
-    }
+    // (on the web too: components/WebAlerts.tsx shows it as on the iPhone)
     Alert.alert(text.title, text.body, [
       { text: text.deny, style: 'cancel', onPress: () => resolve(false) },
       { text: text.allow, onPress: () => resolve(true) },

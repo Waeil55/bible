@@ -1,6 +1,6 @@
 // Choose the Bible to read: Arabic or English (with the pastors' explanations), or one of the translations in other
 // languages, each read alone in its own words.
-import { router } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -16,7 +16,11 @@ export default function VersionsScreen() {
   const lang = useLang();
   const rtl = lang === 'ar';
   const readLang = useApp((s) => s.prefs.readLang);
-  const current = useApp((s) => s.prefs.version) || readLang;
+  // ?pick=second: choosing the version shown under each verse, not the one being read
+  const second = useLocalSearchParams<{ pick?: string }>().pick === 'second';
+  const reading = useApp((s) => s.prefs.version) || readLang;
+  const parallel = useApp((s) => s.prefs.parallel);
+  const current = second ? parallel : reading;
   const [q, setQ] = useState('');
   const { data, error, loading, reload } = useAsync(() => listVersions(), []);
   const list = useMemo(() => {
@@ -28,6 +32,11 @@ export default function VersionsScreen() {
   }, [data, lang, q]);
 
   const choose = (v: Version) => {
+    if (second) {
+      setPrefs({ parallel: v.code });
+      router.back();
+      return;
+    }
     if (isOwn(v.code)) setReadLang(v.code as 'ar' | 'en', { version: '' });
     else setPrefs({ version: v.code });
     router.back();
@@ -37,6 +46,8 @@ export default function VersionsScreen() {
   if (error || !data) return <ErrorView error={error || new Error(t('offlineError'))} onRetry={reload} />;
 
   return (
+    <>
+    {second ? <Stack.Screen options={{ title: t('parallelVersion') }} /> : null}
     <FlatList
       style={{ backgroundColor: c.bg }}
       contentContainerStyle={[styles.pad, wide]}
@@ -45,8 +56,14 @@ export default function VersionsScreen() {
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={styles.head}>
-          <Text style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{t('versionsSub')}</Text>
+          <Text style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{second ? t('parallelSub') : t('versionsSub')}</Text>
           <Field value={q} onChangeText={setQ} placeholder={t('filterPh')} autoCorrect={false} />
+          {second ? (
+            <Pressable onPress={() => { setPrefs({ parallel: '' }); router.back(); }} accessibilityRole="radio" accessibilityState={{ selected: !parallel }} style={[styles.row, { backgroundColor: !parallel ? c.chip : c.card, borderColor: !parallel ? c.tint : c.border, flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+              <Text style={[styles.flex, styles.name, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('parallelNone')}</Text>
+              {!parallel ? <Icon name="check" size={20} color={c.tint} /> : null}
+            </Pressable>
+          ) : null}
         </View>
       }
       renderItem={({ item: v }) => {
@@ -69,6 +86,7 @@ export default function VersionsScreen() {
         );
       }}
     />
+    </>
   );
 }
 

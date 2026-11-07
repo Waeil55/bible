@@ -307,6 +307,78 @@ test('classes: the backend counts admitted members, tells the teacher and the cl
   await until(async () => (await k.collection('lessons').get()).empty && (await k.collection('enrollments').get()).empty, 'class contents removed');
 });
 
+test('class codes: the teacher or the pastor makes them; members join with the right one; wrong tries are limited', async () => {
+  const { pastor, churchId } = await churchWithPastor('Philip');
+  const other = await churchWithPastor('Andrew');
+  const [teacher, teacher2, kid, guesser, racer, late, outsider] = await Promise.all(['tina', 'tom', 'kyrillos', 'gus', 'rita', 'lea', 'olga'].map((n) => person(n)));
+  await addMember(churchId, teacher, 'teacher');
+  await addMember(churchId, teacher2, 'teacher');
+  for (const p of [kid, guesser, racer, late]) await addMember(churchId, p);
+  const k = db.collection('classes').doc();
+  await k.set({ churchId, churchName: 'St. Philip', teacherId: teacher.uid, teacherName: 'Tina', title: 'Sunday school – juniors', kind: 'class', status: 'active', churchOk: true, createdAt: Timestamp.now() });
+  const meeting = db.collection('classes').doc();
+  await meeting.set({ churchId, churchName: 'St. Philip', teacherId: pastor.uid, teacherName: 'Pastor', title: 'Youth meeting', kind: 'meeting', status: 'active', churchOk: true, createdAt: Timestamp.now() });
+
+  // Only the class's own teacher or the church's pastor makes a code; a meeting has none.
+  await refused(teacher2.call('newClassCode', { classId: k.id }), 'PERMISSION_DENIED');
+  await refused(kid.call('newClassCode', { classId: k.id }), 'PERMISSION_DENIED');
+  await refused(other.pastor.call('newClassCode', { classId: k.id }), 'PERMISSION_DENIED');
+  await refused(teacher.call('newClassCode', { classId: k.id, length: 3 }), 'INVALID_ARGUMENT');
+  await refused(teacher.call('newClassCode', { classId: k.id, length: 7 }), 'INVALID_ARGUMENT');
+  await refused(pastor.call('newClassCode', { classId: meeting.id }), 'FAILED_PRECONDITION');
+  const first = (await teacher.call('newClassCode', { classId: k.id, length: 4 })).code;
+  assert.match(first, /^\d{4}$/);
+  assert.equal((await k.collection('secret').doc('code').get()).get('code'), first);
+  assert.equal((await db.doc(`classCodes/${churchId}_${first}`).get()).get('classId'), k.id);
+  assert.equal((await k.get()).get('code'), undefined, 'never on the public class page');
+  const code = (await pastor.call('newClassCode', { classId: k.id })).code; // 6 digits when no length is given
+  assert.match(code, /^\d{6}$/);
+  assert.equal((await db.doc(`classCodes/${churchId}_${first}`).get()).exists, false, 'the old code stops working');
+
+  // Joining: only an active member of the church, only with the right code (typed in Arabic digits too).
+  const wrong = code.replace(/^./, (d) => String((Number(d) + 1) % 10));
+  await refused(outsider.call('joinClass', { churchId, code }), 'FAILED_PRECONDITION');
+  await refused(kid.call('joinClass', { churchId, code: '12' }), 'INVALID_ARGUMENT');
+  await refused(kid.call('joinClass', { churchId: other.churchId, code }), 'FAILED_PRECONDITION');
+  await refused(kid.call('joinClass', { churchId, code: first }), 'NOT_FOUND');
+  const arabic = code.replace(/\d/g, (d) => String.fromCharCode(0x660 + Number(d)));
+  assert.deepEqual(await kid.call('joinClass', { churchId, code: arabic }), { classId: k.id, title: 'Sunday school – juniors', already: false });
+  const e = await k.collection('enrollments').doc(kid.uid).get();
+  assert.equal(e.get('status'), 'active');
+  assert.equal(e.get('via'), 'code');
+  assert.equal((await kid.call('joinClass', { churchId, code })).already, true);
+  assert.equal((await teacher.call('joinClass', { churchId, code })).already, true, 'its teacher leads it already');
+  assert.equal((await k.collection('enrollments').doc(teacher.uid).get()).exists, false);
+  assert.equal(((await db.doc(`rate/${kid.uid}`).get()).get('classCodeTries') || []).length, 1, 'only the wrong try counts');
+  await until(async () => (await k.get()).get('memberCount') === 1, 'one student');
+  await until(async () => (await db.doc(`users/${teacher.uid}/notifications/class_${k.id}_${kid.uid}`).get()).get('kind') === 'classJoined', 'the teacher hears who joined');
+
+  // Five wrong codes, then even the right one waits; many tries sent at the same moment are all counted.
+  for (let i = 0; i < 5; i++) await refused(guesser.call('joinClass', { churchId, code: wrong }), 'NOT_FOUND');
+  await refused(guesser.call('joinClass', { churchId, code }), 'RESOURCE_EXHAUSTED');
+  const burst = await Promise.allSettled(Array.from({ length: 12 }, () => racer.call('joinClass', { churchId, code: wrong })));
+  assert.ok(burst.every((r) => r.status === 'rejected'));
+  assert.ok(burst.filter((r) => r.reason.status === 'NOT_FOUND').length <= 5, 'no more than five codes were looked up');
+  await refused(racer.call('joinClass', { churchId, code }), 'RESOURCE_EXHAUSTED');
+
+  // A closed class takes nobody; reopened, its code works again.
+  await k.update({ status: 'archived' });
+  await refused(late.call('joinClass', { churchId, code }), 'FAILED_PRECONDITION');
+  await k.update({ status: 'active' });
+
+  // A class's lessons notify its students; a meeting's topics notify nobody.
+  await meeting.collection('lessons').add({ title: 'Topic 1', body: '', authorId: pastor.uid, createdAt: Timestamp.now() });
+  const l = await k.collection('lessons').add({ title: 'Lesson 1', body: '', authorId: teacher.uid, createdAt: Timestamp.now() });
+  await until(async () => (await db.doc(`users/${kid.uid}/notifications/lesson_${l.id}`).get()).exists, 'the student hears about the lesson');
+  await wait(1500);
+  assert.equal((await db.collection(`users/${kid.uid}/notifications`).where('className', '==', 'Youth meeting').get()).size, 0);
+
+  // Deleting the class takes its code with it.
+  await k.delete();
+  await until(async () => !(await db.doc(`classCodes/${churchId}_${code}`).get()).exists && !(await k.collection('secret').doc('code').get()).exists, 'the code goes with the class');
+  await refused(late.call('joinClass', { churchId, code }), 'NOT_FOUND');
+});
+
 test('reports are filed under the real church, and enough reports hide the item', async () => {
   const { pastor, churchId } = await churchWithPastor('Jude');
   const postId = await addPost(churchId, pastor.uid, { visibility: 'public' });
@@ -394,4 +466,193 @@ test('the owner sees real counts and changes limits; others cannot', async () =>
   await owner.call('setPlatformConfig', { autoHideReports: 3, commentCooldownSeconds: 15 });
   const eve = await person('eve2');
   await refused(eve.call('setPlatformConfig', { aiEnabled: false }), 'PERMISSION_DENIED');
+});
+
+// ---------- the owner's control of people and the platform ----------
+test('the owner finds anyone by email, name or id, and sees their churches and what they wrote; nobody else can', async () => {
+  const { pastor, churchId } = await churchWithPastor('Lookup');
+  const sam = await person('samuelfinder');
+  await addMember(churchId, sam, 'teacher');
+  await addPost(churchId, sam.uid);
+  const byEmail = await owner.call('ownerPeople', { q: sam.email });
+  assert.equal(byEmail.people.length, 1);
+  assert.equal(byEmail.people[0].uid, sam.uid);
+  const byName = await owner.call('ownerPeople', { q: 'SAMUELFIND' });
+  assert.ok(byName.people.some((p) => p.uid === sam.uid));
+  const byId = await owner.call('ownerPeople', { q: sam.uid });
+  assert.equal(byId.people[0].email, sam.email);
+  assert.ok((await owner.call('ownerPeople', {})).people.length >= 2);
+  const who = await owner.call('ownerPerson', { uid: sam.uid });
+  assert.equal(who.email, sam.email);
+  assert.equal(who.posts, 1);
+  assert.deepEqual(who.churches.map((c) => [c.churchId, c.role]), [[churchId, 'teacher']]);
+  await refused(pastor.call('ownerPeople', { q: sam.email }), 'PERMISSION_DENIED');
+  await refused(pastor.call('ownerPerson', { uid: sam.uid }), 'PERMISSION_DENIED');
+  await refused(pastor.call('ownerAccount', { uid: sam.uid, action: 'suspend', reason: 'x' }), 'PERMISSION_DENIED');
+  await refused(owner.call('ownerPerson', { uid: 'nobody-with-this-id' }), 'NOT_FOUND');
+});
+
+test('suspending an account stops sign-in and new content at once, restoring brings it back, and the owner cannot suspend themselves', async () => {
+  const { churchId } = await churchWithPastor('Suspend');
+  const sam = await person('samsuspended');
+  await addMember(churchId, sam);
+  const postId = await addPost(churchId, sam.uid);
+  await refused(owner.call('ownerAccount', { uid: sam.uid, action: 'suspend' }), 'INVALID_ARGUMENT'); // a reason is required
+  await owner.call('ownerAccount', { uid: sam.uid, action: 'suspend', reason: 'Spam' });
+  assert.equal((await auth.getUser(sam.uid)).disabled, true);
+  assert.equal((await db.doc(`suspended/${sam.uid}`).get()).get('reason'), 'Spam');
+  const held = sam.token;
+  await assert.rejects(sam.refresh()); // no new sign-in
+  sam.token = held;
+  await refused(sam.call('addComment', { postId, text: 'still here' })); // nor with the sign-in already held
+  const who = await owner.call('ownerPerson', { uid: sam.uid });
+  assert.equal(who.suspendedReason, 'Spam');
+  assert.equal(who.activity.find((a) => a.event === 'account.suspend').reason, 'Spam');
+  await owner.call('ownerAccount', { uid: sam.uid, action: 'restore' });
+  assert.equal((await auth.getUser(sam.uid)).disabled, false);
+  assert.equal((await db.doc(`suspended/${sam.uid}`).get()).exists, false);
+  await sam.refresh();
+  await sam.call('addComment', { postId, text: 'Back again' });
+  await refused(owner.call('ownerAccount', { uid: owner.uid, action: 'suspend', reason: 'x' }), 'INVALID_ARGUMENT');
+  await refused(owner.call('ownerAccount', { uid: owner.uid, action: 'delete', confirm: owner.email }), 'INVALID_ARGUMENT');
+});
+
+test('all of one account\'s posts and comments can be hidden and brought back; items removed by hand stay removed', async () => {
+  const { pastor, churchId } = await churchWithPastor('Hide');
+  const sam = await person('samhidden');
+  await addMember(churchId, sam);
+  const p1 = await addPost(churchId, sam.uid);
+  const p2 = await addPost(churchId, sam.uid);
+  const gone = await addPost(churchId, sam.uid, { status: 'removed' });
+  const other = await addPost(churchId, pastor.uid);
+  const { id: commentId } = await sam.call('addComment', { postId: other, text: 'Hello' });
+  const out = await owner.call('ownerAccount', { uid: sam.uid, action: 'hideContent' });
+  assert.equal(out.count, 3);
+  const status = async (id) => (await db.doc(`posts/${id}`).get()).get('status');
+  assert.equal(await status(p1), 'hidden');
+  assert.equal(await status(gone), 'removed');
+  assert.equal(await status(other), 'visible');
+  assert.equal((await db.doc(`posts/${other}/comments/${commentId}`).get()).get('status'), 'hidden');
+  const back = await owner.call('ownerAccount', { uid: sam.uid, action: 'showContent' });
+  assert.equal(back.count, 3);
+  assert.equal(await status(p2), 'visible');
+  assert.equal(await status(gone), 'removed');
+  assert.equal((await db.doc(`posts/${p1}`).get()).get('hiddenWithAccount'), undefined);
+});
+
+test('the owner can sign someone out, confirm an email, and delete an account only by typing its address', async () => {
+  const sam = await person('samconfirm', { verified: false });
+  await owner.call('ownerAccount', { uid: sam.uid, action: 'confirmEmail' });
+  assert.equal((await auth.getUser(sam.uid)).emailVerified, true);
+  const before = (await auth.getUser(sam.uid)).tokensValidAfterTime;
+  await wait(1100);
+  await owner.call('ownerAccount', { uid: sam.uid, action: 'signOut' });
+  assert.notEqual((await auth.getUser(sam.uid)).tokensValidAfterTime, before);
+  await refused(owner.call('ownerAccount', { uid: sam.uid, action: 'delete', confirm: 'wrong@example.com' }), 'FAILED_PRECONDITION');
+  await owner.call('ownerAccount', { uid: sam.uid, action: 'delete', confirm: sam.email.toUpperCase() });
+  await assert.rejects(auth.getUser(sam.uid));
+  await refused(owner.call('ownerPerson', { uid: sam.uid }), 'NOT_FOUND');
+});
+
+test('another owner loses access only through the console and cannot claim it back; until then they cannot be suspended or deleted', async () => {
+  const second = await person('secondowner');
+  await auth.setCustomUserClaims(second.uid, { owner: true });
+  await db.doc('config/owners').set({ uids: [owner.uid, second.uid] }, { merge: true });
+  await second.refresh();
+  await second.call('ownerOverview');
+  await refused(owner.call('ownerAccount', { uid: second.uid, action: 'suspend', reason: 'x' }), 'FAILED_PRECONDITION');
+  await refused(owner.call('ownerAccount', { uid: second.uid, action: 'delete', confirm: second.email }), 'FAILED_PRECONDITION');
+  assert.ok((await owner.call('ownerOverview')).owners.some((x) => x.uid === second.uid && x.email === second.email));
+  await owner.call('ownerAccount', { uid: second.uid, action: 'removeOwner' });
+  assert.equal((await auth.getUser(second.uid)).customClaims.owner, undefined);
+  await second.refresh();
+  await refused(second.call('ownerOverview'), 'PERMISSION_DENIED');
+  const doc = await db.doc('config/owners').get();
+  assert.ok(!doc.get('uids').includes(second.uid));
+  assert.ok(doc.get('removed').includes(second.email.toLowerCase()));
+  // An address still in OWNER_EMAILS stays out once removed.
+  await db.doc('config/owners').set({ removed: ['owner@example.com'] }, { merge: true });
+  await refused(owner.call('claimOwner'), 'PERMISSION_DENIED');
+  await db.doc('config/owners').set({ removed: [] }, { merge: true });
+  await owner.call('claimOwner');
+});
+
+test('the switches: settings are checked, the freeze is mirrored for the rules, and class codes stay hard to guess', async () => {
+  await owner.call('setPlatformConfig', { networkFrozen: true });
+  assert.equal((await db.doc('config/frozen').get()).exists, true);
+  await owner.call('setPlatformConfig', { networkFrozen: false });
+  assert.equal((await db.doc('config/frozen').get()).exists, false);
+  await refused(owner.call('setPlatformConfig', { classCodeTries: 1000 }), 'INVALID_ARGUMENT');
+  await refused(owner.call('setPlatformConfig', { classCodeTriesPerDay: 0 }), 'INVALID_ARGUMENT');
+  await refused(owner.call('setPlatformConfig', { storyHours: 0 }), 'INVALID_ARGUMENT');
+  await refused(owner.call('setPlatformConfig', { networkFrozen: 'yes' }), 'INVALID_ARGUMENT');
+  await owner.call('setPlatformConfig', { commentsPerDay: 60, churchRequestsEnabled: true, commentsEnabled: true });
+});
+
+test('the budget warning goes once the paid features are back on', async () => {
+  await db.doc('config/platform').set({ uploadsEnabled: false, aiEnabled: false, youtubeSyncEnabled: false, killSwitchAt: Timestamp.now() }, { merge: true });
+  await owner.call('setPlatformConfig', { uploadsEnabled: true });
+  assert.ok((await db.doc('config/platform').get()).get('killSwitchAt'));
+  await owner.call('setPlatformConfig', { aiEnabled: true, youtubeSyncEnabled: true });
+  assert.equal((await db.doc('config/platform').get()).get('killSwitchAt'), undefined);
+});
+
+test('an announcement: only the owner writes one, it has an end date, and it can be cleared', async () => {
+  const eve = await person('eveannounce');
+  await refused(eve.call('setAnnouncement', { en: 'Free money' }), 'PERMISSION_DENIED');
+  await refused(owner.call('setAnnouncement', {}), 'INVALID_ARGUMENT');
+  await refused(owner.call('setAnnouncement', { en: 'x', days: 99 }), 'INVALID_ARGUMENT');
+  await owner.call('setAnnouncement', { en: 'Welcome', ar: 'أهلا', days: 3 });
+  const a = await db.doc('config/announcement').get();
+  assert.equal(a.get('en'), 'Welcome');
+  assert.ok(a.get('until').toMillis() > Date.now() + 2 * 86_400_000);
+  assert.equal((await owner.call('ownerOverview')).announcement.ar, 'أهلا');
+  await owner.call('setAnnouncement', { clear: true });
+  assert.equal((await db.doc('config/announcement').get()).exists, false);
+});
+
+test('the owner edits any church: its name reaches its posts and search, and the owner invites its teachers', async () => {
+  const { pastor, churchId } = await churchWithPastor('Rename');
+  const postId = await addPost(churchId, pastor.uid);
+  await refused(pastor.call('updateChurchAdmin', { churchId, name: 'Mine' }), 'PERMISSION_DENIED');
+  await owner.call('updateChurchAdmin', { churchId, name: 'Holy Virgin Dallas', city: 'Dallas', joinPolicy: 'open' });
+  await refused(owner.call('updateChurchAdmin', { churchId, joinPolicy: 'never' }), 'INVALID_ARGUMENT');
+  const ch = await until(async () => { const d = await db.doc(`churches/${churchId}`).get(); return d.get('nameLower') === 'holy virgin dallas' && d; }, 'the search words');
+  assert.equal(ch.get('joinPolicy'), 'open');
+  assert.ok(ch.get('searchTokens').includes('dallas'));
+  await until(async () => (await db.doc(`posts/${postId}`).get()).get('churchName') === 'Holy Virgin Dallas', 'the post to follow the name');
+  const inv = await owner.call('createInvitation', { kind: 'teacher', email: 'newteacher@example.com', churchId });
+  assert.ok(inv.link);
+});
+
+test('a new church counts its pastor once, and the owner can count every church again', async () => {
+  const { pastor, churchId } = await churchWithPastor('Count');
+  const k = db.doc(`churches/${churchId}`);
+  await until(async () => (await k.get()).get('memberCount') === 1, 'the pastor to be counted');
+  await wait(500);
+  assert.equal((await k.get()).get('memberCount'), 1);
+  await k.update({ memberCount: 99, teacherCount: 7 });
+  await refused(pastor.call('ownerRecount'), 'PERMISSION_DENIED');
+  const r = await owner.call('ownerRecount');
+  assert.ok(r.fixed >= 1 && r.churches >= r.fixed);
+  const after = await k.get();
+  assert.equal(after.get('memberCount'), 1);
+  assert.equal(after.get('teacherCount'), 0);
+});
+
+// Keep this test last in the file: a setting takes up to a minute to reach every running copy of the backend.
+test('closed comments, closed church requests and a frozen network are refused by the backend; the owner still acts', async () => {
+  const { pastor, churchId } = await churchWithPastor('Closed');
+  const sam = await person('samclosed');
+  await addMember(churchId, sam);
+  const postId = await addPost(churchId, pastor.uid);
+  const closed = (fn, what) => until(async () => { try { await fn(); return false; } catch (e) { return e.status === 'UNAVAILABLE'; } }, what, 75000);
+  await owner.call('setPlatformConfig', { commentsEnabled: false, churchRequestsEnabled: false });
+  await closed(() => sam.call('addComment', { postId, text: 'Hello' }), 'comments to close');
+  await closed(() => sam.call('requestChurch', { name: 'St. Closed', city: 'Cairo', language: 'ar' }), 'church requests to close');
+  await owner.call('setPlatformConfig', { commentsEnabled: true, churchRequestsEnabled: true, networkFrozen: true });
+  await closed(() => pastor.call('createInvitation', { kind: 'teacher', email: 'frozen@example.com', churchId }), 'the network to freeze');
+  await closed(() => sam.call('joinClass', { churchId, code: '1234' }), 'class joining to freeze');
+  await owner.call('createInvitation', { kind: 'teacher', email: 'stillworks@example.com', churchId });
+  await owner.call('setPlatformConfig', { networkFrozen: false });
 });

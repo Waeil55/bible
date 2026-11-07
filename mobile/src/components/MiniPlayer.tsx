@@ -5,6 +5,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { ActivityIndicator, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { closePlayer, expandPlayer, minimizePlayer, next, relabel, toggle, usePlayer } from '../lib/player';
@@ -13,10 +14,14 @@ import { MediaArt } from './MediaArt';
 
 const smoothly = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 
+/** The bar docked at the foot of a page (the album page), above the home indicator: its edge, progress line and row. */
+export const DOCKED_HEIGHT = 59;
+
 export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const c = useTheme();
   const t = useT();
   const rtl = useLang() === 'ar';
+  const insets = useSafeAreaInsets();
   const album = usePlayer((s) => s.album);
   const track = usePlayer((s) => s.queue[s.index]);
   const playing = usePlayer((s) => s.playing);
@@ -43,7 +48,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   );
   if (!album || !track) return null;
   return (
-    <View style={floating ? null : [styles.wrap, { backgroundColor: c.card, borderTopColor: c.border }]} {...(floating ? swipe.panHandlers : {})}>
+    <View style={floating ? null : [styles.wrap, { backgroundColor: c.card, borderTopColor: c.border, paddingBottom: insets.bottom }]} {...(floating ? swipe.panHandlers : {})}>
       {floating ? (
         <Pressable
           onPress={() => {
@@ -58,17 +63,20 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
         </Pressable>
       ) : null}
       <View style={[styles.progress, { width: `${progress * 100}%`, backgroundColor: c.tint, alignSelf: rtl ? 'flex-end' : 'flex-start' }]} />
-      <Pressable
-        onPress={() => router.push('/player')}
-        accessibilityRole="button"
-        accessibilityLabel={`${t('nowPlaying')}: ${track.title}`}
-        style={[styles.row, floating && styles.rowFloating, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
-        <MediaArt id={album.id} size={40} radius={8} />
-        <View style={styles.flex}>
-          <Text numberOfLines={1} style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{track.title}</Text>
-          <Text numberOfLines={1} style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{album.title}</Text>
-        </View>
-        <Pressable onPress={() => void toggle()} hitSlop={10} style={styles.btn} accessibilityLabel={playing ? t('pause') : t('play')}>
+      {/* The buttons sit beside the part that opens the player, not inside it: a button can't hold a button. */}
+      <View style={[styles.row, floating && styles.rowFloating, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+        <Pressable
+          onPress={() => router.push('/player')}
+          accessibilityRole="button"
+          accessibilityLabel={`${t('nowPlaying')}: ${track.title}`}
+          style={[styles.open, floating && styles.openFloating, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+          <MediaArt id={album.id} size={40} radius={8} />
+          <View style={styles.flex}>
+            <Text numberOfLines={1} style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{track.title}</Text>
+            <Text numberOfLines={1} style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{album.title}</Text>
+          </View>
+        </Pressable>
+        <Pressable onPress={() => void toggle()} hitSlop={10} style={styles.btn} accessibilityRole="button" accessibilityLabel={playing ? t('pause') : t('play')}>
           {buffering ? <ActivityIndicator color={c.tint} /> : <Icon name={playing ? 'pause' : 'play'} color={c.tint} size={26} />}
         </Pressable>
         {floating ? (
@@ -85,7 +93,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
             <Icon name="down" color={c.muted} size={22} />
           </Pressable>
         ) : (
-          <Pressable onPress={() => void next()} hitSlop={10} style={styles.btn} accessibilityLabel={t('next')}>
+          <Pressable onPress={() => void next()} hitSlop={10} style={styles.btn} accessibilityRole="button" accessibilityLabel={t('next')}>
             <Icon name="next" color={c.muted} size={22} />
           </Pressable>
         )}
@@ -102,7 +110,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
             <Icon name="close" color={c.muted} size={18} />
           </Pressable>
         ) : null}
-      </Pressable>
+      </View>
     </View>
   );
 }
@@ -139,6 +147,8 @@ const styles = StyleSheet.create({
   progress: { height: 2 },
   row: { alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 8 },
   rowFloating: { paddingTop: 2, gap: 10 },
+  open: { flex: 1, minWidth: 0, alignItems: 'center', gap: 12 },
+  openFloating: { gap: 10 },
   handleHit: { alignSelf: 'center', paddingTop: 5, paddingBottom: 3, paddingHorizontal: 18 },
   handle: { width: 34, height: 4, borderRadius: 2, opacity: 0.45 },
   flex: { flex: 1 },

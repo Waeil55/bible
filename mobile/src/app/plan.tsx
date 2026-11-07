@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { ReminderCard } from '@/components/ReminderCard';
 import { Button, Chip, SectionTitle, wide } from '@/components/ui';
 import { bookById, getBooks } from '@/engine';
 import { useLang, useT, useTheme } from '@/lib/hooks';
@@ -37,6 +38,7 @@ function ChoosePlan() {
       ListHeaderComponent={
         <View style={styles.gap}>
           <Text style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{t('planIntro')}</Text>
+          <ReminderCard />
           <SectionTitle>{t('startDate')}</SectionTitle>
           <View style={[styles.row, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
             <Chip label={t('startToday')} active={offset === 0} onPress={() => setOffset(0)} />
@@ -162,6 +164,7 @@ function ActivePlan({ plan, id }: { plan: Plan; id: PlanId }) {
 
   const footer = (
     <View style={[styles.gap, { marginTop: 18 }]}>
+      <ReminderCard />
       <SectionTitle>{t('startDate')}</SectionTitle>
       <View style={[styles.row, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
         <DateStepper date={start} onStep={(k) => setPlan({ ...plan, start: iso(addDays(start, k)) })} />

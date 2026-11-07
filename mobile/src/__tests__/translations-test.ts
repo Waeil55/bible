@@ -26,7 +26,7 @@ describe('translations in the reader', () => {
 
   test('Arabic and English are the app’s own; other scripts use the system font', () => {
     expect([isOwn('ar'), isOwn('en'), isOwn('de')]).toEqual([true, true, false]);
-    expect(fontFor('ar')).toBe('Amiri_400Regular');
+    expect(fontFor('ar')).toBe('NotoNaskhArabic_500Medium');
     expect(fontFor('fr')).toBe('CrimsonPro_400Regular');
     expect(fontFor('he')).toBeUndefined();
     expect(fontFor('zh-Hans')).toBeUndefined();

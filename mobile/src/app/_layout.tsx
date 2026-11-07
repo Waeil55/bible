@@ -2,34 +2,40 @@ import { Amiri_400Regular } from '@expo-google-fonts/amiri/400Regular';
 import { Amiri_700Bold } from '@expo-google-fonts/amiri/700Bold';
 import { CrimsonPro_400Regular } from '@expo-google-fonts/crimson-pro/400Regular';
 import { CrimsonPro_600SemiBold } from '@expo-google-fonts/crimson-pro/600SemiBold';
+import { NotoNaskhArabic_500Medium } from '@expo-google-fonts/noto-naskh-arabic/500Medium';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useGlobalSearchParams, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import 'react-native-reanimated';
 
 import { AskFab } from '@/components/AskFab';
 import { ListenFab } from '@/components/ListenFab';
+import { installWebAlerts, WebAlerts } from '@/components/WebAlerts';
 import { CloseButton, ErrorView } from '@/components/ui';
 import { boot, wakeHelper } from '@/engine';
 import { useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
+import { useWholePage } from '@/lib/page';
+import { loadPlace, rememberPage } from '@/lib/place';
 import { loadState, useApp } from '@/lib/store';
 import { loadResume } from '@/lib/player';
+import { paintWebShell } from '@/lib/webShell';
 
 export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = { anchor: '(tabs)' };
 
 // the X in the header of every screen shown over another (iPhone shows no back button there)
-const headerClose = () => <CloseButton />;
+const headerClose = () => <CloseButton style={Platform.OS === 'web' ? { marginHorizontal: 14 } : undefined} />;
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+installWebAlerts();
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold, CrimsonPro_400Regular, CrimsonPro_600SemiBold });
+  const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold, CrimsonPro_400Regular, CrimsonPro_600SemiBold, NotoNaskhArabic_500Medium });
   const ready = useApp((s) => s.ready);
   const [dataError, setDataError] = useState<Error | null>(null);
   const [dataReady, setDataReady] = useState(false);
@@ -37,6 +43,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void loadState();
+    void loadPlace();
     // what was playing last time, ready to carry on (not started)
     void loadResume();
   }, []);
@@ -70,8 +77,25 @@ function Boot({ error, retry }: { error: Error; retry: () => void }) {
   );
 }
 
+/**
+ * Keeps the last page read other than the Bible, for the Continue card. (On its own: the title changes at every chapter
+ * turned, and the navigator need not draw again for it.)
+ */
+function KeepLastPage() {
+  const pathname = usePathname();
+  const { tab, lang: bookLang, author } = useGlobalSearchParams<{ tab?: string; lang?: string; author?: string }>();
+  const pageTitle = useWholePage()?.title;
+  useEffect(() => {
+    if (!pageTitle) return;
+    const query = Object.entries({ tab, lang: bookLang, author }).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => `${k}=${encodeURIComponent(v as string)}`).join('&');
+    rememberPage(query ? `${pathname}?${query}` : pathname, pageTitle);
+  }, [pathname, pageTitle, tab, bookLang, author]);
+  return null;
+}
+
 function Nav() {
   const c = useTheme();
+  useEffect(() => paintWebShell(c.bg, c.dark), [c.bg, c.dark]);
   const t = useT();
   const rtl = useLang() === 'ar';
   // the helper server wakes while the reader is still reading, so the first answer does not wait for it
@@ -94,11 +118,17 @@ function Nav() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
+      <KeepLastPage />
       <Stack screenOptions={header}>
         {/* (the title is what the back button of the next screen says) */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('appName') }} />
         <Stack.Screen name="books" options={{ ...over, title: t('books') }} />
         <Stack.Screen name="verse/[book]/[chapter]/[verse]" options={{ title: t('explanation') }} />
+        <Stack.Screen name="study/[book]/[chapter]/[verse]" options={{ title: t('studyVerse') }} />
+        <Stack.Screen name="word/index" options={{ title: t('wordStudy') }} />
+        <Stack.Screen name="word/[id]" options={{ title: t('wordStudy') }} />
+        <Stack.Screen name="topics/index" options={{ title: t('topics') }} />
+        <Stack.Screen name="topics/[n]" options={{ title: t('topics') }} />
         <Stack.Screen name="explain/[book]/[chapter]" options={{ title: t('explanation') }} />
         <Stack.Screen name="share" options={{ ...over, title: t('shareVerse') }} />
         <Stack.Screen name="readings" options={{ title: t('readings') }} />
@@ -136,6 +166,11 @@ function Nav() {
         <Stack.Screen name="invite" options={{ ...over, title: t('chOpenInvite') }} />
         <Stack.Screen name="church-admin" options={{ title: t('chAdmin') }} />
         <Stack.Screen name="owner" options={{ title: t('chOwner') }} />
+        <Stack.Screen name="owner-churches" options={{ title: t('owChurches') }} />
+        <Stack.Screen name="owner-people" options={{ title: t('owPeople') }} />
+        <Stack.Screen name="owner-person" options={{ title: t('owPersonPage') }} />
+        <Stack.Screen name="owner-settings" options={{ title: t('owSettings') }} />
+        <Stack.Screen name="owner-log" options={{ title: t('owLog') }} />
         <Stack.Screen name="request-church" options={{ ...over, title: t('chRequest') }} />
         <Stack.Screen name="classes" options={{ title: t('clClasses') }} />
         <Stack.Screen name="class/[id]" options={{ title: t('clClass') }} />
@@ -146,6 +181,8 @@ function Nav() {
       {/* the Ask button on every page, and Listen above it on the pages made to be read */}
       <AskFab />
       <ListenFab />
+      {/* on the web: the iPhone's alerts and action sheets (components/WebAlerts.tsx) */}
+      <WebAlerts />
     </ThemeProvider>
   );
 }

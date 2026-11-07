@@ -3,9 +3,9 @@ import { router } from 'expo-router';
 
 import { focusPassage } from './store';
 
-/** Opens the reader at a chapter (and shows a verse in it). */
-export function openPassage(book: string, chapter: number, verse: number | null = null) {
-  focusPassage(book, chapter, verse);
+/** Opens the reader at a chapter (and shows a verse in it; quiet: at the top of the page, without pointing it out). */
+export function openPassage(book: string, chapter: number, verse: number | null = null, quiet = false) {
+  focusPassage(book, chapter, verse, quiet);
   router.navigate('/bible');
 }
 

@@ -31,7 +31,7 @@ export default function MoreScreen() {
   const last = useApp((s) => s.history.last);
   const lastName = `${bookById(last.book)?.[lang] || last.book} ${last.chapter}`;
   const readLang = useApp((s) => s.prefs.readLang);
-  const tabSpace = useTabBarSpace();
+  const tabSpace = useTabBarSpace(true);
 
   return (
     <Page bottom={tabSpace}>

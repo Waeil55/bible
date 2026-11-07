@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { useLang } from '../lib/hooks';
 import { useKeyboardShown } from '../lib/keyboard';
 import { BAR_HEIGHT, BUBBLE_HEIGHT, GAP, useMiniMode, useTabBarPlace } from '../lib/tabBar';
+import { BarsMotion } from './BarsMotion';
 import { GlassPanel } from './Glass';
 import { MiniBubble, MiniPlayer } from './MiniPlayer';
 
@@ -24,7 +25,7 @@ export function TabBarWithPlayer(props: BottomTabBarProps) {
   const style = focused ? props.descriptors[focused.key]?.options.tabBarStyle : undefined;
   if (keyboard || (style && typeof style === 'object' && !Array.isArray(style) && (style as { display?: string }).display === 'none')) return null;
   return (
-    <View pointerEvents="box-none" style={[styles.float, { bottom, left: side, right: side }]}>
+    <BarsMotion passThrough lift={BAR_HEIGHT + bottom + 24} style={[styles.float, { bottom, left: side, right: side }]}>
       {mini === 'full' ? (
         <GlassPanel radius={20} style={{ marginBottom: GAP }}>
           <MiniPlayer floating />
@@ -40,7 +41,7 @@ export function TabBarWithPlayer(props: BottomTabBarProps) {
         {/* (the bar's own safe-area padding is not wanted: the glass already floats above the home indicator) */}
         <BottomTabBar {...props} insets={NO_INSETS} />
       </GlassPanel>
-    </View>
+    </BarsMotion>
   );
 }
 

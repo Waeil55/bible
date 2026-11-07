@@ -123,7 +123,7 @@
     const c = cat.categories.find(x => x.id === v.id); if (!c) { back(); return; }
     // the author under each title, unless the whole category or the section is one author's
     const one = new Set(c.sections.flatMap(s => s.books.map(id => cat.books[id].a))).size === 1;
-    const html = c.sections.map(s => (s.title ? `<h3 class="ios-head">${esc(s.title)}</h3>` : '') + `<div class="ios-group">${s.books.map(id => bookRow(id, cat.books[id], !one && cat.books[id].a !== s.title)).join('')}</div>`).join('');
+    const html = (c.note ? `<p class="pv-sub">${esc(c.note)}</p>` : '') + c.sections.map(s => (s.title ? `<h3 class="ios-head">${esc(s.title)}</h3>` : '') + `<div class="ios-group">${s.books.map(id => bookRow(id, cat.books[id], !one && cat.books[id].a !== s.title)).join('')}</div>`).join('');
     frame(c.title, 1, html);
     bindBooks($('#pvBody'));
   }
@@ -149,7 +149,7 @@
     const p = posOf(v.id);
     const cur = p && b.ch[p.n - 1] ? p.n : 0;
     const kept = store.kept[`${L()}:${v.id}`];
-    const html = `<div class="lib-card">${b.a ? `<p class="lib-author">${esc(b.a)}</p>` : ''}${b.by ? `<p class="lib-by">${esc(tt('by', { t: b.by }))}</p>` : ''}`
+    const html = `<div class="lib-card">${b.a ? `<p class="lib-author">${esc(b.a)}</p>` : ''}${b.by ? `<p class="lib-by">${esc(/^(tr|ed)\. /.test(b.by) ? b.by : tt('by', { t: b.by }))}</p>` : ''}${b.pd ? `<p class="lib-meta">${esc(b.pd)}</p>` : ''}`
       + `<p class="lib-meta">${count(b.ch.length, 'c')}</p>`
       + `<button class="lib-start" data-n="${cur || 1}">${cur ? esc(tt('resume', { c: b.ch[cur - 1].t })) : tt('start')}</button>`
       + `<button class="lib-keep${kept ? ' on' : ''}" ${kept ? 'disabled' : ''}>${kept ? '✓ ' + tt('kept') : tt('keep')}</button></div>`
