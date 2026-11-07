@@ -19,11 +19,14 @@ App identity: name **Ask Holy Bible** (`app.json`; on Google Play "Ask Holy Bibl
 
 ## 1. Before you submit (only you can do these)
 
-1. **The contact email.** Put the real address in `src/lib/privacy.json` (`"contact"`), then run `npm run web-pages`,
-   commit and push. It appears in the app (About, Privacy), on the privacy and support pages and in both stores.
+1. **The contact email** is **waeil.dev@gmail.com** (`src/lib/privacy.json`, `"contact"`; change it there, then run
+   `npm run web-pages`, commit and push). It appears in the app (About, Privacy), on the privacy and support pages, and
+   is the one to give both stores. Also set it as the reply-to of the sign-in emails in the Firebase console
+   (Authentication → Templates), as `firebase/email-templates.md` says.
 2. **The right to publish the texts.** Both stores ask whether you have the rights to the content
    (App Store: "Content Rights"; Google Play: its intellectual-property policy). See [Content rights](#content-rights).
-3. **Developer accounts.**
+3. **Developer accounts.** Both are set up, under waeil.dev@gmail.com. EAS asks for that Apple ID the first time it
+   builds for iPhone; sign in yourself when it asks (with the code Apple sends to your phone).
    - Apple Developer Program, $99 a year: <https://developer.apple.com/programs/enroll/>. An organisation account needs a
      D-U-N-S number. An individual account shows your own name as the seller.
    - Google Play Console, $25 once: <https://play.google.com/console/signup>. It verifies your identity. **A new personal

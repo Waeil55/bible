@@ -15,7 +15,12 @@ would be published (`npm run build:pages`), with the data that is not live yet a
 
 WebKit, the engine of Safari on iPhone, was used for the new pages (below). Walking all 1,326 chapters in it was not
 possible on this PC: Playwright's WebKit for Windows needs many seconds per page turn when the processor is busy, and
-other sessions kept it at 100%. The chapter pages are the same code in both engines. A real iPhone is still the final word.
+other sessions kept it at 100%. Instead it walked eight stretches with the same checks and the same Next arrow, across
+the joins between books (Genesis 1–6, Genesis 49 – Exodus 2, Psalms 118–120, Psalms 149 – Proverbs 2, Malachi 3 –
+Matthew 1, Matthew 27 – Mark 2, John 3–4, Revelation 21–22): **29 of 29 chapters right in Arabic and 29 of 29 in
+English**. (A first try "failed" because the walker tapped the end-of-chapter Next button while it was below the screen;
+it now taps only the arrow the browser says is under the finger.) The chapter pages are the same code in both engines.
+A real iPhone is still the final word.
 
 ## The new pages, by script
 
