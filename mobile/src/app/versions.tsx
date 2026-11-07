@@ -58,7 +58,7 @@ export default function VersionsScreen() {
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={styles.head}>
-          <Text style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{second ? t('parallelSub') : t('versionsSub')}</Text>
+          <Text style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{second ? `${t('parallelSub')} ${t('parallelNotReading')}` : t('versionsSub')}</Text>
           <Field value={q} onChangeText={setQ} placeholder={t('filterPh')} autoCorrect={false} />
           {second ? (
             <Pressable onPress={() => { setPrefs({ parallel: '' }); router.back(); }} accessibilityRole="radio" accessibilityState={{ selected: !parallel }} style={[styles.row, { backgroundColor: !parallel ? c.chip : c.card, borderColor: !parallel ? c.tint : c.border, flexDirection: rtl ? 'row-reverse' : 'row' }]}>
@@ -77,6 +77,11 @@ export default function VersionsScreen() {
             </Pressable>
           )}
         </View>
+      }
+      ListEmptyComponent={
+        <Text style={[styles.sub, { color: c.muted, textAlign: 'center', marginTop: 12 }]}>
+          {t('noResults')}
+        </Text>
       }
       renderItem={({ item: v }) => {
         const on = v.code === current;

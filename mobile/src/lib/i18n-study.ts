@@ -13,7 +13,7 @@ export const studyAr = {
   wdEnglish: 'الشرح من قاموس سترونج (1890) باللغة الإنجليزية.', wdSearchPh: 'كلمة إنجليزية أو رقم مثل G26', wdHint: 'ابحث بكلمة من نص الملك جيمس مثل love، أو برقم سترونج مثل G26 أو H430.',
   wdNone: 'لا توجد كلمة بهذا الاسم.', wdPronounce: 'النطق',
   tpSearchPh: 'ابحث في المواضيع', tpFeatured: 'مواضيع مختارة', tpAll: 'كل المواضيع', tpNote: 'فهرس «نيف» الكامل، {n} موضوعًا، بالإنجليزية. والآيات تظهر بلغة قراءتك.',
-  parallelVersion: 'ترجمة ثانية تحت كل آية', parallelNone: 'بدون ترجمة ثانية', parallelSub: 'اختر ترجمة تظهر تحت كل آية وأنت تقرأ.',
+  parallelVersion: 'ترجمة ثانية تحت كل آية', parallelNone: 'بدون ترجمة ثانية', parallelSub: 'اختر ترجمة تظهر تحت كل آية وأنت تقرأ.', parallelNotReading: 'الترجمة التي تقرؤها الآن ليست في هذه القائمة.',
   libFreeWhy: 'لماذا هو حر الحقوق: {w}', libFromScan: 'قُرئ هذا الكتاب آليًا من صور صفحاته القديمة، فقد تكون فيه أخطاء صغيرة.',
   rmTitle: 'تذكير يومي بالقراءة', rmSub: 'تنبيه على هذا الهاتف كل يوم في الوقت الذي تختاره.', rmBody: 'حان وقت كلمة الله اليوم.', rmDenied: 'اسمح للتطبيق بالتنبيهات من إعدادات الهاتف.',
 };
@@ -30,7 +30,7 @@ export const studyEn: typeof studyAr = {
   wdEnglish: "From Strong's dictionary (1890).", wdSearchPh: 'An English word, or a number like G26', wdHint: "Look up a word from the King James text, like love, or a Strong's number, like G26 or H430.",
   wdNone: 'No word found.', wdPronounce: 'Say it',
   tpSearchPh: 'Search the topics', tpFeatured: 'Start here', tpAll: 'All topics', tpNote: "Nave's Topical Bible: {n} topics.",
-  parallelVersion: 'Second version under each verse', parallelNone: 'No second version', parallelSub: 'Choose a version to show under each verse as you read.',
+  parallelVersion: 'Second version under each verse', parallelNone: 'No second version', parallelSub: 'Choose a version to show under each verse as you read.', parallelNotReading: 'The version you are reading now is not in this list.',
   libFreeWhy: 'Why it is free: {w}', libFromScan: 'This book was read by machine from old page images, so it may have small errors.',
   rmTitle: 'Daily reading reminder', rmSub: 'A notification on this phone every day, at the time you choose.', rmBody: "It's time for today's reading.", rmDenied: 'Allow notifications for this app in the phone’s settings.',
 };
