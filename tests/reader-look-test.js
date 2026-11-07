@@ -43,3 +43,11 @@ test('the first page shows every part of the app', () => {
     assert.ok(all.includes(part), `${part} is missing`);
   }
 });
+
+test('in a browser chapters turn with no scrolling list: on an iPhone that list ran through the Bible by itself', () => {
+  assert.match(app('app/(tabs)/bible.tsx'), /Platform\.OS === 'web'\s+\? <ChapterSwiper /);
+  const swiper = app('components/ChapterSwiper.tsx').replace(/^\s*\/\/.*$/gm, '');
+  assert.doesNotMatch(swiper, /FlatList|ScrollView|pagingEnabled|scrollSnap|scroll-snap/);
+  assert.match(swiper, /touch-action: pan-y/);
+  assert.match(swiper, /\[index - 1, index, index \+ 1\]/);
+});

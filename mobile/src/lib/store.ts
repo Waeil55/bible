@@ -2,6 +2,7 @@
 // Saved on the phone (AsyncStorage) and, when signed in, synced to the account (lib/auth.ts).
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
+import { Appearance } from 'react-native';
 import { useSyncExternalStore } from 'react';
 
 import * as auth from './auth';
@@ -13,6 +14,8 @@ export interface Prefs {
   uiLang: Lang;
   readLang: Lang;
   theme: ThemeName | 'system';
+  /** this phone has been through the one move from the white page to the parchment (moveToParchment) */
+  parchmentOnce: boolean;
   fontScale: number;
   verseNumbers: boolean;
   author: string;
@@ -90,7 +93,7 @@ const initial = (): AppState => {
   const lang = deviceLang();
   return {
     ready: false,
-    prefs: { uiLang: lang, readLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '', blocked: {} },
+    prefs: { uiLang: lang, readLang: lang, theme: 'classic', parchmentOnce: false, fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '', blocked: {} },
     marks: {},
     plan: { id: null, start: null, done: {}, read: {} },
     history: { last: { book: 'Gen', chapter: 1 }, chapters: [], readings: [], read: {} },
@@ -164,6 +167,17 @@ export function overlay<T extends object>(def: T, saved: unknown): T {
   return out as T;
 }
 
+const showsWhite = (theme: Prefs['theme']) => theme === 'light' || (theme === 'system' && Appearance.getColorScheme() !== 'dark');
+
+/**
+ * The classic theme's parchment is the reader's page now (2026-11). A phone left on the plain white page goes to it once:
+ * the owner's was, and they could not see the new page at all. Choosing white again afterwards stays, and dark is left alone.
+ */
+export function moveToParchment(prefs: Prefs): Prefs {
+  if (prefs.parchmentOnce) return prefs;
+  return { ...prefs, parchmentOnce: true, theme: showsWhite(prefs.theme) ? 'classic' : prefs.theme };
+}
+
 export async function loadState(): Promise<void> {
   try {
     const pairs = await AsyncStorage.multiGet(KEYS.map((k) => `agape.${k}`));
@@ -183,7 +197,10 @@ export async function loadState(): Promise<void> {
       }
     }
     if (unify && next.prefs.sameLang) next.prefs = { ...next.prefs, uiLang: next.prefs.readLang, exLang: next.prefs.readLang };
+    const savedTheme = next.prefs.theme;
+    next.prefs = moveToParchment(next.prefs);
     state = { ...next, session: await auth.restore(), ready: true };
+    if (state.prefs.theme !== savedTheme) scheduleSave(['prefs']);
   } catch {
     state = { ...state, ready: true };
   }
@@ -305,7 +322,9 @@ function merge(remote: Partial<CloudData>) {
         days: mergeDays(rh.days, state.history.days),
       }
     : state.history;
-  const prefs = remote.prefs ? { ...overlay(state.prefs, remote.prefs), geminiKey: state.prefs.geminiKey } : state.prefs;
+  // (an account last saved before the move to the parchment cannot bring the white page back)
+  const account = remote.prefs && !remote.prefs.parchmentOnce && showsWhite(remote.prefs.theme) ? { ...remote.prefs, theme: undefined } : remote.prefs;
+  const prefs = account ? { ...overlay(state.prefs, account), geminiKey: state.prefs.geminiKey, parchmentOnce: true } : state.prefs;
   const profile = remote.profile ? { ...overlay(state.profile, remote.profile), name: state.profile.name || remote.profile.name || '' } : state.profile;
   setState({ marks, plan, history, prefs, profile }, ['marks', 'plan', 'history', 'prefs', 'profile']);
 }

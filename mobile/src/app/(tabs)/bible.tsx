@@ -11,6 +11,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactElem
 import { ActivityIndicator, Animated, FlatList, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChapterSwiper } from '@/components/ChapterSwiper';
 import { GlassPanel } from '@/components/Glass';
 import { Icon, type IconName } from '@/components/Icon';
 import { Parchment } from '@/components/Parchment';
@@ -229,7 +230,9 @@ export default function BibleScreen() {
   return (
     <View style={[styles.flex, { backgroundColor: c.bg }]}>
       {paper ? <Parchment /> : null}
-      <ChapterPager book={book} chapter={chapter} rightToLeft={lang === 'ar'} renderPage={renderPage} />
+      {Platform.OS === 'web'
+        ? <ChapterSwiper book={book} chapter={chapter} rightToLeft={lang === 'ar'} renderPage={renderPage} />
+        : <ChapterPager book={book} chapter={chapter} rightToLeft={lang === 'ar'} renderPage={renderPage} />}
 
       {/* the words pass under the clock softly */}
       <LinearGradient pointerEvents="none" colors={[shade, seeThrough(shade, 0)]} style={[styles.topShade, { height: insets.top + 14 }]} />
@@ -296,7 +299,8 @@ function RoundButton({ icon, label, onPress, color, busy }: { icon: IconName; la
 /**
  * Every chapter of the Bible side by side, so turning a chapter is a real swipe (in Arabic the next chapter lies to the
  * left, so the list runs backwards). Only the chapter in view and its two neighbours exist at a time. What the reader
- * swipes to becomes the chapter open in the app; a chapter opened from elsewhere is scrolled to here.
+ * swipes to becomes the chapter open in the app; a chapter opened from elsewhere is scrolled to here. For the phone apps
+ * only: in a browser this list ran away on an iPhone (components/ChapterSwiper.tsx says how).
  */
 function ChapterPager({ book, chapter, rightToLeft, renderPage }: { book: string; chapter: number; rightToLeft: boolean; renderPage: (place: ChapterPlace, active: boolean) => ReactElement }) {
   const { width } = useWindowDimensions();

@@ -1,6 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { block, getState, loadState, overlay, setPrefs, setReadLang, setSameLang, unblock } from '@/lib/store';
+import { Appearance } from 'react-native';
+
+import * as auth from '@/lib/auth';
+import { block, getState, loadState, overlay, setPrefs, setReadLang, setSameLang, setState, syncDown, unblock } from '@/lib/store';
 
 describe('saved settings over the defaults', () => {
   const def = { readLang: 'ar', version: '', fontScale: 1, keepAwake: true, plan: null as null | { id: string } };
@@ -44,6 +47,62 @@ describe('one language for the whole app', () => {
     await AsyncStorage.setItem('agape.prefs', JSON.stringify({ uiLang: 'en', readLang: 'ar', exLang: 'en', sameLang: true }));
     await loadState();
     expect(getState().prefs).toMatchObject({ readLang: 'ar', uiLang: 'en', exLang: 'en' });
+  });
+});
+
+describe('the one move from the white page to the parchment', () => {
+  const load = async (prefs: object) => {
+    await AsyncStorage.setItem('agape.prefs', JSON.stringify(prefs));
+    await loadState();
+    return getState().prefs;
+  };
+  afterEach(() => {
+    jest.restoreAllMocks();
+    setState({ session: null });
+  });
+
+  test('a phone left on the white page moves, and it is kept', async () => {
+    expect(await load({ theme: 'light' })).toMatchObject({ theme: 'classic', parchmentOnce: true });
+    await new Promise((r) => setTimeout(r, 350));
+    expect(JSON.parse((await AsyncStorage.getItem('agape.prefs')) || '{}')).toMatchObject({ theme: 'classic', parchmentOnce: true });
+  });
+
+  test('choosing white afterwards stays', async () => {
+    expect((await load({ theme: 'light', parchmentOnce: true })).theme).toBe('light');
+  });
+
+  test('following the phone: moves on a light phone, not on a dark one', async () => {
+    jest.spyOn(Appearance, 'getColorScheme').mockReturnValue('light');
+    expect((await load({ theme: 'system' })).theme).toBe('classic');
+    jest.spyOn(Appearance, 'getColorScheme').mockReturnValue('dark');
+    expect((await load({ theme: 'system' })).theme).toBe('system');
+  });
+
+  test('dark and classic stay as they are', async () => {
+    expect((await load({ theme: 'dark' })).theme).toBe('dark');
+    expect((await load({ theme: 'classic' })).theme).toBe('classic');
+  });
+
+  test('an account saved before the move cannot bring white back, and the rest of it still comes', async () => {
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+    const session = { userId: 'u' } as unknown as auth.Session;
+    jest.spyOn(auth, 'restore').mockResolvedValue(session);
+    jest.spyOn(auth, 'fresh').mockResolvedValue(session);
+    jest.spyOn(auth, 'push').mockResolvedValue(undefined);
+    const pull = jest.spyOn(auth, 'pull').mockResolvedValue({ data: { prefs: { theme: 'light', fontScale: 1.3 } } } as never);
+    await load({ theme: 'light' });
+    await syncDown();
+    expect(getState().prefs).toMatchObject({ theme: 'classic', fontScale: 1.3, parchmentOnce: true });
+    // one saved after it is a choice
+    pull.mockResolvedValue({ data: { prefs: { theme: 'light', parchmentOnce: true } } } as never);
+    await syncDown();
+    expect(getState().prefs.theme).toBe('light');
+    // and dark comes through either way
+    pull.mockResolvedValue({ data: { prefs: { theme: 'dark' } } } as never);
+    await syncDown();
+    expect(getState().prefs.theme).toBe('dark');
+    jest.clearAllTimers();
+    jest.useRealTimers();
   });
 });
 
