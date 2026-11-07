@@ -51,6 +51,17 @@ export function ReaderSettings({ open, onClose, onReadMode }: { open: boolean; o
           <Text style={[styles.label, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('versions')}</Text>
           <Icon name={rtl ? 'left' : 'right'} size={14} color={c.muted} />
         </Pressable>
+        <Pressable
+          onPress={() => {
+            onClose();
+            router.push({ pathname: '/versions', params: { pick: 'second' } });
+          }}
+          accessibilityRole="button"
+          style={[styles.line, { flexDirection: row }]}>
+          <Icon name="book" size={18} color={c.muted} />
+          <Text style={[styles.label, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('parallelVersion')}</Text>
+          <Icon name={rtl ? 'left' : 'right'} size={14} color={c.muted} />
+        </Pressable>
         <View style={[styles.line, { flexDirection: row }]}>
           <Icon name="info" size={18} color={c.muted} />
           <Text style={[styles.label, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('verseNumbers')}</Text>

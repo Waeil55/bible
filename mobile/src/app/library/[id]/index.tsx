@@ -5,6 +5,7 @@ import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
 import { useAsync, useT, useTheme } from '@/lib/hooks';
+import { t as translate } from '@/lib/i18n';
 import type { Lang, LibraryBook } from '@/lib/types';
 
 export default function LibraryBookScreen() {
@@ -29,7 +30,9 @@ export default function LibraryBookScreen() {
         ListHeaderComponent={
           <View style={styles.head}>
             <Text style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{data.t}</Text>
-            {data.a ? <Text style={{ color: c.muted, fontSize: 15, textAlign: rtl ? 'right' : 'left' }}>{data.a}</Text> : null}
+            {data.a ? <Text style={{ color: c.muted, fontSize: 15, textAlign: rtl ? 'right' : 'left' }}>{[data.a, data.by].filter(Boolean).join(' · ')}</Text> : null}
+            {data.pd ? <Text style={[styles.free, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{translate(lang, 'libFreeWhy', { w: data.pd })}</Text> : null}
+            {data.src?.includes('archive.org') ? <Text style={[styles.free, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{translate(lang, 'libFromScan')}</Text> : null}
           </View>
         }
         ListFooterComponent={data.src ? <View style={styles.foot}><Button title={t('openSource')} kind="ghost" small icon="link" onPress={() => void Linking.openURL(data.src as string)} /></View> : undefined}
@@ -50,6 +53,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   pad: { padding: 16, paddingBottom: 48 },
   head: { gap: 4, marginBottom: 14 },
+  free: { fontSize: 12.5, lineHeight: 18 },
   title: { fontSize: 24, fontWeight: '800' },
   item: { alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, marginBottom: 6 },
   num: { fontSize: 14, fontWeight: '800', minWidth: 24, textAlign: 'center' },

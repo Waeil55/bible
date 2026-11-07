@@ -1,5 +1,6 @@
 import { churchAr, churchEn } from './i18n-church';
 import { homeAr, homeEn } from './i18n-home';
+import { studyAr, studyEn } from './i18n-study';
 import { ownerAr, ownerEn } from './i18n-owner';
 import type { Lang } from './types';
 
@@ -63,7 +64,7 @@ const ar = {
   aboutMB: 'حوالي {n} ميجابايت', keptPct: 'محفوظ {p}%', download: 'تنزيل', stopDownload: 'إيقاف', removePack: 'حذف', allKept: 'محفوظ بالكامل', shareAll: 'مشاركة الكل', licence: 'الترخيص', cantPlay: 'تعذر تشغيل هذا التسجيل.', langCop: 'قبطي', langAr: 'عربي', langEn: 'إنجليزي',
   downloadApp: 'حمّل تطبيق الكتاب المقدس', cardStyle: 'شكل البطاقة', photoPermission: 'اسمح للتطبيق بحفظ الصور من الإعدادات.', instagramHint: 'اختر Instagram أو TikTok من قائمة المشاركة.',
   // library & dictionary
-  libraryIntro: 'كتب كنسية من موقع الأنبا تكلا هيمانوت.', filterPh: 'ابحث…', nChapters: '{n|فصل|فصلان|فصول|فصلًا}', openSource: 'المصدر الأصلي', entries: '{n|كلمة|كلمتان|كلمات|كلمة}', dictPh: 'ابحث عن كلمة…',
+  libraryIntro: 'كتب كنسية من موقع الأنبا تكلا هيمانوت، وبالإنجليزية كتب الآباء وأكثر من 150 كتابًا كلاسيكيًا حر الحقوق.', filterPh: 'ابحث…', nChapters: '{n|فصل|فصلان|فصول|فصلًا}', openSource: 'المصدر الأصلي', entries: '{n|كلمة|كلمتان|كلمات|كلمة}', dictPh: 'ابحث عن كلمة…',
   // about
   aboutText: 'الكتاب المقدس بالعربية والإنجليزية مع تفاسير آباء الكنيسة القبطية الأرثوذكسية المصرية لكل أصحاح وآية، والقراءات اليومية (القطمارس) والسنكسار والأجبية ومكتبة كنسية وقاموس الكتاب المقدس. المساعد يجيب من التفاسير المحفوظة في التطبيق فقط ويذكر مصدر كل نقطة.',
   sources: 'المصادر', website: 'الموقع', version: 'الإصدار', notFound: 'هذه الصفحة غير موجودة.', goHome: 'الذهاب إلى الكتاب المقدس',
@@ -80,6 +81,7 @@ const ar = {
   ...churchAr,
   ...ownerAr,
   ...homeAr,
+  ...studyAr,
 };
 
 type Strings = typeof ar;
@@ -130,7 +132,7 @@ const en: Strings = {
   packBible: 'The Bible in Arabic and English', packExplanations: 'The Fathers’ explanations of every book', packAgpeya: 'The Agpeya', packSynaxarium: 'The Synaxarium for every day of the year', packReadings: 'The daily readings for a year from today', packTranslation: 'Translation: {name}',
   aboutMB: 'about {n} MB', keptPct: '{p}% kept', download: 'Download', stopDownload: 'Stop', removePack: 'Remove', allKept: 'All kept', shareAll: 'Share all', licence: 'Licence', cantPlay: 'This recording could not be played.', langCop: 'Coptic', langAr: 'Arabic', langEn: 'English',
   downloadApp: 'Download the Holy Bible app', cardStyle: 'Card style', photoPermission: 'Allow the app to save photos in Settings.', instagramHint: 'Choose Instagram or TikTok in the share menu.',
-  libraryIntro: 'Church books from st-takla.org and the Church Fathers.', filterPh: 'Filter…', nChapters: '{n|chapter|chapters}', openSource: 'Original source', entries: '{n|entry|entries}', dictPh: 'Find a word…',
+  libraryIntro: 'Church books from st-takla.org, the Church Fathers, and more than 150 classics free of copyright.', filterPh: 'Filter…', nChapters: '{n|chapter|chapters}', openSource: 'Original source', entries: '{n|entry|entries}', dictPh: 'Find a word…',
   aboutText: "The Holy Bible in Arabic and English with the explanations of Egyptian Coptic Orthodox pastors for every chapter and verse, the daily readings (Katameros), the Synaxarium, the Agpeya, a church library and a Bible dictionary. The helper answers only from the explanations stored in the app and names the source of every point.",
   sources: 'Sources', website: 'Website', version: 'Version', notFound: 'This page does not exist.', goHome: 'Go to the Bible',
   aiTitle: 'AI-written answers',
@@ -145,6 +147,7 @@ const en: Strings = {
   ...churchEn,
   ...ownerEn,
   ...homeEn,
+  ...studyEn,
 };
 
 const STRINGS: Record<Lang, Strings> = { ar, en };

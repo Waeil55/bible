@@ -93,6 +93,9 @@ export function AllContents({ notes }: { notes: TodayNotes }) {
   const study: { icon: IconName; label: string; go: () => void; count?: number }[] = [
     { icon: 'sparkles', label: t('explanation'), go: () => router.push({ pathname: '/explain/[book]/[chapter]', params: lastChapter }) },
     { icon: 'library', label: t('library'), go: () => router.push('/library') },
+    { icon: 'link', label: t('crossRefs'), go: () => router.push({ pathname: '/study/[book]/[chapter]/[verse]', params: { ...lastChapter, verse: '1', tab: 'refs' } }) },
+    { icon: 'word', label: t('wordStudy'), go: () => router.push('/word') },
+    { icon: 'topics', label: t('topics'), go: () => router.push('/topics') },
     { icon: 'dictionary', label: t('dictionary'), go: () => router.push('/dictionary') },
     { icon: 'plan', label: t('plan'), go: () => router.push('/plan') },
     { icon: 'memorize', label: t('memorize'), go: () => router.push('/memorize') },

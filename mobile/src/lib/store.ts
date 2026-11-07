@@ -24,6 +24,8 @@ export interface Prefs {
   cardStyle: number;
   /** the Bible read in the reader: '' = Arabic or English (readLang), else a translation code (lib/translations.ts) */
   version: string;
+  /** a second version shown under each verse in the reader: '' = none */
+  parallel: string;
   /** line height of the reader's text (1 = the default) */
   lineSpacing: number;
   /** keep the screen on while the reader or the Agpeya is open */
@@ -93,7 +95,7 @@ const initial = (): AppState => {
   const lang = deviceLang();
   return {
     ready: false,
-    prefs: { uiLang: lang, readLang: lang, theme: 'classic', parchmentOnce: false, fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '', blocked: {} },
+    prefs: { uiLang: lang, readLang: lang, theme: 'classic', parchmentOnce: false, fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', parallel: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '', blocked: {} },
     marks: {},
     plan: { id: null, start: null, done: {}, read: {} },
     history: { last: { book: 'Gen', chapter: 1 }, chapters: [], readings: [], read: {} },

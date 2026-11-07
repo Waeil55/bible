@@ -124,6 +124,11 @@ function Nav() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('appName') }} />
         <Stack.Screen name="books" options={{ ...over, title: t('books') }} />
         <Stack.Screen name="verse/[book]/[chapter]/[verse]" options={{ title: t('explanation') }} />
+        <Stack.Screen name="study/[book]/[chapter]/[verse]" options={{ title: t('studyVerse') }} />
+        <Stack.Screen name="word/index" options={{ title: t('wordStudy') }} />
+        <Stack.Screen name="word/[id]" options={{ title: t('wordStudy') }} />
+        <Stack.Screen name="topics/index" options={{ title: t('topics') }} />
+        <Stack.Screen name="topics/[n]" options={{ title: t('topics') }} />
         <Stack.Screen name="explain/[book]/[chapter]" options={{ title: t('explanation') }} />
         <Stack.Screen name="share" options={{ ...over, title: t('shareVerse') }} />
         <Stack.Screen name="readings" options={{ title: t('readings') }} />

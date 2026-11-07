@@ -37,6 +37,7 @@ const SPEEDS = [0.5, 0.9, 1.4, 2.1, 3]; // auto-scroll, points per frame (about 
 const NATIVE_MOTION = Platform.OS !== 'web';
 const BAR = 44; // the floating bar's height
 const VIEWABLE = { itemVisiblePercentThreshold: 60 };
+const RTL_LETTERS = /[\u0590-\u08ff]/;
 
 /** One chapter's verses in the version being read. */
 function useChapterText(book: string, chapter: number, code: string) {
@@ -46,7 +47,8 @@ function useChapterText(book: string, chapter: number, code: string) {
   const vBook = useAsync(() => (isOwn(code) ? Promise.resolve(null) : loadVersionBook(code, book)), [code, book]);
   const own = isOwn(code);
   const vb = vBook.data && vBook.data.book === book && vBook.data.code === code ? vBook.data : null;
-  const verses: ReaderVerse[] = useMemo(() => (!data ? [] : own ? data.verses : versionVerses(data.verses, vb?.chapters[chapter - 1])), [data, own, vb, chapter]);
+  // a verse with no words in this version (the sources of the Deuterocanon differ in length) is not shown
+  const verses: ReaderVerse[] = useMemo(() => (!data ? [] : (own ? data.verses : versionVerses(data.verses, vb?.chapters[chapter - 1])).filter((v) => verseText(v, code).trim())), [data, own, vb, chapter, code]);
   const missing = !own && !vBook.loading && !!data && verses.length === 0;
   return { data, error, loading, reload, own, vb, verses, missing };
 }
@@ -424,6 +426,8 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
   const showNums = useApp((s) => s.prefs.verseNumbers);
   const marks = useApp((s) => s.marks);
   const focus = useApp((s) => (active ? s.focus : null));
+  const parallel = useApp((s) => s.prefs.parallel);
+  const secondBook = useAsync(() => (parallel && !isOwn(parallel) ? loadVersionBook(parallel, book) : Promise.resolve(null)), [parallel, book]);
   const text = useChapterText(book, chapter, code);
   const { verses, own, vb, data } = text;
   const rtl = code === 'ar' || version?.dir === 'rtl';
@@ -442,19 +446,21 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
     tries.current = 0;
     jumpUntil.current = Date.now() + 900;
     aim.current = { position, room: position === 0 ? topRoom : 0 };
+    // its row (a verse with no words in this version has none: the next one that has)
+    const row = verses.findIndex((v) => v.n >= verse);
     try {
-      list.current?.scrollToIndex({ index: Math.max(0, verse - 1), animated, viewPosition: position, viewOffset: aim.current.room });
+      list.current?.scrollToIndex({ index: Math.max(0, row < 0 ? verses.length - 1 : row), animated, viewPosition: position, viewOffset: aim.current.room });
     } catch {
       /* the list measures the row first; onScrollToIndexFailed goes on from there */
     }
-  }, [topRoom]);
+  }, [topRoom, verses]);
 
   // a verse to show (from search, readings, saved verses, the helper's sources, Continue)
   useEffect(() => {
     if (!focus || !active || !verses.length || focus.book !== book || focus.chapter !== chapter) return;
     const { verse: v, quiet } = focus;
     setState({ focus: null });
-    if (!v || v > verses.length) return;
+    if (!v || !verses.some((x) => x.n >= v)) return;
     jumpUntil.current = Date.now() + 1200;
     setTimeout(() => {
       showVerse(v, quiet ? 0 : 0.3, !quiet);
@@ -463,7 +469,7 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
         setTimeout(() => setFlash(null), 2200);
       }
     }, quiet ? 60 : 250);
-  }, [focus, active, verses.length, book, chapter, showVerse]);
+  }, [focus, active, verses, book, chapter, showVerse]);
 
   // the first time this chapter is on screen: back to the verse where the reader left it
   const resumed = useRef(false);
@@ -576,6 +582,8 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
       <VerseRow
         verse={item}
         text={verseText(item, code)}
+        second={parallel && parallel !== code ? (isOwn(parallel) ? verseText(item, parallel) : secondBook.data?.chapters[chapter - 1]?.[item.n - 1] || '') : ''}
+        secondFont={parallel ? fontFor(parallel) : undefined}
         rtl={rtl}
         font={font}
         base={code === 'ar' ? 21 : 19}
@@ -590,7 +598,7 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
         onPress={onSelect}
       />
     ),
-    [code, rtl, font, scale, spacing, showNums, marks, book, chapter, audioVerse, flash, c, onSelect, setRow],
+    [code, rtl, font, scale, spacing, showNums, marks, book, chapter, audioVerse, flash, c, onSelect, setRow, parallel, secondBook.data],
   );
 
   const bookName = own ? bookById(book)?.[lang] : vb?.name || bookById(book)?.[lang];
@@ -681,8 +689,8 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
   );
 });
 
-const VerseRow = memo(function VerseRow({ verse, text, rtl, font, base, scale, spacing, showNum, mark, speaking, flash, palette: c, rowRef, onPress }: {
-  verse: ReaderVerse; text: string; rtl: boolean; font: string | undefined; base: number; scale: number; spacing: number; showNum: boolean;
+const VerseRow = memo(function VerseRow({ verse, text, second, secondFont, rtl, font, base, scale, spacing, showNum, mark, speaking, flash, palette: c, rowRef, onPress }: {
+  verse: ReaderVerse; text: string; second: string; secondFont: string | undefined; rtl: boolean; font: string | undefined; base: number; scale: number; spacing: number; showNum: boolean;
   mark?: Mark; speaking: boolean; flash: boolean; palette: Palette; rowRef: (n: number, row: View | null) => void; onPress: (v: ReaderVerse) => void;
 }) {
   const n = verse.n;
@@ -697,6 +705,9 @@ const VerseRow = memo(function VerseRow({ verse, text, rtl, font, base, scale, s
         {mark?.bm ? <Text style={{ color: c.tint, fontSize: fs * 0.7 }}>  ★</Text> : null}
         {mark?.note ? <Text style={{ color: c.gold, fontSize: fs * 0.7 }}>  ✎</Text> : null}
       </Text>
+      {second ? (
+        <Text style={{ color: c.muted, fontSize: fs * 0.82, lineHeight: fs * 1.45 * spacing, marginTop: 3, textAlign: RTL_LETTERS.test(second) ? 'right' : 'left', writingDirection: RTL_LETTERS.test(second) ? 'rtl' : 'ltr', fontFamily: secondFont }}>{second}</Text>
+      ) : null}
     </Pressable>
   );
 });
