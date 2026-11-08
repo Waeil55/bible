@@ -158,7 +158,10 @@ step('search index');
 for (const lang of pages.audioLangs()) {
   for (const b of bible.books) for (let c = 1; c <= b.chapters; c++) {
     const a = pages.chapterAudio(lang, b.id, c);
+    // an Arabic or English chapter without a recording (e.g. one LibriVox's reader skipped) is written as null: Render
+    // keeps serving files an earlier build made, so leaving it out would keep playing another chapter's audio
     if (a) writeJson(`audio/${lang}/${b.id}/${c}.json`, a);
+    else if (lang === 'ar' || lang === 'en') writeJson(`audio/${lang}/${b.id}/${c}.json`, null);
   }
 }
 const TIM = path.join(ROOT, 'data', 'timings');
