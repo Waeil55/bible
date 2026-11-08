@@ -1,14 +1,16 @@
-// The bar above the tabs while a hymn or sermon is playing (or paused): tap it for the full player. Floating (over the
+// The bar above the tabs while anything plays (or is paused) in the one player (lib/player.ts): a chapter, an Agpeya
+// hour, a hymn or sermon, a text read aloud. Tap it for the full player. Floating (over the
 // glass of components/TabBar.tsx) it has no background or edge of its own, and it can be put away: its ⌄ button (or its
 // handle, or swiping the bar down) makes it a small bubble (MiniBubble: the album's art and play / pause, tap the art to bring
 // the bar back), and its X closes it (paused and hidden; "Carry on listening" stays on Today and Listen).
-import { router } from 'expo-router';
+import { router, usePathname, useSegments } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { ActivityIndicator, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { closePlayer, expandPlayer, minimizePlayer, next, relabel, toggle, usePlayer } from '../lib/player';
+import { ASK_BUTTON } from '../lib/tabBar';
 import { Icon } from './Icon';
 import { MediaArt } from './MediaArt';
 
@@ -24,9 +26,10 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
   const insets = useSafeAreaInsets();
   const album = usePlayer((s) => s.album);
   const track = usePlayer((s) => s.queue[s.index]);
-  const playing = usePlayer((s) => s.playing);
-  const buffering = usePlayer((s) => s.buffering && s.playing);
+  const playing = usePlayer((s) => s.want);
+  const buffering = usePlayer((s) => s.want && (s.buffering || !s.playing));
   const progress = usePlayer((s) => (s.duration ? Math.min(1, s.position / s.duration) : 0));
+  const error = usePlayer((s) => s.error);
   const lang = useLang();
   // titles read in another language (the app's language changed): read them again in this one
   useEffect(() => {
@@ -73,7 +76,7 @@ export function MiniPlayer({ floating = false }: { floating?: boolean }) {
           <MediaArt id={album.id} size={40} radius={8} />
           <View style={styles.flex}>
             <Text numberOfLines={1} style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{track.title}</Text>
-            <Text numberOfLines={1} style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{album.title}</Text>
+            <Text numberOfLines={1} style={[styles.sub, { color: error ? '#c0392b' : c.muted, textAlign: rtl ? 'right' : 'left' }]}>{error === 'none' ? t('plNoRecording') : error ? t('cantPlay') : track.by || album.title}</Text>
           </View>
         </Pressable>
         <Pressable onPress={() => void toggle()} hitSlop={10} style={styles.btn} accessibilityRole="button" accessibilityLabel={playing ? t('pause') : t('play')}>
@@ -121,8 +124,8 @@ export function MiniBubble() {
   const t = useT();
   const rtl = useLang() === 'ar';
   const album = usePlayer((s) => s.album);
-  const playing = usePlayer((s) => s.playing);
-  const buffering = usePlayer((s) => s.buffering && s.playing);
+  const playing = usePlayer((s) => s.want);
+  const buffering = usePlayer((s) => s.want && (s.buffering || !s.playing));
   if (!album) return null;
   return (
     <View style={[styles.bubble, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
@@ -142,7 +145,55 @@ export function MiniBubble() {
   );
 }
 
+// pages with a player of their own on screen, or where a pill would be in the way
+const NO_PILL = ['/player', '/media/', '/helper', '/login', '/share', '/compose', '/video'];
+
+/**
+ * On the pages that are not tabs (an explanation, a book, the Agpeya, the readings): what plays as a small pill at the
+ * foot on the side away from the Ask button, the same height as that button (the room pages leave for it), with
+ * play / pause and X; tap it for the full player. The tabs have the bar above the tab bar instead.
+ */
+export function PagePlayer() {
+  const c = useTheme();
+  const t = useT();
+  const rtl = useLang() === 'ar';
+  const insets = useSafeAreaInsets();
+  const pathname = usePathname();
+  const tab = (useSegments() as string[])[0] === '(tabs)';
+  const album = usePlayer((s) => s.album);
+  const track = usePlayer((s) => s.queue[s.index]);
+  const mini = usePlayer((s) => s.mini);
+  const playing = usePlayer((s) => s.want);
+  const buffering = usePlayer((s) => s.want && (s.buffering || !s.playing));
+  const progress = usePlayer((s) => (s.duration ? Math.min(1, s.position / s.duration) : 0));
+  if (tab || !album || !track || mini === 'hidden' || NO_PILL.some((p) => pathname.startsWith(p))) return null;
+  return (
+    <View style={[styles.pill, rtl ? { right: 16 } : { left: 16 }, { bottom: insets.bottom + 16, backgroundColor: c.card, borderColor: c.border, flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+      <View style={[styles.pillProgress, { width: `${progress * 100}%`, backgroundColor: c.tint, alignSelf: rtl ? 'flex-end' : 'flex-start' }]} />
+      <Pressable onPress={() => router.push('/player')} accessibilityRole="button" accessibilityLabel={`${t('nowPlaying')}: ${track.title}`} style={[styles.pillOpen, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+        <MediaArt id={album.id} size={34} radius={17} />
+        <Text numberOfLines={1} style={[styles.pillTitle, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{track.title}</Text>
+      </Pressable>
+      <Pressable onPress={() => void toggle()} hitSlop={8} style={styles.bubbleBtn} accessibilityRole="button" accessibilityLabel={playing ? t('pause') : t('play')}>
+        {buffering ? <ActivityIndicator color={c.tint} /> : <Icon name={playing ? 'pause' : 'play'} color={c.tint} size={22} />}
+      </Pressable>
+      <Pressable onPress={() => closePlayer()} hitSlop={8} style={styles.pillX} accessibilityRole="button" accessibilityLabel={t('closePlayer')}>
+        <Icon name="close" color={c.muted} size={16} />
+      </Pressable>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  pill: {
+    position: 'absolute', height: ASK_BUTTON, maxWidth: 260, borderRadius: ASK_BUTTON / 2, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden',
+    alignItems: 'center', paddingHorizontal: 10, gap: 4, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 5,
+  },
+  pillProgress: { position: 'absolute', bottom: 0, height: 2, left: 0 },
+  pillOpen: { flexShrink: 1, alignItems: 'center', gap: 8 },
+  pillTitle: { flexShrink: 1, fontSize: 14, fontWeight: '600' },
+  pillX: { width: 26, height: 36, alignItems: 'center', justifyContent: 'center' },
+
   wrap: { borderTopWidth: StyleSheet.hairlineWidth },
   progress: { height: 2 },
   row: { alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 8 },

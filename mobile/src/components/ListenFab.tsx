@@ -1,14 +1,14 @@
 // On the pages made to be read (a pastor's explanation, a chapter of a church book, the day's readings and saints, a
 // dictionary entry), two small buttons above the Ask button: Share, the whole page to any app or Copy (the system's share
-// sheet has both), and Listen, the page read aloud (lib/readAloud.ts; it stops when the reader leaves the page).
+// sheet has both), and Listen, the page read aloud in the app's one player (lib/readAloud.ts): it goes on (in the mini
+// player) when the reader moves to another page; on its page this button pauses it and goes on with it.
 import { usePathname } from 'expo-router';
-import { useEffect } from 'react';
 import { Pressable, Share, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { useWholePage } from '../lib/page';
-import { readAloud, stopReading, useReading } from '../lib/readAloud';
+import { readAloud, toggleReading, useReading, useReadingOn } from '../lib/readAloud';
 import { ASK_BUTTON } from '../lib/tabBar';
 import { Icon } from './Icon';
 
@@ -22,20 +22,16 @@ export function ListenFab() {
   const pathname = usePathname();
   const page = useWholePage();
   const reading = useReading();
+  const sounding = useReadingOn();
   const insets = useSafeAreaInsets();
   const c = useTheme();
   const t = useT();
   const rtl = useLang() === 'ar';
   const id = `page:${pathname}`;
-  // leaving the page (or opening another one) stops its reading
-  useEffect(() => {
-    if (reading && reading.startsWith('page:') && reading !== id) stopReading();
-  }, [id, reading]);
-  useEffect(() => () => stopReading(), []);
-
   const text = page?.text || '';
   if (!listenShows(pathname, text)) return null;
-  const on = reading === id;
+  const mine = reading === id;
+  const on = mine && sounding;
   const side = rtl ? { left: 20 } : { right: 20 };
   const above = insets.bottom + 16 + ASK_BUTTON + 12;
   const arabic = (text.match(/[؀-ۿ]/g) || []).length > (text.match(/[A-Za-z]/g) || []).length;
@@ -49,11 +45,11 @@ export function ListenFab() {
         <Icon name="share" color={c.tint} size={19} />
       </Pressable>
       <Pressable
-        onPress={() => (on ? stopReading() : readAloud(id, [page?.title, text].filter(Boolean).join('.\n'), arabic ? 'ar' : 'en'))}
+        onPress={() => (mine ? toggleReading(id) : readAloud(id, [page?.title, text].filter(Boolean).join('.\n'), arabic ? 'ar' : 'en', page?.title))}
         accessibilityRole="button"
-        accessibilityLabel={on ? t('stop') : t('listen')}
-        style={({ pressed }) => [styles.fab, side, { bottom: above + FAB + 10, backgroundColor: on ? c.tint : c.card, borderColor: c.tint, opacity: pressed ? 0.8 : 1 }]}>
-        <Icon name={on ? 'stop' : 'volume'} color={on ? (c.dark ? '#18130e' : '#fff') : c.tint} size={20} />
+        accessibilityLabel={on ? t('pause') : mine ? t('play') : t('listen')}
+        style={({ pressed }) => [styles.fab, side, { bottom: above + FAB + 10, backgroundColor: mine ? c.tint : c.card, borderColor: c.tint, opacity: pressed ? 0.8 : 1 }]}>
+        <Icon name={on ? 'pause' : mine ? 'play' : 'volume'} color={mine ? (c.dark ? '#18130e' : '#fff') : c.tint} size={20} />
       </Pressable>
     </>
   );

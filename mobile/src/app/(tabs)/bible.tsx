@@ -72,7 +72,6 @@ export default function BibleScreen() {
   const [readMode, setReadMode] = useState(false);
   const [scrolling, setScrolling] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const continueListening = useRef(false);
 
   const text = useChapterText(book, chapter, code);
   const versions = useAsync(() => listVersions(), []);
@@ -105,19 +104,8 @@ export default function BibleScreen() {
     [title, book, chapter, text.verses, readLang],
   );
   usePage(pageInfo);
-  const audio = useChapterAudio(book, chapter, code, title, () => {
-    continueListening.current = true;
-    go(1);
-  });
-
-  // after a chapter's recording ends, the next chapter goes on playing
-  useEffect(() => {
-    if (continueListening.current && text.data) {
-      continueListening.current = false;
-      void audio.play();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text.data]);
+  // listening goes on from chapter to chapter in the one player; the reader turns the page with it
+  const audio = useChapterAudio(book, chapter, code, noteChapterOpened);
 
   // the screen stays on while the reader is open (a setting)
   useFocusEffect(
@@ -215,7 +203,7 @@ export default function BibleScreen() {
         readMode={readMode}
         audioVerse={active ? audio.verse : 0}
         audioWord={active ? audio.word : -1}
-        credit={active ? audio.credit?.name : undefined}
+        credit={active ? audio.credit || undefined : undefined}
         autoScroll={active && scrolling}
         speed={speed}
         go={go}
@@ -224,7 +212,7 @@ export default function BibleScreen() {
         onStopAutoScroll={stopAutoScroll}
       />
     ),
-    [code, version, c, readMode, audio.verse, audio.word, audio.credit?.name, scrolling, speed, go, onScrolled, stopAutoScroll],
+    [code, version, c, readMode, audio.verse, audio.word, audio.credit, scrolling, speed, go, onScrolled, stopAutoScroll],
   );
 
   const shade = paper ? PARCHMENT.edge : c.bg;
@@ -260,7 +248,7 @@ export default function BibleScreen() {
               <Animated.View style={[styles.progress, { backgroundColor: c.tint, width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
             </View>
           </GlassPanel>
-          <RoundButton icon={audio.active ? 'stop' : 'play'} label={audio.active ? t('stop') : t('listen')} color={audio.unavailable ? c.muted : undefined} busy={audio.loading} onPress={() => (audio.active ? audio.stop() : void audio.play())} />
+          <RoundButton icon={audio.on ? 'pause' : 'play'} label={audio.on ? t('pause') : t('listen')} color={audio.unavailable ? c.muted : undefined} busy={audio.loading} onPress={() => void audio.toggle()} />
         </Animated.View>
       )}
 
@@ -283,7 +271,7 @@ export default function BibleScreen() {
       ) : null}
 
       <ReaderSettings open={settings} onClose={() => setSettings(false)} onReadMode={enterReadMode} />
-      <VerseSheet book={book} chapter={chapter} verse={selected} onClose={() => setSelected(null)} />
+      <VerseSheet book={book} chapter={chapter} verse={selected} onClose={() => setSelected(null)} onListen={(n) => void audio.fromVerse(n)} />
     </View>
   );
 }
