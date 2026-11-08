@@ -11,6 +11,7 @@ const path = require('path');
 const { execFileSync, execSync } = require('child_process');
 const png = require('./icon/png');
 const { shellHead } = require('./web-shell');
+const { registerScript, appWorker } = require('./app-worker');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'dist-web');
@@ -29,6 +30,9 @@ if (!fs.existsSync(path.join(OUT, 'm', 'index.html'))) throw new Error('the app 
 fs.rmSync(path.join(OUT, 'm', '_redirects'), { force: true });
 outOfNodeModules(path.join(OUT, 'm'), '/m/');
 appShell(path.join(OUT, 'm'), '/m/');
+// last: the worker keeps the app's files as they are now
+const worker = appWorker(path.join(OUT, 'm'), '/m/');
+console.log(`offline worker ${worker.version}: keeps the app's ${worker.files} files`);
 
 console.log('dist-web built successfully for Cloudflare Pages.');
 
@@ -81,7 +85,8 @@ function appShell(dir, base) {
   watch.observe(root, { childList: true, subtree: true, characterData: true });
   setTimeout(done, 20000);
 })();
-</script>`);
+</script>
+${registerScript(base)}`);
   fs.writeFileSync(file, html);
 }
 
