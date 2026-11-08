@@ -97,7 +97,9 @@ export interface AgpeyaHourInfo {
   sections: string[];
 }
 
-export interface AgpeyaHour extends AgpeyaHourInfo {
+export interface AgpeyaHour extends Omit<AgpeyaHourInfo, 'sections'> {
+  /** an hour's sections come with where they start in the recording (seconds); the list of hours has titles only */
+  sections: (string | { title: string; at?: number })[];
   html: string;
   source: string;
 }
