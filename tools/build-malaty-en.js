@@ -354,9 +354,16 @@ async function buildBook(book) {
       summary.push(`${book.id.padEnd(6)} ${String(own + shared).padStart(3)}/${book.chapters}${r.records.some(x => x.ch === 0) ? ' +intro' : '       '}  own headings ${own}${r.inferred.length ? '  grouped: ' + r.inferred.join(' ') : ''}${r.missing.length ? '  MISSING: ' + r.missing.join(',') : ''}`);
       if (reportOnly) continue;
       const dir = path.join(OUT, book.id);
-      fs.rmSync(dir, { recursive: true, force: true });
+      // chapters filled from other English volumes by tools/pdf/build_malaty_en.py (they carry `tool`) are kept
+      const kept = new Set();
       fs.mkdirSync(dir, { recursive: true });
+      for (const f of fs.readdirSync(dir)) {
+        let rec = null;
+        try { rec = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch {}
+        if (rec && rec.tool) kept.add(rec.chapter); else fs.rmSync(path.join(dir, f), { force: true });
+      }
       for (const rec of r.records) {
+        if (kept.has(rec.ch)) continue;
         fs.writeFileSync(path.join(dir, `${rec.ch}.json`), JSON.stringify({
           book: book.id, chapter: rec.ch, author: 'malaty', authorName: 'Fr. Tadros Yacoub Malaty', lang: 'en',
           source: SOURCE_PAGE, sourceName: SOURCE_NAME, range: rec.range, inferredRange: rec.inferred, html: rec.html, text: rec.text,

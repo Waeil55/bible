@@ -78,12 +78,13 @@ sender matches the account, then Firebase console → Authentication → find th
 
 | Command | What it proves | Result 2026-11-05 |
 |---|---|---|
-| `npm test` (root) | Bible engine, helper, safety layer, AI switch, the Gemini request and its streamed reply, the page around the phone app, and the reader's look (parchment, Bible font, everything on the first page) | 50/50 |
+| `npm test` (root) | Bible engine, helper, safety layer, AI switch, the Gemini request and its streamed reply, the page around the phone app, and the reader's look (parchment, Bible font, everything on the first page) | 71/71 |
 | `firebase/ npm test` | Firestore + Storage rules: every forbidden action of Task1 §21 is refused, and the emergency stop and a suspended account close writing | 28/28 |
 | `firebase/ npm run test:functions` | All backend functions end to end in the emulators (invitations incl. races, roles, moderation, photos, deletion, classes, class codes and their wrong-try limit, YouTube sync with recorded answers, budget guard, the owner's tools for people, limits, switches and the announcement) | 38/38 |
 | `firebase/ npm run test:app` | The app's own code (`lib/church.ts`, `lib/auth.ts`) against real rules + functions, including the owner finding and acting on a person | 3/3 |
 | `firebase/ npm run test:load` | 100 simultaneous reactions (exact counts), 50 simultaneous feed loads, 10 simultaneous redemptions of one invitation (exactly one wins) | 4/4 |
-| `mobile/ npx jest`, `tsc`, `eslint` | App unit tests (incl. blocking a person), types, lint | 75 passed, 3 skipped, clean |
+| `mobile/ npx jest`, `tsc`, `eslint` | App unit tests (incl. blocking a person, the study tools), types, lint | 81 passed, 3 skipped, clean |
+| The whole Bible in the app, and TestSprite | Every chapter opened with the Next arrow in Arabic and English; 27 AI-written tests of the study tools, library and second version ([TESTING.md](TESTING.md)) | 1,326/1,326 chapters; 27/27 |
 
 **Load figures are emulator figures** (one local process, functions run one at a time in that mode): 100 reactions
 p50 ≈ 2.1 s, 50 feed loads p50 ≈ 0.7 s. They show correctness under concurrency, **not production speed**.

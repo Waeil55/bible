@@ -64,6 +64,9 @@
 
   // ---------- "Aa": text and display ----------
   $('#aaBtn').onclick = () => openSheet($('#aaSheet'));
+  // "I read" (the page moves by itself) is a switch here; the reader's own button stays for the logic
+  $('#aaRead').onclick = () => { buzz(); $('#iReadBtn').click(); };
+  new MutationObserver(() => $('#aaRead').setAttribute('aria-pressed', $('#iReadBtn').getAttribute('aria-pressed') || 'false')).observe($('#iReadBtn'), { attributes: true, attributeFilter: ['aria-pressed'] });
   $('#aaMore').onclick = () => { closeSheet(); P.show('settings', { sub: true }); };
   // ---------- day / night from the bar: the whole screen cross-fades; a choice made here is kept (not "automatic by time") ----------
   $('#themeBtn').onclick = () => {
@@ -117,7 +120,7 @@
   new MutationObserver(() => { indAt = null; placeInd(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] }); // Arabic lays the tabs out the other way
   A.hooks.ready.push(() => { indAt = null; placeInd(); });
   $('#tabBar').addEventListener('click', (e) => { if (e.target.closest('button')) buzz(); });
-  const TABS = ['bible', 'agpeya', 'synax', 'pastors'];
+  const TABS = ['home', 'bible', 'agpeya', 'pastors'];
   // search opens from the Bible's bar and keeps the tab it came from
   P.onshow = (page) => { if (page !== 'search') setTab(TABS.includes(page) ? page : 'more'); };
   $$('#tabBar button').forEach(b => b.onclick = () => {
@@ -242,7 +245,7 @@
     for (const r of recs) { r.addedNodes.forEach(n => { if (!own(n)) added.push(n); }); r.removedNodes.forEach(n => removed.push(n)); }
     if (!added.length) return;
     largeTitle();
-    if (document.body.dataset.page === 'more') todayCard();
+    if (document.body.dataset.page === 'more' || document.body.dataset.page === 'home') todayCard();
     const key = pageKey(), was = lastKey; lastKey = key;
     const why = Date.now() - intentAt < 2000 ? intent : null; intent = null;
     if (removed.some(n => n.nodeType === 1 && n.classList.contains('skel-page'))) { settle(); anim(pvBody, [{ opacity: 0 }, { opacity: 1 }], 220, { easing: 'ease-out' }); return; } // the real page replaces its outline
@@ -343,7 +346,7 @@
     const date = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     const row = (k, main, sub, extra = '') => `<button class="td-row" data-go="${k}"><span class="td-ico">${ICO_T[k]}</span><span class="td-txt">${sub ? `<small>${A.esc(sub)}</small>` : ''}<b>${A.esc(main)}</b></span>${extra}<span class="chev">›</span></button>`;
     card.innerHTML = `<header class="td-head"><b>${A.esc(date)}</b><span class="td-coptic"><i class="skel"></i></span></header><div class="td-rows">${['hour', 'read', 'syn'].map(k => `<div class="td-row td-wait"><span class="td-ico">${ICO_T[k]}</span><i class="skel"></i></div>`).join('')}</div>`;
-    inner.prepend(card);
+    const slot = $('.today-slot', inner); if (slot) slot.replaceWith(card); else inner.prepend(card); // Home keeps a place for it
     todayData(lang).then((t) => {
       if (!card.isConnected || L() !== lang) return;
       $('.td-coptic', card).textContent = t.coptic;
@@ -367,7 +370,7 @@
       return;
     }
     const page = k === 'read' ? 'readings' : 'synax';
-    P.show(page, page === 'readings' ? { sub: true } : {});
+    P.show(page, { sub: true, from: document.body.dataset.page === 'home' ? 'home' : 'more' });
     when(() => $('#pvBody .kt-page'), () => { const b = $(k === 'read' ? '#ktToday' : '#synToday'); if (b) b.click(); });
   }
 
