@@ -29,11 +29,11 @@ function buildFiles(dir) {
     .sort();
 }
 
-/** The worker's code for these files. navWait and dataWait: how long the network may take before what is kept is shown. */
-function workerSource({ base, files, version, changes, navWait = 4000, dataWait = 5000 }) {
+/** The worker's code for these files. navWait: how long opening the app waits for the network before the kept page opens. */
+function workerSource({ base, files, version, changes, navWait = 2500 }) {
   const values = {
     __VERSION__: JSON.stringify(version), __BASE__: JSON.stringify(base), __FILES__: JSON.stringify(files),
-    __CHANGES__: changes, __NAV_WAIT__: String(navWait), __DATA_WAIT__: String(dataWait),
+    __CHANGES__: changes, __NAV_WAIT__: String(navWait),
   };
   let s = fs.readFileSync(TEMPLATE, 'utf8');
   for (const [k, v] of Object.entries(values)) {

@@ -1,6 +1,6 @@
 // Reads the website's data files and keeps every file it has read on the phone, so whatever was opened once
-// opens again with no connection. Files that never change (chapters, explanations) are read from the phone first;
-// files that can change (the readings index, catalogs) are refreshed when a connection is there.
+// opens again with no connection. Whatever the phone has opens at once; files that can change (the readings index,
+// catalogs) are fetched again behind it when a connection is there, for the next time.
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 
@@ -65,6 +65,23 @@ async function fetchText(url: string, timeoutMs = 20000): Promise<string> {
   }
 }
 
+/** A file that can change, fetched again and kept, so the next time it is asked for it is the new one. */
+const refreshing = new Set<string>();
+async function refresh<T>(rel: string): Promise<void> {
+  if (refreshing.has(rel)) return;
+  refreshing.add(rel);
+  try {
+    const text = await fetchText(CONFIG.apiBase + rel);
+    const value = JSON.parse(text) as T;
+    await writeStored(rel, text);
+    mem.set(rel, Promise.resolve(value));
+  } catch {
+    // no connection: what is kept stays
+  } finally {
+    refreshing.delete(rel);
+  }
+}
+
 /** One data file (path relative to the API base, e.g. "chapter/Gen/1.json"), or null when it does not exist. */
 export function getJSON<T>(rel: string): Promise<T | null> {
   const hit = mem.get(rel);
@@ -75,14 +92,18 @@ export function getJSON<T>(rel: string): Promise<T | null> {
   }
   const p = (async (): Promise<T | null> => {
     const stored = await readStored<T>(rel);
-    if (stored !== null && !changes(rel)) return stored;
+    if (stored !== null) {
+      // what the phone has opens at once: a weak connection never holds a page for a file it already has. A file that
+      // can change is fetched again behind it, for the next time it is asked for.
+      if (changes(rel)) void refresh<T>(rel);
+      return stored;
+    }
     try {
       const text = await fetchText(CONFIG.apiBase + rel);
       const value = JSON.parse(text) as T;
       void writeStored(rel, text);
       return value;
     } catch (e) {
-      if (stored !== null) return stored; // offline: what was kept
       const status = (e as { status?: number }).status;
       if (status === 404) return null;
       throw e;
