@@ -129,3 +129,48 @@ test('every free book says why it is free, and opens', () => {
   }
   for (const k of catalog.categories.filter((c) => c.id.startsWith('free-'))) assert.ok(k.note, `${k.id} says the books come from every tradition`);
 });
+
+test('the timeline: every event in both languages, in order, and its verses real in both', () => {
+  const bible = require(path.join(ROOT, 'lib', 'bible'));
+  const tl = read('timeline.json');
+  // the Arabic and English Deuterocanon are numbered differently in places (1 Maccabees 1 runs three verses apart),
+  // so a reference there shows the right verse in both only once someone has read it in both: add it here after that
+  const DC_READ = new Set(['1Macc.1.1', '1Macc.2.27', '1Macc.4.56', '2Macc.6.2', '2Macc.6.30', '2Macc.7.9']);
+  const dc = new Set(books.filter((b) => b.testament === 'DC').map((b) => b.id));
+  const ids = new Set();
+  let last = -Infinity;
+  let events = 0;
+  for (const era of tl.eras) {
+    assert.ok(era.id && !ids.has(era.id), `era id ${era.id}`);
+    ids.add(era.id);
+    assert.ok(era.en && era.ar && era.events.length, `era ${era.id}`);
+    for (const e of era.events) {
+      const where = `${era.id}: ${e.en}`;
+      events++;
+      for (const k of ['en', 'ar', 'enNote', 'arNote']) assert.ok(typeof e[k] === 'string' && e[k].trim(), `${where}: ${k}`);
+      assert.ok(/[؀-ۿ]/.test(e.ar) && /[؀-ۿ]/.test(e.arNote), `${where}: the Arabic is Arabic`);
+      assert.ok(e.from === undefined || e.from === 'tradition' || e.from === 'history', `${where}: from`);
+      assert.ok(e.refs.length || e.from === 'history', `${where}: the Bible's verses for it`);
+      if (e.y !== undefined) {
+        assert.ok(Number.isInteger(e.y) && e.y !== 0, `${where}: year`);
+        assert.ok(e.y >= last, `${where}: ${e.y} comes after ${last}`);
+        last = e.y;
+      }
+      if (e.y2 !== undefined) assert.ok(e.y !== undefined && e.y2 > e.y && e.y2 !== 0 && (e.y2 < 0) === (e.y < 0), `${where}: span`);
+      for (const ref of e.refs) {
+        const m = REF.exec(ref);
+        assert.ok(m, `${where}: ${ref}`);
+        if (dc.has(m[1])) assert.ok(DC_READ.has(ref), `${where}: ${ref} has not been read in both languages`);
+        else assertReal(ref, where);
+        const ch = bible.getChapter(m[1], +m[2]);
+        const endC = m[4] ? +m[4] : +m[2];
+        assert.strictEqual(endC, +m[2], `${where}: ${ref}: keep a reference inside one chapter`);
+        const hi = m[5] ? +m[5] : +m[3];
+        const vs = ch.verses.filter((v) => v.n >= +m[3] && v.n <= hi);
+        assert.strictEqual(vs.length, hi - +m[3] + 1, `${where}: ${ref}: every verse there`);
+        for (const v of vs) assert.ok(v.en && v.en.trim() && v.ar && v.ar.trim(), `${where}: ${ref}: ${v.n} in both languages`);
+      }
+    }
+  }
+  assert.ok(events >= 100, `${events} events`);
+});

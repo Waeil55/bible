@@ -96,6 +96,7 @@ export function AllContents({ notes }: { notes: TodayNotes }) {
     { icon: 'link', label: t('crossRefs'), go: () => router.push({ pathname: '/study/[book]/[chapter]/[verse]', params: { ...lastChapter, verse: '1', tab: 'refs' } }) },
     { icon: 'word', label: t('wordStudy'), go: () => router.push('/word') },
     { icon: 'topics', label: t('topics'), go: () => router.push('/topics') },
+    { icon: 'timeline', label: t('timeline'), go: () => router.push('/timeline') },
     { icon: 'dictionary', label: t('dictionary'), go: () => router.push('/dictionary') },
     { icon: 'plan', label: t('plan'), go: () => router.push('/plan') },
     { icon: 'memorize', label: t('memorize'), go: () => router.push('/memorize') },

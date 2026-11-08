@@ -15,6 +15,8 @@ export const studyAr = {
   tpSearchPh: 'ابحث في المواضيع', tpFeatured: 'مواضيع مختارة', tpAll: 'كل المواضيع', tpNote: 'فهرس «نيف» الكامل، {n} موضوعًا، بالإنجليزية. والآيات تظهر بلغة قراءتك.',
   parallelVersion: 'ترجمة ثانية تحت كل آية', parallelNone: 'بدون ترجمة ثانية', parallelSub: 'اختر ترجمة تظهر تحت كل آية وأنت تقرأ.', parallelNotReading: 'الترجمة التي تقرؤها الآن ليست في هذه القائمة.',
   libFreeWhy: 'لماذا هو حر الحقوق: {w}', libFromScan: 'قُرئ هذا الكتاب آليًا من صور صفحاته القديمة، فقد تكون فيه أخطاء صغيرة.',
+  timeline: 'الخط الزمني', tlIntro: 'من الخليقة إلى رؤيا يوحنا، ومع كل حدث آياته. التواريخ تقريبية ويختلف فيها الدارسون، خاصة الأقدم منها، وأقدمها محسوب من أرقام الكتاب نفسه، مثل الأربع مئة والثلاثين سنة في سفر الخروج.',
+  tlTradition: 'من تقليد الكنيسة', tlHistory: 'من التاريخ', tlYours: 'أصحاحك على الخط الزمني', tlTap: 'اضغط أي حدث لتقرأ آياته.',
   rmTitle: 'تذكير يومي بالقراءة', rmSub: 'تنبيه على هذا الهاتف كل يوم في الوقت الذي تختاره.', rmBody: 'حان وقت كلمة الله اليوم.', rmDenied: 'اسمح للتطبيق بالتنبيهات من إعدادات الهاتف.',
 };
 
@@ -32,5 +34,7 @@ export const studyEn: typeof studyAr = {
   tpSearchPh: 'Search the topics', tpFeatured: 'Start here', tpAll: 'All topics', tpNote: "Nave's Topical Bible: {n} topics.",
   parallelVersion: 'Second version under each verse', parallelNone: 'No second version', parallelSub: 'Choose a version to show under each verse as you read.', parallelNotReading: 'The version you are reading now is not in this list.',
   libFreeWhy: 'Why it is free: {w}', libFromScan: 'This book was read by machine from old page images, so it may have small errors.',
+  timeline: 'Bible timeline', tlIntro: "From Creation to the Revelation of John, with the verses for every event. The dates are approximate and scholars differ, the more so the older they are; the earliest follow the Bible's own numbers, such as the 430 years in Exodus.",
+  tlTradition: 'Church tradition', tlHistory: 'From history', tlYours: 'Your chapter on the timeline', tlTap: 'Tap any event to read its verses.',
   rmTitle: 'Daily reading reminder', rmSub: 'A notification on this phone every day, at the time you choose.', rmBody: "It's time for today's reading.", rmDenied: 'Allow notifications for this app in the phone’s settings.',
 };

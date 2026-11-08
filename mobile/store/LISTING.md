@@ -22,7 +22,7 @@ The Holy Bible in Arabic and English with the Coptic Fathers' explanations of ev
 ```text
 coptic,orthodox,agpeya,arabic,katameros,synaxarium,tafsir,commentary,church,hymns,sermons,kjv
 ```
-**Description** (2193/4000)
+**Description** (2280/4000)
 ```text
 Ask Holy Bible brings the Holy Bible together with the explanations of the Coptic Orthodox Church: read any chapter, tap a verse, and see what the Fathers say about it.
 
@@ -41,6 +41,7 @@ STUDY TOOLS
 • Word study: tap a word to see the Hebrew or Greek behind it, what it means and everywhere it appears (Strong's)
 • More than 5,300 Bible topics (Nave's), with the verses in your own language
 • Compare a verse in all 30 versions, or read with a second version under each verse
+• A Bible timeline from Creation to the Revelation of John, each event with its verses
 
 THE CHURCH DAY BY DAY
 • Today: the verse of the day, the day's readings and the Synaxarium
@@ -95,7 +96,7 @@ Ask Holy Bible · الكتاب المقدس
 ```text
 قبطي,أرثوذكس,أجبية,قطمارس,سنكسار,تفسير,ملطي,فكري,كنيسة,ألحان,عظات,إنجيل
 ```
-**Description** (1836/4000)
+**Description** (1908/4000)
 ```text
 Ask Holy Bible يجمع الكتاب المقدس مع تفاسير الكنيسة القبطية الأرثوذكسية: اقرأ أي أصحاح، والمس أي آية لترى ما يقوله الآباء عنها.
 
@@ -114,6 +115,7 @@ Ask Holy Bible يجمع الكتاب المقدس مع تفاسير الكنيس
 • دراسة الكلمات: المس كلمة لترى أصلها العبري أو اليوناني ومعناها وكل مواضعها (قاموس سترونج)
 • أكثر من 5300 موضوع كتابي، والآيات تظهر بلغتك
 • قارن الآية في الترجمات الثلاثين، أو اقرأ مع ترجمة ثانية تحت كل آية
+• الخط الزمني للكتاب المقدس من الخليقة إلى رؤيا يوحنا، ومع كل حدث آياته
 
 الكنيسة يومًا بيوم
 • اليوم: آية اليوم وقراءات اليوم والسنكسار
