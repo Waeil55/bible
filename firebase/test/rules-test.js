@@ -168,7 +168,8 @@ test('only an active pastor or teacher posts, as themselves, into their own chur
   await assertFails(setDoc(doc(as('teacherA'), 'posts/n5'), { ...newPost('teacherA'), reactionCount: 1000 }));
   await assertFails(setDoc(doc(as('teacherA'), 'posts/n6'), { ...newPost('teacherA'), status: 'hidden' }));
   await assertFails(setDoc(doc(as('teacherA'), 'posts/n7'), { ...newPost('teacherA'), churchOk: false }));
-  await assertFails(setDoc(doc(as('teacherA'), 'posts/n8'), { ...newPost('teacherA'), kind: 'announcement' }));
+  // pastors and teachers both announce (the backend sends it to this church's people only)
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/n8'), { ...newPost('teacherA'), kind: 'announcement' }));
   await assertSucceeds(setDoc(doc(as('pastorA'), 'posts/n9'), { ...newPost('pastorA'), kind: 'announcement' }));
   await assertFails(setDoc(doc(as('teacherA'), 'posts/n10'), { ...newPost('teacherA'), createdAt: Timestamp.fromMillis(0) }));
   await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem'), { churchId: 'B' }));

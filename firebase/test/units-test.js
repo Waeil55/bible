@@ -158,6 +158,10 @@ test('push texts: the inbox sentence in the phone\'s language, the church or cla
   assert.equal(push.pushText({ kind: 'classPrize', place: 2, title: 'Exodus' }, 'en').body, 'You came second in Exodus!');
   assert.deepEqual(push.pushText({ kind: 'somethingNew' }, 'en'), { title: 'Ask Holy Bible', body: 'New notification' });
   assert.ok(push.pushText({ kind: 'announcement', churchName: 'X', text: 'a'.repeat(500) }, 'en').body.length <= 180);
+  // an announcement says who sends it (a pastor or a teacher)
+  assert.deepEqual(push.pushText({ kind: 'announcement', churchName: 'St. Mark', name: 'Tom', text: 'Bring your Bibles' }, 'en'), { title: 'St. Mark', body: 'Tom: Bring your Bibles' });
+  assert.equal(push.pushText({ kind: 'announcement', churchName: 'مار مرقس', name: 'أبونا مينا', text: 'القداس الساعة 7' }, 'ar').body, 'أبونا مينا: القداس الساعة 7');
+  assert.ok(push.pushText({ kind: 'announcement', name: 'n'.repeat(80), text: 'a'.repeat(500) }, 'en').body.length <= 220);
   assert.deepEqual(push.pushData({ kind: 'lesson', classId: 'k1', churchId: 'c1', className: 'not sent', title: 'not sent' }, 'n1'), { nid: 'n1', kind: 'lesson', churchId: 'c1', classId: 'k1' });
 });
 

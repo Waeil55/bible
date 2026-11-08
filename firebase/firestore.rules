@@ -175,8 +175,9 @@ service cloud.firestore {
         && request.resource.data.authorId == request.auth.uid
         && request.resource.data.status == 'visible'
         && request.resource.data.churchOk == true
+        // pastors and teachers both announce; the backend sends an announcement to this church's people only, a
+        // number a day (functions/src/social.js onPostCreated)
         && request.resource.data.kind in ['post', 'announcement', 'story', 'video']
-        && (request.resource.data.kind != 'announcement' || activeRole(request.resource.data.churchId, ['pastor']))
         && request.resource.data.visibility in ['public', 'members', 'teachers']
         && request.resource.data.keys().hasOnly(['churchId', 'churchName', 'authorId', 'authorName', 'authorRole', 'kind',
           'visibility', 'text', 'attachments', 'video', 'verse', 'status', 'churchOk', 'createdAt', 'expiresAt'])

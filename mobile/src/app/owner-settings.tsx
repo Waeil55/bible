@@ -16,6 +16,7 @@ const LIMITS: [string, StringKey][] = [
   ['autoHideReports', 'limitAutoHideReports'],
   ['commentCooldownSeconds', 'limitCommentCooldownSeconds'],
   ['commentsPerDay', 'limitCommentsPerDay'],
+  ['announcementsPerDay', 'limitAnnouncementsPerDay'],
   ['classCodeTries', 'limitClassCodeTries'],
   ['classCodeTriesPerDay', 'limitClassCodeTriesPerDay'],
   ['storyHours', 'limitStoryHours'],

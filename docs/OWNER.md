@@ -85,8 +85,12 @@ account, then use *Delete the account for good* here.
 - **Announcement to everyone:** one message in Arabic and English at the top of Today for 1 to 30 days, including for
   people not signed in. It appears in the app only, not on the desktop website. Readers can close it.
 - **Limits:** invitation life, invitations per day and in total, how many reports hide an item automatically, time
-  between comments, comments per day, wrong class-code tries, and story life. Each has a safe range the server
-  enforces, so class codes cannot be made easy to guess by accident.
+  between comments, comments per day, church announcements per day, wrong class-code tries, and story life. Each has
+  a safe range the server enforces, so class codes cannot be made easy to guess by accident.
+- **Church announcements** (not the owner's): a church's pastors and teachers both post them. Each one goes to the
+  notifications and phones of that church's members only (or only its pastors and teachers, when they choose so).
+  Each pastor or teacher sends at most 5 a day to phones (*Announcements a pastor or teacher sends to phones a day*);
+  past that, the announcement still shows in the church, without notices.
 - **Repair → Count the members of every church again:** corrects the totals shown on churches.
 
 ### Waiting for you (same page)

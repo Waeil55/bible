@@ -61,7 +61,9 @@ function pushText(n, lang) {
     role: ROLE[L][n.role] || ROLE[L].member, place: PLACE[L][Math.min(Math.max((n.place || 1) - 1, 0), 2)],
     r: n.right ?? 0, n: n.total ?? 0, cost: n.cost ?? '', budget: n.budget ?? '', text: clip(n.text, 180),
   };
-  const body = (TEXT[L][n.kind] || TEXT[L].other).replace(/\{(\w+)\}/g, (_, k) => String(fill[k] ?? '')).trim();
+  let body = (TEXT[L][n.kind] || TEXT[L].other).replace(/\{(\w+)\}/g, (_, k) => String(fill[k] ?? '')).trim();
+  // an announcement says who sends it: the pastor or one of the church's teachers
+  if (n.kind === 'announcement' && fill.name && body) body = clip(`${fill.name}: ${body}`, 220);
   const title = clip(n.kind === 'announcement' ? n.churchName : n.className || n.churchName, 60) || APP[L];
   return { title, body: body || TEXT[L].other };
 }

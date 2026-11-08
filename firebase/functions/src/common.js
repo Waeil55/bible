@@ -26,6 +26,8 @@ const DEFAULTS = {
   autoHideReports: 3,
   commentCooldownSeconds: 15,
   commentsPerDay: 60,
+  // Announcements a pastor or teacher sends to their church's phones in a day; more still show in the church.
+  announcementsPerDay: 5,
   // Wrong class codes (joinClass) per person: a 4-digit code has 10,000 values, so guessing has to stay slow.
   classCodeTries: 5,
   classCodeTriesPerDay: 20,
@@ -49,6 +51,7 @@ const LIMITS = {
   autoHideReports: [0, 1000],
   commentCooldownSeconds: [0, 3600],
   commentsPerDay: [0, 10000],
+  announcementsPerDay: [0, 100],
   classCodeTries: [1, 20],
   classCodeTriesPerDay: [1, 200],
   storyHours: [1, 168],

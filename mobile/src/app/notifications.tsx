@@ -30,7 +30,7 @@ export default function NotificationsScreen() {
   const role = (r?: string) => (r === 'pastor' ? t('rolePastor') : r === 'teacher' ? t('roleTeacher') : t('roleMember'));
   const describe = (n: Notice): [IconName, string] => {
     switch (n.kind) {
-      case 'announcement': return ['church', t('nAnnouncement', { church: n.churchName || '', text: n.text || '' })];
+      case 'announcement': return ['church', n.name ? t('nAnnouncementBy', { name: n.name, church: n.churchName || '', text: n.text || '' }) : t('nAnnouncement', { church: n.churchName || '', text: n.text || '' })];
       case 'comment': return ['comment', t('nComment', { name: n.name || '' })];
       case 'reply': return ['comment', t('nReply', { name: n.name || '' })];
       case 'reactions': return ['heart', t('nReactions', { n: n.count || 1 })];

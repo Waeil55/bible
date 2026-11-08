@@ -1,6 +1,7 @@
 // A new post for the church (Task1 §16–§18): text, up to 6 photos, a YouTube link (a video or a Short), a Bible verse,
-// as a post, an announcement (pastor) or a 24-hour story, for everyone, the members or the teachers. Only the pastor
-// publishes photos to everyone (D1); the server checks all of this again.
+// as a post, an announcement or a 24-hour story, for everyone, the members or the teachers. Pastors and teachers both
+// announce: an announcement reaches the notifications and phones of this church's people only (functions/social.js,
+// a number a day). Only the pastor publishes photos to everyone (D1); the server checks all of this again.
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -62,7 +63,7 @@ export default function ComposeScreen() {
     }
   };
 
-  const kinds = [{ value: 'post' as PostKind, label: t('chPost') }, ...(pastor ? [{ value: 'announcement' as PostKind, label: t('chAnnouncement') }] : []), { value: 'story' as PostKind, label: t('chStory') }];
+  const kinds = [{ value: 'post' as PostKind, label: t('chPost') }, { value: 'announcement' as PostKind, label: t('chAnnouncement') }, { value: 'story' as PostKind, label: t('chStory') }];
   const levels = [
     ...(pastor || !photos.length ? [{ value: 'public' as Visibility, label: t('chVisPublic') }] : []),
     { value: 'members' as Visibility, label: t('chVisMembers') }, { value: 'teachers' as Visibility, label: t('chVisTeachers') },
@@ -73,6 +74,7 @@ export default function ComposeScreen() {
         <Text style={{ color: c.muted, textAlign: rtl ? 'right' : 'left' }}>{church.name}</Text>
         <SectionTitle>{t('chKind')}</SectionTitle>
         <Segmented value={kind} onChange={setKind} options={kinds} />
+        {kind === 'announcement' ? <Text style={{ color: c.muted, fontSize: 13, lineHeight: 19, textAlign: rtl ? 'right' : 'left' }}>{t('chAnnounceNote')}</Text> : null}
         <SectionTitle>{t('chWho')}</SectionTitle>
         <Segmented value={vis} onChange={setVisibility} options={levels} />
         <Field value={text} onChangeText={setText} placeholder={t('chWrite')} multiline maxLength={5000} style={{ minHeight: 130, textAlignVertical: 'top' }} />
