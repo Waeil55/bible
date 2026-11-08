@@ -132,10 +132,27 @@ async function request<T>(url: string, init: RequestInit, opts: { auth?: boolean
   return body as T;
 }
 
-/** One document, or null when it does not exist or the reader may not see it. */
-export async function getDoc<T>(path: string): Promise<Doc<T> | null> {
-  const d = await request<any>(`${BASE()}/${path}`, { method: 'GET' }, { allow: [403, 404] });
-  return d ? toDoc<T>(d) : null;
+// Documents every screen of a class reads again (the class itself, the reader's membership in its church, their
+// enrollment, the church): kept for a short while, so moving between the classroom's screens costs no new reads.
+// Any write from this app forgets them all, so what the reader changes shows at once; what others change shows
+// within REMEMBER_MS or on the screen's own refresh.
+const REMEMBER_MS = 20_000;
+const REMEMBERED = /^(classes\/[^/]+|memberships\/[^/]+|churches\/[^/]+|classes\/[^/]+\/enrollments\/[^/]+|classes\/[^/]+\/secret\/code|config\/announcement)$/;
+const remembered = new Map<string, { at: number; uid: string | null; p: Promise<Doc<any> | null> }>();
+export const forgetDocs = () => remembered.clear();
+
+/** One document, or null when it does not exist or the reader may not see it. `fresh`: never the remembered copy. */
+export function getDoc<T>(path: string, opts: { fresh?: boolean } = {}): Promise<Doc<T> | null> {
+  const uid = myUid();
+  const hit = remembered.get(path);
+  if (!opts.fresh && hit && hit.uid === uid && Date.now() - hit.at < REMEMBER_MS) return hit.p as Promise<Doc<T> | null>;
+  const p = request<any>(`${BASE()}/${path}`, { method: 'GET' }, { allow: [403, 404] }).then((d) => (d ? toDoc<T>(d) : null));
+  if (REMEMBERED.test(path)) {
+    remembered.set(path, { at: Date.now(), uid, p });
+    p.catch(() => remembered.delete(path));
+    if (remembered.size > 200) remembered.delete(remembered.keys().next().value as string);
+  }
+  return p;
 }
 
 type Op = '==' | '!=' | '<' | '<=' | '>' | '>=' | 'in' | 'array-contains';
@@ -174,6 +191,7 @@ export async function create(collectionPath: string, data: Record<string, any>, 
   const name = `projects/${project()}/databases/(default)/documents/${collectionPath}/${id}`;
   const write: Record<string, any> = { update: { name, fields: toFields(data) }, currentDocument: { exists: false } };
   if (opts.serverTime?.length) write.updateTransforms = opts.serverTime.map((f) => ({ fieldPath: f, setToServerValue: 'REQUEST_TIME' }));
+  forgetDocs();
   await request(`${BASE().replace(/\/documents$/, '')}/documents:commit`, { method: 'POST', body: JSON.stringify({ writes: [write] }) }, { auth: true });
   return id;
 }
@@ -183,16 +201,19 @@ export async function put(path: string, data: Record<string, any>, serverTime: s
   const name = `projects/${project()}/databases/(default)/documents/${path}`;
   const write: Record<string, any> = { update: { name, fields: toFields(data) } };
   if (serverTime.length) write.updateTransforms = serverTime.map((f) => ({ fieldPath: f, setToServerValue: 'REQUEST_TIME' }));
+  forgetDocs();
   await request(`${BASE().replace(/\/documents$/, '')}/documents:commit`, { method: 'POST', body: JSON.stringify({ writes: [write] }) }, { auth: true });
 }
 
 /** Changes only the given fields of an existing document. */
 export async function update(path: string, data: Record<string, any>): Promise<void> {
   const mask = Object.keys(data).map((f) => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join('&');
+  forgetDocs();
   await request(`${BASE()}/${path}?${mask}&currentDocument.exists=true`, { method: 'PATCH', body: JSON.stringify({ fields: toFields(data) }) }, { auth: true });
 }
 
 export async function remove(path: string): Promise<void> {
+  forgetDocs();
   await request(`${BASE()}/${path}`, { method: 'DELETE' }, { auth: true });
 }
 
@@ -210,6 +231,7 @@ export async function count(collection: string, where: [string, Op, any][], pare
 
 /** Calls a backend function (firebase/functions) as the signed-in reader. */
 export async function call<T>(name: string, data: Record<string, any> = {}): Promise<T> {
+  forgetDocs();
   const body = await request<{ result?: T; error?: { message: string; status: string } }>(`${FUNCTIONS()}/${name}`, { method: 'POST', body: JSON.stringify({ data }) }, { auth: true })
     .catch((e: CloudError) => {
       if (e.code === '404') throw new CloudError('This feature is not switched on yet.', 'not-deployed');

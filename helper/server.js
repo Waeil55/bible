@@ -37,6 +37,9 @@ const API_BASE = (process.env.API_BASE || 'https://waeil55.github.io/bible/api/'
 const ASK_ORIGINS = (process.env.ASK_ORIGINS || 'https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com,https://askholybible.pages.dev').split(',').map(s => s.trim()).filter(Boolean);
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/;
 const ASK_LIMIT = Number(process.env.ASK_LIMIT || 30);
+// how long an answer waits for the AI to name the verses that answer the question (KEY_VERSES_MS; measured: it
+// usually takes 0.7–2.7 s, and the answer's own model call cannot start before it)
+const KEY_VERSES_MS = Number(process.env.KEY_VERSES_MS || 1800);
 const lng = (l) => (l === 'en' ? 'en' : 'ar');
 const enc = encodeURIComponent;
 
@@ -210,7 +213,9 @@ async function ask(body, send, isClosed) {
     }
     mark('files');
   })();
-  const verses = await versesP; mark('verses');
+  // the verses the AI names are worth a short wait, not a long one: past KEY_VERSES_MS the answer goes on from the
+  // open chapter and the explanations found (the AI's verses, if they come late, are simply not used)
+  const verses = await Promise.race([versesP, new Promise((ok) => setTimeout(() => ok([]), KEY_VERSES_MS))]); mark('verses');
   await filesP;
   // what the built-in answer finds (the dictionary, the church books, verses by their words): only for a question no
   // verse answers; otherwise the verses found and their explanations are the answer's ground (and the search would
