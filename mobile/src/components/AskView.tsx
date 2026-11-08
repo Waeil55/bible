@@ -188,7 +188,7 @@ export function AskView({ modal = false }: { modal?: boolean }) {
 
   const row = lang === 'ar' ? 'row-reverse' : 'row';
   const lastId = msgs[msgs.length - 1]?.id;
-  const stepText = (m: Msg) => (m.step === 'read' ? t('stepRead') : m.step === 'write' ? t('stepWrite') : m.step === 'search' ? t('stepSearch') : t('thinking'));
+  const stepText = (m: Msg) => (m.step === 'read' ? t('stepRead') : m.step === 'write' ? t('stepWrite') : m.step === 'search' ? t('stepSearch') : m.step === 'wake' ? t('stepWake') : t('thinking'));
   const styles3: { v: typeof style; label: string }[] = [
     { v: 'simple', label: t('styleSimple') },
     { v: 'normal', label: t('styleNormal') },
@@ -299,7 +299,7 @@ export function AskView({ modal = false }: { modal?: boolean }) {
               ) : (
                 <TypedAnswer msg={m} color={m.error ? '#c0392b' : c.text} accent={c.tint} rtl={al === 'ar'} />
               )}
-              {m.stopped ? <Text style={{ color: c.muted, fontSize: 12, marginTop: 6, textAlign: al === 'ar' ? 'right' : 'left' }}>{t('answerStopped')}</Text> : null}
+              {m.stopped || m.cut ? <Text style={{ color: c.muted, fontSize: 12, marginTop: 6, textAlign: al === 'ar' ? 'right' : 'left' }}>{t(m.cut ? 'answerCut' : 'answerStopped')}</Text> : null}
               {!m.fresh && m.sources && m.sources.length ? (
                 <View style={[styles.sources, { flexDirection: al === 'ar' ? 'row-reverse' : 'row' }]}>
                   {m.sources.slice(0, 8).map((s, i) => {
@@ -409,7 +409,7 @@ function AnswerActions(p: { msg: Msg; last: boolean; busy: boolean; speaking: bo
       <Act icon="copy" label={copied ? t('copied') : t('copy')} onPress={() => void Clipboard.setStringAsync(plain).then(() => setCopied(true))} />
       <Act icon="share" label={t('share')} onPress={() => void Share.share({ message: plain }).catch(() => undefined)} />
       {!msg.error ? <Act icon={p.speaking ? 'stop' : 'volume'} label={p.speaking ? t('stop') : t('listen')} onPress={p.onSpeak} /> : null}
-      {last && msg.error ? <Act icon="sync" label={t('tryAgain')} onPress={p.onAgain} disabled={busy} /> : null}
+      {last && (msg.error || msg.cut) ? <Act icon="sync" label={t('tryAgain')} onPress={p.onAgain} disabled={busy} /> : null}
       {last && !msg.error ? <Act icon="sparkles" label={t('explainMore')} onPress={p.onMore} disabled={busy} /> : null}
       {last && !msg.error ? <Act icon="leaf" label={t('simpler')} onPress={p.onSimpler} disabled={busy} /> : null}
       {last && !msg.error ? <Act icon="globe" label={p.otherLabel} onPress={p.onOther} disabled={busy} /> : null}

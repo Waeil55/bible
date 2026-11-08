@@ -33,7 +33,7 @@ exports.onAccountCreated = v1.auth.user().onCreate(async (user) => {
 exports.onAccountDeleted = v1.auth.user().onDelete(async (user) => {
   const uid = user.uid;
   await db.recursiveDelete(db.doc(`users/${uid}`));
-  await Promise.all([db.doc(`userData/${uid}`).delete(), db.doc(`rate/${uid}`).delete()]);
+  await Promise.all([db.doc(`userData/${uid}`).delete(), db.doc(`rate/${uid}`).delete(), db.doc(`suspended/${uid}`).delete()]);
   const memberships = await db.collection('memberships').where('uid', '==', uid).get();
   for (const m of memberships.docs) {
     if (m.get('role') === 'pastor') {

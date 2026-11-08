@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { onCall } = require('firebase-functions/v2/https');
 const {
   db, auth, FieldValue, Timestamp, HttpsError, config, caller, membershipId, requireChurchRole, audit, rateLimit, notify,
-  cleanText, searchTokens,
+  cleanText, searchTokens, requireOpen,
 } = require('./common');
 
 const SITE = process.env.SITE_URL || 'https://askholybible.com';
@@ -28,6 +28,7 @@ async function pastorChurch(uid, tx) {
  */
 exports.createInvitation = onCall(async (request) => {
   const c = caller(request, { verified: true });
+  await requireOpen(c);
   const cfg = await config();
   const kind = request.data && request.data.kind;
   const email = String((request.data && request.data.email) || '').trim().toLowerCase();
@@ -39,7 +40,7 @@ exports.createInvitation = onCall(async (request) => {
   let churchName = null;
   if (kind === 'teacher') {
     churchId = String((request.data && request.data.churchId) || '');
-    const { church } = await requireChurchRole({ ...c, owner: false }, churchId, ['pastor']);
+    const { church } = await requireChurchRole(c, churchId, ['pastor']);
     churchName = church.name;
     await rateLimit(c.uid, 'invTeacher', cfg.teacherInvitesPerDay, 86_400_000, 'You have sent the most teacher invitations allowed today.');
   } else if (!c.owner) {
@@ -109,7 +110,7 @@ function createChurch(tx, pastor, info, status, invitedBy) {
     name, nameLower: name.toLowerCase(), searchTokens: searchTokens(name, info.city, info.country, info.language),
     about: info.about, city: info.city, country: info.country, language: info.language, website: '', contact: '',
     logoURL: '', coverURL: '', joinPolicy: 'approval', status, pastorUid: pastor.uid, pastorName: pastor.name,
-    invitedBy, youtubeChannelId: null, isLive: false, live: null, memberCount: 1, teacherCount: 0, lastPostAt: null,
+    invitedBy, youtubeChannelId: null, isLive: false, live: null, memberCount: 0, teacherCount: 0, lastPostAt: null,
     verifiedUntil: status === 'active' ? Timestamp.fromMillis(Date.now() + 365 * 86_400_000) : null,
     createdAt: FieldValue.serverTimestamp(),
   });
@@ -137,6 +138,7 @@ function churchInfo(raw) {
  */
 exports.redeemInvitation = onCall(async (request) => {
   const c = caller(request, { verified: true });
+  await requireOpen(c);
   const cfg = await config();
   const info = request.data && request.data.church ? churchInfo(request.data.church) : null;
 
@@ -207,6 +209,8 @@ exports.revokeInvitation = onCall(async (request) => {
  */
 exports.requestChurch = onCall(async (request) => {
   const c = caller(request, { verified: true });
+  await requireOpen(c);
+  if (!(await config()).churchRequestsEnabled) throw new HttpsError('unavailable', 'New church requests are closed for now. Please try again later.');
   const info = churchInfo(request.data);
   const contact = cleanText(request.data && request.data.contact, 300, 'contact details', { required: false });
   await rateLimit(c.uid, 'churchRequest', 2, 86_400_000, 'You have already sent a request today.');

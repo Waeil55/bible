@@ -1,21 +1,38 @@
-// The platform owner's console (Task1 §9, §30): real counts, the paid-feature switches (and the budget guard's
-// state), churches waiting for approval, church requests, YouTube channel requests, reports, pastor invitations,
-// suspended churches, churches without a pastor, and the security log. Only an owner account sees any of it: the
-// backend refuses everyone else.
+// The platform owner's console (Task1 §9, §30): real counts, the state of the system, the switches and the emergency
+// stop, everything waiting for a decision, and the way to every church, person, limit and log. Only an owner account
+// sees any of it: the backend and the rules refuse everyone else. docs/OWNER.md is the complete guide.
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Share, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { actionSheet, ago } from '@/components/church/bits';
+import { churchMenu, useAskText, useRun } from '@/components/church/owner';
 import { Button, ErrorView, Field, Group, Loading, Page, Row, SectionTitle } from '@/components/ui';
 import {
-  auditLog, churchRequests, churchesByStatus, claimOwner, createInvitation, isOwner, members, moderate, myInvitations, openReports,
-  ownerOverview, platformConfig, resolveReport, reviewChurchRequest, setChurchStatus, setPlatformConfig, transferPastor, updateChurchAdmin,
-  type Church, type ChurchRequest, type Invitation, type Overview, type Report,
+  allInvitations, auditLog, churchRequests, churchesByStatus, claimOwner, createInvitation, isOwner, moderate, openReports, ownerOverview,
+  platformConfig, resolveReport, reviewChurchRequest, revokeInvitation, setPlatformConfig, updateChurchAdmin,
+  type AuditLine, type Church, type ChurchRequest, type Invitation, type Overview, type Report,
 } from '@/lib/church';
-import { query, type Doc } from '@/lib/cloud';
+import { getDoc, query, type Doc } from '@/lib/cloud';
+import { CONFIG } from '@/lib/config';
 import { useLang, useT, useTheme } from '@/lib/hooks';
+import { eventNames } from '@/lib/i18n-owner';
 import { useApp } from '@/lib/store';
+
+const LINKS: [Parameters<ReturnType<typeof useT>>[0], string][] = [
+  ['owLinkFirebase', 'https://console.firebase.google.com/project/askholybible/overview'],
+  ['owLinkBilling', 'https://console.cloud.google.com/billing/budgets?project=askholybible'],
+  ['owLinkMonitoring', 'https://console.cloud.google.com/monitoring/alerting?project=askholybible'],
+  ['owLinkRender', 'https://dashboard.render.com'],
+  ['owLinkCloudflare', 'https://dash.cloudflare.com'],
+  ['owLinkOpenAI', 'https://platform.openai.com/usage'],
+  ['owLinkExpo', 'https://expo.dev/accounts/waeil/projects/agape-bible'],
+  ['owLinkPlay', 'https://play.google.com/console'],
+  ['owLinkApple', 'https://appstoreconnect.apple.com'],
+  ['owLinkGithub', 'https://github.com/Waeil55/bible'],
+];
+
+type Key = 'uploadsEnabled' | 'aiEnabled' | 'youtubeSyncEnabled' | 'safeSearch' | 'commentsEnabled' | 'churchRequestsEnabled' | 'pastorInvitedChurchNeedsApproval';
 
 export default function OwnerScreen() {
   const c = useTheme();
@@ -33,11 +50,11 @@ export default function OwnerScreen() {
   const [channels, setChannels] = useState<Doc<Church>[]>([]);
   const [requests, setRequests] = useState<Doc<ChurchRequest>[]>([]);
   const [reports, setReports] = useState<Doc<Report>[]>([]);
-  const [invites, setInvites] = useState<Doc<Invitation>[]>([]);
-  const [log, setLog] = useState<Doc<{ event: string; by: string; at: number; churchId?: string }>[]>([]);
+  const [invites, setInvites] = useState<Doc<Invitation & { inviterName?: string }>[]>([]);
+  const [log, setLog] = useState<Doc<AuditLine>[]>([]);
   const [error, setError] = useState<Error | null>(null);
   const [email, setEmail] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [ping, setPing] = useState<number | 'none' | null>(null);
 
   const [now, setNow] = useState(0);
   const [tick, setTick] = useState(0);
@@ -62,24 +79,19 @@ export default function OwnerScreen() {
       },
       (e: unknown) => live && setError(e instanceof Error ? e : new Error(String(e))),
     );
+    // Does the Helper's server answer, and how fast?
+    const start = Date.now();
+    fetch(`${CONFIG.helperUrl}/ping`).then(
+      (r) => live && setPing(r.ok ? Date.now() - start : 'none'),
+      () => live && setPing('none'),
+    );
     return () => {
       live = false;
     };
   }, [owner, tick]);
   const load = useCallback(() => setTick((x) => x + 1), []);
-
-  const run = async (fn: () => Promise<unknown>, done?: string) => {
-    setBusy(true);
-    try {
-      await fn();
-      if (done) Alert.alert(t('chOwner'), done);
-      load();
-    } catch (e) {
-      Alert.alert(t('chOwner'), e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { busy, run } = useRun(t('chOwner'), load);
+  const [askSheet, askText] = useAskText();
 
   if (!session) return <Page><Text style={[{ color: c.text }, align]}>{t('chSignInFirst')}</Text><Button title={t('signIn')} onPress={() => router.push('/login')} /></Page>;
   if (!owner) {
@@ -99,53 +111,78 @@ export default function OwnerScreen() {
       <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>{label}</Text>
     </View>
   );
-  const toggle = (key: 'uploadsEnabled' | 'aiEnabled' | 'youtubeSyncEnabled' | 'safeSearch', label: string) => (
-    <Row key={key} title={label} right={<Switch value={cfg[key] !== false} onValueChange={(v) => void run(() => setPlatformConfig({ [key]: v }))} />} />
+  const toggle = (key: Key, label: string, last = false) => (
+    <Row key={key} title={label} last={last} right={<Switch value={cfg[key] !== false} disabled={busy} onValueChange={(v) => void run(() => setPlatformConfig({ [key]: v }))} />} />
   );
-  const churchMenu = (d: Doc<Church>) => {
-    const opts = [];
-    opts.push({ text: t('chOpenItem'), onPress: () => router.push({ pathname: '/church/[id]', params: { id: d.id } }) });
-    if (d.data.status !== 'active') opts.push({ text: t('chActivate'), onPress: () => void run(() => setChurchStatus(d.id, 'active')) });
-    if (d.data.status !== 'suspended') opts.push({ text: t('chSuspend'), style: 'destructive' as const, onPress: () => askReason((r) => run(() => setChurchStatus(d.id, 'suspended', r))) });
-    opts.push({ text: t('rolePastor'), onPress: () => void pickPastor(d) });
-    opts.push({ text: t('cancel'), style: 'cancel' as const });
-    actionSheet(d.data.name, opts);
+  const setFrozen = (v: boolean) => {
+    if (!v) return void run(() => setPlatformConfig({ networkFrozen: false }));
+    Alert.alert(t('owFreeze'), t('owFreezeQ'), [
+      { text: t('owStop'), style: 'destructive', onPress: () => void run(() => setPlatformConfig({ networkFrozen: true })) },
+      { text: t('cancel'), style: 'cancel' },
+    ]);
   };
-  const askReason = (then: (reason: string) => unknown) => {
-    if (Alert.prompt) Alert.prompt(t('chReason'), undefined, (r) => r && void then(r));
-    else void then(t('chSuspend'));
-  };
-  const pickPastor = async (d: Doc<Church>) => {
-    const ms = (await members(d.id, 'active').catch(() => [])).filter((m) => m.data.role !== 'pastor').slice(0, 8);
-    actionSheet(t('rolePastor'), [...ms.map((m) => ({ text: m.data.displayName || m.data.uid.slice(0, 6), onPress: () => void run(() => transferPastor(d.id, m.data.uid), t('chDone')) })), { text: t('cancel'), style: 'cancel' as const }]);
-  };
+  const menu = (d: Doc<Church>) => churchMenu(d, t, run, askText);
+  const openPerson = (uid: string) => router.push({ pathname: '/owner-person', params: { uid } });
+  const openAuthor = (target: string) => void run(async () => {
+    const item = await getDoc<{ authorId?: string }>(target);
+    if (item?.data.authorId && item.data.authorId !== 'deleted') openPerson(item.data.authorId);
+  });
   const invState = (i: Invitation) => (i.status === 'used' ? t('chInvUsed') : i.status === 'revoked' ? t('chInvRevoked') : i.expiresAt < now ? t('chInvExpired') : t('chInvPending'));
+  const invitesShown = invites.slice(0, 15);
 
   return (
     <Page>
+      {askSheet}
       {busy ? <ActivityIndicator color={c.tint} /> : null}
       <View style={styles.grid}>
         {[
           stat(t('chActiveChurches'), o.churches.active), stat(t('chPendingChurches'), o.churches.pending), stat(t('chSuspendedChurches'), o.churches.suspended),
           stat(t('chUsers'), o.users), stat(t('chPastors'), o.pastors), stat(t('chTeachersN'), o.teachers),
-          stat(t('chOpenReports'), o.openReports), stat(t('chRequests'), o.pendingRequests), stat(t('chInvitesWeek'), o.invitationsThisWeek),
-          stat(t('chPostsWeek'), o.postsThisWeek), stat(t('chYtUnits'), o.youtube.unitsToday),
+          stat(t('chOpenReports'), o.openReports), stat(t('chRequests'), o.pendingRequests), stat(t('owAccountsSuspended'), o.accountsSuspended),
+          stat(t('chInvitesWeek'), o.invitationsThisWeek), stat(t('chPostsWeek'), o.postsThisWeek), stat(t('chYtUnits'), o.youtube.unitsToday),
         ]}
       </View>
-      {!o.youtube.apiKey ? <Text style={[{ color: c.muted, fontSize: 13, marginTop: 8 }, align]}>{t('chYtNoKey')}</Text> : null}
+
+      {cfg.networkFrozen === true ? <Text style={[styles.warn, styles.danger]}>{t('owFreezeOn')}</Text> : null}
+
+      <SectionTitle>{t('owManage')}</SectionTitle>
+      <Group>
+        <Row icon="church" title={t('owChurches')} onPress={() => router.push('/owner-churches')} />
+        <Row icon="people" title={t('owPeople')} onPress={() => router.push('/owner-people')} />
+        <Row icon="settings" title={t('owSettings')} detail={o.announcement ? t('owAnnLive', { when: new Date(o.announcement.until || 0).toLocaleDateString(lang) }) : undefined} onPress={() => router.push('/owner-settings')} />
+        <Row icon="history" title={t('owLog')} onPress={() => router.push('/owner-log')} last />
+      </Group>
+
+      <SectionTitle>{t('owSystem')}</SectionTitle>
+      <Group>
+        <Row icon="sparkles" title={t('owHelper')} detail={ping === null ? t('owChecking') : ping === 'none' ? t('owOffline') : t('owOnline', { ms: ping })} />
+        <Row icon="flag" title={t('owBudget')} detail={o.billing ? t('owBudgetState', { cost: o.billing.cost, budget: o.billing.budget, currency: o.billing.currency, when: o.billing.at ? ago(o.billing.at, lang) : '' }) : t('owBudgetNone')} />
+        <Row icon="video" title={t('owYoutubeKey')} detail={o.youtube.apiKey ? t('owYes') : t('chYtNoKey')} />
+        {o.owners.map((p, i) => <Row key={p.uid} icon="shield" title={p.email || p.uid} detail={t('owOwners')} onPress={() => openPerson(p.uid)} last={i === o.owners.length - 1} />)}
+      </Group>
 
       <SectionTitle>{t('chSwitches')}</SectionTitle>
-      {cfg.killSwitchAt ? <Text style={[styles.warn, { backgroundColor: c.chip, color: c.text }]}>{t('chKill')}</Text> : null}
+      {cfg.killSwitchAt ? (
+        <View style={{ gap: 8, marginBottom: 10 }}>
+          <Text style={[styles.warn, { backgroundColor: c.chip, color: c.text, marginBottom: 0 }]}>{t('chKill')}</Text>
+          <Text style={[{ color: c.muted, fontSize: 13 }, align]}>{t('owRestoreNote')}</Text>
+          <Button small title={t('owRestoreAll')} disabled={busy} onPress={() => void run(() => setPlatformConfig({ uploadsEnabled: true, aiEnabled: true, youtubeSyncEnabled: true }))} />
+        </View>
+      ) : null}
       <Group>
-        {toggle('uploadsEnabled', t('chUploads'))}
         {toggle('aiEnabled', t('chAI'))}
-        {toggle('youtubeSyncEnabled', t('chYtSync'))}
+        {toggle('uploadsEnabled', t('chUploads'))}
         {toggle('safeSearch', 'SafeSearch')}
+        {toggle('youtubeSyncEnabled', t('chYtSync'))}
+        {toggle('commentsEnabled', t('owComments'))}
+        {toggle('churchRequestsEnabled', t('owChurchRequests'))}
+        {toggle('pastorInvitedChurchNeedsApproval', t('owPastorApproval'))}
+        <Row icon="lock" danger title={t('owFreeze')} detail={t('owFreezeHelp')} last right={<Switch value={cfg.networkFrozen === true} disabled={busy} onValueChange={setFrozen} />} />
       </Group>
 
       <SectionTitle>{t('chPendingChurches')}</SectionTitle>
       <Group>
-        {pending.length ? pending.map((d, i) => <Row key={d.id} icon="church" title={d.data.name} detail={[d.data.city, d.data.pastorName].filter(Boolean).join(' · ')} onPress={() => churchMenu(d)} last={i === pending.length - 1} />) : <Row title="—" last />}
+        {pending.length ? pending.map((d, i) => <Row key={d.id} icon="church" title={d.data.name} detail={[d.data.city, d.data.pastorName].filter(Boolean).join(' · ')} onPress={() => menu(d)} last={i === pending.length - 1} />) : <Row title="—" last />}
       </Group>
 
       <SectionTitle>{t('chRequests')}</SectionTitle>
@@ -181,7 +218,9 @@ export default function OwnerScreen() {
                 { text: t('chOpenItem'), onPress: () => router.push({ pathname: '/post/[id]', params: { id: d.data.target.split('/')[1] } }) },
                 { text: t('chHide'), onPress: () => void run(() => moderate(d.data.target, 'hide')) },
                 { text: t('chRemove'), style: 'destructive' as const, onPress: () => void run(() => moderate(d.data.target, 'remove')) },
+                { text: t('owAuthor'), onPress: () => openAuthor(d.data.target) },
               ] : [{ text: t('chOpenItem'), onPress: () => router.push({ pathname: '/church/[id]', params: { id: d.data.target.split('/')[1] } }) }]),
+              { text: t('owReporter'), onPress: () => openPerson(d.data.reporterId) },
               { text: t('chDismiss'), onPress: () => void run(() => resolveReport(d.id)) },
               { text: t('cancel'), style: 'cancel' },
             ])} last={i === reports.length - 1} />
@@ -197,30 +236,46 @@ export default function OwnerScreen() {
           await Share.share({ message: t('chInviteShareText', { email: email.trim(), link: r.link }) }).catch(() => undefined);
           setEmail('');
         })} />
-        {invites.length ? (
-          <Group>
-            {invites.slice(0, 15).map((d, i) => <Row key={d.id} icon="mail" title={d.data.email} detail={`${d.data.kind === 'pastor' ? t('rolePastor') : t('roleTeacher')} · ${invState(d.data)}`} last={i === Math.min(invites.length, 15) - 1} />)}
-          </Group>
-        ) : null}
       </View>
+
+      {invitesShown.length ? (
+        <>
+          <SectionTitle>{t('owInvitations')}</SectionTitle>
+          <Group>
+            {invitesShown.map((d, i) => (
+              <Row key={d.id} icon="mail" title={d.data.email}
+                detail={[d.data.kind === 'pastor' ? t('rolePastor') : t('roleTeacher'), invState(d.data), d.data.churchName, d.data.inviterName ? t('owInvitedBy', { name: d.data.inviterName }) : ''].filter(Boolean).join(' · ')}
+                onPress={d.data.status === 'pending' && d.data.expiresAt > now ? () => actionSheet(d.data.email, [{ text: t('chRevoke'), style: 'destructive', onPress: () => void run(() => revokeInvitation(d.id)) }, { text: t('cancel'), style: 'cancel' }]) : undefined}
+                last={i === invitesShown.length - 1} />
+            ))}
+          </Group>
+        </>
+      ) : null}
 
       <SectionTitle>{t('chSuspendedChurches')}</SectionTitle>
       <Group>
-        {suspended.length ? suspended.map((d, i) => <Row key={d.id} icon="church" title={d.data.name} onPress={() => churchMenu(d)} last={i === suspended.length - 1} />) : <Row title="—" last />}
+        {suspended.length ? suspended.map((d, i) => <Row key={d.id} icon="church" title={d.data.name} onPress={() => menu(d)} last={i === suspended.length - 1} />) : <Row title="—" last />}
       </Group>
 
       {noPastor.length ? (
         <>
           <SectionTitle>{t('chNeedsPastor')}</SectionTitle>
           <Group>
-            {noPastor.map((d, i) => <Row key={d.id} icon="church" title={d.data.name} onPress={() => churchMenu(d)} last={i === noPastor.length - 1} />)}
+            {noPastor.map((d, i) => <Row key={d.id} icon="church" title={d.data.name} onPress={() => menu(d)} last={i === noPastor.length - 1} />)}
           </Group>
         </>
       ) : null}
 
       <SectionTitle>{t('chAudit')}</SectionTitle>
       <Group>
-        {log.map((d, i) => <Row key={d.id} title={d.data.event} detail={[d.data.churchId, d.data.at ? ago(d.data.at, lang) : ''].filter(Boolean).join(' · ')} last={i === log.length - 1} />)}
+        {log.map((d) => <Row key={d.id} title={eventNames[lang][d.data.event] || d.data.event} detail={d.data.at ? ago(d.data.at, lang) : undefined} onPress={d.data.by !== 'system' ? () => openPerson(d.data.uid || d.data.by) : undefined} />)}
+        <Row icon="history" title={t('owLog')} onPress={() => router.push('/owner-log')} last />
+      </Group>
+
+      <SectionTitle>{t('owGuide')}</SectionTitle>
+      <Text style={[{ color: c.muted, fontSize: 13.5, lineHeight: 20, marginBottom: 8 }, align]}>{t('owLinksHelp')}</Text>
+      <Group>
+        {LINKS.map(([label, url], i) => <Row key={url} icon="link" title={t(label)} onPress={() => void Linking.openURL(url)} last={i === LINKS.length - 1} />)}
       </Group>
     </Page>
   );
@@ -229,7 +284,7 @@ export default function OwnerScreen() {
 /** Everything the owner console shows, read in parallel. */
 async function fetchConsole() {
   const [overview, config, pending, suspended, requests, reports, invites, log, channels, noPastor] = await Promise.all([
-    ownerOverview(), platformConfig(), churchesByStatus('pending'), churchesByStatus('suspended'), churchRequests(), openReports(), myInvitations(), auditLog(),
+    ownerOverview(), platformConfig(), churchesByStatus('pending'), churchesByStatus('suspended'), churchRequests(), openReports(), allInvitations(), auditLog(undefined, 8),
     query<Church>('churches', { where: [['youtubeRequest.channelId', '>', '']], limit: 30 }),
     query<Church>('churches', { where: [['needsPastor', '==', true]], limit: 30 }),
   ]);
@@ -239,5 +294,6 @@ async function fetchConsole() {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   stat: { width: '31.5%', borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 10, alignItems: 'center', gap: 2 },
-  warn: { borderRadius: 12, padding: 12, marginBottom: 10, textAlign: 'center' },
+  warn: { borderRadius: 12, padding: 12, marginBottom: 10, textAlign: 'center', overflow: 'hidden' },
+  danger: { backgroundColor: '#c0392b', color: '#fff', marginTop: 12, fontWeight: '700' },
 });

@@ -13,6 +13,8 @@ export const BAR_HEIGHT = 57;
 export const MINI_HEIGHT = 64;
 export const BUBBLE_HEIGHT = 50;
 export const GAP = 8;
+/** The round Ask button (components/AskFab.tsx) over every tab but Ask. */
+export const ASK_BUTTON = 54;
 const SIDE = 14;
 const MAX_WIDTH = 620; // on tablets: a bar of this width, centred
 
@@ -41,10 +43,13 @@ export function useMiniMode(): MiniMode | 'none' {
 }
 const miniRoom = (mode: MiniMode | 'none') => (mode === 'full' ? MINI_HEIGHT + GAP : mode === 'small' ? BUBBLE_HEIGHT + GAP : 0);
 
-/** The room a tab's content leaves at its foot, so its last lines can scroll up above the bar (and the mini player). */
-export function useTabBarSpace(): number {
+/**
+ * The room a tab's content leaves at its foot, so its last lines can scroll up above the bar (and the mini player);
+ * askButton: and above the Ask button too, so it never sits over the last row's arrow or button (every tab but Ask).
+ */
+export function useTabBarSpace(askButton = false): number {
   const { bottom } = useTabBarPlace();
-  return bottom + BAR_HEIGHT + miniRoom(useMiniMode()) + 16;
+  return bottom + BAR_HEIGHT + miniRoom(useMiniMode()) + 16 + (askButton ? ASK_BUTTON + GAP : 0);
 }
 
 /** The Ask button's height on a tab: over the bar and the full mini player (the small one sits at the other side). */

@@ -3,7 +3,7 @@
 // teachers. Every action is checked against the caller's real role and written to the audit log.
 const { onCall } = require('firebase-functions/v2/https');
 const {
-  db, auth, FieldValue, Timestamp, HttpsError, DEFAULTS, config, forgetConfig, caller, requireOwner, membershipId,
+  db, auth, FieldValue, Timestamp, HttpsError, DEFAULTS, LIMITS, config, forgetConfig, caller, requireOwner, membershipId,
   requireChurchRole, audit, notify, cleanText,
 } = require('./common');
 
@@ -21,6 +21,9 @@ const id64 = (v, what = 'church') => {
 exports.claimOwner = onCall(async (request) => {
   const c = caller(request, { verified: true });
   if (!OWNER_EMAILS().includes(c.email)) throw new HttpsError('permission-denied', 'This account is not a platform owner.');
+  // An owner removed from the console stays out, even while their address is still in the list.
+  const removed = (await db.doc('config/owners').get()).get('removed') || [];
+  if (removed.includes(c.email)) throw new HttpsError('permission-denied', 'Owner access was removed from this account.');
   const user = await auth.getUser(c.uid);
   await auth.setCustomUserClaims(c.uid, { ...(user.customClaims || {}), owner: true });
   await db.doc('config/owners').set({ uids: FieldValue.arrayUnion(c.uid) }, { merge: true });
@@ -46,7 +49,10 @@ exports.setChurchStatus = onCall(async (request) => {
   return { ok: true };
 });
 
-/** updateChurchAdmin({ churchId, name?, youtubeChannelId? }) — owner-only fields: the name and the approved channel. */
+/**
+ * updateChurchAdmin({ churchId, name?, youtubeChannelId?, about?, city?, country?, language?, website?, contact?, joinPolicy? })
+ * — the name and the approved channel are the owner's alone; the rest is what a pastor can also change.
+ */
 exports.updateChurchAdmin = onCall(async (request) => {
   const c = requireOwner(request);
   const d = request.data || {};
@@ -58,6 +64,12 @@ exports.updateChurchAdmin = onCall(async (request) => {
     patch.youtubeChannelId = d.youtubeChannelId;
     patch.youtubeRequest = FieldValue.delete();
     if (d.youtubeChannelId === null) Object.assign(patch, { isLive: false, live: null, upcoming: null });
+  }
+  const texts = { about: 2000, city: 80, country: 80, language: 8, website: 300, contact: 200 };
+  for (const [k, max] of Object.entries(texts)) if (d[k] != null) patch[k] = cleanText(d[k], max, k, { required: false });
+  if (d.joinPolicy != null) {
+    if (!['open', 'approval'].includes(d.joinPolicy)) throw new HttpsError('invalid-argument', 'Choose open or approval.');
+    patch.joinPolicy = d.joinPolicy;
   }
   if (!Object.keys(patch).length) throw new HttpsError('invalid-argument', 'Nothing to change.');
   await db.doc(`churches/${churchId}`).update(patch);
@@ -174,11 +186,19 @@ exports.setPlatformConfig = onCall(async (request) => {
     } else if (!Number.isInteger(v) || v < 0 || v > 10_000) {
       throw new HttpsError('invalid-argument', `${k} must be a whole number.`);
     }
-    if (k === 'inviteTtlHours' && (v < 1 || v > 168)) throw new HttpsError('invalid-argument', 'Invitations live between 1 and 168 hours.');
+    const range = LIMITS[k];
+    if (range && (v < range[0] || v > range[1])) throw new HttpsError('invalid-argument', `${k} must be between ${range[0]} and ${range[1]}.`);
     patch[k] = v;
   }
   if (!Object.keys(patch).length) throw new HttpsError('invalid-argument', 'Nothing to change.');
-  await db.doc('config/platform').set({ ...patch, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  const ref = db.doc('config/platform');
+  await ref.set({ ...patch, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  // The budget guard's warning goes once every paid feature is back on (it comes back if the cost is still over budget).
+  const now = (await ref.get()).data();
+  if (now.killSwitchAt && now.uploadsEnabled !== false && now.aiEnabled !== false && now.youtubeSyncEnabled !== false) await ref.update({ killSwitchAt: FieldValue.delete() });
+  // The rules can only ask whether a document exists without failing on a missing one, so the freeze is a document too.
+  if (patch.networkFrozen === true) await db.doc('config/frozen').set({ by: c.uid, at: FieldValue.serverTimestamp() });
+  if (patch.networkFrozen === false) await db.doc('config/frozen').delete();
   forgetConfig();
   await audit('config.changed', c, { fields: Object.keys(patch) });
   return { ok: true };
@@ -190,7 +210,7 @@ exports.ownerOverview = onCall(async (request) => {
   const count = async (q) => (await q.count().get()).data().count;
   const week = Timestamp.fromMillis(Date.now() - 7 * 86_400_000);
   const churches = db.collection('churches');
-  const [active, pending, suspended, users, pastors, teachers, requests, reports, invites, posts, cfg, yt] = await Promise.all([
+  const [active, pending, suspended, users, pastors, teachers, requests, reports, invites, posts, cfg, yt, billing, ownersDoc, announcement, accountsSuspended] = await Promise.all([
     count(churches.where('status', '==', 'active')),
     count(churches.where('status', '==', 'pending')),
     count(churches.where('status', '==', 'suspended')),
@@ -203,10 +223,18 @@ exports.ownerOverview = onCall(async (request) => {
     count(db.collection('posts').where('createdAt', '>=', week)),
     config(),
     db.doc('config/youtube').get(),
+    db.doc('config/billing').get(),
+    db.doc('config/owners').get(),
+    db.doc('config/announcement').get(),
+    count(db.collection('suspended')),
   ]);
+  const uids = ownersDoc.get('uids') || [];
+  const owners = uids.length ? (await auth.getUsers(uids.map((uid) => ({ uid })))).users.map((u) => ({ uid: u.uid, email: u.email || '', name: u.displayName || '' })) : [];
   return {
     churches: { active, pending, suspended }, users, pastors, teachers, pendingRequests: requests, openReports: reports,
-    invitationsThisWeek: invites, postsThisWeek: posts, config: cfg,
+    invitationsThisWeek: invites, postsThisWeek: posts, config: cfg, owners, accountsSuspended,
+    billing: billing.exists ? { cost: billing.get('cost') || 0, budget: billing.get('budget') || 0, currency: billing.get('currency') || '', at: billing.get('at') ? billing.get('at').toMillis() : null } : null,
+    announcement: announcement.exists ? { en: announcement.get('en') || '', ar: announcement.get('ar') || '', until: announcement.get('until') ? announcement.get('until').toMillis() : null } : null,
     youtube: yt.exists ? { unitsToday: yt.get('units') || 0, day: yt.get('day') || null, quotaExceededAt: yt.get('quotaExceededAt') || null, apiKey: Boolean(process.env.YOUTUBE_API_KEY) } : { unitsToday: 0, apiKey: Boolean(process.env.YOUTUBE_API_KEY) },
   };
 });

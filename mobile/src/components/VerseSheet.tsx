@@ -11,7 +11,7 @@ import { askHelper } from '../lib/askHelper';
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { t as translate } from '../lib/i18n';
 import { markKey, setMark, useApp } from '../lib/store';
-import { HIGHLIGHT_COLORS, type HighlightColor } from '../lib/theme';
+import { bibleFont, HIGHLIGHT_COLORS, type HighlightColor } from '../lib/theme';
 import type { ReaderVerse } from '../lib/translations';
 import { Icon, type IconName } from './Icon';
 import { CloseButton } from './ui';
@@ -54,6 +54,9 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
 
   const actions: { icon: IconName; label: string; onPress: () => void; active?: boolean }[] = [
     { icon: 'sparkles', label: t('explanation'), onPress: () => go(() => router.push({ pathname: '/verse/[book]/[chapter]/[verse]', params: { book, chapter: String(chapter), verse: String(verse.n) } })) },
+    { icon: 'word', label: t('studyVerse'), onPress: () => go(() => router.push({ pathname: '/study/[book]/[chapter]/[verse]', params: { book, chapter: String(chapter), verse: String(verse.n), tab: 'words' } })) },
+    { icon: 'link', label: t('crossRefs'), onPress: () => go(() => router.push({ pathname: '/study/[book]/[chapter]/[verse]', params: { book, chapter: String(chapter), verse: String(verse.n), tab: 'refs' } })) },
+    { icon: 'globe', label: t('compareVersions'), onPress: () => go(() => router.push({ pathname: '/study/[book]/[chapter]/[verse]', params: { book, chapter: String(chapter), verse: String(verse.n), tab: 'versions' } })) },
     { icon: 'share', label: t('share'), onPress: () => go(() => router.push({ pathname: '/share', params: { book, chapter: String(chapter), verse: String(verse.n) } })) },
     { icon: mark?.bm ? 'bookmarkFill' : 'bookmark', label: mark?.bm ? t('bookmarked') : t('bookmark'), active: !!mark?.bm, onPress: () => { tap(); setMark(key, { bm: !mark?.bm }); } },
     { icon: 'note', label: t('note'), active: !!mark?.note, onPress: () => setEditing((e) => !e) },
@@ -84,7 +87,7 @@ export function VerseSheet({ book, chapter, verse, onClose }: { book: string; ch
           <View style={[styles.grip, { backgroundColor: c.border }]} />
           <CloseButton onPress={onClose} style={[styles.x, lang === 'ar' ? { left: 14 } : { right: 14 }]} />
           <Text style={[styles.ref, { color: c.tint }]}>{ref}</Text>
-          <Text numberOfLines={3} style={[styles.text, { color: c.text, textAlign: textRtl ? 'right' : 'left', writingDirection: textRtl ? 'rtl' : 'ltr', fontFamily: verse.x ? undefined : readLang === 'ar' ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{text}</Text>
+          <Text numberOfLines={3} style={[styles.text, { color: c.text, textAlign: textRtl ? 'right' : 'left', writingDirection: textRtl ? 'rtl' : 'ltr', fontFamily: verse.x ? undefined : bibleFont(readLang === 'ar') }]}>{text}</Text>
 
           <View style={styles.grid}>
             {actions.map((a) => (
@@ -150,8 +153,8 @@ const styles = StyleSheet.create({
   ref: { fontSize: 15, fontWeight: '800', marginBottom: 4, textAlign: 'center' },
   text: { fontSize: 18, lineHeight: 28, marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  action: { width: '31%', alignItems: 'center', paddingVertical: 12, borderRadius: 14, gap: 6, marginBottom: 6 },
-  actionText: { fontSize: 13, textAlign: 'center', fontWeight: '600' },
+  action: { width: '24%', alignItems: 'center', paddingVertical: 10, borderRadius: 14, gap: 5, marginBottom: 4 },
+  actionText: { fontSize: 12, textAlign: 'center', fontWeight: '600' },
   colors: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, paddingVertical: 10 },
   dot: { width: 34, height: 34, borderRadius: 17 },
   clear: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },

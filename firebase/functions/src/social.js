@@ -4,7 +4,7 @@ const { onCall } = require('firebase-functions/v2/https');
 const { onDocumentWritten, onDocumentCreated, onDocumentDeleted } = require('firebase-functions/v2/firestore');
 const { getStorage } = require('firebase-admin/storage');
 const {
-  db, FieldValue, HttpsError, config, caller, membershipOf, audit, rateLimit, notify, cleanText, LINK, searchTokens,
+  db, FieldValue, HttpsError, config, caller, requireOpen, membershipOf, audit, rateLimit, notify, cleanText, LINK, searchTokens,
 } = require('./common');
 const { _leaveChurchClasses } = require('./classes');
 
@@ -14,7 +14,9 @@ const day = () => new Date().toISOString().slice(0, 10).replace(/-/g, '');
 /** addComment({ postId, text, parentId? }) → { id } — a comment or a one-level reply by a member of the post's church. */
 exports.addComment = onCall(async (request) => {
   const c = caller(request, { verified: true });
+  await requireOpen(c);
   const cfg = await config();
+  if (!cfg.commentsEnabled && !c.owner) throw new HttpsError('unavailable', 'Comments are closed for now. Please try again later.');
   const postId = String((request.data && request.data.postId) || '');
   const parentId = request.data && request.data.parentId ? String(request.data.parentId) : null;
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(postId) || (parentId && !/^[A-Za-z0-9_-]{1,64}$/.test(parentId))) throw new HttpsError('invalid-argument', 'Unknown post.');
@@ -205,6 +207,17 @@ exports.onChurchWritten = onDocumentWritten('churches/{churchId}', async (event)
     const tokens = searchTokens(a.name, a.city, a.country, a.language);
     if (JSON.stringify(tokens) !== JSON.stringify(a.searchTokens) || a.nameLower !== String(a.name).toLowerCase()) {
       await ref.update({ searchTokens: tokens, nameLower: String(a.name).toLowerCase() });
+    }
+  }
+  // A new name (only the owner gives one) reaches everything that shows it.
+  if (b && a.name !== b.name) {
+    for (const col of ['posts', 'videos', 'classes']) {
+      const docs = await db.collection(col).where('churchId', '==', event.params.churchId).get();
+      for (let i = 0; i < docs.size; i += 400) {
+        const batch = db.batch();
+        docs.docs.slice(i, i + 400).forEach((d) => batch.update(d.ref, { churchName: a.name }));
+        await batch.commit();
+      }
     }
   }
   const okBefore = Boolean(b && b.status === 'active');

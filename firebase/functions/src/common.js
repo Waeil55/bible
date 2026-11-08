@@ -26,12 +26,32 @@ const DEFAULTS = {
   autoHideReports: 3,
   commentCooldownSeconds: 15,
   commentsPerDay: 60,
+  // Wrong class codes (joinClass) per person: a 4-digit code has 10,000 values, so guessing has to stay slow.
+  classCodeTries: 5,
+  classCodeTriesPerDay: 20,
   storyHours: 24,
   uploadsEnabled: true,
   // SafeSearch on every photo (Cloud Vision: the first 1,000 a month free, then about $1.50 per 1,000; docs/COSTS.md)
   safeSearch: true,
   youtubeSyncEnabled: true,
   aiEnabled: true,
+  commentsEnabled: true,
+  churchRequestsEnabled: true,
+  // The emergency stop: nobody but the owner adds anything to the church network (config/frozen mirrors it for the rules).
+  networkFrozen: false,
+};
+/** The lowest and highest value of each limit. Class codes stay hard to guess, whatever the owner sets. */
+const LIMITS = {
+  inviteTtlHours: [1, 168],
+  pastorInvitesPerDay: [0, 100],
+  pastorInvitesTotal: [0, 10000],
+  teacherInvitesPerDay: [0, 200],
+  autoHideReports: [0, 1000],
+  commentCooldownSeconds: [0, 3600],
+  commentsPerDay: [0, 10000],
+  classCodeTries: [1, 20],
+  classCodeTriesPerDay: [1, 200],
+  storyHours: [1, 168],
 };
 let cached = null;
 async function config() {
@@ -58,6 +78,15 @@ function requireOwner(request) {
   const c = caller(request);
   if (!c.owner) throw new HttpsError('permission-denied', 'Only the platform owner can do this.');
   return c;
+}
+
+/** Refuses new content from an account the owner suspended, and from everyone but the owner while the network is frozen. */
+async function requireOpen(c) {
+  if (c.owner) return;
+  // Read fresh, not from the settings kept for a minute: an emergency stop has to work at once.
+  const [frozen, suspended] = await Promise.all([db.doc('config/frozen').get(), db.doc(`suspended/${c.uid}`).get()]);
+  if (suspended.exists) throw new HttpsError('permission-denied', 'This account is suspended.');
+  if (frozen.exists) throw new HttpsError('unavailable', 'The church network is paused for a short while. Please try again later.');
 }
 
 const membershipId = (churchId, uid) => `${churchId}_${uid}`;
@@ -139,6 +168,6 @@ function searchTokens(...parts) {
 }
 
 module.exports = {
-  db, auth, FieldValue, Timestamp, HttpsError, DEFAULTS, config, forgetConfig, caller, requireOwner, membershipId,
+  db, auth, FieldValue, Timestamp, HttpsError, DEFAULTS, LIMITS, config, forgetConfig, caller, requireOwner, requireOpen, membershipId,
   membershipOf, requireChurchRole, audit, rateLimit, notify, cleanText, LINK, searchTokens,
 };

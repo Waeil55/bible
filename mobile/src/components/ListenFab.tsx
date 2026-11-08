@@ -9,12 +9,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { useWholePage } from '../lib/page';
 import { readAloud, stopReading, useReading } from '../lib/readAloud';
+import { ASK_BUTTON } from '../lib/tabBar';
 import { Icon } from './Icon';
 
 // the pages read aloud: an explanation of a chapter or a verse, a church book's chapter, the readings, a dictionary word
 const READABLE = [/^\/explain\//, /^\/verse\//, /^\/library\/[^/]+\/[^/]+$/, /^\/readings$/, /^\/dictionary\/[^/]+$/];
-const ASK_BUTTON = 54;
-const FAB = 46;
+export const FAB = 46;
+/** Whether the two buttons show on this page (its address, and its text as lib/page.ts has it). */
+export const listenShows = (pathname: string, text: string) => READABLE.some((r) => r.test(pathname)) && text.length >= 120;
 
 export function ListenFab() {
   const pathname = usePathname();
@@ -32,7 +34,7 @@ export function ListenFab() {
   useEffect(() => () => stopReading(), []);
 
   const text = page?.text || '';
-  if (!READABLE.some((r) => r.test(pathname)) || text.length < 120) return null;
+  if (!listenShows(pathname, text)) return null;
   const on = reading === id;
   const side = rtl ? { left: 20 } : { right: 20 };
   const above = insets.bottom + 16 + ASK_BUTTON + 12;

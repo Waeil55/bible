@@ -1,0 +1,13 @@
+diff --git a/node_modules/expo-router/build/fork/getStateFromPath-forks.js b/node_modules/expo-router/build/fork/getStateFromPath-forks.js
+index 63374a7..8f0afa0 100644
+--- a/node_modules/expo-router/build/fork/getStateFromPath-forks.js
++++ b/node_modules/expo-router/build/fork/getStateFromPath-forks.js
+@@ -177,7 +177,7 @@ function spreadParamsAcrossAllStates(state, params) {
+ function stripBaseUrl(path, baseUrl = process.env.EXPO_BASE_URL) {
+     if (process.env.NODE_ENV !== 'development') {
+         if (baseUrl) {
+-            return path.replace(/^\/+/g, '/').replace(new RegExp(`^\\/?${(0, escape_string_regexp_1.default)(baseUrl)}`, 'g'), '');
++            return path.replace(/^\/+/g, '/').replace(new RegExp(`^\\/?${(0, escape_string_regexp_1.default)(baseUrl)}(?=[/?#]|$)`, 'g'), '');
+         }
+     }
+     return path;

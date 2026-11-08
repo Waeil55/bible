@@ -38,7 +38,7 @@ export default function ComposeScreen() {
   if (error) return <ErrorView error={error} />;
   if (!church) return <Loading />;
   const pastor = m?.status === 'active' && m.role === 'pastor';
-  if (!m || m.status !== 'active' || m.role === 'member') return <ErrorView error={new Error(t('chUnavailable'))} />;
+  if (!m || m.status !== 'active' || m.role === 'member') return <ErrorView error={new Error(t('chPostersOnly'))} />;
 
   // A teacher's photos stay inside the church (members or teachers), whatever is chosen.
   const vis: Visibility = photos.length && !pastor && visibility === 'public' ? 'members' : visibility;

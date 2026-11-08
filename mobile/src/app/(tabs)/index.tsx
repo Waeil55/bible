@@ -1,12 +1,14 @@
-// Today: the first page. The date (civil and Coptic), the reading streak, the verse of the day, carry on reading,
-// today's part of the reading plan, the day's readings and saint, the Agpeya prayer of the hour, something to
-// listen to, and a question for the Bible Helper.
+// The first page: the date (civil and Coptic) and the reading streak, Continue (back to the exact place the reader left),
+// everything the app holds (components/AllContents.tsx), then today: the verse of the day, the reading plan, the day's
+// readings and saint, and something to listen to.
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AllContents, ContinueCard } from '@/components/AllContents';
+import { Announcement } from '@/components/Announcement';
 import { Icon, type IconName } from '@/components/Icon';
 import { MediaArt } from '@/components/MediaArt';
 import { bookById, getBooks, loadChapter, readings, synaxarium, todayIso } from '@/engine';
@@ -20,6 +22,7 @@ import { dayLabel, isPlanId, planDays, planStatus, streak } from '@/lib/plans';
 import { playAlbum, toggle, usePlayer } from '@/lib/player';
 import { openPassage } from '@/lib/refs';
 import { useApp } from '@/lib/store';
+import { bibleFont } from '@/lib/theme';
 import { useTabBarSpace } from '@/lib/tabBar';
 import type { AgpeyaHourInfo, MediaAlbum, MediaIndex } from '@/lib/types';
 import { dayNumber, verseOfTheDay } from '@/lib/votd';
@@ -31,7 +34,7 @@ export default function TodayScreen() {
   const rtl = lang === 'ar';
   const insets = useSafeAreaInsets();
   // room at the foot for the floating tab bar
-  const tabSpace = useTabBarSpace();
+  const tabSpace = useTabBarSpace(true);
   const { width } = useWindowDimensions();
   const readLang = useApp((s) => s.prefs.readLang);
   const history = useApp((s) => s.history);
@@ -112,6 +115,14 @@ export default function TodayScreen() {
       </View>
       <Text style={[styles.streakText, { color: c.muted, textAlign: align }]}>{days ? t('streakDays', { n: days }) : t('noStreak')}</Text>
 
+      <Announcement />
+
+      <ContinueCard />
+
+      <AllContents notes={{ hour: hour?.title, saint: saint.data?.saints?.[0]?.title, coptic: copt, listening: track?.title || featured?.title }} />
+
+      <Text style={[styles.heading, { color: c.text, textAlign: align }]}>{t('today')}</Text>
+
       {/* verse of the day */}
       <View style={styles.votd}>
         <LinearGradient colors={c.dark ? ['#3a2412', '#1d140c'] : ['#7a2e12', '#b8892b']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -119,7 +130,7 @@ export default function TodayScreen() {
           <Icon name="quote" size={18} color="rgba(255,255,255,0.85)" />
           <Text style={styles.votdLabel}>{t('verseOfDay')}</Text>
         </View>
-        <Text selectable style={[styles.votdText, { textAlign: ar ? 'right' : 'left', fontFamily: ar ? 'Amiri_400Regular' : 'CrimsonPro_400Regular' }]}>{vText || '…'}</Text>
+        <Text selectable style={[styles.votdText, { textAlign: ar ? 'right' : 'left', fontFamily: bibleFont(ar) }]}>{vText || '…'}</Text>
         <Text selectable style={[styles.votdRef, { textAlign: ar ? 'right' : 'left' }]}>{vRef}</Text>
         <View style={[styles.votdBtns, { flexDirection: row }]}>
           <Pill icon="book" label={t('read')} onPress={() => openPassage(votd.book, votd.chapter, votd.verse)} />
@@ -128,11 +139,6 @@ export default function TodayScreen() {
           <Pill icon="pray" label={t('reflectToday')} onPress={() => askHelper(translate(readLang, 'reflectQ', { b: bookById(votd.book)?.[readLang] || votd.book, c: votd.chapter, v: votd.verse }), { book: votd.book, chapter: votd.chapter, verse: votd.verse })} />
         </View>
       </View>
-
-      {/* carry on reading */}
-      <Card icon="book" title={t('continueRead')} onPress={() => openPassage(history.last.book, history.last.chapter)}>
-        <Text style={[styles.big, { color: c.text, textAlign: align }]}>{`${bookById(history.last.book)?.[lang] || history.last.book} ${history.last.chapter}`}</Text>
-      </Card>
 
       {/* reading plan */}
       {planInfo ? (
@@ -158,7 +164,7 @@ export default function TodayScreen() {
       )}
 
       {/* the day's readings */}
-      <Card icon="readings" title={t('todaysReadings')} onPress={() => router.push('/readings')}>
+      <Card icon="readings" title={t('todaysReadings')} onPress={() => router.push('/readings')} action={lessons.length ? <AiLink icon="sparkles" label={t('explainReadings')} onPress={explainReadings} /> : null}>
         {lessons.length ? (
           lessons.slice(0, 6).map((l, i) => (
             <View key={i} style={[styles.lesson, { flexDirection: row }]}>
@@ -169,48 +175,46 @@ export default function TodayScreen() {
         ) : (
           <Text style={[styles.small, { color: c.muted, textAlign: align }]}>{day.loading ? t('loading') : t('noReadings')}</Text>
         )}
-        {lessons.length ? <AiLink icon="sparkles" label={t('explainReadings')} onPress={explainReadings} /> : null}
       </Card>
 
       {/* saint of the day */}
       {saint.data?.saints?.length ? (
-        <Card icon="saint" title={t('saintOfDay')} onPress={() => router.push({ pathname: '/readings', params: { tab: 'syn' } })}>
+        <Card icon="saint" title={t('saintOfDay')} onPress={() => router.push({ pathname: '/readings', params: { tab: 'syn' } })} action={<AiLink icon="saint" label={t('saintsToday')} onPress={aboutSaints} />}>
           {saint.data.saints.slice(0, 3).map((s, i) => (
             <Text key={i} numberOfLines={2} style={[styles.body, { color: c.text, textAlign: align }]}>{s.title}</Text>
           ))}
-          <AiLink icon="saint" label={t('saintsToday')} onPress={aboutSaints} />
         </Card>
       ) : null}
 
-      {/* the Agpeya hour */}
-      <Card icon="agpeya" title={t('nowHour')} onPress={() => router.push({ pathname: '/agpeya/[hour]', params: { hour: hourId } })}>
-        <Text style={[styles.big, { color: c.text, textAlign: align }]}>{hour?.title || t('agpeya')}</Text>
-      </Card>
-
       {/* listen */}
       {album && track ? (
-        <Card icon="listen" title={playing ? t('nowPlaying') : t('carryOn')} onPress={() => router.push('/player')}>
+        <Card
+          icon="listen"
+          title={playing ? t('nowPlaying') : t('carryOn')}
+          onPress={() => router.push('/player')}
+          side={
+            <Pressable onPress={() => void toggle()} hitSlop={10} accessibilityRole="button" accessibilityLabel={playing ? t('pause') : t('play')}>
+              <Icon name={playing ? 'pause' : 'play'} size={28} color={c.tint} />
+            </Pressable>
+          }>
           <View style={[styles.mediaRow, { flexDirection: row }]}>
             <MediaArt id={album.id} size={52} radius={12} />
             <View style={styles.flex}>
               <Text numberOfLines={1} style={[styles.body, { color: c.text, fontWeight: '700', textAlign: align }]}>{track.title}</Text>
               <Text numberOfLines={1} style={[styles.small, { color: c.muted, textAlign: align }]}>{album.title}</Text>
             </View>
-            <Pressable onPress={() => void toggle()} hitSlop={10} accessibilityLabel={playing ? t('pause') : t('play')}>
-              <Icon name={playing ? 'pause' : 'play'} size={28} color={c.tint} />
-            </Pressable>
+            <View style={styles.sideGap} />
           </View>
         </Card>
       ) : featured ? (
-        <Card icon="listen" title={t('listenNow')} onPress={() => router.push({ pathname: '/media/[id]', params: { id: featured.id } })}>
-          <View style={[styles.mediaRow, { flexDirection: row }]}>
-            <MediaArt id={featured.id} cat={featured.cat} size={52} radius={12} />
-            <View style={styles.flex}>
-              <Text numberOfLines={1} style={[styles.body, { color: c.text, fontWeight: '700', textAlign: align }]}>{featured.title}</Text>
-              <Text numberOfLines={1} style={[styles.small, { color: c.muted, textAlign: align }]}>{featured.by}</Text>
-            </View>
+        <Card
+          icon="listen"
+          title={t('listenNow')}
+          onPress={() => router.push({ pathname: '/media/[id]', params: { id: featured.id } })}
+          side={
             <Pressable
               hitSlop={10}
+              accessibilityRole="button"
               accessibilityLabel={t('playAll')}
               onPress={async () => {
                 const a = await getJSON<MediaAlbum>(`media/${lang}/${encodeURIComponent(featured.id)}.json`);
@@ -218,36 +222,45 @@ export default function TodayScreen() {
               }}>
               <Icon name="play" size={28} color={c.tint} />
             </Pressable>
+          }>
+          <View style={[styles.mediaRow, { flexDirection: row }]}>
+            <MediaArt id={featured.id} cat={featured.cat} size={52} radius={12} />
+            <View style={styles.flex}>
+              <Text numberOfLines={1} style={[styles.body, { color: c.text, fontWeight: '700', textAlign: align }]}>{featured.title}</Text>
+              <Text numberOfLines={1} style={[styles.small, { color: c.muted, textAlign: align }]}>{featured.by}</Text>
+            </View>
+            <View style={styles.sideGap} />
           </View>
         </Card>
       ) : null}
 
-      {/* ask */}
-      <Pressable onPress={() => router.push('/ask')} accessibilityRole="button" style={({ pressed }) => [styles.ask, { backgroundColor: c.card, borderColor: c.border, flexDirection: row, opacity: pressed ? 0.8 : 1 }]}>
-        <Icon name="ask" size={20} color={c.tint} />
-        <Text style={[styles.flex, { color: c.muted, fontSize: 16, textAlign: align }]}>{t('askPh')}</Text>
-      </Pressable>
     </ScrollView>
   );
 }
 
-function Card({ icon, title, onPress, children }: { icon: IconName; title: string; onPress: () => void; children: ReactNode }) {
+// `action` (under the text) and `side` (beside it) are buttons of their own, so they sit outside the card's button:
+// a button inside a button is invalid on the web, and VoiceOver and TalkBack can't reach it.
+function Card({ icon, title, onPress, action, side, children }: { icon: IconName; title: string; onPress: () => void; action?: ReactNode; side?: ReactNode; children: ReactNode }) {
   const c = useTheme();
   const rtl = useLang() === 'ar';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={({ pressed }) => [styles.card, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.85 : 1 }]}>
-      <View style={[styles.cardHead, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
-        <Icon name={icon} size={17} color={c.tint} />
-        <Text style={[styles.cardTitle, { color: c.tint }]}>{title}</Text>
-        <View style={styles.flex} />
-        <Icon name={rtl ? 'left' : 'right'} size={13} color={c.muted} />
-      </View>
-      {children}
-    </Pressable>
+    <View style={[styles.card, { backgroundColor: c.card, borderColor: c.border }]}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={({ pressed }) => [styles.cardMain, { opacity: pressed ? 0.85 : 1 }]}>
+        <View style={[styles.cardHead, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+          <Icon name={icon} size={17} color={c.tint} />
+          <Text style={[styles.cardTitle, { color: c.tint }]}>{title}</Text>
+          <View style={styles.flex} />
+          <Icon name={rtl ? 'left' : 'right'} size={13} color={c.muted} />
+        </View>
+        {children}
+      </Pressable>
+      {action ? <View style={styles.cardAction}>{action}</View> : null}
+      {side ? <View style={[styles.cardSide, rtl ? { left: 16 } : { right: 16 }]}>{side}</View> : null}
+    </View>
   );
 }
 
-// a button inside a card that asks the helper about it
+// a card's button that asks the helper about it
 function AiLink({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
   const c = useTheme();
   const rtl = useLang() === 'ar';
@@ -270,10 +283,10 @@ function Pill({ icon, label, onPress }: { icon: IconName; label: string; onPress
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  aiLink: { alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, marginTop: 8 },
+  aiLink: { alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 },
   pad: { paddingHorizontal: 16, paddingBottom: 30, gap: 14 },
   head: { alignItems: 'flex-start', gap: 12 },
-  hello: { fontSize: 30, fontWeight: '800' },
+  hello: { fontSize: 28, fontWeight: '800' },
   date: { fontSize: 14, marginTop: 2 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20 },
   streakText: { fontSize: 13, marginTop: -6 },
@@ -285,7 +298,12 @@ const styles = StyleSheet.create({
   votdBtns: { gap: 8, flexWrap: 'wrap', marginTop: 4 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 },
   pillText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  card: { borderRadius: 20, padding: 16, borderWidth: StyleSheet.hairlineWidth, gap: 8 },
+  card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
+  cardMain: { padding: 16, gap: 8 },
+  cardAction: { paddingHorizontal: 16, paddingBottom: 16 },
+  // beside a 52-tall row at the card's bottom: 16 of padding, then (52 - 28) / 2
+  cardSide: { position: 'absolute', bottom: 28 },
+  sideGap: { width: 28 },
   cardHead: { alignItems: 'center', gap: 8 },
   cardTitle: { fontSize: 13, fontWeight: '800', letterSpacing: 0.3 },
   big: { fontSize: 20, fontWeight: '700' },
@@ -294,5 +312,5 @@ const styles = StyleSheet.create({
   bar: { height: 6, borderRadius: 3, overflow: 'hidden', marginTop: 2 },
   lesson: { gap: 10, alignItems: 'center' },
   mediaRow: { alignItems: 'center', gap: 12 },
-  ask: { alignItems: 'center', gap: 10, padding: 16, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth },
+  heading: { fontSize: 20, fontWeight: '800', marginTop: 8 },
 });

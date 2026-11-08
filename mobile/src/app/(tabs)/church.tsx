@@ -15,7 +15,7 @@ export default function MyChurchScreen() {
   const t = useT();
   const rtl = useLang() === 'ar';
   const churchId = useApp((s) => s.prefs.churchId);
-  const tabSpace = useTabBarSpace();
+  const tabSpace = useTabBarSpace(true);
   if (churchId && cloudConfigured()) return <ChurchView churchId={churchId} bottom={tabSpace} />;
   return (
     <Page bottom={tabSpace}>

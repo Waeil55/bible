@@ -19,11 +19,14 @@ App identity: name **Ask Holy Bible** (`app.json`; on Google Play "Ask Holy Bibl
 
 ## 1. Before you submit (only you can do these)
 
-1. **The contact email.** Put the real address in `src/lib/privacy.json` (`"contact"`), then run `npm run web-pages`,
-   commit and push. It appears in the app (About, Privacy), on the privacy and support pages and in both stores.
+1. **The contact email** is **waeil.dev@gmail.com** (`src/lib/privacy.json`, `"contact"`; change it there, then run
+   `npm run web-pages`, commit and push). It appears in the app (About, Privacy), on the privacy and support pages, and
+   is the one to give both stores. Also set it as the reply-to of the sign-in emails in the Firebase console
+   (Authentication → Templates), as `firebase/email-templates.md` says.
 2. **The right to publish the texts.** Both stores ask whether you have the rights to the content
    (App Store: "Content Rights"; Google Play: its intellectual-property policy). See [Content rights](#content-rights).
-3. **Developer accounts.**
+3. **Developer accounts.** Both are set up, under waeil.dev@gmail.com. EAS asks for that Apple ID the first time it
+   builds for iPhone; sign in yourself when it asks (with the code Apple sends to your phone).
    - Apple Developer Program, $99 a year: <https://developer.apple.com/programs/enroll/>. An organisation account needs a
      D-U-N-S number. An individual account shows your own name as the seller.
    - Google Play Console, $25 once: <https://play.google.com/console/signup>. It verifies your identity. **A new personal
@@ -219,12 +222,29 @@ is where each text comes from:
 | 28 other translations | the website's openly licensed or public-domain editions (licence shown in the app) | free to publish with the credit |
 | English daily readings | shown in the KJV (the collected text was the NKJV, which is © Thomas Nelson) | free to publish |
 | Easton's Bible Dictionary, the Church Fathers (Schaff) | public domain | free to publish |
+| Cross-references (Treasury of Scripture Knowledge), topics (Nave), word study (Strong's 1890, KJV with numbers, 1904 Patriarchal Greek NT) | public domain (`tools/build-study.js` names each source) | free to publish |
+| The free books in the English library (159: Project Gutenberg, the Internet Archive, tertullian.org) | every named writer and translator died at least 71 years ago; each book's page says why it is free (`tools/fetch-free-library.js`) | free to publish; they come from every Christian tradition, and the shelves say so, so have a priest look through them |
 | Arabic explanations, Arabic dictionary, Agpeya, Synaxarium, library books | St-Takla.org | **needs St-Takla.org's permission** |
 | Fr. Tadros Y. Malaty's English explanations | Coptic Treasures Project PDFs | **needs the publisher's permission** (St. George's Church, Sporting, Alexandria) |
 | Hymns and sermons | St-Takla.org, the Internet Archive, LibriVox, SoundCloud; some CC BY-NC-ND | credit shown; the app is free and does not change them |
 
 Ask St-Takla.org (their contact page) and the publisher of Fr. Malaty's works for written permission to show their texts
 in a free app with credit and links. Keep the replies; Apple may ask for them.
+
+---
+
+## More places to publish
+
+The same app and data can go further, each with its own account. None of these is needed for the App Store and Google Play.
+
+| Where | What it takes | Build |
+|---|---|---|
+| The web (installable on any phone or computer) | already live at askholybible.com/m/ | `npm run build:pages`, then publish to Cloudflare Pages |
+| Amazon Appstore (Fire tablets) | a free Amazon developer account | the same Android build, as an `.apk` (an EAS profile with `"android": { "buildType": "apk" }`) |
+| Huawei AppGallery | a Huawei developer account, identity checked | the same Android build; notifications and maps that rely on Google services need checking on a Huawei phone |
+| Samsung Galaxy Store | a free Samsung seller account | the same Android build |
+| Microsoft Store (Windows) | a Microsoft developer account | the web app packaged with PWABuilder (pwabuilder.com) from askholybible.com/m/ |
+| Mac | an Apple Developer account (the same one) | the iPad build can be offered on Apple silicon Macs: a tick box in App Store Connect |
 
 ---
 

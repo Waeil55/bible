@@ -1,14 +1,16 @@
-// One class's page: what it is and who teaches it, joining or leaving it, its lessons for those admitted, and for its
-// teacher and the pastor: new lessons, requests to answer, the members, editing, closing and deleting the class.
-import { router, useLocalSearchParams } from 'expo-router';
+// One class or meeting: what it is and who leads it, and its lessons (a meeting's topics). A meeting is open to every
+// member of the church with no join step; a Sunday school class is for its students, who join with the teacher's code.
+// Its teacher and the pastor see the code to share, the students, the tools to edit, close and delete it.
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { CodeCard, JoinWithCode } from '@/components/church/ClassCode';
 import { VideoThumb, ago } from '@/components/church/bits';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Button, Empty, ErrorView, Field, Loading, SectionTitle, wide } from '@/components/ui';
 import {
-  addLesson, admit, deleteClass, deleteLesson, enroll, enrollments, getClass, isOwner, lessons, myEnrollment, myMembership, unenroll,
+  addLesson, admit, classKind, deleteClass, deleteLesson, enrollments, getClass, isOwner, lessons, myEnrollment, myMembership, unenroll,
   updateClass, youtubeId, type Enrollment, type Lesson,
 } from '@/lib/church';
 import { myUid, type Doc } from '@/lib/cloud';
@@ -32,25 +34,29 @@ export default function ClassScreen() {
 
   const { data, error, loading, reload } = useAsync(async () => {
     const k = await getClass(classId);
-    if (!k) throw new Error(t('chUnavailable'));
-    const [m, e] = await Promise.all([myMembership(k.data.churchId), myEnrollment(classId)]);
+    if (!k) throw new Error(t('clUnavailable'));
+    const meeting = classKind(k.data) === 'meeting';
+    const [m, e] = await Promise.all([myMembership(k.data.churchId), meeting ? Promise.resolve(null) : myEnrollment(classId)]);
     const role = m?.status === 'active' ? m.role : null;
     // The same tests as firestore.rules: the class's own teacher, or the church's pastor.
     const lead = role === 'pastor' || (role === 'teacher' && k.data.teacherId === myUid());
     const open = k.data.status === 'active';
-    const canRead = lead || isOwner() || (open && Boolean(role) && e?.status === 'active');
+    const canRead = lead || isOwner() || (open && Boolean(role) && (meeting || e?.status === 'active'));
     const [ls, pending, members] = await Promise.all([
       canRead ? lessons(classId) : Promise.resolve([] as Doc<Lesson>[]),
-      lead ? enrollments(classId, 'pending') : Promise.resolve([] as Doc<Enrollment>[]),
-      lead ? enrollments(classId, 'active') : Promise.resolve([] as Doc<Enrollment>[]),
+      lead && !meeting ? enrollments(classId, 'pending') : Promise.resolve([] as Doc<Enrollment>[]),
+      lead && !meeting ? enrollments(classId, 'active') : Promise.resolve([] as Doc<Enrollment>[]),
     ]);
-    return { k: k.data, m, e, role, lead, open, canRead, lessons: ls, pending, members };
+    return { k: k.data, meeting, m, e, role, lead, open, canRead, lessons: ls, pending, members };
   }, [classId, session?.userId]);
   useReloadOnReturn(reload);
 
   if (error && !data) return <ErrorView error={error} onRetry={reload} />;
   if (!data) return <Loading />;
-  const { k, m, e, role, lead, open, canRead } = data;
+  const { k, meeting, m, e, role, lead, open, canRead } = data;
+  const L = meeting
+    ? { list: t('clTopics'), none: t('clNoTopics'), locked: t('clTopicsLocked'), add: t('clNewTopic'), title: t('clTopicTitle'), body: t('clTopicBody'), post: t('clPostTopic') }
+    : { list: t('clLessons'), none: t('clNoLessons'), locked: t('clLocked'), add: t('clNewLesson'), title: t('clLessonTitle'), body: t('clLessonBody'), post: t('clPostLesson') };
 
   const act = async (fn: () => Promise<unknown>, after?: () => void) => {
     setBusy(true);
@@ -71,7 +77,7 @@ export default function ClassScreen() {
     ]);
   const postLesson = () => {
     if (!lTitle.trim()) return;
-    if (lYt.trim() && !youtubeId(lYt)) return Alert.alert(t('clNewLesson'), t('chNotOnYouTube'));
+    if (lYt.trim() && !youtubeId(lYt)) return Alert.alert(L.add, t('chNotOnYouTube'));
     void act(() => addLesson(classId, { title: lTitle, body: lBody, youtube: lYt }), () => {
       setLTitle('');
       setLBody('');
@@ -81,59 +87,82 @@ export default function ClassScreen() {
     });
   };
 
+  // What the reader can do here, by who they are.
+  let status: ReactNode;
+  if (!session) status = <Button title={t('signIn')} onPress={() => router.push('/login')} small />;
+  else if (lead) status = <Text style={[{ color: c.text }, align]}>{k.teacherId === myUid() ? (meeting ? t('clYouLead') : t('clYouTeach')) : meeting ? t('clMeetingTools') : t('clTeacherTools')}</Text>;
+  else if (!role) {
+    status = (
+      <>
+        <Text style={[{ color: c.text }, align]}>{m?.status === 'pending' ? t('chPending') : m?.status === 'banned' ? t('chBanned') : t('clJoinChurchFirst')}</Text>
+        {!m ? <Button title={t('clGoToChurch')} kind="soft" small onPress={() => router.push({ pathname: '/church/[id]', params: { id: k.churchId } })} /> : null}
+      </>
+    );
+  } else if (meeting) status = <Text style={[{ color: c.text }, align]}>{t('clForMembers')}</Text>;
+  else if (e) {
+    status = (
+      <>
+        <Text style={[{ color: c.text, fontWeight: '700' }, align]}>{e.status === 'active' ? t('clIn') : t('clPending')}</Text>
+        <Button title={t('clLeave')} kind="ghost" small onPress={() => confirm(t('clLeave'), t('clLeaveQ'), t('clLeave'), () => unenroll(classId))} />
+      </>
+    );
+  } else status = null; // not in the class yet: the code box below
+
   return (
     <ScrollView
       style={{ backgroundColor: c.bg }}
       contentContainerStyle={[st.pad, wide]}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={c.tint} />}>
+      <Stack.Screen options={{ title: meeting ? t('clMeeting') : t('clClass') }} />
       <Text style={[st.title, { color: c.text }, align]}>{k.title}</Text>
       <Pressable onPress={() => router.push({ pathname: '/church/[id]', params: { id: k.churchId } })} accessibilityRole="link">
         <Text style={[{ color: c.tint, fontWeight: '700' }, align]}>{k.churchName}</Text>
       </Pressable>
       <View style={st.facts}>
-        {k.teacherName ? <Fact icon="person" text={`${t('clTeacher')}: ${k.teacherName}`} /> : null}
+        <Fact icon={meeting ? 'people' : 'book'} text={meeting ? `${t('clKindMeeting')} · ${t('clKindMeetingHint')}` : t('clKindClass')} />
+        {k.teacherName ? <Fact icon="person" text={`${meeting ? t('clLeader') : t('clTeacher')}: ${k.teacherName}`} /> : null}
         {k.schedule ? <Fact icon="timer" text={k.schedule} /> : null}
-        <Fact icon="people" text={`${t('clStudents', { n: k.memberCount || 0 })} · ${k.access === 'open' ? t('clAccessOpen') : t('clAccessApproval')}`} />
+        {!meeting ? <Fact icon="people" text={t('clStudents', { n: k.memberCount || 0 })} /> : null}
       </View>
       {k.description ? <Text style={[{ color: c.text, fontSize: 16, lineHeight: 25 }, align]}>{k.description}</Text> : null}
 
-      <View style={[st.status, { backgroundColor: c.chip }]}>
-        {!open ? <Text style={[{ color: c.text, fontWeight: '700' }, align]}>{t('clClosed')}</Text> : null}
-        {!session ? (
-          <Button title={t('signIn')} onPress={() => router.push('/login')} small />
-        ) : lead ? (
-          <Text style={[{ color: c.text }, align]}>{k.teacherId === myUid() ? t('clYouTeach') : t('clTeacherTools')}</Text>
-        ) : !role ? (
-          <>
-            <Text style={[{ color: c.text }, align]}>{m?.status === 'pending' ? t('chPending') : t('clJoinChurchFirst')}</Text>
-            {!m ? <Button title={t('clGoToChurch')} kind="soft" small onPress={() => router.push({ pathname: '/church/[id]', params: { id: k.churchId } })} /> : null}
-          </>
-        ) : !e ? (
-          open ? <Button title={k.access === 'open' ? t('clJoin') : t('clAsk')} icon="plus" onPress={() => void act(() => enroll(classId, k))} disabled={busy} /> : null
-        ) : (
-          <>
-            <Text style={[{ color: c.text, fontWeight: '700' }, align]}>{e.status === 'active' ? t('clIn') : t('clPending')}</Text>
-            <Button title={t('clLeave')} kind="ghost" small onPress={() => confirm(t('clLeave'), t('clLeaveQ'), t('clLeave'), () => unenroll(classId))} />
-          </>
-        )}
-        {busy ? <ActivityIndicator color={c.tint} /> : null}
-      </View>
+      {!open ? (
+        <View style={[st.status, { backgroundColor: c.chip }]}>
+          <Text style={[{ color: c.text, fontWeight: '700' }, align]}>{meeting ? t('clMeetingClosed') : t('clClosed')}</Text>
+          {status}
+        </View>
+      ) : status ? (
+        <View style={[st.status, { backgroundColor: c.chip }]}>
+          {status}
+          {busy ? <ActivityIndicator color={c.tint} /> : null}
+        </View>
+      ) : (
+        <JoinWithCode
+          churchId={k.churchId}
+          onJoined={(r) => {
+            if (r.classId === classId) reload();
+            else router.replace({ pathname: '/class/[id]', params: { id: r.classId } });
+          }}
+        />
+      )}
 
-      <SectionTitle>{t('clLessons')}</SectionTitle>
+      {lead && !meeting ? <CodeCard classId={classId} k={k} /> : null}
+
+      <SectionTitle>{L.list}</SectionTitle>
       {lead && open ? (
         writing ? (
           <View style={[st.box, { backgroundColor: c.card, borderColor: c.border }]}>
-            <Field value={lTitle} onChangeText={setLTitle} placeholder={t('clLessonTitle')} maxLength={200} />
-            <Field value={lBody} onChangeText={setLBody} placeholder={t('clLessonBody')} multiline maxLength={10000} style={{ minHeight: 120, textAlignVertical: 'top' }} />
+            <Field value={lTitle} onChangeText={setLTitle} placeholder={L.title} maxLength={200} />
+            <Field value={lBody} onChangeText={setLBody} placeholder={L.body} multiline maxLength={10000} style={{ minHeight: 120, textAlignVertical: 'top' }} />
             <Field value={lYt} onChangeText={setLYt} placeholder={t('chYoutube')} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
             <View style={[st.row, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
-              <Button title={t('clPostLesson')} icon="send" onPress={postLesson} disabled={busy || !lTitle.trim()} small />
+              <Button title={L.post} icon="send" onPress={postLesson} disabled={busy || !lTitle.trim()} small />
               <Button title={t('cancel')} kind="ghost" onPress={() => setWriting(false)} small />
             </View>
           </View>
         ) : (
-          <Button title={t('clNewLesson')} icon="edit" kind="soft" onPress={() => setWriting(true)} />
+          <Button title={L.add} icon="edit" kind="soft" onPress={() => setWriting(true)} />
         )
       ) : null}
       {canRead ? (
@@ -148,29 +177,29 @@ export default function ClassScreen() {
             </View>
           ))
         ) : (
-          <Empty text={t('clNoLessons')} />
+          <Empty text={L.none} />
         )
       ) : (
         <View style={[st.locked, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
           <Icon name="lock" color={c.muted} size={18} />
-          <Text style={[{ color: c.muted, flex: 1 }, align]}>{t('clLocked')}</Text>
+          <Text style={[{ color: c.muted, flex: 1 }, align]}>{L.locked}</Text>
         </View>
       )}
 
-      {lead ? (
+      {lead && !meeting ? (
         <>
-          <SectionTitle>{t('clRequests')}</SectionTitle>
           {data.pending.length ? (
-            data.pending.map((p) => (
-              <Person key={p.id} name={p.data.displayName || '—'}>
-                <Button title={t('clAdmit')} small onPress={() => void act(() => admit(classId, p.id))} disabled={busy} />
-                <Button title={t('chDecline')} kind="ghost" small onPress={() => void act(() => unenroll(classId, p.id))} disabled={busy} />
-              </Person>
-            ))
-          ) : (
-            <Text style={[{ color: c.muted }, align]}>{t('clNoRequests')}</Text>
-          )}
-          <SectionTitle>{t('clMembersList')}</SectionTitle>
+            <>
+              <SectionTitle>{t('clRequests')}</SectionTitle>
+              {data.pending.map((p) => (
+                <Person key={p.id} name={p.data.displayName || '—'}>
+                  <Button title={t('clAdmit')} small onPress={() => void act(() => admit(classId, p.id))} disabled={busy} />
+                  <Button title={t('chDecline')} kind="ghost" small onPress={() => void act(() => unenroll(classId, p.id))} disabled={busy} />
+                </Person>
+              ))}
+            </>
+          ) : null}
+          <SectionTitle>{`${t('clMembersList')} (${data.members.length})`}</SectionTitle>
           {data.members.length ? (
             data.members.map((p) => (
               <Person key={p.id} name={p.data.displayName || '—'}>
@@ -180,11 +209,27 @@ export default function ClassScreen() {
           ) : (
             <Text style={[{ color: c.muted }, align]}>{t('clNoMembers')}</Text>
           )}
-          <SectionTitle>{t('clTeacherTools')}</SectionTitle>
+        </>
+      ) : null}
+      {lead ? (
+        <>
+          <SectionTitle>{meeting ? t('clMeetingTools') : t('clTeacherTools')}</SectionTitle>
           <View style={st.tools}>
-            <Button title={t('clEditTitle')} icon="edit" kind="soft" onPress={() => router.push({ pathname: '/class-edit', params: { id: classId } })} />
-            <Button title={open ? t('clClose') : t('clReopen')} icon={open ? 'lock' : 'check'} kind="soft" onPress={() => void act(() => updateClass(classId, { status: open ? 'archived' : 'active' }))} disabled={busy} />
-            <Button title={t('clDelete')} icon="trash" kind="ghost" onPress={() => confirm(t('clDelete'), t('clDeleteQ'), t('delete'), () => deleteClass(classId), () => router.back())} disabled={busy} />
+            <Button title={meeting ? t('clEditMeeting') : t('clEditTitle')} icon="edit" kind="soft" onPress={() => router.push({ pathname: '/class-edit', params: { id: classId } })} />
+            <Button
+              title={open ? (meeting ? t('clCloseMeeting') : t('clClose')) : meeting ? t('clReopenMeeting') : t('clReopen')}
+              icon={open ? 'lock' : 'check'}
+              kind="soft"
+              onPress={() => void act(() => updateClass(classId, { status: open ? 'archived' : 'active' }))}
+              disabled={busy}
+            />
+            <Button
+              title={meeting ? t('clDeleteMeeting') : t('clDelete')}
+              icon="trash"
+              kind="ghost"
+              onPress={() => confirm(meeting ? t('clDeleteMeeting') : t('clDelete'), meeting ? t('clDeleteMeetingQ') : t('clDeleteQ'), t('delete'), () => deleteClass(classId), () => router.back())}
+              disabled={busy}
+            />
           </View>
         </>
       ) : null}
@@ -192,7 +237,7 @@ export default function ClassScreen() {
   );
 }
 
-function Fact({ icon, text }: { icon: 'person' | 'timer' | 'people'; text: string }) {
+function Fact({ icon, text }: { icon: IconName; text: string }) {
   const c = useTheme();
   const rtl = useLang() === 'ar';
   return (

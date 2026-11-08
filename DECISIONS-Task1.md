@@ -27,6 +27,15 @@ Status as of 2026-10-28. "Built" means in the code and covered by tests; "live" 
 - **The $4–5 Google charges** do not come from askholybible (it had billing disabled). Check the other Firebase
   projects in Billing → Reports (docs/COSTS.md §1).
 
+- **Sunday school classes and meetings** (2026-11-04): a class has a `kind`. A *class* (فصل مدارس الأحد) is its
+  teacher's own students, who join with a 4–6 digit code (6 by default; the teacher may choose 4 or 5 for young
+  children). A *meeting* (اجتماع) is open to every active member of the church, with no code and no join step, and its
+  topics send no notices (the pastor announces when it matters). Codes are made and checked only by the backend
+  (`newClassCode`, `joinClass`), unique within the church, readable only by the class's teacher and the pastor, and
+  wrong tries are limited per person (`classCodeTries` 5 per 15 minutes, `classCodeTriesPerDay` 20; owner-tunable).
+  Joining still requires active church membership, so a code never bypasses the pastor's approval of new members.
+  Older classes (no kind) are classes; their teacher makes a code on the class page. The old open/approval choice is
+  gone: nobody enrols from the app any more.
 ## Still open — needs the owner
 
 - Upgrade askholybible to **Blaze** and create the budget (then deploy: docs/OPERATIONS.md §1).

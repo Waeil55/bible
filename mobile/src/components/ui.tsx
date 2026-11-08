@@ -4,17 +4,19 @@ import { useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewProps, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
+import { useButtonsRoom } from './AskFab';
 import { Icon, type IconName } from './Icon';
 
 /** A readable column: the whole width on phones, centred and at most 760 points wide on tablets and the web. */
 export const wide = { width: '100%', maxWidth: 760, alignSelf: 'center' } as const;
 
-// bottom: room to leave at the foot (a tab, under the floating tab bar)
+// bottom: room to leave at the foot (a tab, under the floating tab bar); by default enough to clear the round buttons
 export function Page({ children, scroll = true, padded = true, bottom, ...rest }: { children: ReactNode; scroll?: boolean; padded?: boolean; bottom?: number } & ScrollViewProps) {
   const c = useTheme();
+  const room = useButtonsRoom();
   if (!scroll) return <View style={[styles.flex, { backgroundColor: c.bg }]}><View style={[styles.flex, wide, padded && styles.pad]}>{children}</View></View>;
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[padded && styles.pad, styles.bottom, wide, bottom != null && { paddingBottom: bottom }]} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" {...rest}>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[padded && styles.pad, styles.bottom, wide, { paddingBottom: bottom ?? Math.max(48, room) }]} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" {...rest}>
       {children}
     </ScrollView>
   );

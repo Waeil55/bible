@@ -13,6 +13,7 @@ export const REACTIONS = ['amen', 'pray', 'heart', 'like'] as const;
 export type Reaction = (typeof REACTIONS)[number];
 
 export interface Church {
+  nameLower?: string;
   name: string;
   about: string;
   city: string;
@@ -113,6 +114,8 @@ export interface Notice {
   className?: string;
   title?: string;
 }
+/** A class: a Sunday school class, the teacher's own students, who join with a code. A meeting: open to every member. */
+export type ClassKind = 'class' | 'meeting';
 export interface ChurchClass {
   churchId: string;
   churchName?: string;
@@ -121,7 +124,10 @@ export interface ChurchClass {
   title: string;
   description?: string;
   schedule?: string;
-  access: 'open' | 'approval';
+  /** Missing on classes made before meetings existed: those are classes. */
+  kind?: ClassKind;
+  /** Written by older app versions; it no longer decides anything. */
+  access?: 'open' | 'approval';
   status: 'active' | 'archived';
   churchOk: boolean;
   memberCount?: number;
@@ -132,6 +138,7 @@ export interface Enrollment {
   churchId: string;
   displayName?: string;
   status: 'pending' | 'active';
+  via?: 'code';
   createdAt: number;
 }
 export interface Lesson {
@@ -323,30 +330,58 @@ export async function churchClasses(churchId: string, m: Membership | null): Pro
   return [...open, ...mine.filter((d) => !seen.has(d.id))];
 }
 export const getClass = (id: string) => getDoc<ChurchClass>(`classes/${id}`);
-export async function createClass(churchId: string, churchName: string, d: Pick<ChurchClass, 'title' | 'description' | 'schedule' | 'access'>): Promise<string> {
+export const classKind = (k: Pick<ChurchClass, 'kind'>): ClassKind => (k.kind === 'meeting' ? 'meeting' : 'class');
+export type CodeLength = 4 | 5 | 6;
+/**
+ * Opens a class or a meeting, led by the reader (the server checks they are the church's pastor or one of its
+ * teachers). A class gets its join code at once; `code` is null when that step failed (the class page offers it again).
+ */
+export async function createClass(
+  churchId: string, churchName: string, d: { title: string; description?: string; schedule?: string; kind: ClassKind }, codeLength: CodeLength = 6,
+): Promise<{ id: string; code: string | null }> {
   const uid = myUid();
   if (!uid) throw new Error('Sign in first.');
-  return create('classes', {
+  const id = await create('classes', {
     churchId, churchName: churchName.slice(0, 120), teacherId: uid, teacherName: myName(), title: d.title.trim(),
-    description: (d.description || '').trim(), schedule: (d.schedule || '').trim(), access: d.access, status: 'active', churchOk: true,
+    description: (d.description || '').trim(), schedule: (d.schedule || '').trim(), kind: d.kind, status: 'active', churchOk: true,
   }, { serverTime: ['createdAt'] });
+  if (d.kind !== 'class') return { id, code: null };
+  const code = await newClassCode(id, codeLength).then((r) => r.code, () => null);
+  return { id, code };
 }
-export const updateClass = (id: string, patch: Partial<Pick<ChurchClass, 'title' | 'description' | 'schedule' | 'access' | 'status'>>) => update(`classes/${id}`, patch);
+export const updateClass = (id: string, patch: Partial<Pick<ChurchClass, 'title' | 'description' | 'schedule' | 'status'>>) => update(`classes/${id}`, patch);
 export const deleteClass = (id: string) => remove(`classes/${id}`);
 
-/** The reader's own place in a class (null when they have not asked to join). */
+/** A class's join code, for its own teacher and the pastor (null when it has none yet, and for anyone else: the rules refuse). */
+export async function classCode(classId: string): Promise<{ code: string; length: CodeLength } | null> {
+  return (await getDoc<{ code: string; length: CodeLength }>(`classes/${classId}/secret/code`))?.data ?? null;
+}
+/** A new join code of 4, 5 or 6 digits; the old one stops working. */
+export const newClassCode = (classId: string, length: CodeLength = 6) => call<{ code: string }>('newClassCode', { classId, length });
+/** Digits as typed on any keyboard: Arabic-Indic and Persian digits become 0–9, everything else is dropped. */
+export const codeDigits = (s: string) =>
+  s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0)).replace(/\D/g, '');
+export const validCode = (s: string) => /^\d{4,6}$/.test(codeDigits(s));
+/**
+ * Joins the class of the church whose code this is (the server checks the code and limits wrong tries). The error's
+ * `code` is NOT_FOUND for a wrong code, RESOURCE_EXHAUSTED after too many, FAILED_PRECONDITION when the reader is not
+ * an active member of the church or the class is closed.
+ */
+export const joinClass = (churchId: string, code: string) =>
+  call<{ classId: string; title: string; already: boolean }>('joinClass', { churchId, code: codeDigits(code) });
+/** The classes of a church the reader is in (admitted or, in an older class, asked to join), by class id. */
+export async function myClasses(churchId: string): Promise<Map<string, Enrollment['status']>> {
+  const uid = myUid();
+  if (!uid) return new Map();
+  const rows = await query<Enrollment>('enrollments', { where: [['uid', '==', uid], ['churchId', '==', churchId]], limit: 100, group: true });
+  return new Map(rows.map((r) => [r.path.split('/').slice(-3)[0], r.data.status]));
+}
+
+/** The reader's own place in a class (null when they are not in it). */
 export async function myEnrollment(classId: string): Promise<Enrollment | null> {
   const uid = myUid();
   if (!uid) return null;
   return (await getDoc<Enrollment>(`classes/${classId}/enrollments/${uid}`))?.data ?? null;
-}
-/** Joins a class: at once when it is open, otherwise as a request the teacher answers. */
-export async function enroll(classId: string, k: ChurchClass): Promise<Enrollment['status']> {
-  const uid = myUid();
-  if (!uid) throw new Error('Sign in first.');
-  const status = k.access === 'open' ? 'active' : 'pending';
-  await create(`classes/${classId}/enrollments`, { uid, churchId: k.churchId, displayName: myName(), status }, { id: uid, serverTime: ['createdAt'] });
-  return status;
 }
 /** Leaves a class (or, for its teacher, declines a request or removes someone). */
 export const unenroll = (classId: string, uid = myUid()) => remove(`classes/${classId}/enrollments/${uid}`);
@@ -418,19 +453,56 @@ export const claimOwner = async () => {
 export interface Overview {
   churches: { active: number; pending: number; suspended: number };
   users: number; pastors: number; teachers: number; pendingRequests: number; openReports: number;
-  invitationsThisWeek: number; postsThisWeek: number;
+  invitationsThisWeek: number; postsThisWeek: number; accountsSuspended: number;
   config: Record<string, number | boolean>;
   youtube: { unitsToday: number; apiKey: boolean; quotaExceededAt?: unknown };
+  owners: { uid: string; email: string; name: string }[];
+  billing: { cost: number; budget: number; currency: string; at: number | null } | null;
+  announcement: { en: string; ar: string; until: number | null } | null;
 }
 export const ownerOverview = () => call<Overview>('ownerOverview');
 export const churchesByStatus = (status: Church['status']) => query<Church>('churches', { where: [['status', '==', status]], orderBy: [['createdAt', 'desc']], limit: 50 });
 export const setChurchStatus = (churchId: string, status: 'active' | 'suspended', reason = '') => call('setChurchStatus', { churchId, status, reason });
-export const updateChurchAdmin = (churchId: string, patch: { name?: string; youtubeChannelId?: string | null }) => call('updateChurchAdmin', { churchId, ...patch });
+export type ChurchAdminPatch = Partial<Pick<Church, 'name' | 'about' | 'city' | 'country' | 'language' | 'website' | 'contact' | 'joinPolicy'>> & { youtubeChannelId?: string | null };
+export const updateChurchAdmin = (churchId: string, patch: ChurchAdminPatch) => call('updateChurchAdmin', { churchId, ...patch });
+/** Churches in one state, by name, for the owner (a suspended or waiting church is in no public list). */
+export function allChurches(status: Church['status'], opts: { search?: string; after?: string } = {}): Promise<Doc<Church>[]> {
+  const where: [string, any, any][] = [['status', '==', status]];
+  const term = (opts.search || '').trim().toLowerCase().normalize('NFKC').split(/\s+/)[0]?.slice(0, 12);
+  if (term && term.length >= 2) where.push(['searchTokens', 'array-contains', term]);
+  return query<Church>('churches', { where, orderBy: [['nameLower', 'asc']], limit: 30, after: opts.after ? [opts.after] : undefined });
+}
 export const transferPastor = (churchId: string, toUid: string) => call('transferPastor', { churchId, toUid });
 export interface ChurchRequest { name: string; city: string; country: string; language: string; about: string; contact: string; email: string; name_of_requester: string; status: string; createdAt: number }
 export const churchRequests = () => query<ChurchRequest>('churchRequests', { where: [['status', '==', 'pending']], orderBy: [['createdAt', 'asc']], limit: 50 });
 export const reviewChurchRequest = (id: string, approve: boolean, note = '') => call<{ churchId: string | null }>('reviewChurchRequest', { id, approve, note });
 export const openReports = () => query<Report>('reports', { where: [['status', '==', 'open']], orderBy: [['createdAt', 'desc']], limit: 50 });
 export const setPlatformConfig = (patch: Record<string, number | boolean>) => call('setPlatformConfig', patch);
-export const auditLog = () => query<{ event: string; by: string; at: number; churchId?: string }>('auditEvents', { orderBy: [['at', 'desc']], limit: 40 });
+export interface AuditLine { event: string; by: string; at: number; uid?: string | null; churchId?: string | null; reason?: string | null }
+/** The security log, newest first; `after` is the time of the last line already shown. */
+export const auditLog = (after?: number, limit = 40) => query<AuditLine>('auditEvents', { orderBy: [['at', 'desc']], limit, after: after ? [stamp(after)] : undefined });
+/** Every invitation on the platform, newest first (a pastor sees only their own). */
+export const allInvitations = () => query<Invitation & { inviterName?: string }>('invitations', { orderBy: [['createdAt', 'desc']], limit: 30 });
+export const churchInvitations = (churchId: string) => query<Invitation>('invitations', { where: [['churchId', '==', churchId]], limit: 30 });
+
+export interface PersonRow { uid: string; email: string; name: string; verified: boolean; suspended: boolean; owner: boolean; createdAt: number | null; lastSignIn: number | null }
+export interface PersonDetail extends PersonRow {
+  suspendedReason: string;
+  churches: { churchId: string; name: string; role: Role; status: Membership['status'] }[];
+  posts: number; comments: number; reportsFiled: number;
+  activity: (AuditLine & { id: string })[];
+}
+export type AccountAction = 'suspend' | 'restore' | 'signOut' | 'confirmEmail' | 'hideContent' | 'showContent' | 'removeOwner' | 'delete';
+export const ownerPeople = (q = '') => call<{ people: PersonRow[]; matches?: number; scanned: number; more: boolean }>('ownerPeople', { q });
+export const ownerPerson = (uid: string) => call<PersonDetail>('ownerPerson', { uid });
+export const ownerAccount = (uid: string, action: AccountAction, extra: { reason?: string; confirm?: string } = {}) => call<{ ok: boolean; count?: number }>('ownerAccount', { uid, action, ...extra });
+export const ownerRecount = () => call<{ churches: number; fixed: number }>('ownerRecount');
+export const setAnnouncement = (d: { en?: string; ar?: string; days?: number; clear?: boolean }) => call('setAnnouncement', d);
 export const platformConfig = async () => (await getDoc<Record<string, number | boolean>>('config/platform'))?.data ?? {};
+
+/** The owner's message to everyone, while it lasts (readable without an account). */
+export async function currentAnnouncement(): Promise<{ id: string; en: string; ar: string } | null> {
+  const a = (await getDoc<{ en?: string; ar?: string; at?: number; until?: number }>('config/announcement'))?.data;
+  if (!a || (a.until && a.until < Date.now())) return null;
+  return { id: String(a.at || a.until || ''), en: a.en || '', ar: a.ar || '' };
+}

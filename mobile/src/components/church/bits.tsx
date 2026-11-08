@@ -8,6 +8,7 @@ import { idToken, mediaSource } from '../../lib/cloud';
 import { useLang, useT, useTheme } from '../../lib/hooks';
 import { useApp } from '../../lib/store';
 import { Icon } from '../Icon';
+import { showActionSheet } from '../WebAlerts';
 
 /** The reader's current sign-in token (for photos that are not public), refreshed when the session changes. */
 export function useToken(): string | null {
@@ -206,14 +207,15 @@ export interface SheetOption {
   onPress?: () => void;
 }
 /**
- * A short menu of actions: the native action sheet on iOS; on Android (whose alerts hold three buttons) two actions
+ * A short menu of actions: the native action sheet on iOS (and the same on the web); on Android (whose alerts hold three buttons) two actions
  * at a time with "…" for the rest. The last option should be the cancel one.
  */
 export function actionSheet(title: string, options: SheetOption[], moreLabel = '…') {
   const cancel = options.find((o) => o.style === 'cancel') || { text: '✕', style: 'cancel' as const };
   const acts = options.filter((o) => o.style !== 'cancel');
-  if (Platform.OS === 'ios') {
-    ActionSheetIOS.showActionSheetWithOptions(
+  if (Platform.OS === 'ios' || Platform.OS === 'web') {
+    // the iPhone's action sheet (on the web: components/WebAlerts.tsx)
+    (Platform.OS === 'ios' ? ActionSheetIOS.showActionSheetWithOptions : showActionSheet)(
       { title, options: [...acts.map((o) => o.text), cancel.text], cancelButtonIndex: acts.length, destructiveButtonIndex: acts.map((o, i) => (o.style === 'destructive' ? i : -1)).filter((i) => i >= 0) },
       (i) => acts[i]?.onPress?.(),
     );

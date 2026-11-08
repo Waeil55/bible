@@ -40,7 +40,25 @@ copyDir(path.join(ROOT, 'assets'), path.join(OUT, 'assets'));
 const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
 const firstScript = html.search(/<script\b/);
 if (firstScript < 0) throw new Error('index.html: no <script> to put the static shim before');
-fs.writeFileSync(path.join(OUT, 'index.html'), html.slice(0, firstScript) + '<script src="static-api.js"></script>\n' + html.slice(firstScript));
+// MOBILE_APP (e.g. /m/): where this host serves the app for phones and tablets (askholybible.com: tools/build-pages.js
+// builds it from mobile/, the iOS and Android app). This site is then for computers only: a phone, a tablet, or a window
+// narrower than a computer's goes there before anything of this site loads (?desktop=1 stays).
+const mobileApp = process.env.MOBILE_APP || '';
+if (mobileApp && !/^\/[\w/-]*\/$/.test(mobileApp)) throw new Error('MOBILE_APP must be a path like /m/');
+const toApp = mobileApp ? `<script>
+(function () {
+  try {
+    var ua = navigator.userAgent;
+    var phone = /iPhone|iPad|iPod|Android|Mobile|Silk|Kindle/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+    if ((phone || window.innerWidth < 1024) && !/[?&]desktop=1/.test(location.search)) location.replace(${JSON.stringify(mobileApp)});
+  } catch (e) { /* stay */ }
+})();
+</script>
+` : '';
+const withShim = html.slice(0, firstScript) + '<script src="static-api.js"></script>\n' + html.slice(firstScript);
+const charset = '<meta charset="utf-8">', at = withShim.indexOf(charset);
+if (toApp && at < 0) throw new Error('index.html: no <meta charset="utf-8"> to put the phone redirect after');
+fs.writeFileSync(path.join(OUT, 'index.html'), toApp ? withShim.slice(0, at + charset.length) + '\n' + toApp.trimEnd() + withShim.slice(at + charset.length) : withShim);
 // installable from a sub-folder (https://<user>.github.io/<repo>/)
 const man = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'manifest.webmanifest'), 'utf8'));
 man.start_url = './'; man.scope = './';
@@ -220,6 +238,10 @@ for (const lang of ['ar', 'en']) {
   ix.shards.forEach((s, i) => writeJson(`library/${lang}/index/${i}.json`, s));
 }
 step('library');
+
+// ---------- the Bible study data: cross-references, Hebrew and Greek words, topics (tools/build-study.js) ----------
+copyDir(path.join(ROOT, 'data', 'study'), path.join(OUT, 'study'));
+step('study');
 
 // the site's total, and the biggest files (GitHub Pages: 1 GB per site, 100 MB per file)
 let total = 0, big = [];

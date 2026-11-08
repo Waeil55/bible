@@ -1,6 +1,6 @@
 // Choose the Bible to read: Arabic or English (with the pastors' explanations), or one of the translations in other
 // languages, each read alone in its own words.
-import { router } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -16,7 +16,11 @@ export default function VersionsScreen() {
   const lang = useLang();
   const rtl = lang === 'ar';
   const readLang = useApp((s) => s.prefs.readLang);
-  const current = useApp((s) => s.prefs.version) || readLang;
+  // ?pick=second: choosing the version shown under each verse, not the one being read
+  const second = useLocalSearchParams<{ pick?: string }>().pick === 'second';
+  const reading = useApp((s) => s.prefs.version) || readLang;
+  const parallel = useApp((s) => s.prefs.parallel);
+  const current = second ? parallel : reading;
   const [q, setQ] = useState('');
   const { data, error, loading, reload } = useAsync(() => listVersions(), []);
   const list = useMemo(() => {
@@ -24,10 +28,17 @@ export default function VersionsScreen() {
     const own = all.filter((v) => isOwn(v.code));
     const rest = all.filter((v) => !isOwn(v.code)).sort((a, b) => a[lang].localeCompare(b[lang], lang));
     const f = q.trim().toLowerCase();
-    return [...own, ...rest].filter((v) => !f || `${v.name} ${v.ar} ${v.en} ${v.title}`.toLowerCase().includes(f));
-  }, [data, lang, q]);
+    // the version being read is not offered as the second one: under each verse it would only repeat the verse
+    return [...own, ...rest].filter((v) => (!second || v.code !== reading) && (!f || `${v.name} ${v.ar} ${v.en} ${v.title}`.toLowerCase().includes(f)));
+  }, [data, lang, q, second, reading]);
+  const secondName = useMemo(() => (data || []).find((v) => v.code === parallel), [data, parallel]);
 
   const choose = (v: Version) => {
+    if (second) {
+      setPrefs({ parallel: v.code });
+      router.back();
+      return;
+    }
     if (isOwn(v.code)) setReadLang(v.code as 'ar' | 'en', { version: '' });
     else setPrefs({ version: v.code });
     router.back();
@@ -37,6 +48,8 @@ export default function VersionsScreen() {
   if (error || !data) return <ErrorView error={error || new Error(t('offlineError'))} onRetry={reload} />;
 
   return (
+    <>
+    {second ? <Stack.Screen options={{ title: t('parallelVersion') }} /> : null}
     <FlatList
       style={{ backgroundColor: c.bg }}
       contentContainerStyle={[styles.pad, wide]}
@@ -45,9 +58,30 @@ export default function VersionsScreen() {
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={styles.head}>
-          <Text style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{t('versionsSub')}</Text>
+          <Text style={[styles.sub, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{second ? `${t('parallelSub')} ${t('parallelNotReading')}` : t('versionsSub')}</Text>
           <Field value={q} onChangeText={setQ} placeholder={t('filterPh')} autoCorrect={false} />
+          {second ? (
+            <Pressable onPress={() => { setPrefs({ parallel: '' }); router.back(); }} accessibilityRole="radio" accessibilityState={{ selected: !parallel }} style={[styles.row, { backgroundColor: !parallel ? c.chip : c.card, borderColor: !parallel ? c.tint : c.border, flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+              <Text style={[styles.flex, styles.name, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('parallelNone')}</Text>
+              {!parallel ? <Icon name="check" size={20} color={c.tint} /> : null}
+            </Pressable>
+          ) : (
+            // reading two versions at once starts here too, not only in the reader's settings
+            <Pressable onPress={() => router.push({ pathname: '/versions', params: { pick: 'second' } })} accessibilityRole="button" style={({ pressed }) => [styles.row, { backgroundColor: c.card, borderColor: c.border, flexDirection: rtl ? 'row-reverse' : 'row', opacity: pressed ? 0.75 : 1 }]}>
+              <Icon name="globe" size={20} color={c.tint} />
+              <View style={styles.flex}>
+                <Text style={[styles.secondTitle, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{t('parallelVersion')}</Text>
+                <Text style={[styles.meta, { color: c.muted, textAlign: rtl ? 'right' : 'left' }]}>{secondName ? secondName.name : t('parallelNone')}</Text>
+              </View>
+              <Icon name={rtl ? 'left' : 'right'} size={18} color={c.muted} />
+            </Pressable>
+          )}
         </View>
+      }
+      ListEmptyComponent={
+        <Text style={[styles.sub, { color: c.muted, textAlign: 'center', marginTop: 12 }]}>
+          {t('noResults')}
+        </Text>
       }
       renderItem={({ item: v }) => {
         const on = v.code === current;
@@ -69,6 +103,7 @@ export default function VersionsScreen() {
         );
       }}
     />
+    </>
   );
 }
 
@@ -79,6 +114,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: 14, lineHeight: 20 },
   row: { alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1 },
   name: { fontSize: 18, fontWeight: '700' },
+  secondTitle: { fontSize: 15.5, fontWeight: '700' },
   meta: { fontSize: 13, marginTop: 2 },
   lic: { fontSize: 11, marginTop: 2 },
 });

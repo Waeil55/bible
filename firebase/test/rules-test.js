@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const { initializeTestEnvironment, assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
 const {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, orderBy, getDocs, serverTimestamp, Timestamp,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, collectionGroup, query, where, orderBy, getDocs, serverTimestamp, Timestamp,
 } = require('firebase/firestore');
 const { ref: sref, uploadBytes, getBytes } = require('firebase/storage');
 
@@ -310,77 +310,129 @@ test('a church\'s logo is public and replaced only by its pastor', async () => {
   await assertSucceeds(getBytes(sref(st(null), 'churchAssets/A/logo.png')));
 });
 
-// --- classes ---
-const newClass = (teacherId, extra = {}) => ({ churchId: 'A', churchName: 'St. Mark', teacherId, teacherName: 'T', title: 'Sunday school', description: '', schedule: 'Fridays 10', access: 'approval', status: 'active', churchOk: true, createdAt: serverTimestamp(), ...extra });
+// --- classes and meetings ---
+const newClass = (teacherId, extra = {}) => ({ churchId: 'A', churchName: 'St. Mark', teacherId, teacherName: 'T', title: 'Sunday school', description: '', schedule: 'Fridays 10', kind: 'class', status: 'active', churchOk: true, createdAt: serverTimestamp(), ...extra });
+/** A class as an older app version wrote it: no kind, a joining choice instead. */
+const olderClass = (teacherId, access = 'open') => { const { kind, ...d } = newClass(teacherId, { access }); return d; };
 const enrol = (uid, classId, status) => setDoc(doc(as(uid), `classes/${classId}/enrollments/${uid}`), { uid, churchId: 'A', displayName: uid, status, createdAt: serverTimestamp() });
 const lesson = (author, extra = {}) => ({ title: 'Lesson 1', body: 'Read John 1', youtubeId: null, authorId: author, authorName: 'T', createdAt: serverTimestamp(), ...extra });
+/** Documents written as the backend writes them (rules off); a createdAt of serverTimestamp() becomes a real time. */
+const seed = (rows) => env.withSecurityRulesDisabled(async (ctx) => {
+  for (const [p, d] of Object.entries(rows)) await setDoc(doc(ctx.firestore(), p), { ...d, ...('createdAt' in d ? { createdAt: Timestamp.now() } : {}) });
+});
+const student = (uid, status = 'active') => ({ uid, churchId: 'A', displayName: uid, status, via: 'code', createdAt: true });
 
-test('classes: only the pastor or a teacher opens one, as themselves, in their own church', async () => {
+test('classes: only the pastor or a teacher opens a class or a meeting, as themselves, in their own church', async () => {
   await assertSucceeds(setDoc(doc(as('teacherA'), 'classes/k1'), newClass('teacherA')));
-  await assertSucceeds(setDoc(doc(as('pastorA'), 'classes/k2'), newClass('pastorA', { access: 'open' })));
+  await assertSucceeds(setDoc(doc(as('pastorA'), 'classes/k2'), newClass('pastorA', { kind: 'meeting', title: 'Youth meeting' })));
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'classes/k4'), newClass('teacherA', { kind: 'meeting', title: 'Servants\' meeting' })));
+  await assertSucceeds(setDoc(doc(as('pastorA'), 'classes/k5'), newClass('pastorA')));
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'classes/k6'), olderClass('teacherA'))); // an older app version
   await assertFails(setDoc(doc(as('memberA'), 'classes/k3'), newClass('memberA')));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k3'), newClass('memberA', { kind: 'meeting' })));
   await assertFails(setDoc(doc(as('teacherA'), 'classes/k3'), newClass('pastorA'))); // in someone else's name
   await assertFails(setDoc(doc(as('pastorB'), 'classes/k3'), newClass('pastorB'))); // another church
   await assertFails(setDoc(doc(as('teacherA'), 'classes/k3'), newClass('teacherA', { memberCount: 99 })));
   await assertFails(setDoc(doc(as('teacherA'), 'classes/k3'), newClass('teacherA', { title: '' })));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k3'), newClass('teacherA', { kind: 'party' })));
   await assertFails(setDoc(doc(as('teacherA'), 'classes/k3'), newClass('teacherA', { access: 'anyone' })));
   await assertFails(setDoc(doc(as('teacherA'), 'classes/k3'), newClass('teacherA', { churchId: 'S' })));
-  // The teacher or the pastor edits and closes it; nobody else, and nobody hands it to another teacher or sets counts.
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k3'), newClass('teacherA', { code: '1234' }))); // never on the public page
+  // The teacher or the pastor edits and closes it; nobody else, and nobody hands it to another teacher, sets counts,
+  // or turns a class into a meeting (its lessons would open to the whole church) or back.
   await assertFails(updateDoc(doc(as('memberA'), 'classes/k1'), { status: 'archived' }));
   await assertFails(updateDoc(doc(as('teacherA'), 'classes/k1'), { teacherId: 'memberA' }));
   await assertFails(updateDoc(doc(as('teacherA'), 'classes/k1'), { memberCount: 5 }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'classes/k1'), { kind: 'meeting' }));
+  await assertFails(updateDoc(doc(as('pastorA'), 'classes/k2'), { kind: 'class' }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'classes/k6'), { kind: 'meeting' }));
   await assertSucceeds(updateDoc(doc(as('teacherA'), 'classes/k1'), { schedule: 'Saturdays 5 pm' }));
-  await assertSucceeds(updateDoc(doc(as('pastorA'), 'classes/k1'), { access: 'open' }));
+  await assertSucceeds(updateDoc(doc(as('pastorA'), 'classes/k1'), { title: 'Sunday school – juniors' }));
+  await assertSucceeds(updateDoc(doc(as('pastorA'), 'classes/k4'), { status: 'archived' })); // the pastor manages every one
+  await assertFails(updateDoc(doc(as('teacherA'), 'classes/k5'), { title: 'mine now' })); // another leader's class
   await assertFails(deleteDoc(doc(as('memberA'), 'classes/k2')));
-  await assertFails(deleteDoc(doc(as('teacherA'), 'classes/k2'))); // a teacher deletes only their own classes
+  await assertFails(deleteDoc(doc(as('teacherA'), 'classes/k2'))); // a teacher deletes only their own
+  await assertSucceeds(deleteDoc(doc(as('teacherA'), 'classes/k4')));
   await assertSucceeds(deleteDoc(doc(as('pastorA'), 'classes/k2')));
 });
 
-test('classes: members join an open class at once and an approval class on the teacher\'s say; outsiders never', async () => {
-  await env.withSecurityRulesDisabled(async (ctx) => {
-    await setDoc(doc(ctx.firestore(), 'classes/k1'), { ...newClass('teacherA'), createdAt: Timestamp.now() });
-    await setDoc(doc(ctx.firestore(), 'classes/k2'), { ...newClass('teacherA', { access: 'open' }), createdAt: Timestamp.now() });
+test('classes: nobody joins from the app (the backend checks the code); a code is for its class\'s teacher and the pastor only', async () => {
+  await seed({
+    'memberships/A_teacher2': { churchId: 'A', uid: 'teacher2', role: 'teacher', status: 'active' },
+    'classes/k1': newClass('teacherA'), 'classes/k2': newClass('teacher2'), 'classes/old': olderClass('teacherA', 'open'),
+    'classes/km': newClass('pastorA', { kind: 'meeting' }),
+    'classes/k1/secret/code': { code: '4829', length: 4, churchId: 'A' }, 'classes/k2/secret/code': { code: '123456', length: 6, churchId: 'A' },
+    'classCodes/A_4829': { classId: 'k1', churchId: 'A' }, 'classCodes/A_123456': { classId: 'k2', churchId: 'A' },
   });
-  await assertFails(enrol('memberA', 'k1', 'active')); // approval class: not at once
-  await assertSucceeds(enrol('memberA', 'k1', 'pending'));
-  await assertSucceeds(enrol('memberA', 'k2', 'active'));
-  await assertFails(enrol('pendingA', 'k1', 'pending')); // not yet a member of the church
-  await assertFails(enrol('bannedA', 'k1', 'pending'));
-  await assertFails(enrol('pastorB', 'k1', 'pending'));
-  await assertFails(enrol('eve', 'k2', 'active'));
-  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/enrollments/eve'), { uid: 'eve', churchId: 'A', status: 'pending', createdAt: serverTimestamp() }));
-  await assertFails(updateDoc(doc(as('memberA'), 'classes/k1/enrollments/memberA'), { status: 'active' })); // nobody admits themselves
-  await assertFails(updateDoc(doc(as('pastorB'), 'classes/k1/enrollments/memberA'), { status: 'active' }));
-  await assertSucceeds(updateDoc(doc(as('teacherA'), 'classes/k1/enrollments/memberA'), { status: 'active' }));
-  // Enrollments are private: each person sees their own; the teacher and the pastor see the list.
+  // Joining is never a direct write, at once or as a request, in a class, an older open class or a meeting.
+  for (const [k, status] of [['k1', 'active'], ['k1', 'pending'], ['old', 'active'], ['old', 'pending'], ['km', 'active']]) {
+    await assertFails(enrol('memberA', k, status));
+  }
+  await assertFails(enrol('teacherA', 'k2', 'active'));
+  // The code: the class's own teacher and the church's pastor read it; other teachers, members and outsiders never.
+  await assertSucceeds(getDoc(doc(as('teacherA'), 'classes/k1/secret/code')));
+  await assertSucceeds(getDoc(doc(as('pastorA'), 'classes/k1/secret/code')));
+  await assertSucceeds(getDoc(doc(as('pastorA'), 'classes/k2/secret/code')));
+  await assertFails(getDoc(doc(as('teacherA'), 'classes/k2/secret/code')));
+  await assertFails(getDoc(doc(as('memberA'), 'classes/k1/secret/code')));
+  await assertFails(getDoc(doc(as('pastorB'), 'classes/k1/secret/code')));
+  await assertFails(getDoc(doc(as(null), 'classes/k1/secret/code')));
+  await assertFails(getDocs(collection(as('memberA'), 'classes/k1/secret')));
+  await assertFails(getDocs(collectionGroup(as('teacherA'), 'secret')));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/secret/code'), { code: '0000' })); // made by the backend
+  await assertFails(updateDoc(doc(as('pastorA'), 'classes/k1/secret/code'), { code: '0000' }));
+  // The lookup from code to class: nobody, not even the pastor.
+  await assertFails(getDoc(doc(as('teacherA'), 'classCodes/A_4829')));
+  await assertFails(getDoc(doc(as('pastorA'), 'classCodes/A_4829')));
+  await assertFails(getDocs(query(collection(as('memberA'), 'classCodes'), where('churchId', '==', 'A'))));
+  await assertFails(setDoc(doc(as('teacherA'), 'classCodes/A_0000'), { classId: 'k1', churchId: 'A' }));
+
+  // Students, as the backend admits them: each person sees their own place; a teacher sees only their own students,
+  // the pastor every class's.
+  await seed({ 'classes/k1/enrollments/memberA': student('memberA'), 'classes/k2/enrollments/memberA': student('memberA'), 'classes/old/enrollments/memberA': student('memberA', 'pending') });
   await assertSucceeds(getDoc(doc(as('memberA'), 'classes/k1/enrollments/memberA')));
   await assertFails(getDoc(doc(as('eve'), 'classes/k1/enrollments/memberA')));
   await assertFails(getDocs(collection(as('memberA'), 'classes/k1/enrollments')));
   await assertSucceeds(getDocs(query(collection(as('teacherA'), 'classes/k1/enrollments'), where('status', '==', 'active'))));
-  await assertSucceeds(getDocs(collection(as('pastorA'), 'classes/k1/enrollments')));
-  // Leaving, and removing someone.
+  await assertFails(getDocs(collection(as('teacherA'), 'classes/k2/enrollments')));
+  await assertFails(getDoc(doc(as('teacherA'), 'classes/k2/enrollments/memberA')));
+  await assertSucceeds(getDocs(collection(as('teacher2'), 'classes/k2/enrollments')));
+  await assertSucceeds(getDocs(collection(as('pastorA'), 'classes/k2/enrollments')));
+  await assertFails(getDocs(collection(as('pastorB'), 'classes/k1/enrollments')));
+  // The reader's own classes across the church (one collection-group query), and nobody else's.
+  await assertSucceeds(getDocs(query(collectionGroup(as('memberA'), 'enrollments'), where('uid', '==', 'memberA'), where('churchId', '==', 'A'))));
+  await assertFails(getDocs(query(collectionGroup(as('memberA'), 'enrollments'), where('churchId', '==', 'A'))));
+  await assertFails(getDocs(query(collectionGroup(as('eve'), 'enrollments'), where('uid', '==', 'memberA'))));
+  // An older class's request: its teacher admits it; nobody admits themselves; nothing else changes.
+  await assertFails(updateDoc(doc(as('memberA'), 'classes/old/enrollments/memberA'), { status: 'active' }));
+  await assertFails(updateDoc(doc(as('pastorB'), 'classes/old/enrollments/memberA'), { status: 'active' }));
+  await assertSucceeds(updateDoc(doc(as('teacherA'), 'classes/old/enrollments/memberA'), { status: 'active' }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'classes/k1/enrollments/memberA'), { via: 'teacher' }));
+  // Leaving, and removing someone (only from one's own class).
   await assertSucceeds(deleteDoc(doc(as('memberA'), 'classes/k2/enrollments/memberA')));
   await assertFails(deleteDoc(doc(as('eve'), 'classes/k1/enrollments/memberA')));
+  await assertFails(deleteDoc(doc(as('teacher2'), 'classes/k1/enrollments/memberA')));
   await assertSucceeds(deleteDoc(doc(as('teacherA'), 'classes/k1/enrollments/memberA')));
 });
 
-test('classes: lessons are written by the teacher and read only by those admitted', async () => {
-  await env.withSecurityRulesDisabled(async (ctx) => {
-    const db = ctx.firestore();
-    await setDoc(doc(db, 'classes/k1'), { ...newClass('teacherA'), createdAt: Timestamp.now() });
-    await setDoc(doc(db, 'classes/k1/enrollments/memberA'), { uid: 'memberA', churchId: 'A', status: 'pending', createdAt: Timestamp.now() });
-    await setDoc(doc(db, 'classes/ks'), { ...newClass('x', { churchId: 'S', churchOk: false }), createdAt: Timestamp.now() });
+test('classes: lessons are for the students admitted; a meeting\'s topics for every member of its church', async () => {
+  await seed({
+    'memberships/A_teacher2': { churchId: 'A', uid: 'teacher2', role: 'teacher', status: 'active' },
+    'classes/k1': newClass('teacherA'), 'classes/km': newClass('pastorA', { kind: 'meeting', title: 'Youth meeting' }),
+    'classes/ks': newClass('x', { churchId: 'S', churchOk: false }),
   });
   await assertSucceeds(setDoc(doc(as('teacherA'), 'classes/k1/lessons/l1'), lesson('teacherA')));
   await assertSucceeds(setDoc(doc(as('pastorA'), 'classes/k1/lessons/l2'), lesson('pastorA', { youtubeId: 'dQw4w9WgXcQ' })));
   await assertFails(setDoc(doc(as('memberA'), 'classes/k1/lessons/l3'), lesson('memberA')));
+  await assertFails(setDoc(doc(as('teacher2'), 'classes/k1/lessons/l3'), lesson('teacher2'))); // another teacher's class
   await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/lessons/l3'), lesson('pastorA')));
   await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/lessons/l3'), lesson('teacherA', { youtubeId: 'javascript:alert(1)' })));
   await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/lessons/l3'), lesson('teacherA', { title: '' })));
-  // Waiting for approval: no lessons yet.
+  // Not yet a student: no lessons.
   await assertFails(getDoc(doc(as('memberA'), 'classes/k1/lessons/l1')));
   await assertFails(getDocs(collection(as('memberA'), 'classes/k1/lessons')));
-  await assertSucceeds(updateDoc(doc(as('teacherA'), 'classes/k1/enrollments/memberA'), { status: 'active' }));
+  await assertFails(getDocs(collection(as('teacher2'), 'classes/k1/lessons')));
+  await seed({ 'classes/k1/enrollments/memberA': student('memberA') });
   await assertSucceeds(getDoc(doc(as('memberA'), 'classes/k1/lessons/l1')));
   await assertSucceeds(getDocs(collection(as('memberA'), 'classes/k1/lessons')));
   await assertFails(getDoc(doc(as('eve'), 'classes/k1/lessons/l1')));
@@ -390,14 +442,67 @@ test('classes: lessons are written by the teacher and read only by those admitte
   await assertSucceeds(getDoc(doc(asOwner(), 'classes/k1/lessons/l1')));
   await assertFails(updateDoc(doc(as('memberA'), 'classes/k1/lessons/l1'), { title: 'mine' }));
   await assertFails(deleteDoc(doc(as('memberA'), 'classes/k1/lessons/l1')));
-  // The class list is public for active classes of active churches; a closed class is for its leaders only.
+
+  // A meeting: its leader writes its topics; every active member of the church reads them with no join step.
+  await assertSucceeds(setDoc(doc(as('pastorA'), 'classes/km/lessons/t1'), lesson('pastorA', { title: 'Topic 1' })));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/km/lessons/t2'), lesson('teacherA'))); // not its leader
+  await assertFails(setDoc(doc(as('memberA'), 'classes/km/lessons/t2'), lesson('memberA')));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'classes/km/lessons/t1')));
+  await assertSucceeds(getDocs(collection(as('memberA'), 'classes/km/lessons')));
+  await assertSucceeds(getDocs(collection(as('teacherA'), 'classes/km/lessons')));
+  await assertFails(getDocs(collection(as('pendingA'), 'classes/km/lessons'))); // not yet a member of the church
+  await assertFails(getDocs(collection(as('bannedA'), 'classes/km/lessons')));
+  await assertFails(getDocs(collection(as('eve'), 'classes/km/lessons')));
+  await assertFails(getDocs(collection(as(null), 'classes/km/lessons')));
+  await assertFails(getDocs(collection(as('pastorB'), 'classes/km/lessons')));
+
+  // The list is public for active classes and meetings of active churches; a closed one is for its leaders only.
   await assertSucceeds(getDocs(query(collection(as(null), 'classes'), where('churchId', '==', 'A'), where('churchOk', '==', true), where('status', '==', 'active'))));
   await assertFails(getDocs(query(collection(as(null), 'classes'), where('churchId', '==', 'A'))));
   await assertFails(getDoc(doc(as('memberA'), 'classes/ks'))); // suspended church
   await assertSucceeds(updateDoc(doc(as('teacherA'), 'classes/k1'), { status: 'archived' }));
+  await assertSucceeds(updateDoc(doc(as('pastorA'), 'classes/km'), { status: 'archived' }));
   await assertFails(getDoc(doc(as('memberA'), 'classes/k1')));
   await assertFails(getDoc(doc(as('memberA'), 'classes/k1/lessons/l1')));
+  await assertFails(getDocs(collection(as('memberA'), 'classes/km/lessons')));
   await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/lessons/l4'), lesson('teacherA')));
   await assertSucceeds(getDoc(doc(as('pastorA'), 'classes/k1')));
+  await assertSucceeds(getDocs(collection(as('pastorA'), 'classes/km/lessons')));
   await assertSucceeds(getDocs(query(collection(as('pastorA'), 'classes'), where('churchId', '==', 'A'))));
+});
+
+// --- the owner's emergency stop, suspended accounts and the announcement ---
+test('the announcement is for everyone to read; the freeze and suspensions are backend only', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'config/announcement'), { en: 'Hello', ar: 'مرحبا' });
+    await setDoc(doc(ctx.firestore(), 'suspended/eve'), { by: 'owner' });
+  });
+  await assertSucceeds(getDoc(doc(as(null), 'config/announcement')));
+  await assertFails(setDoc(doc(asOwner(), 'config/announcement'), { en: 'Not through the rules' }));
+  await assertFails(getDoc(doc(as('eve'), 'config/frozen')));
+  await assertFails(getDoc(doc(as('eve'), 'suspended/eve')));
+  await assertFails(deleteDoc(doc(as('eve'), 'suspended/eve')));
+  await assertFails(setDoc(doc(as('memberA'), 'suspended/memberA'), { by: 'memberA' }));
+});
+
+test('while the network is frozen nobody posts, joins or reacts; reading still works', async () => {
+  const stamp = { createdAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/before'), { ...newPost('teacherA'), ...stamp }));
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'config/frozen'), { by: 'owner' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/during'), { ...newPost('teacherA'), ...stamp }));
+  await assertFails(setDoc(doc(as('pastorB'), 'memberships/A_pastorB'), { churchId: 'A', uid: 'pastorB', role: 'member', status: 'pending', ...stamp }));
+  await assertFails(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen', ...stamp }));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'posts/mem')));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'churches/A')));
+  await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), 'config/frozen')));
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'posts/after'), { ...newPost('teacherA'), ...stamp }));
+});
+
+test('a suspended account writes nothing, even with a sign-in it still holds; others carry on', async () => {
+  const stamp = { createdAt: serverTimestamp() };
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'suspended/teacherA'), { by: 'owner' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/nope'), { ...newPost('teacherA'), ...stamp }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'posts/mem'), { text: 'changed' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'posts/mem/reactions/teacherA'), { kind: 'amen', ...stamp }));
+  await assertSucceeds(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen', ...stamp }));
 });

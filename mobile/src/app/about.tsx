@@ -12,6 +12,11 @@ const SOURCES = [
   { name: 'St-Takla.org', url: 'https://st-takla.org/' },
   { name: 'Coptic Treasures Project', url: 'https://ml.coptic-treasures.com/' },
   { name: "Easton's Bible Dictionary (CCEL)", url: 'https://ccel.org/ccel/easton/ebd2' },
+  { name: 'Treasury of Scripture Knowledge, Nave\'s Topical Bible, Strong\'s dictionaries (CrossWire)', url: 'https://www.crosswire.org/sword/modules/' },
+  { name: 'Bible texts with Strong\'s numbers (eBible.org)', url: 'https://ebible.org/' },
+  { name: 'Free classic books (Project Gutenberg)', url: 'https://www.gutenberg.org/' },
+  { name: 'Scanned books (Internet Archive)', url: 'https://archive.org/' },
+  { name: 'History of the Patriarchs, Chronicle of John of Nikiu (tertullian.org)', url: 'https://www.tertullian.org/fathers/' },
   { name: 'LibriVox', url: 'https://librivox.org/' },
 ];
 

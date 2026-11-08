@@ -71,22 +71,25 @@
       ['Reem Kufi', 'ريم كوفي'], ['Noto Kufi Arabic', 'نوتو كوفي'], ['El Messiri', 'المسيري'], ['Cairo', 'القاهرة'], ['Tajawal', 'تجوال'], ['Almarai', 'المراعي']],
     en: [['Crimson Pro'], ['EB Garamond'], ['Cormorant Garamond'], ['Lora'], ['Merriweather'], ['Libre Baskerville'], ['Source Serif 4'], ['Literata'], ['Noto Serif'], ['Inter']],
   };
-  const DEFAULTS = { fontAr: 'Amiri', fontEn: 'Crimson Pro', lineAr: 1.95, lineEn: 1.7, nums: true, theme: 'manual', bg: true, nav: 'float' };
+  const DEFAULTS = { fontAr: 'Noto Naskh Arabic', fontEn: 'Crimson Pro', lineAr: 1.85, lineEn: 1.62, nums: true, theme: 'manual', bg: true, nav: 'float', flow: 'para' };
   const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const set = load('agape-settings', DEFAULTS);
   const saveSet = () => store('agape-settings', set);
   function applySettings() {
     const r = document.documentElement.style;
-    r.setProperty('--font-ar', `"${set.fontAr}", "Amiri", "Noto Naskh Arabic", serif`);
+    r.setProperty('--font-bible-ar', `"${set.fontAr}", "Noto Naskh Arabic", "Amiri", serif`); // the Bible's own Arabic font; headings, explanations, Agpeya and the rest keep Amiri
     r.setProperty('--font-en', `"${set.fontEn}", "Crimson Pro", Georgia, serif`);
     r.setProperty('--lh-ar', set.lineAr); r.setProperty('--lh-en', set.lineEn);
     document.body.classList.toggle('no-nums', !set.nums);
     document.body.classList.toggle('no-bgpic', !set.bg);
     document.body.classList.toggle('nav-float', set.nav !== 'menu'); document.body.classList.toggle('nav-menu', set.nav === 'menu');
+    document.body.classList.toggle('flow-para', set.flow !== 'verse');
+    $$('#flowSeg button').forEach(b => b.classList.toggle('active', b.dataset.flow === (set.flow === 'verse' ? 'verse' : 'para')));
     if (set.theme === 'auto') { const h = new Date().getHours(); const night = h >= 19 || h < 6; if (state.night !== night) { state.night = night; A.save(); A.applyUi(); } }
   }
   applySettings();
+  $$('#flowSeg button').forEach(b => b.onclick = () => { set.flow = b.dataset.flow; saveSet(); applySettings(); });
   setInterval(() => { if (set.theme === 'auto') applySettings(); }, 10 * 60 * 1000);
 
   // ---------- saved verses: bookmarks, highlights, notes ----------
@@ -164,8 +167,8 @@
   $('#menuBtn').onclick = () => (document.body.classList.contains('drawer-open') ? closeDrawer() : openDrawer());
   $('#drawerShade').onclick = closeDrawer;
   // back: an Agpeya hour goes back to the list of hours; a page opened from "More" goes back to "More"
-  $('#pvBack').onclick = () => { if (EXTRA[current] && EXTRA[current].back && EXTRA[current].back()) return; if (current === 'agpeya' && agp.hour) { agp.hour = null; renderAgpeya(); } else if (current === 'pastors' && pst.view === 'history') { pst.view = 'chat'; renderPastors(); } else if (fromMore) show('more'); else show('bible'); };
-  let fromMore = false;
+  $('#pvBack').onclick = () => { if (EXTRA[current] && EXTRA[current].back && EXTRA[current].back()) return; if (current === 'agpeya' && agp.hour) { agp.hour = null; renderAgpeya(); } else if (current === 'pastors' && pst.view === 'history') { pst.view = 'chat'; renderPastors(); } else if (fromMore) show(backTo); else show('bible'); };
+  let fromMore = false, backTo = 'more'; // a page opened from More (or from Home: opts.from) goes back there
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDrawer(); closeDialog(); } });
 
   function show(page, opts = {}) {
@@ -176,7 +179,7 @@
     if (A.play.owner === page && page !== 'media') A.play.owner = null; // back on its own page
     if (srec.mode !== 'idle' && page !== 'synax') recCancel(); // leaving the page ends a recording in progress
     current = page; A.views.current = page;
-    fromMore = !!opts.sub;
+    fromMore = !!opts.sub; backTo = opts.from || 'more';
     const isBible = page === 'bible';
     $('#pageView').classList.toggle('hidden', isBible);
     document.body.classList.toggle('in-page', !isBible);
@@ -190,7 +193,7 @@
     (RENDER[page] || EXTRA[page].render)({ ...opts, fromMore, opened: true });
   }
   // "More": every page that has no tab of its own, as an iOS list
-  const TABS = ['bible', 'agpeya', 'synax', 'pastors', 'search'];
+  const TABS = ['home', 'bible', 'agpeya', 'pastors', 'search'];
   function renderMore() {
     head(A.t('tabMore'));
     const rows = PAGES.filter(p => !TABS.includes(p)).map(p => `<button class="ios-row" data-page="${p}"><span><span class="di-ico">${ICONS[p] || '•'}</span> ${EXTRA[p] && EXTRA[p].title ? EXTRA[p].title[L()] : tt(p)}</span><span class="chev">›</span></button>`).join('');
@@ -917,6 +920,7 @@
         ${row(tt('sLine') + ' (ع)', range('setLineAr', 1.4, 2.6, 0.05, set.lineAr, v => Number(v).toFixed(2)))}
         ${row(tt('sLine') + ' (En)', range('setLineEn', 1.3, 2.4, 0.05, set.lineEn, v => Number(v).toFixed(2)))}
         ${row(tt('sNums'), seg('setNums', [[1, tt('on')], [0, tt('off')]], set.nums ? 1 : 0))}
+        ${row(A.t('flow'), seg('setFlow', [['para', A.t('flowPara')], ['verse', A.t('flowVerse')]], set.flow === 'verse' ? 'verse' : 'para'))}
         <h4>${tt('sArFont')}</h4><div class="font-grid">${fontCards('ar')}</div>
         <h4>${tt('sEnFont')}</h4><div class="font-grid">${fontCards('en')}</div>
       </section>
@@ -951,6 +955,7 @@
     rangeBind('setLineAr', v => { set.lineAr = v; saveSet(); applySettings(); }, v => Number(v).toFixed(2));
     rangeBind('setLineEn', v => { set.lineEn = v; saveSet(); applySettings(); }, v => Number(v).toFixed(2));
     segBind('setNums', v => { set.nums = v === '1'; saveSet(); applySettings(); });
+    segBind('setFlow', v => { set.flow = v; saveSet(); applySettings(); });
     $$('.font-card').forEach(c => c.onclick = () => { if (c.dataset.which === 'ar') set.fontAr = c.dataset.font; else set.fontEn = c.dataset.font; saveSet(); applySettings(); $$(`.font-card[data-which="${c.dataset.which}"]`).forEach(x => x.classList.toggle('active', x === c)); });
     segBind('setTheme', v => { set.theme = v === 'auto' ? 'auto' : 'manual'; if (v !== 'auto') A.setTheme(v === 'night' ? 'dark' : v === 'light' ? 'light' : 'classic'); saveSet(); applySettings(); });
     segBind('setBg', v => { set.bg = v === '1'; saveSet(); applySettings(); });
@@ -1031,7 +1036,8 @@
   })();
 
   // ---------- Following the recordings: where each verse, phrase and word is really spoken ----------
-  // The first time a recording plays, the app measures it: it finds the reader's pauses and matches them to the ends
+  // Most recordings come already timed word by word (tools/timings/align.py, method "align-1", in the recording's info).
+  // Otherwise, the first time a recording plays, the app measures it: it finds the reader's pauses and matches them to the ends
   // of the text's phrases (punctuation) and verses, so every verse and phrase gets its real start and end. The result is
   // kept on the server (/api/timing) for every later play. With it the Player:
   //  - plays a chapter from where it really starts (several English chapters share one file),
@@ -1183,6 +1189,8 @@
       return t.starts[k] + u * (unitEnd(t, k) - t.starts[k]);
     }
     const realFrac = (seg, p) => clamp((p - (seg.start || 0)) / Math.max(0.05, (seg.end || P.el.duration || 1) - (seg.start || 0)), 0, 1);
+    // every word already timed: recognised here (asr-1) or measured offline for every recording (align-1, tools/timings/align.py)
+    const exact = (t) => !!t && (t.method === 'asr-1' || t.method === 'align-1') && !!t.wd;
 
     // ----- the word being read -----
     function wordify(el) {
@@ -1478,7 +1486,7 @@
       const [b, c] = seg.id.split('.'); const bk = A.bookOf(b); if (!bk || Number(c) >= bk.chapters) return;
       try {
         const n = await (await fetch(`/api/audio/${seg.lang}/${b}/${Number(c) + 1}`)).json();
-        if (!n || !n.url || n.sc || (n.timing && (n.lang !== 'en' || n.timing.method === 'asr-1'))) return;
+        if (!n || !n.url || n.sc || (n.timing && (n.lang !== 'en' || exact(n.timing)))) return;
         if (n.lang !== 'en') { if (!n.timing && !n.est) await measure(n); return; } // est: hours long, too big to measure
         const texts = await chapterTexts(n.lang, n.id);
         const t = n.timing && n.timing.starts.length === texts.length ? n.timing : await estimateTiming(n, texts);
@@ -1520,7 +1528,7 @@
       ready(c).then(async (t) => {
         if (my !== gen) return;
         c.t = t; if (!started) clearTimeout(timer);
-        if (seg.lang === 'en' && t.method !== 'asr-1') {
+        if (seg.lang === 'en' && !exact(t)) {
           // English: the words are recognised; wait (a few seconds) for the first stretch so even the first words are exact
           let ok; const gotFirst = new Promise(r => { ok = r; });
           // the chapter's real beginning found after it started (a slow first lookup): go back to it once

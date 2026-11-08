@@ -22,7 +22,7 @@ The Holy Bible in Arabic and English with the Coptic Fathers' explanations of ev
 ```text
 coptic,orthodox,agpeya,arabic,katameros,synaxarium,tafsir,commentary,church,hymns,sermons,kjv
 ```
-**Description** (1686/4000)
+**Description** (2193/4000)
 ```text
 Ask Holy Bible brings the Holy Bible together with the explanations of the Coptic Orthodox Church: read any chapter, tap a verse, and see what the Fathers say about it.
 
@@ -36,6 +36,12 @@ EXPLANATIONS OF EVERY CHAPTER AND VERSE
 • Fr. Tadros Yacoub Malaty and Fr. Antonious Fekry on every book, the Church Encyclopedia of Bible Commentary (St. Mark Church, Heliopolis), H.H. Pope Shenouda III and other pastors
 • Fr. Malaty's own English edition for English readers
 
+STUDY TOOLS
+• Cross-references for every verse (Treasury of Scripture Knowledge)
+• Word study: tap a word to see the Hebrew or Greek behind it, what it means and everywhere it appears (Strong's)
+• More than 5,300 Bible topics (Nave's), with the verses in your own language
+• Compare a verse in all 30 versions, or read with a second version under each verse
+
 THE CHURCH DAY BY DAY
 • Today: the verse of the day, the day's readings and the Synaxarium
 • The Katameros readings and the Synaxarium, following the Coptic calendar
@@ -48,6 +54,8 @@ THE BIBLE HELPER
 
 AND MORE
 • Search the whole Bible, reading plans, a church library and a Bible dictionary
+• More than 150 free classic Christian books in English, from the Desert Fathers to the History of the Coptic Patriarchs
+• A daily reading reminder
 • Share a verse as a beautiful picture
 • Works offline: everything you open stays on your phone, or download the whole Bible at once
 • Arabic and English, light, dark and classic themes, adjustable text size
@@ -87,7 +95,7 @@ Ask Holy Bible · الكتاب المقدس
 ```text
 قبطي,أرثوذكس,أجبية,قطمارس,سنكسار,تفسير,ملطي,فكري,كنيسة,ألحان,عظات,إنجيل
 ```
-**Description** (1453/4000)
+**Description** (1836/4000)
 ```text
 Ask Holy Bible يجمع الكتاب المقدس مع تفاسير الكنيسة القبطية الأرثوذكسية: اقرأ أي أصحاح، والمس أي آية لترى ما يقوله الآباء عنها.
 
@@ -101,6 +109,12 @@ Ask Holy Bible يجمع الكتاب المقدس مع تفاسير الكنيس
 • القمص تادرس يعقوب ملطي والقمص أنطونيوس فكري لكل الأسفار، والموسوعة الكنسية لتفسير الكتاب المقدس (كنيسة مارمرقس بمصر الجديدة)، وتأملات قداسة البابا شنوده الثالث وآباء آخرون
 • الطبعة الإنجليزية لتفسير القمص تادرس يعقوب ملطي لقراء الإنجليزية
 
+أدوات الدراسة
+• شواهد لكل آية (كنز معرفة الكتاب المقدس)
+• دراسة الكلمات: المس كلمة لترى أصلها العبري أو اليوناني ومعناها وكل مواضعها (قاموس سترونج)
+• أكثر من 5300 موضوع كتابي، والآيات تظهر بلغتك
+• قارن الآية في الترجمات الثلاثين، أو اقرأ مع ترجمة ثانية تحت كل آية
+
 الكنيسة يومًا بيوم
 • اليوم: آية اليوم وقراءات اليوم والسنكسار
 • قراءات القطمارس والسنكسار بحسب التقويم القبطي
@@ -113,6 +127,8 @@ Ask Holy Bible يجمع الكتاب المقدس مع تفاسير الكنيس
 
 والمزيد
 • البحث في الكتاب المقدس كله، وخطط للقراءة، ومكتبة كنسية، وقاموس الكتاب المقدس
+• أكثر من 150 كتابًا مسيحيًا كلاسيكيًا مجانيًا بالإنجليزية، من بستان الرهبان إلى تاريخ البطاركة
+• تذكير يومي بالقراءة
 • شارك آية في صورة جميلة
 • يعمل بدون إنترنت: كل ما تفتحه يبقى على هاتفك، أو حمّل الكتاب المقدس كله مرة واحدة
 • العربية والإنجليزية، وأشكال فاتحة وداكنة وكلاسيكية، وحجم خط قابل للتعديل

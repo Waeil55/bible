@@ -10,8 +10,8 @@ import { ActivityIndicator, Alert, Share, StyleSheet, Text, View } from 'react-n
 import { ChurchAvatar, actionSheet, ago } from '@/components/church/bits';
 import { Button, ErrorView, Field, Group, Loading, Page, Row, SectionTitle, Segmented } from '@/components/ui';
 import {
-  churchReports, createInvitation, getChurch, members, moderate, myInvitations, myMembership, proposeChannel, refreshVideos, resolveReport,
-  revokeInvitation, setMember, updateChurch, type Church, type Invitation, type Membership, type Report,
+  churchInvitations, churchReports, createInvitation, getChurch, isOwner, members, moderate, myInvitations, myMembership, proposeChannel, refreshVideos, resolveReport,
+  revokeInvitation, setMember, transferPastor, updateChurch, updateChurchAdmin, type Church, type Invitation, type Membership, type Report,
 } from '@/lib/church';
 import { upload, type Doc } from '@/lib/cloud';
 import { CONFIG } from '@/lib/config';
@@ -31,6 +31,8 @@ export default function ChurchAdminScreen() {
   const [reports, setReports] = useState<Doc<Report>[]>([]);
   const [error, setError] = useState<Error | null>(null);
   const [form, setForm] = useState<Partial<Church>>({});
+  // The platform owner manages any church from here, through owner-only backend calls.
+  const owner = isOwner();
   const [email, setEmail] = useState('');
   const [channel, setChannel] = useState('');
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,7 @@ export default function ChurchAdminScreen() {
       (r) => {
         if (!live) return;
         setChurch(r.church);
-        setForm({ about: r.church.about, city: r.church.city, country: r.church.country, language: r.church.language, website: r.church.website || '', contact: r.church.contact || '', joinPolicy: r.church.joinPolicy });
+        setForm({ ...(owner ? { name: r.church.name } : {}), about: r.church.about, city: r.church.city, country: r.church.country, language: r.church.language, website: r.church.website || '', contact: r.church.contact || '', joinPolicy: r.church.joinPolicy });
         setPeople(r.people);
         setInvites(r.invites);
         setReports(r.reports);
@@ -55,7 +57,7 @@ export default function ChurchAdminScreen() {
     return () => {
       live = false;
     };
-  }, [churchId, tick]);
+  }, [churchId, tick, owner]);
   const load = useCallback(() => setTick((x) => x + 1), []);
 
   if (error) return <ErrorView error={error} onRetry={load} />;
@@ -74,7 +76,9 @@ export default function ChurchAdminScreen() {
     }
   };
   const set = (k: keyof Church) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const saveProfile = () => run(() => updateChurch(churchId, form), t('chDone'));
+  const saveProfile = () => run(() => (owner ? updateChurchAdmin(churchId, form) : updateChurch(churchId, form)), t('chDone'));
+  /** The channel id in what is pasted: the id itself or a youtube.com/channel/UC… address. */
+  const channelId = channel.trim().match(/(?:^|\/channel\/)(UC[A-Za-z0-9_-]{22})(?:$|[/?#])/)?.[1];
   const changeLogo = async () => {
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsEditing: true, aspect: [1, 1], exif: false });
     if (r.canceled) return;
@@ -93,6 +97,14 @@ export default function ChurchAdminScreen() {
   const personMenu = (d: Doc<Membership>) => {
     const m = d.data;
     const opts = [];
+    if (owner) {
+      opts.push({ text: t('owPersonPage'), onPress: () => router.push({ pathname: '/owner-person', params: { uid: m.uid } }) });
+      if (m.status === 'active' && m.role !== 'pastor') opts.push({ text: t('owMakePastor'), onPress: () => void run(() => transferPastor(churchId, m.uid), t('chDone')) });
+    }
+    if (m.role === 'pastor') {
+      actionSheet(m.displayName || m.uid.slice(0, 6), [...opts, { text: t('cancel'), style: 'cancel' as const }]);
+      return;
+    }
     if (m.status === 'pending') opts.push({ text: t('chApprove'), onPress: () => void run(() => setMember(churchId, m.uid, 'approve')) });
     if (m.status === 'active' && m.role === 'member') opts.push({ text: t('chMakeTeacher'), onPress: () => void run(() => setMember(churchId, m.uid, 'makeTeacher')) });
     if (m.status === 'active' && m.role === 'teacher') opts.push({ text: t('chMakeMember'), onPress: () => void run(() => setMember(churchId, m.uid, 'makeMember')) });
@@ -105,7 +117,7 @@ export default function ChurchAdminScreen() {
   const roleLabel = (m: Membership) => (m.status === 'banned' ? t('chBannedLabel') : m.status === 'pending' ? t('chPendingMembers') : m.role === 'pastor' ? t('rolePastor') : m.role === 'teacher' ? t('roleTeacher') : t('roleMember'));
   const invState = (i: Invitation) => (i.status === 'used' ? t('chInvUsed') : i.status === 'revoked' ? t('chInvRevoked') : i.expiresAt < now ? t('chInvExpired') : t('chInvPending'));
   const pending = people.filter((p) => p.data.status === 'pending');
-  const others = people.filter((p) => p.data.status !== 'pending' && p.data.role !== 'pastor');
+  const others = people.filter((p) => p.data.status !== 'pending' && (owner || p.data.role !== 'pastor'));
 
   return (
     <Page>
@@ -121,7 +133,7 @@ export default function ChurchAdminScreen() {
 
       <SectionTitle>{t('chProfileEdit')}</SectionTitle>
       <View style={{ gap: 10 }}>
-        <Button title={t('chLogo')} icon="photo" kind="soft" small onPress={() => void changeLogo()} />
+        {owner ? <Field value={form.name} onChangeText={set('name')} placeholder={t('owChurchName')} maxLength={120} /> : <Button title={t('chLogo')} icon="photo" kind="soft" small onPress={() => void changeLogo()} />}
         <Field value={form.about} onChangeText={set('about')} placeholder={t('chAboutField')} multiline maxLength={2000} style={{ minHeight: 90 }} />
         <Field value={form.city} onChangeText={set('city')} placeholder={t('chCity')} maxLength={80} />
         <Field value={form.country} onChangeText={set('country')} placeholder={t('chCountry')} maxLength={80} />
@@ -176,7 +188,13 @@ export default function ChurchAdminScreen() {
         {church.youtubeChannelId ? <Text style={[{ color: c.text }, align]}>{t('chChannelOk')}: {church.youtubeChannelId}</Text> : null}
         {church.youtubeRequest ? <Text style={[{ color: c.muted }, align]}>{t('chChannelPending')}: {church.youtubeRequest.channelId}</Text> : null}
         <Field value={channel} onChangeText={setChannel} placeholder="https://www.youtube.com/channel/UC…" autoCapitalize="none" autoCorrect={false} />
-        <Button small kind="soft" title={t('chPropose')} onPress={() => void run(() => proposeChannel(churchId, channel), t('chChannelPending'))} disabled={busy || !channel.trim()} />
+        {owner ? (
+          <>
+            {church.youtubeRequest ? <Button small title={t('owApproveNow')} onPress={() => void run(() => updateChurchAdmin(churchId, { youtubeChannelId: church.youtubeRequest!.channelId }), t('chDone'))} disabled={busy} /> : null}
+            <Button small kind="soft" title={t('owSetChannel')} onPress={() => (channelId ? void run(() => updateChurchAdmin(churchId, { youtubeChannelId: channelId }), t('chDone')) : Alert.alert(church.name, t('owBadChannel')))} disabled={busy || !channel.trim()} />
+            {church.youtubeChannelId ? <Button small kind="ghost" title={t('owRemoveChannel')} onPress={() => void run(() => updateChurchAdmin(churchId, { youtubeChannelId: null }), t('chDone'))} disabled={busy} /> : null}
+          </>
+        ) : <Button small kind="soft" title={t('chPropose')} onPress={() => void run(() => proposeChannel(churchId, channel), t('chChannelPending'))} disabled={busy || !channel.trim()} />}
         {church.youtubeChannelId ? <Button small kind="ghost" title={t('chRefreshVideos')} icon="sync" onPress={() => void run(() => refreshVideos(churchId), t('chDone'))} disabled={busy} /> : null}
       </View>
 
@@ -198,11 +216,12 @@ export default function ChurchAdminScreen() {
   );
 }
 
-/** The church and its people, invitations and reports — only for its active pastor. */
+/** The church and its people, invitations and reports — only for its active pastor and the platform owner. */
 async function fetchAdmin(churchId: string) {
   const [ch, me] = await Promise.all([getChurch(churchId), myMembership(churchId)]);
-  if (!ch || !me || me.role !== 'pastor' || me.status !== 'active') throw new Error("Only this church's pastor can manage it.");
-  const [people, invites, reports] = await Promise.all([members(churchId), myInvitations(), churchReports(churchId).catch(() => [])]);
+  const owner = isOwner();
+  if (!ch || (!owner && (!me || me.role !== 'pastor' || me.status !== 'active'))) throw new Error("Only this church's pastor can manage it.");
+  const [people, invites, reports] = await Promise.all([members(churchId), owner ? churchInvitations(churchId) : myInvitations(), churchReports(churchId).catch(() => [])]);
   return { church: ch.data, people, invites, reports };
 }
 
