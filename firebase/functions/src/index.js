@@ -10,6 +10,7 @@ Object.assign(
   pick(require('./owner')),
   pick(require('./social')),
   pick(require('./classes')),
+  pick(require('./classroom')),
   pick(require('./media')),
   pick(require('./youtube')),
   pick(require('./maintenance')),

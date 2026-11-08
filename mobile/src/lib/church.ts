@@ -113,6 +113,12 @@ export interface Notice {
   classId?: string;
   className?: string;
   title?: string;
+  challengeId?: string;
+  itemId?: string;
+  badge?: string;
+  place?: number;
+  right?: number;
+  total?: number;
 }
 /** A class: a Sunday school class, the teacher's own students, who join with a code. A meeting: open to every member. */
 export type ClassKind = 'class' | 'meeting';
@@ -132,6 +138,8 @@ export interface ChurchClass {
   churchOk: boolean;
   memberCount?: number;
   createdAt: number;
+  /** what the class studies now (lib/classroom.ts Study) */
+  study?: Record<string, unknown> | null;
 }
 export interface Enrollment {
   uid: string;

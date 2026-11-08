@@ -7,7 +7,8 @@ const fs = require('fs');
 const path = require('path');
 
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => fs.existsSync(p));
-const BASE = 'http://localhost:8765';
+// SHOOT_BASE: another server, e.g. the built site's /m/ app (http://127.0.0.1:8799/m)
+const BASE = process.env.SHOOT_BASE || 'http://localhost:8765';
 const INSETS = { iphone: [62, 34], ipad: [24, 20], android: [28, 16] };
 const DEVICES = {
   iphone: { width: 440, height: 956, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
@@ -22,11 +23,14 @@ const SHOTS = [
   { name: '01-today', path: '/' },
   { name: '02-bible', path: '/bible' },
   { name: '03-explanation', path: '/' + (process.env.EXPLAIN || (ar ? 'verse/Matt/5/8' : 'verse/Ps/23/1')) },
-  { name: '04-ask', path: '/ask?q=' + encodeURIComponent(ASK) + '&book=John&chapter=3&verse=16', wait: 'answer' },
-  { name: '05-listen', path: '/listen' },
-  { name: '06-agpeya', path: '/agpeya' },
-  { name: '07-readings', path: '/readings' },
-  { name: '08-share', path: '/share?book=John&chapter=3&verse=16' },
+  { name: '04-study', path: '/study/John/3/16' },
+  { name: '05-ask', path: '/ask?q=' + encodeURIComponent(ASK) + '&book=John&chapter=3&verse=16', wait: 'answer' },
+  { name: '06-library', path: '/library' },
+  { name: '07-listen', path: '/listen' },
+  { name: '08-agpeya', path: '/agpeya' },
+  // Google Play shows 8 phone pictures at most: the last two are for the App Store only (frame.js leaves them out)
+  { name: '09-readings', path: '/readings' },
+  { name: '10-share', path: '/share?book=John&chapter=3&verse=16' },
 ];
 
 function seed(lang) {

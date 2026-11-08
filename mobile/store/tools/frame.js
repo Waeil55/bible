@@ -16,12 +16,16 @@ const CAPTIONS = {
   '01-today': { en: ['Every day with the Church', 'The verse of the day, the readings and the Synaxarium'], ar: ['كل يوم مع الكنيسة', 'آية اليوم والقراءات والسنكسار'] },
   '02-bible': { en: ['The Holy Bible', 'In 30 languages, with Arabic and English'], ar: ['الكتاب المقدس', 'بثلاثين لغة، مع العربية والإنجليزية'] },
   '03-explanation': { en: ['Every verse explained', 'By the Fathers of the Coptic Orthodox Church'], ar: ['تفسير كل آية', 'من آباء الكنيسة القبطية الأرثوذكسية'] },
-  '04-ask': { en: ['Ask the Bible Helper', 'Answers from the explanations, with their sources'], ar: ['اسأل مساعد الكتاب المقدس', 'إجابات من التفاسير مع مصادرها'] },
-  '05-listen': { en: ['Hymns and sermons', 'They keep playing while you read'], ar: ['ألحان وعظات', 'تستمر في التشغيل وأنت تقرأ'] },
-  '06-agpeya': { en: ['The Agpeya', 'The prayer for every hour'], ar: ['الأجبية', 'صلاة كل ساعة'] },
-  '07-readings': { en: ['The daily readings', 'The Katameros, by the Coptic calendar'], ar: ['قراءات اليوم', 'القطمارس بحسب التقويم القبطي'] },
-  '08-share': { en: ['Share a verse', 'As a beautiful picture'], ar: ['شارك آية', 'في صورة جميلة'] },
+  '04-study': { en: ['Study every verse', 'Cross-references, Hebrew and Greek words, topics'], ar: ['ادرس كل آية', 'شواهد ومعاني الكلمات العبرية واليونانية وموضوعات'] },
+  '05-ask': { en: ['Ask the Bible Helper', 'Answers from the explanations, with their sources'], ar: ['اسأل مساعد الكتاب المقدس', 'إجابات من التفاسير مع مصادرها'] },
+  '06-library': { en: ['A free library', 'Church books and 159 classics free of copyright'], ar: ['مكتبة مجانية', 'كتب كنسية، و159 كتابًا كلاسيكيًا بالإنجليزية بلا حقوق نشر'] },
+  '07-listen': { en: ['Hymns and sermons', 'They keep playing while you read'], ar: ['ألحان وعظات', 'تستمر في التشغيل وأنت تقرأ'] },
+  '08-agpeya': { en: ['The Agpeya', 'The prayer for every hour'], ar: ['الأجبية', 'صلاة كل ساعة'] },
+  '09-readings': { en: ['The daily readings', 'The Katameros, by the Coptic calendar'], ar: ['قراءات اليوم', 'القطمارس بحسب التقويم القبطي'] },
+  '10-share': { en: ['Share a verse', 'As a beautiful picture'], ar: ['شارك آية', 'في صورة جميلة'] },
 };
+// Google Play takes 8 phone pictures at most
+const ANDROID_MAX = 8;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const fileUrl = (p) => 'file:///' + path.resolve(p).replace(/\\/g, '/');
@@ -76,7 +80,8 @@ async function render(browser, html, [W, H], out) {
   } else {
     const [rawDir, outDir, device, lang] = args;
     fs.mkdirSync(outDir, { recursive: true });
-    for (const f of fs.readdirSync(rawDir).filter((n) => n.endsWith('.png') && CAPTIONS[n.slice(0, -4)]).sort()) {
+    const shots = fs.readdirSync(rawDir).filter((n) => n.endsWith('.png') && CAPTIONS[n.slice(0, -4)]).sort();
+    for (const f of device === 'android' ? shots.slice(0, ANDROID_MAX) : shots) {
       await render(browser, framed(path.join(rawDir, f), SIZES[device], lang, device), SIZES[device], path.join(outDir, f));
     }
   }

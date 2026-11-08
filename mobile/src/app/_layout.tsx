@@ -176,6 +176,17 @@ function Nav() {
         <Stack.Screen name="classes" options={{ title: t('clClasses') }} />
         <Stack.Screen name="class/[id]" options={{ title: t('clClass') }} />
         <Stack.Screen name="class-edit" options={{ ...over, title: t('clNew') }} />
+        {/* the classroom (lib/classroom.ts) */}
+        <Stack.Screen name="class-study" options={{ title: t('crStudy') }} />
+        <Stack.Screen name="class-pick" options={{ ...over, title: t('crChooseStudy') }} />
+        <Stack.Screen name="class-challenges" options={{ title: t('crChallenges') }} />
+        <Stack.Screen name="class-quiz-edit" options={{ ...over, title: t('crNewChallenge') }} />
+        <Stack.Screen name="class-challenge" options={{ title: t('crChallenge') }} />
+        <Stack.Screen name="class-exam" options={{ title: t('crExam') }} />
+        <Stack.Screen name="class-cards" options={{ title: t('crCards') }} />
+        <Stack.Screen name="class-hands" options={{ title: t('crHands') }} />
+        <Stack.Screen name="class-feed" options={{ title: t('crFeed') }} />
+        <Stack.Screen name="class-board" options={{ title: t('crBoard') }} />
         <Stack.Screen name="report" options={{ ...over, title: t('chReport') }} />
         <Stack.Screen name="+not-found" options={{ title: '' }} />
       </Stack>

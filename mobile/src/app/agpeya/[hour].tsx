@@ -89,7 +89,7 @@ export default function AgpeyaHourScreen() {
                   if (y != null) scroll.current?.scrollTo({ y: Math.max(0, y - 8), animated: true });
                 }}
                 style={({ pressed }) => [styles.menuRow, { borderBottomColor: c.border, opacity: pressed ? 0.6 : 1 }]}>
-                <Text style={{ color: c.text, fontSize: 16, textAlign: readLang === 'ar' ? 'right' : 'left' }}>{s}</Text>
+                <Text style={{ color: c.text, fontSize: 16, textAlign: readLang === 'ar' ? 'right' : 'left' }}>{typeof s === 'string' ? s : s.title}</Text>
               </Pressable>
             ))}
           </ScrollView>

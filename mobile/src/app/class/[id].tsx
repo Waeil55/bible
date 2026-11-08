@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CodeCard, JoinWithCode } from '@/components/church/ClassCode';
+import { StudyCard, Tool } from '@/components/church/classroom';
 import { VideoThumb, ago } from '@/components/church/bits';
 import { Icon, type IconName } from '@/components/Icon';
 import { Button, Empty, ErrorView, Field, Loading, SectionTitle, wide } from '@/components/ui';
@@ -13,6 +14,7 @@ import {
   addLesson, admit, classKind, deleteClass, deleteLesson, enrollments, getClass, isOwner, lessons, myEnrollment, myMembership, unenroll,
   updateClass, youtubeId, type Enrollment, type Lesson,
 } from '@/lib/church';
+import { classroomSummary, type Study } from '@/lib/classroom';
 import { myUid, type Doc } from '@/lib/cloud';
 import { useAsync, useLang, useReloadOnReturn, useT, useTheme } from '@/lib/hooks';
 import { useApp } from '@/lib/store';
@@ -42,12 +44,14 @@ export default function ClassScreen() {
     const lead = role === 'pastor' || (role === 'teacher' && k.data.teacherId === myUid());
     const open = k.data.status === 'active';
     const canRead = lead || isOwner() || (open && Boolean(role) && (meeting || e?.status === 'active'));
-    const [ls, pending, members] = await Promise.all([
+    const [ls, pending, members, room] = await Promise.all([
       canRead ? lessons(classId) : Promise.resolve([] as Doc<Lesson>[]),
       lead && !meeting ? enrollments(classId, 'pending') : Promise.resolve([] as Doc<Enrollment>[]),
       lead && !meeting ? enrollments(classId, 'active') : Promise.resolve([] as Doc<Enrollment>[]),
+      // the classroom (lib/classroom.ts): what is live, the hands up, the reader's progress, the latest feed lines
+      classroomSummary(classId, canRead, lead),
     ]);
-    return { k: k.data, meeting, m, e, role, lead, open, canRead, lessons: ls, pending, members };
+    return { k: k.data, meeting, m, e, role, lead, open, canRead, lessons: ls, pending, members, room };
   }, [classId, session?.userId]);
   useReloadOnReturn(reload);
 
@@ -146,6 +150,36 @@ export default function ClassScreen() {
           }}
         />
       )}
+
+      {/* the classroom: what the class studies now, anything live, and its tools */}
+      {canRead ? (
+        <>
+          <StudyCard classId={classId} study={k.study as Study | null | undefined} lead={lead} canOpen={canRead} />
+          {data.room.live.map((d) => (
+            <Pressable
+              key={d.id}
+              onPress={() => router.push({ pathname: d.data.mode === 'exam' ? '/class-exam' : '/class-challenge', params: { id: classId, ch: d.id } })}
+              accessibilityRole="button"
+              style={({ pressed }) => [st.live, { backgroundColor: c.tint, flexDirection: rtl ? 'row-reverse' : 'row', opacity: pressed ? 0.85 : 1 }]}>
+              <Icon name={d.data.mode === 'exam' ? 'exam' : 'bolt'} color={c.dark ? '#18130e' : '#fff'} size={24} />
+              <View style={{ flex: 1 }}>
+                <Text style={[{ color: c.dark ? '#18130e' : '#fff', fontWeight: '800', fontSize: 16 }, align]}>{d.data.mode === 'exam' ? t('crExamOpen') : t('crLiveNow')}</Text>
+                <Text style={[{ color: c.dark ? '#3a2410' : 'rgba(255,255,255,0.9)', fontSize: 13 }, align]} numberOfLines={1}>{d.data.title}</Text>
+              </View>
+              <Text style={{ color: c.dark ? '#18130e' : '#fff', fontWeight: '800' }}>{d.data.mode === 'exam' ? t('crTakeExam') : t('crJoinLive')}</Text>
+            </Pressable>
+          ))}
+          <SectionTitle>{t('crTools')}</SectionTitle>
+          <View style={[st.grid, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+            <Tool icon="bolt" title={t('crChallenges')} detail={data.room.recent?.length ? data.room.recent[0].data.title : lead ? t('crNewChallenge') : undefined} onPress={() => router.push({ pathname: '/class-challenges', params: { id: classId } })} />
+            <Tool icon="cards" title={t('crCards')} onPress={() => router.push({ pathname: '/class-cards', params: { id: classId } })} />
+            <Tool icon="hand" title={lead ? t('crHands') : t('crHand')} detail={data.room.hands.length ? t('crHandsUp', { n: data.room.hands.length }) : undefined} hot={lead && data.room.hands.length > 0} onPress={() => router.push({ pathname: '/class-hands', params: { id: classId } })} />
+            <Tool icon="chat" title={t('crChat')} onPress={() => router.push({ pathname: '/class-hands', params: { id: classId, tab: 'chat' } })} />
+            <Tool icon="feed" title={t('crFeed')} detail={data.room.feed[0]?.data.title || data.room.feed[0]?.data.text?.slice(0, 60)} onPress={() => router.push({ pathname: '/class-feed', params: { id: classId } })} />
+            <Tool icon="trophy" title={t('crBoard')} detail={data.room.progress ? [t('crPoints', { n: data.room.progress.points || 0 }), data.room.progress.streak ? t('crStreak', { n: data.room.progress.streak }) : null].filter(Boolean).join(' · ') : undefined} onPress={() => router.push({ pathname: '/class-board', params: { id: classId } })} />
+          </View>
+        </>
+      ) : null}
 
       {lead && !meeting ? <CodeCard classId={classId} k={k} /> : null}
 
@@ -270,4 +304,6 @@ const st = StyleSheet.create({
   locked: { gap: 8, alignItems: 'center', padding: 8 },
   person: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 10, gap: 8, alignItems: 'center', marginBottom: 6 },
   tools: { gap: 8 },
+  live: { borderRadius: 16, padding: 14, gap: 12, alignItems: 'center', marginTop: 4 },
+  grid: { flexWrap: 'wrap', gap: 10, justifyContent: 'space-between' },
 });

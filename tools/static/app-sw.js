@@ -7,15 +7,15 @@
 // - Opening the app asks the network first, so a new version shows at once. With no answer within NAV_WAIT, or none at
 //   all, the kept page opens; it always matches the kept code, since both come from the same build.
 // - The data files the app reads (…/api/….json on the Render site) are kept as they are opened, as the phone app keeps
-//   them (lib/api.ts): files that never change are read from what is kept, files that can change from the network
-//   first. They outlive new versions of the app; the oldest go once there are more than DATA_MAX.
+//   them (lib/api.ts), and a kept file always answers at once: a page never waits on a weak connection for a file it
+//   has. A file that can change (the book list, catalogs) is fetched again behind it, so the next opening has the new
+//   one. They outlive new versions of the app; the oldest go once there are more than DATA_MAX.
 // - Everything else passes straight through: the AI helper, accounts, recordings (range requests), other sites.
 const VERSION = __VERSION__;
 const BASE = __BASE__;
 const FILES = __FILES__; // paths under BASE; '' is the app's page
 const CHANGES = __CHANGES__; // lib/api.ts: the data files whose content can change
 const NAV_WAIT = __NAV_WAIT__;
-const DATA_WAIT = __DATA_WAIT__;
 const DATA_MAX = 3000;
 const APP = 'm-app-'; // + VERSION
 const DATA = 'm-data';
@@ -106,9 +106,9 @@ async function data(e, req, rel) {
     return res;
   });
   if (!kept) return net;
-  // a file that can change: the network's answer if it comes in time, otherwise what was kept
+  // a file that can change: what was kept now (a weak connection must not hold the page), the new one for next time
   keep(e, net.catch(() => {}));
-  return Promise.race([net.then((res) => (res.status >= 500 ? kept : res), () => kept), wait(DATA_WAIT).then(() => kept)]);
+  return kept;
 }
 
 // The oldest data files go first (a cache lists what it holds in the order it was put there).

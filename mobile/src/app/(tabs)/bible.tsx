@@ -49,8 +49,8 @@ function useChapterText(book: string, chapter: number, code: string) {
   const vb = vBook.data && vBook.data.book === book && vBook.data.code === code ? vBook.data : null;
   // a verse with no words in this version (the sources of the Deuterocanon differ in length) is not shown
   const verses: ReaderVerse[] = useMemo(() => (!data ? [] : (own ? data.verses : versionVerses(data.verses, vb?.chapters[chapter - 1])).filter((v) => verseText(v, code).trim())), [data, own, vb, chapter, code]);
-  const missing = !own && !vBook.loading && !!data && verses.length === 0;
-  return { data, error, loading, reload, own, vb, verses, missing };
+  const missing = !own && !vBook.loading && !vBook.error && !!data && verses.length === 0;
+  return { data, error, loading, reload, own, vb, verses, missing, vError: vBook.error, vReload: vBook.reload };
 }
 
 export default function BibleScreen() {
@@ -642,6 +642,9 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
 
   if (text.loading && !data) return <Loading />;
   if (text.error && !data) return <ErrorView error={text.error} onRetry={text.reload} />;
+  // loaded, but nothing came: never a spinner that does not end
+  if (!data) return <ErrorView error={new Error(t('notFound'))} onRetry={text.reload} />;
+  if (text.vError && !vb) return <ErrorView error={text.vError} onRetry={text.vReload} />;
   if (text.missing) {
     return (
       <View style={styles.missing}>
@@ -650,7 +653,7 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
       </View>
     );
   }
-  if (!data || (!own && !vb)) return <Loading />;
+  if (!own && !vb) return <Loading />;
   return (
     <FlatList
       ref={list}

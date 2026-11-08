@@ -281,5 +281,8 @@ node store/tools/shoot.js ../shots-raw/iphone-en iphone en
 node store/tools/frame.js ../shots-raw/iphone-en store/screenshots/iphone-6.9/en iphone en
 ```
 
-The folders are `iphone-6.9`, `ipad-13` and `android-phone`. `node store/tools/frame.js --graphics store/graphics`
+The folders are `iphone-6.9`, `ipad-13` and `android-phone`. Empty each folder first: a picture with an old name would
+stay. There are ten screens; Google Play takes eight phone pictures at most, so `frame.js` gives Android the first eight
+(without the readings and share screens). To shoot the built site instead of `serve.js`, set `SHOOT_BASE`, for example
+`http://127.0.0.1:8799/m` for the `/m/` app in `dist-web`. `node store/tools/frame.js --graphics store/graphics`
 remakes the Play icon and feature graphic.

@@ -72,7 +72,7 @@ function browser({ source, net = () => 'offline', cached = {} }) {
 }
 
 const basic = (body, status = 200) => Object.defineProperty(new Response(body, { status }), 'type', { value: 'basic' });
-const source = (version = 'v2') => workerSource({ base: '/m/', files: FILES, version, changes: changesRule(), navWait: WAIT, dataWait: WAIT });
+const source = (version = 'v2') => workerSource({ base: '/m/', files: FILES, version, changes: changesRule(), navWait: WAIT });
 const site = (url) => (url.startsWith(`${ORIGIN}/m/`) ? basic(`file ${url.slice(ORIGIN.length)}`) : undefined);
 
 test('the worker follows the phone app\'s rule for files that can change, and the page registers it for /m/', () => {
@@ -145,14 +145,22 @@ test('a missing file is not kept, so the app asks again next time', async () => 
   assert.strictEqual(b.store.get('m-data').map.size, 0);
 });
 
-test('a file that can change comes from the network first, and from what was kept when it is off or slow', async () => {
+test('a file that can change: what was kept at once, and the new one kept for next time', async () => {
   const kept = { 'm-data': { [`${API}books.json`]: 'kept books' } };
   let b = browser({ source: source(), net: () => new Response('new books'), cached: kept });
+  assert.deepStrictEqual(await b.request(`${API}books.json`), { status: 200, body: 'kept books' });
+  await new Promise((r) => setTimeout(r, 5));
   assert.deepStrictEqual(await b.request(`${API}books.json`), { status: 200, body: 'new books' });
   b = browser({ source: source(), cached: kept });
   assert.deepStrictEqual(await b.request(`${API}books.json`), { status: 200, body: 'kept books' });
+  // a weak connection does not hold the page: what was kept answers before the network does
   b = browser({ source: source(), net: () => ({ slow: new Response('late books') }), cached: kept });
+  const t0 = Date.now();
   assert.deepStrictEqual(await b.request(`${API}books.json`), { status: 200, body: 'kept books' });
+  assert.ok(Date.now() - t0 < WAIT, 'answered without waiting for the network');
+  // never kept: the network's answer
+  b = browser({ source: source(), net: () => new Response('first books') });
+  assert.deepStrictEqual(await b.request(`${API}books.json`), { status: 200, body: 'first books' });
 });
 
 test('the AI helper, accounts, recordings and the worker itself pass straight through', async () => {

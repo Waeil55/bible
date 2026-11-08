@@ -229,6 +229,24 @@ service cloud.firestore {
           && kindOf(d) in ['class', 'meeting'] && d.get('access', 'approval') in ['open', 'approval'];
       }
       function cls() { return get(/databases/$(database)/documents/classes/$(classId)).data; }
+      // What the class studies now (the teacher's choice: a Bible passage, an Agpeya hour, a saint's day, a church book).
+      function studyOk(d) {
+        return !('study' in d) || d.study == null || (d.study is map
+          && d.study.keys().hasOnly(['kind', 'book', 'chapter', 'from', 'to', 'hour', 'm', 'd', 'bookId', 'n', 'lang', 'title', 'note', 'setAt', 'by'])
+          && d.study.kind in ['bible', 'agpeya', 'saint', 'book'] && optStr(d.study, 'title', 200) && optStr(d.study, 'note', 1000));
+      }
+      // Those who take part: the class is open, and the reader is admitted (in a meeting: any active member of the church).
+      function admitted() {
+        return activeRole(cls().churchId, ['pastor', 'teacher', 'member'])
+          && exists(/databases/$(database)/documents/classes/$(classId)/enrollments/$(request.auth.uid))
+          && get(/databases/$(database)/documents/classes/$(classId)/enrollments/$(request.auth.uid)).data.status == 'active';
+      }
+      function meetingMember() {
+        return kindOf(cls()) == 'meeting' && activeRole(cls().churchId, ['pastor', 'teacher', 'member']);
+      }
+      function inClass() { return signedIn() && cls().status == 'active' && cls().churchOk == true && (meetingMember() || admitted()); }
+      function canSee() { return leads(cls()) || isOwner() || inClass(); }
+      function takesPart() { return leads(cls()) || inClass(); }
 
       allow read: if (resource.data.churchOk == true && resource.data.status == 'active') || leads(resource.data) || isOwner();
       allow create: if activeRole(request.resource.data.churchId, ['pastor', 'teacher']) && mayWrite()
@@ -236,17 +254,131 @@ service cloud.firestore {
         && request.resource.data.teacherId == request.auth.uid
         && request.resource.data.status == 'active' && request.resource.data.churchOk == true
         && request.resource.data.keys().hasOnly(['churchId', 'churchName', 'teacherId', 'teacherName', 'title', 'description',
-          'schedule', 'kind', 'access', 'status', 'churchOk', 'createdAt'])
+          'schedule', 'kind', 'access', 'status', 'churchOk', 'createdAt', 'study'])
         && optStr(request.resource.data, 'teacherName', 80) && optStr(request.resource.data, 'churchName', 120)
         && request.resource.data.createdAt == request.time
-        && classOk(request.resource.data);
-      // Its teacher or the pastor edits it and closes or reopens it; nobody moves it, renames its teacher, changes its
-      // counts, or turns a class into a meeting (its lessons would open to the whole church) or back.
+        && classOk(request.resource.data) && studyOk(request.resource.data);
+      // Its teacher or the pastor edits it, closes or reopens it, and chooses what it studies; nobody moves it, renames
+      // its teacher, changes its counts, or turns a class into a meeting (its lessons would open to the whole church) or back.
       allow update: if leads(resource.data) && churchActive(resource.data.churchId)
-        && onlyChanges(['title', 'description', 'schedule', 'access', 'status'])
+        && onlyChanges(['title', 'description', 'schedule', 'access', 'status', 'study'])
         && request.resource.data.status in ['active', 'archived']
-        && classOk(request.resource.data);
+        && classOk(request.resource.data) && studyOk(request.resource.data);
       allow delete: if leads(resource.data) || isOwner();
+
+      // ---- the classroom (functions/src/classroom.js) ----
+      // Challenges (a live quiz everyone answers at once) and exams: the teacher writes the questions, without their
+      // answers; the answer key sits in secret/key, which only the class's leaders read. Answers and scores are the
+      // backend's (answerChallenge, submitExam, endChallenge).
+      match /challenges/{challengeId} {
+        function chOk(d) {
+          return str(d.title, 200) && d.title.size() > 0 && d.mode in ['live', 'exam'] && d.status in ['draft', 'live', 'ended']
+            && d.questions is list && d.questions.size() <= 60 && d.current is int
+            && (!('seconds' in d) || (d.seconds is int && d.seconds >= 5 && d.seconds <= 300))
+            && (!('minutes' in d) || (d.minutes is int && d.minutes >= 1 && d.minutes <= 180))
+            && optStr(d, 'source', 300);
+        }
+        allow read: if canSee();
+        allow create: if leads(cls()) && mayWrite() && cls().status == 'active'
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.keys().hasOnly(['title', 'mode', 'status', 'questions', 'current', 'questionAt', 'seconds', 'minutes',
+            'openUntil', 'showAnswers', 'reveal', 'source', 'createdBy', 'createdByName', 'createdAt'])
+          && optStr(request.resource.data, 'createdByName', 80)
+          && request.resource.data.createdAt == request.time
+          && chOk(request.resource.data);
+        // The teacher runs it: the question open now, its opening time, the answers revealed so far. The end (scores,
+        // winners) is the backend's.
+        allow update: if leads(cls()) && resource.data.status != 'ended'
+          && onlyChanges(['title', 'status', 'questions', 'current', 'questionAt', 'seconds', 'minutes', 'openUntil', 'showAnswers', 'reveal', 'source'])
+          && request.resource.data.status in ['draft', 'live']
+          && chOk(request.resource.data);
+        allow delete: if leads(cls()) || isOwner();
+
+        match /secret/{doc} {
+          allow read, write: if leads(cls());
+        }
+        // Each student's answers and score (the leaderboard): read by the class, written by the backend.
+        match /answers/{uid} {
+          allow read: if canSee();
+        }
+      }
+
+      // Flashcards (verses to learn by heart, questions and answers, saints and feasts): the teacher's deck.
+      match /cards/{cardId} {
+        function cardOk(d) {
+          return d.kind in ['verse', 'qa', 'saint'] && str(d.front, 1500) && d.front.size() > 0 && str(d.back, 3000) && optStr(d, 'ref', 60);
+        }
+        allow read: if canSee();
+        allow create: if leads(cls()) && mayWrite() && cls().status == 'active'
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.keys().hasOnly(['kind', 'front', 'back', 'ref', 'createdBy', 'createdAt'])
+          && request.resource.data.createdAt == request.time && cardOk(request.resource.data);
+        allow update: if leads(cls()) && onlyChanges(['kind', 'front', 'back', 'ref']) && cardOk(request.resource.data);
+        allow delete: if leads(cls()) || isOwner();
+      }
+
+      // Each student's progress in the class (points, streak, badges): the class sees it (the leaderboard); only the
+      // backend writes it.
+      match /progress/{uid} {
+        allow read: if canSee();
+      }
+
+      // A raised hand (one per student: the document is theirs): a question to ask or a wish to chat. The student
+      // raises and lowers it; the teacher marks it being answered or done, and may write the answer.
+      match /hands/{uid} {
+        allow read: if canSee();
+        allow create: if inClass() && uid == request.auth.uid && mayWrite()
+          && request.resource.data.keys().hasOnly(['uid', 'name', 'kind', 'text', 'status', 'raisedAt'])
+          && request.resource.data.uid == uid && optStr(request.resource.data, 'name', 80)
+          && request.resource.data.kind in ['question', 'chat'] && optStr(request.resource.data, 'text', 500)
+          && request.resource.data.status == 'raised' && request.resource.data.raisedAt == request.time;
+        allow update: if (inClass() && uid == request.auth.uid && mayWrite()
+            && onlyChanges(['kind', 'text', 'status', 'raisedAt']) && request.resource.data.status == 'raised'
+            && request.resource.data.kind in ['question', 'chat'] && optStr(request.resource.data, 'text', 500))
+          || (leads(cls()) && onlyChanges(['status', 'answer', 'answeredAt'])
+            && request.resource.data.status in ['raised', 'answering', 'done'] && optStr(request.resource.data, 'answer', 1000));
+        allow delete: if signedIn() && (uid == request.auth.uid || leads(cls()) || isOwner());
+      }
+
+      // The class chat: written by the backend (sendClassMessage: no links from students, rate limits); read by the
+      // class; a message is deleted by its writer or a leader.
+      match /chat/{messageId} {
+        allow read: if canSee();
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || leads(cls()) || isOwner());
+      }
+
+      // The class feed: the teacher's posts, and the lines the backend adds (a lesson, the study, a challenge's
+      // results, a badge). Everyone in the class reacts (one reaction per person) and comments.
+      match /feed/{itemId} {
+        allow read: if canSee();
+        allow create: if leads(cls()) && mayWrite() && cls().status == 'active'
+          && request.resource.data.kind == 'post' && request.resource.data.by == request.auth.uid
+          && request.resource.data.keys().hasOnly(['kind', 'refId', 'title', 'text', 'by', 'byName', 'createdAt', 'reactionCount', 'commentCount', 'reactions'])
+          && str(request.resource.data.text, 3000) && request.resource.data.text.size() > 0 && optStr(request.resource.data, 'title', 200)
+          && optStr(request.resource.data, 'byName', 80)
+          && request.resource.data.reactionCount == 0 && request.resource.data.commentCount == 0
+          && request.resource.data.createdAt == request.time;
+        allow update: if leads(cls()) && resource.data.by == request.auth.uid && onlyChanges(['title', 'text'])
+          && str(request.resource.data.text, 3000) && optStr(request.resource.data, 'title', 200);
+        allow delete: if leads(cls()) || isOwner();
+
+        match /reactions/{uid} {
+          allow read: if canSee();
+          allow create, update: if takesPart() && uid == request.auth.uid && mayWrite()
+            && request.resource.data.keys().hasOnly(['kind', 'name', 'createdAt'])
+            && request.resource.data.kind in ['like', 'love', 'amen', 'pray'] && optStr(request.resource.data, 'name', 80);
+          allow delete: if signedIn() && uid == request.auth.uid;
+        }
+        match /comments/{commentId} {
+          allow read: if canSee();
+          allow create: if takesPart() && mayWrite()
+            && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt'])
+            && request.resource.data.uid == request.auth.uid && optStr(request.resource.data, 'name', 80)
+            && str(request.resource.data.text, 1000) && request.resource.data.text.size() > 0
+            && request.resource.data.createdAt == request.time;
+          allow delete: if signedIn() && (resource.data.uid == request.auth.uid || leads(cls()) || isOwner());
+        }
+      }
 
       // The class's join code (written by the backend: newClassCode): its own teacher and the pastor read it, nobody
       // else. The lookup from code to class (classCodes) is backend only.
@@ -267,14 +399,6 @@ service cloud.firestore {
       // Lessons, notes and homework (a meeting's topics): written by the teacher or the pastor; read by those admitted
       // to a class, and by every active member of the church for a meeting.
       match /lessons/{lessonId} {
-        function admitted() {
-          return activeRole(cls().churchId, ['pastor', 'teacher', 'member'])
-            && exists(/databases/$(database)/documents/classes/$(classId)/enrollments/$(request.auth.uid))
-            && get(/databases/$(database)/documents/classes/$(classId)/enrollments/$(request.auth.uid)).data.status == 'active';
-        }
-        function meetingMember() {
-          return kindOf(cls()) == 'meeting' && activeRole(cls().churchId, ['pastor', 'teacher', 'member']);
-        }
         function lessonOk(d) {
           return str(d.title, 200) && d.title.size() > 0 && optStr(d, 'body', 10000)
             && (!('youtubeId' in d) || d.youtubeId == null || (d.youtubeId is string && d.youtubeId.matches('[A-Za-z0-9_-]{11}')));
