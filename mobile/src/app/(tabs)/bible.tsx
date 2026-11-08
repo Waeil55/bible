@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChapterSwiper } from '@/components/ChapterSwiper';
 import { GlassPanel } from '@/components/Glass';
 import { Icon, type IconName } from '@/components/Icon';
-import { Parchment } from '@/components/Parchment';
+import { ReadingSurface, useLook } from '@/components/Reading';
 import { ReaderSettings } from '@/components/ReaderSettings';
 import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { VerseSheet } from '@/components/VerseSheet';
@@ -29,9 +29,9 @@ import { usePage } from '@/lib/page';
 import { getPlace, loadPlace, rememberVerse } from '@/lib/place';
 import { getState, markKey, noteChapterOpened, noteChapterRead, setPrefs, setState, useApp, type Mark } from '@/lib/store';
 import { seeThrough, tabBarStyle, useTabBarSpace } from '@/lib/tabBar';
-import { onParchment, PARCHMENT, type Palette } from '@/lib/theme';
+import { MARGINS, versionFont, type FontId, type MarginId } from '@/lib/look';
+import { onTint, type Palette } from '@/lib/theme';
 import { fontFor, isOwn, listVersions, loadVersionBook, versionVerses, verseText, type ReaderVerse, type Version } from '@/lib/translations';
-import { paintWebShellEdge } from '@/lib/webShell';
 
 const SPEEDS = [0.5, 0.9, 1.4, 2.1, 3]; // auto-scroll, points per frame (about 60 frames a second)
 const NATIVE_MOTION = Platform.OS !== 'web';
@@ -54,10 +54,10 @@ function useChapterText(book: string, chapter: number, code: string) {
 }
 
 export default function BibleScreen() {
-  const theme = useTheme();
-  // the classic theme reads on parchment
-  const paper = theme.name === 'classic';
-  const c = useMemo(() => (paper ? onParchment(theme) : theme), [paper, theme]);
+  // the reading look: the theme's colours (on parchment in the classic theme) or the reader's own, its font and margins
+  const look = useLook();
+  const c = look.c;
+  const readFont: FontId = look.font === 'bold' && !look.fontsReady ? 'book' : look.font;
   const t = useT();
   const lang = useLang();
   const insets = useSafeAreaInsets();
@@ -114,15 +114,6 @@ export default function BibleScreen() {
       void activateKeepAwakeAsync('reader').catch(() => undefined);
       return () => void deactivateKeepAwake('reader').catch(() => undefined);
     }, [keepAwake]),
-  );
-
-  // the page around the app (on the web) has the parchment's edge colour while the parchment is on screen
-  useFocusEffect(
-    useCallback(() => {
-      if (!paper) return undefined;
-      paintWebShellEdge(PARCHMENT.edge);
-      return () => paintWebShellEdge(null);
-    }, [paper]),
   );
 
   // read mode: the tab bar (and the mini player above it) hide too
@@ -200,6 +191,8 @@ export default function BibleScreen() {
         code={code}
         version={version}
         palette={c}
+        readFont={readFont}
+        margin={look.margin}
         readMode={readMode}
         audioVerse={active ? audio.verse : 0}
         audioWord={active ? audio.word : -1}
@@ -212,15 +205,15 @@ export default function BibleScreen() {
         onStopAutoScroll={stopAutoScroll}
       />
     ),
-    [code, version, c, readMode, audio.verse, audio.word, audio.credit, scrolling, speed, go, onScrolled, stopAutoScroll],
+    [code, version, c, readFont, look.margin, readMode, audio.verse, audio.word, audio.credit, scrolling, speed, go, onScrolled, stopAutoScroll],
   );
 
-  const shade = paper ? PARCHMENT.edge : c.bg;
+  const shade = look.edge;
   const barMove = { opacity: bars, transform: [{ translateY: bars.interpolate({ inputRange: [0, 1], outputRange: [-(insets.top + BAR + 16), 0] }) }] };
 
   return (
-    <View style={[styles.flex, { backgroundColor: c.bg }]}>
-      {paper ? <Parchment /> : null}
+    // (the page around the app, on the web, takes the edge colour of the parchment or of the reader's own page)
+    <ReadingSurface look={look} screen>
       {Platform.OS === 'web'
         ? <ChapterSwiper book={book} chapter={chapter} rightToLeft={lang === 'ar'} renderPage={renderPage} />
         : <ChapterPager book={book} chapter={chapter} rightToLeft={lang === 'ar'} renderPage={renderPage} />}
@@ -261,7 +254,7 @@ export default function BibleScreen() {
             <Text style={[styles.rbText, { color: c.text }]}>−</Text>
           </Pressable>
           <Pressable onPress={() => setScrolling((v) => !v)} style={[styles.rbMain, { backgroundColor: c.tint }]} accessibilityRole="button" accessibilityLabel={t('autoScroll')}>
-            <Icon name={scrolling ? 'pause' : 'scroll'} size={20} color={c.dark ? '#18130e' : '#fff'} />
+            <Icon name={scrolling ? 'pause' : 'scroll'} size={20} color={onTint(c)} />
           </Pressable>
           <Pressable onPress={() => setSpeed((s) => Math.min(SPEEDS.length - 1, s + 1))} style={styles.rbBtn} accessibilityRole="button" accessibilityLabel={t('faster')}>
             <Text style={[styles.rbText, { color: c.text }]}>+</Text>
@@ -272,7 +265,7 @@ export default function BibleScreen() {
 
       <ReaderSettings open={settings} onClose={() => setSettings(false)} onReadMode={enterReadMode} />
       <VerseSheet book={book} chapter={chapter} verse={selected} onClose={() => setSelected(null)} onListen={(n) => void audio.fromVerse(n)} />
-    </View>
+    </ReadingSurface>
   );
 }
 
@@ -391,6 +384,8 @@ interface PageProps {
   code: string;
   version: Version | undefined;
   palette: Palette;
+  readFont: FontId;
+  margin: MarginId;
   readMode: boolean;
   audioVerse: number;
   audioWord: number;
@@ -403,7 +398,7 @@ interface PageProps {
   onStopAutoScroll: () => void;
 }
 
-const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, version, palette: c, readMode, audioVerse, audioWord, credit, autoScroll, speed, go, onSelect, onScrolled, onStopAutoScroll }: PageProps) {
+const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, version, palette: c, readFont, margin, readMode, audioVerse, audioWord, credit, autoScroll, speed, go, onSelect, onScrolled, onStopAutoScroll }: PageProps) {
   const t = useT();
   const lang = useLang();
   const insets = useSafeAreaInsets();
@@ -421,7 +416,7 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
   const text = useChapterText(book, chapter, code);
   const { verses, own, vb, data } = text;
   const rtl = code === 'ar' || version?.dir === 'rtl';
-  const font = fontFor(code);
+  const font = versionFont(readFont, code, fontFor(code));
   const list = useRef<FlatList<ReaderVerse>>(null);
   const [flash, setFlash] = useState<number | null>(null);
   const offset = useRef(0);
@@ -573,7 +568,7 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
         verse={item}
         text={verseText(item, code)}
         second={parallel && parallel !== code ? (isOwn(parallel) ? verseText(item, parallel) : secondBook.data?.chapters[chapter - 1]?.[item.n - 1] || '') : ''}
-        secondFont={parallel ? fontFor(parallel) : undefined}
+        secondFont={parallel ? versionFont(readFont, parallel, fontFor(parallel)) : undefined}
         rtl={rtl}
         font={font}
         base={code === 'ar' ? 21 : 19}
@@ -589,7 +584,7 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
         onPress={onSelect}
       />
     ),
-    [code, rtl, font, scale, spacing, showNums, marks, book, chapter, audioVerse, audioWord, flash, c, onSelect, setRow, parallel, secondBook.data],
+    [code, rtl, font, scale, spacing, showNums, marks, book, chapter, audioVerse, audioWord, flash, c, onSelect, setRow, parallel, secondBook.data, readFont],
   );
 
   const bookName = own ? bookById(book)?.[lang] : vb?.name || bookById(book)?.[lang];
@@ -662,7 +657,7 @@ const ChapterPage = memo(function ChapterPage({ book, chapter, active, code, ver
       renderItem={renderItem}
       ListHeaderComponent={header}
       ListFooterComponent={footer}
-      contentContainerStyle={[styles.listPad, wide, { paddingTop: topRoom }, !readMode && { paddingBottom: tabSpace }]}
+      contentContainerStyle={[styles.listPad, wide, { paddingTop: topRoom, paddingHorizontal: MARGINS[margin].reader }, !readMode && { paddingBottom: tabSpace }]}
       onViewableItemsChanged={onViewable}
       viewabilityConfig={VIEWABLE}
       onScroll={onScroll}
@@ -701,7 +696,7 @@ const VerseRow = memo(function VerseRow({ verse, text, second, secondFont, rtl, 
   const ref = useCallback((row: View | null) => rowRef(n, row), [rowRef, n]);
   const fs = base * scale;
   const bg = speaking || flash ? c.chip : mark?.hl ? c.highlight[mark.hl] : 'transparent';
-  const now = { backgroundColor: c.dark ? 'rgba(214, 180, 90, 0.38)' : 'rgba(233, 196, 106, 0.55)', borderRadius: 4 };
+  const now = { backgroundColor: c.now, borderRadius: 4 };
   return (
     <Pressable ref={ref} onPress={() => onPress(verse)} accessibilityHint={String(verse.n)} style={({ pressed }) => [styles.verse, { backgroundColor: bg, opacity: pressed ? 0.7 : 1, borderColor: speaking ? c.tint : 'transparent' }]}>
       <Text style={{ color: c.text, fontSize: fs, lineHeight: fs * (rtl ? 1.85 : 1.62) * spacing, textAlign: rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr', fontFamily: font }}>

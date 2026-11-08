@@ -7,13 +7,23 @@ import { useSyncExternalStore } from 'react';
 
 import * as auth from './auth';
 import { iso } from './plans';
-import type { HighlightColor, ThemeName } from './theme';
+import type { BaseTheme, HighlightColor } from './theme';
 import type { Lang } from './types';
 
 export interface Prefs {
   uiLang: Lang;
   readLang: Lang;
-  theme: ThemeName | 'system';
+  /** the theme, as the first versions knew them: a newer theme (palette) keeps its light or dark one here for older copies of the app */
+  theme: BaseTheme | 'system';
+  /** a theme beyond the first three, by name (lib/theme.ts); '' = theme says. Set both with chooseTheme (lib/look.ts). */
+  palette: string;
+  /** the reader's own text and page colours for reading ('' = the theme's) */
+  readText: string;
+  readBg: string;
+  /** the reading pages' font, margins and paper (lib/look.ts: FontId, MarginId, PaperPref) */
+  readFont: string;
+  readMargin: string;
+  readPaper: string;
   /** this phone has been through the one move from the white page to the parchment (moveToParchment) */
   parchmentOnce: boolean;
   fontScale: number;
@@ -95,7 +105,7 @@ const initial = (): AppState => {
   const lang = deviceLang();
   return {
     ready: false,
-    prefs: { uiLang: lang, readLang: lang, theme: 'classic', parchmentOnce: false, fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', parallel: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '', blocked: {} },
+    prefs: { uiLang: lang, readLang: lang, theme: 'classic', palette: '', readText: '', readBg: '', readFont: 'book', readMargin: 'normal', readPaper: 'auto', parchmentOnce: false, fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', parallel: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '', blocked: {} },
     marks: {},
     plan: { id: null, start: null, done: {}, read: {} },
     history: { last: { book: 'Gen', chapter: 1 }, chapters: [], readings: [], read: {} },
@@ -177,7 +187,7 @@ const showsWhite = (theme: Prefs['theme']) => theme === 'light' || (theme === 's
  */
 export function moveToParchment(prefs: Prefs): Prefs {
   if (prefs.parchmentOnce) return prefs;
-  return { ...prefs, parchmentOnce: true, theme: showsWhite(prefs.theme) ? 'classic' : prefs.theme };
+  return { ...prefs, parchmentOnce: true, ...(showsWhite(prefs.theme) && !prefs.palette ? { theme: 'classic' as const } : {}) };
 }
 
 export async function loadState(): Promise<void> {

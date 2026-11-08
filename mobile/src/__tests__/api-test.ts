@@ -29,7 +29,7 @@ beforeEach(() => {
   mockDisk.clear();
   answers.clear();
   asked.length = 0;
-  global.fetch = jest.fn((url: string) => {
+  globalThis.fetch = jest.fn((url: string) => {
     asked.push(url);
     const rel = url.replace(/^.*\/api\//, '');
     const a = answers.get(rel);

@@ -5,15 +5,19 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useButtonsRoom } from '@/components/AskFab';
 import { Html } from '@/components/Html';
+import { ReadingSurface, useLook } from '@/components/Reading';
 import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
-import { useAsync, useT, useTheme } from '@/lib/hooks';
+import { useAsync, useT } from '@/lib/hooks';
+import { MARGINS } from '@/lib/look';
 import { plainText, usePage } from '@/lib/page';
 import { openVerseRef } from '@/lib/refs';
 import type { Lang, LibraryBook } from '@/lib/types';
 
 export default function LibraryChapterScreen() {
-  const c = useTheme();
+  // a chapter of a book is a reading page: the reading look's colours, paper, font and margins
+  const look = useLook();
+  const c = look.c;
   const room = useButtonsRoom();
   const t = useT();
   const { id, n: nParam, lang: l } = useLocalSearchParams<{ id: string; n: string; lang?: string }>();
@@ -34,7 +38,8 @@ export default function LibraryChapterScreen() {
   return (
     <>
       <Stack.Screen options={{ title: book.data?.t || t('library') }} />
-      <ScrollView key={n} style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide, { paddingBottom: Math.max(60, room) }]}>
+      <ReadingSurface look={look} screen>
+      <ScrollView key={n} contentContainerStyle={[styles.pad, wide, { paddingBottom: Math.max(60, room), paddingHorizontal: MARGINS[look.margin].page }]}>
         <Text style={[styles.title, { color: c.text, textAlign: rtl ? 'right' : 'left' }]}>{ch.data.t}</Text>
         {total ? <Text style={{ color: c.muted, marginBottom: 12, textAlign: rtl ? 'right' : 'left' }}>{`${n} / ${total}`}</Text> : null}
         <Html html={ch.data.html} onRef={openVerseRef} />
@@ -43,6 +48,7 @@ export default function LibraryChapterScreen() {
           {total && n < total ? <Button title={t('next')} kind="soft" small icon={rtl ? 'left' : 'right'} onPress={() => go(n + 1)} /> : <View />}
         </View>
       </ScrollView>
+      </ReadingSurface>
     </>
   );
 }

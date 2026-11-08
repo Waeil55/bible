@@ -11,12 +11,15 @@ import { Icon, type IconName } from './Icon';
 export const wide = { width: '100%', maxWidth: 760, alignSelf: 'center' } as const;
 
 // bottom: room to leave at the foot (a tab, under the floating tab bar); by default enough to clear the round buttons
-export function Page({ children, scroll = true, padded = true, bottom, ...rest }: { children: ReactNode; scroll?: boolean; padded?: boolean; bottom?: number } & ScrollViewProps) {
+/** A screen's page. `clear`: no page colour of its own (it lies on a reading page's paper); `gutter`: its side margin. */
+export function Page({ children, scroll = true, padded = true, bottom, clear, gutter, ...rest }: { children: ReactNode; scroll?: boolean; padded?: boolean; bottom?: number; clear?: boolean; gutter?: number } & ScrollViewProps) {
   const c = useTheme();
   const room = useButtonsRoom();
-  if (!scroll) return <View style={[styles.flex, { backgroundColor: c.bg }]}><View style={[styles.flex, wide, padded && styles.pad]}>{children}</View></View>;
+  const bg = clear ? 'transparent' : c.bg;
+  const side = gutter != null && padded ? { paddingHorizontal: gutter } : null;
+  if (!scroll) return <View style={[styles.flex, { backgroundColor: bg }]}><View style={[styles.flex, wide, padded && styles.pad, side]}>{children}</View></View>;
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[padded && styles.pad, styles.bottom, wide, { paddingBottom: bottom ?? Math.max(48, room) }]} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" {...rest}>
+    <ScrollView style={{ backgroundColor: bg }} contentContainerStyle={[padded && styles.pad, side, styles.bottom, wide, { paddingBottom: bottom ?? Math.max(48, room) }]} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic" {...rest}>
       {children}
     </ScrollView>
   );

@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { THEME_LABEL } from '@/components/LookParts';
 import { Button, Field, Group, Page, Row, SectionTitle } from '@/components/ui';
 import { authorName, bookById } from '@/engine';
 import { deleteAccount, emailVerified, sendVerification } from '@/lib/auth';
 import { cloudConfigured } from '@/lib/config';
 import { useLang, useT, useTheme } from '@/lib/hooks';
+import { themeChoice } from '@/lib/look';
 import { focusPassage, setProfile, setState, signOut, syncDown, unblock, useApp } from '@/lib/store';
 
 export default function ProfileScreen() {
@@ -53,7 +55,7 @@ export default function ProfileScreen() {
   ];
   const locale = lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
   const joined = new Date(profile.joined).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
-  const theme = { classic: t('thClassic'), light: t('thLight'), dark: t('thDark'), system: t('thSystem') }[prefs.theme];
+  const theme = t(THEME_LABEL[themeChoice(prefs)]);
 
   // deleting the account from the app (App Store rule 5.1.1(v)); what is saved on this phone stays
   const removeAccount = () => {
@@ -161,7 +163,7 @@ export default function ProfileScreen() {
       <Group>
         <Row icon="globe" title={t('appLanguage')} detail={prefs.uiLang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/settings')} />
         <Row icon="book" title={t('readLanguage')} detail={prefs.readLang === 'ar' ? 'العربية' : 'English'} onPress={() => router.push('/settings')} />
-        <Row icon="moon" title={t('theme')} detail={theme} onPress={() => router.push('/settings')} />
+        <Row icon="moon" title={t('theme')} detail={theme} onPress={() => router.push('/reading')} />
         <Row icon="textSize" title={t('textSize')} detail={`${Math.round(prefs.fontScale * 100)}%`} onPress={() => router.push('/settings')} />
         <Row icon="sparkles" title={t('preferredPastor')} detail={authorName(prefs.author, lang)} onPress={() => router.push('/settings')} last />
       </Group>

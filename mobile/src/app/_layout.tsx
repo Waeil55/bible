@@ -136,6 +136,7 @@ function Nav() {
         <Stack.Screen name="agpeya/index" options={{ title: t('agpeya') }} />
         <Stack.Screen name="agpeya/[hour]" options={{ title: t('agpeya') }} />
         <Stack.Screen name="search" options={{ title: t('search') }} />
+        <Stack.Screen name="reading" options={{ title: t('lookTitle') }} />
         <Stack.Screen name="saved" options={{ title: t('saved') }} />
         <Stack.Screen name="plan" options={{ title: t('plan') }} />
         <Stack.Screen name="library/index" options={{ title: t('library') }} />

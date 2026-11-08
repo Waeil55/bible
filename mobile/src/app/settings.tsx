@@ -3,12 +3,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { ThemeStrip } from '@/components/LookParts';
 import { Button, Field, Group, Page, Row, SectionTitle, Segmented } from '@/components/ui';
 import { authorName, getBooks, getConfig } from '@/engine';
 import { clearStored, prefetch, storedBytes } from '@/lib/api';
 import { setAiChoice, useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
-import { setPrefs, setReadLang, setSameLang, useApp, type Prefs } from '@/lib/store';
+import { setPrefs, setReadLang, setSameLang, useApp } from '@/lib/store';
 import { bibleFont } from '@/lib/theme';
 import type { Lang } from '@/lib/types';
 
@@ -25,9 +26,6 @@ export default function SettingsScreen() {
   const aiChoice = useAiChoice();
   const authors = Object.keys(getConfig()?.authors || {});
   const langs = [{ value: 'ar' as Lang, label: 'العربية' }, { value: 'en' as Lang, label: 'English' }];
-  const themes: { value: Prefs['theme']; label: string }[] = [
-    { value: 'classic', label: t('thClassic') }, { value: 'light', label: t('thLight') }, { value: 'dark', label: t('thDark') }, { value: 'system', label: t('thSystem') },
-  ];
 
   const downloadAll = async () => {
     const rels = ['bible-text/ar.json', 'bible-text/en.json', ...getBooks().flatMap((b) => Array.from({ length: b.chapters }, (_, i) => `chapter/${encodeURIComponent(b.id)}/${i + 1}.json`))];
@@ -59,7 +57,10 @@ export default function SettingsScreen() {
       )}
 
       <SectionTitle>{t('theme')}</SectionTitle>
-      <Segmented value={prefs.theme} onChange={(v) => setPrefs({ theme: v })} options={themes} />
+      <ThemeStrip />
+      <Group style={styles.below}>
+        <Row icon="sparkles" title={t('lookTitle')} detail={t('lookOpen')} onPress={() => router.push('/reading')} last />
+      </Group>
 
       <SectionTitle>{t('textSize')}</SectionTitle>
       <Group>

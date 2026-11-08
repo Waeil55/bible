@@ -8,9 +8,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Html } from '@/components/Html';
 import { Icon } from '@/components/Icon';
+import { ReadingSurface, useLook } from '@/components/Reading';
 import { CloseButton, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';
-import { useAsync, useT, useTheme } from '@/lib/hooks';
+import { useAppTheme, useAsync, useT } from '@/lib/hooks';
+import { MARGINS } from '@/lib/look';
 import { plainText, usePage } from '@/lib/page';
 import { getPlayer, playAgpeya, toggle, usePlayer } from '@/lib/player';
 import { readAloud } from '@/lib/readAloud';
@@ -19,7 +21,10 @@ import type { AgpeyaHour } from '@/lib/types';
 
 export default function AgpeyaHourScreen() {
   const { hour } = useLocalSearchParams<{ hour: string }>();
-  const c = useTheme();
+  // the hour is a reading page: the reading look's colours, paper, font and margins (the header keeps the theme's)
+  const look = useLook();
+  const c = look.c;
+  const app = useAppTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
   const readLang = useApp((s) => s.prefs.readLang);
@@ -52,24 +57,24 @@ export default function AgpeyaHourScreen() {
   );
 
   return (
-    <View style={[styles.flex, { backgroundColor: c.bg }]}>
+    <ReadingSurface look={look} screen>
       <Stack.Screen
         options={{
           title: data?.title || t('agpeya'),
           headerRight: () => (
             <View style={styles.head}>
               <Pressable onPress={() => void listen()} hitSlop={10} accessibilityRole="button" accessibilityLabel={on ? t('pause') : t('plListenHour')}>
-                <Icon name={on ? 'pause' : 'volume'} color={c.tint} />
+                <Icon name={on ? 'pause' : 'volume'} color={app.tint} />
               </Pressable>
               <Pressable onPress={() => setMenu(true)} hitSlop={10} accessibilityLabel={t('contents')}>
-                <Icon name="more" color={c.tint} />
+                <Icon name="more" color={app.tint} />
               </Pressable>
             </View>
           ),
         }}
       />
       {loading && !data ? <Loading /> : error ? <ErrorView error={error} onRetry={reload} /> : data ? (
-        <ScrollView ref={scroll} contentContainerStyle={[styles.pad, wide]}>
+        <ScrollView ref={scroll} contentContainerStyle={[styles.pad, wide, { paddingHorizontal: MARGINS[look.margin].page }]}>
           <Html html={data.html} size={18} onHeading={(n, y) => { positions.current[n] = y; }} />
         </ScrollView>
       ) : null}
@@ -95,7 +100,7 @@ export default function AgpeyaHourScreen() {
           </ScrollView>
         </View>
       </Modal>
-    </View>
+    </ReadingSurface>
   );
 }
 

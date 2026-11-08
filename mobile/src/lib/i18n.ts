@@ -1,6 +1,7 @@
 import { churchAr, churchEn } from './i18n-church';
 import { classroomAr, classroomEn } from './i18n-classroom';
 import { homeAr, homeEn } from './i18n-home';
+import { lookAr, lookEn } from './i18n-look';
 import { playerAr, playerEn } from './i18n-player';
 import { studyAr, studyEn } from './i18n-study';
 import { ownerAr, ownerEn } from './i18n-owner';
@@ -86,6 +87,7 @@ const ar = {
   ...homeAr,
   ...studyAr,
   ...playerAr,
+  ...lookAr,
 };
 
 type Strings = typeof ar;
@@ -154,6 +156,7 @@ const en: Strings = {
   ...homeEn,
   ...studyEn,
   ...playerEn,
+  ...lookEn,
 };
 
 const STRINGS: Record<Lang, Strings> = { ar, en };

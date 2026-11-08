@@ -1,17 +1,31 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { t as translate, type StringKey } from './i18n';
 import { useApp } from './store';
-import { THEMES, type Palette } from './theme';
+import { themePalette } from './look';
+import type { Palette } from './theme';
 import type { Lang } from './types';
 
-export function useTheme(): Palette {
+/**
+ * The colours a part of the screen is drawn in. A reading page (components/Reading.tsx) gives what is on it the
+ * reading look's colours, which can be the reader's own.
+ */
+export const ThemeOverride = createContext<Palette | null>(null);
+
+/** The theme chosen in the settings (not a reading page's own colours). */
+export function useAppTheme(): Palette {
   const theme = useApp((s) => s.prefs.theme);
+  const palette = useApp((s) => s.prefs.palette);
   const scheme = useColorScheme();
-  if (theme === 'system') return scheme === 'dark' ? THEMES.dark : THEMES.light;
-  return THEMES[theme];
+  return themePalette({ theme, palette }, scheme === 'dark');
+}
+
+export function useTheme(): Palette {
+  const over = useContext(ThemeOverride);
+  const app = useAppTheme();
+  return over ?? app;
 }
 
 export function useLang(): Lang {

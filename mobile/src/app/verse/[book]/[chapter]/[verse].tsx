@@ -6,20 +6,24 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Html } from '@/components/Html';
 import { Icon } from '@/components/Icon';
 import { PastorPicker } from '@/components/PastorPicker';
+import { lookFont, ReadingSurface, useLook } from '@/components/Reading';
 import { Button, Empty, ErrorView, Loading, Page } from '@/components/ui';
 import { authorName, bookById, loadChapter, verseExplanations } from '@/engine';
-import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { useAppTheme, useAsync, useLang, useT } from '@/lib/hooks';
+import { MARGINS } from '@/lib/look';
 import { plainText, usePage } from '@/lib/page';
 import { t as translate } from '@/lib/i18n';
 import { focusPassage, setPrefs, useApp } from '@/lib/store';
-import { bibleFont } from '@/lib/theme';
 
 export default function VerseExplanationScreen() {
   const p = useLocalSearchParams<{ book: string; chapter: string; verse: string; author?: string }>();
   const book = String(p.book);
   const chapter = Number(p.chapter);
   const verse = Number(p.verse);
-  const c = useTheme();
+  // the explanation is a reading page: the reading look's colours, paper, font and margins (the header keeps the theme's)
+  const look = useLook();
+  const c = look.c;
+  const app = useAppTheme();
   const t = useT();
   const lang = useLang();
   const prefAuthor = useApp((s) => s.prefs.author);
@@ -53,15 +57,16 @@ export default function VerseExplanationScreen() {
           title: ref,
           headerRight: () => (
             <Pressable onPress={() => router.push({ pathname: '/share', params: { book, chapter: String(chapter), verse: String(verse) } })} hitSlop={10} accessibilityLabel={t('share')}>
-              <Icon name="share" color={c.tint} />
+              <Icon name="share" color={app.tint} />
             </Pressable>
           ),
         }}
       />
-      <Page>
+      <ReadingSurface look={look} screen>
+      <Page clear gutter={MARGINS[look.margin].page}>
         {v ? (
           <Pressable onPress={() => { focusPassage(book, chapter, verse); router.navigate('/bible'); }} style={[styles.quote, { borderColor: c.gold, backgroundColor: c.chip }]}>
-            <Text style={{ color: c.text, fontSize: 19, lineHeight: readLang === 'ar' ? 34 : 29, textAlign: readLang === 'ar' ? 'right' : 'left', fontFamily: bibleFont(readLang === 'ar') }}>
+            <Text style={{ color: c.text, fontSize: 19, lineHeight: readLang === 'ar' ? 34 : 29, textAlign: readLang === 'ar' ? 'right' : 'left', fontFamily: lookFont(look, readLang === 'ar', 'bible') }}>
               <Text style={{ color: c.verseNum, fontWeight: '700', fontSize: 13 }}>{verse} </Text>
               {readLang === 'ar' ? v.ar : v.en}
             </Text>
@@ -90,6 +95,7 @@ export default function VerseExplanationScreen() {
           <Button title={t('askVerse')} icon="ask" kind="ghost" onPress={() => router.push({ pathname: '/(tabs)/ask', params: { q: translate(exLang, 'askVerseQ', { v: verse, b: bk ? bk[exLang] : book, c: chapter }), book, chapter: String(chapter), verse: String(verse) } })} />
         </View>
       </Page>
+      </ReadingSurface>
     </>
   );
 }

@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '../lib/hooks';
 import { useApp } from '../lib/store';
+import { lookFont, useReadingLook } from './Reading';
 
 type Inline = { text: string; bold?: boolean; sup?: boolean; ref?: string; entry?: string };
 type Block = { kind: 'h' | 'p'; parts: Inline[] };
@@ -76,11 +77,15 @@ const isArabic = (s: string) => /[؀-ۿ]/.test(s.slice(0, 200));
 
 export const Html = memo(function Html({ html, onRef, onEntry, size = 17, onHeading }: { html: string; onRef?: (ref: string) => void; onEntry?: (id: string) => void; size?: number; onHeading?: (n: number, y: number) => void }) {
   const c = useTheme();
+  // on a reading page: its font and line spacing too
+  const look = useReadingLook();
   const scale = useApp((s) => s.prefs.fontScale);
   const blocks = useMemo(() => parseHtml(html), [html]);
   const rtl = useMemo(() => isArabic(html.replace(/<[^>]+>/g, '')), [html]);
   const fs = size * scale;
   const align = rtl ? 'right' : 'left';
+  const fontFamily = look ? lookFont(look, rtl, 'prose') : undefined;
+  const spacing = look ? look.spacing : 1;
   const headingIndex = useMemo(() => {
     let n = -1;
     return blocks.map((b) => (b.kind === 'h' ? ++n : -1));
@@ -94,7 +99,7 @@ export const Html = memo(function Html({ html, onRef, onEntry, size = 17, onHead
           onLayout={onHeading && headingIndex[i] >= 0 ? (e) => onHeading(headingIndex[i], e.nativeEvent.layout.y) : undefined}
           style={[
             b.kind === 'h' ? styles.h : styles.p,
-            { color: b.kind === 'h' ? c.tint : c.text, fontSize: b.kind === 'h' ? fs * 1.08 : fs, lineHeight: (b.kind === 'h' ? fs * 1.08 : fs) * (rtl ? 1.85 : 1.6), textAlign: align, writingDirection: rtl ? 'rtl' : 'ltr' },
+            { color: b.kind === 'h' ? c.tint : c.text, fontSize: b.kind === 'h' ? fs * 1.08 : fs, lineHeight: (b.kind === 'h' ? fs * 1.08 : fs) * (rtl ? 1.85 : 1.6) * spacing, textAlign: align, writingDirection: rtl ? 'rtl' : 'ltr', fontFamily },
           ]}>
           {b.parts.map((p, j) =>
             (p.ref && onRef) || (p.entry && onEntry) ? (

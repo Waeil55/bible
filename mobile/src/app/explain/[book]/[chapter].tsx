@@ -5,17 +5,21 @@ import { StyleSheet, Text } from 'react-native';
 
 import { Html } from '@/components/Html';
 import { PastorPicker } from '@/components/PastorPicker';
+import { ReadingSurface, useLook } from '@/components/Reading';
 import { Button, Empty, ErrorView, Loading, Page } from '@/components/ui';
 import { authorName, bookById, chapterExplanations } from '@/engine';
-import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { useAsync, useLang, useT } from '@/lib/hooks';
 import { plainText, usePage } from '@/lib/page';
+import { MARGINS } from '@/lib/look';
 import { setPrefs, useApp } from '@/lib/store';
 
 export default function ChapterExplanationScreen() {
   const p = useLocalSearchParams<{ book: string; chapter: string; author?: string }>();
   const book = String(p.book);
   const chapter = Number(p.chapter);
-  const c = useTheme();
+  // the explanation is a reading page: the reading look's colours, paper, font and margins
+  const look = useLook();
+  const c = look.c;
   const t = useT();
   const lang = useLang();
   const prefAuthor = useApp((s) => s.prefs.author);
@@ -37,7 +41,8 @@ export default function ChapterExplanationScreen() {
   return (
     <>
       <Stack.Screen options={{ title }} />
-      <Page>
+      <ReadingSurface look={look} screen>
+      <Page clear gutter={MARGINS[look.margin].page}>
         {loading && !data ? <Loading /> : error ? <ErrorView error={error} onRetry={reload} /> : !list.length ? <Empty text={t('noExplanation')} /> : (
           <>
             <PastorPicker authors={list.map((x) => x.author)} author={author} onAuthor={(a) => { setAuthor(a); setPrefs({ author: a }); }} exLang={exLang} onLang={(l) => setPrefs({ exLang: l })} />
@@ -50,6 +55,7 @@ export default function ChapterExplanationScreen() {
           <Button title={t('bookIntro')} kind="soft" icon="info" onPress={() => router.push({ pathname: '/explain/[book]/[chapter]', params: { book, chapter: '0' } })} />
         ) : null}
       </Page>
+      </ReadingSurface>
     </>
   );
 }
