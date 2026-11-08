@@ -39,17 +39,20 @@ console.log('dist-web built successfully for Cloudflare Pages.');
 // The export keeps the fonts and pictures that come from packages under assets/node_modules/, and wrangler never uploads
 // a node_modules folder: the app went live without its fonts (Amiri, Crimson Pro, the icons). They move to
 // assets/modules/, and the bundle's addresses of them with them.
+// The check at the end runs on every build: an app built where node_modules is a link to another folder (a junction)
+// puts them under assets/<that folder's path>/node_modules/ instead, and that build must stop here too.
 function outOfNodeModules(dir, base) {
   const from = path.join(dir, 'assets', 'node_modules');
-  if (!fs.existsSync(from)) return;
-  fs.renameSync(from, path.join(dir, 'assets', 'modules'));
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-  for (const f of walk(dir).filter(f => /\.(js|html|json)$/.test(f))) {
-    const s = fs.readFileSync(f, 'utf8');
-    if (s.includes(`${base}assets/node_modules/`)) fs.writeFileSync(f, s.split(`${base}assets/node_modules/`).join(`${base}assets/modules/`));
+  if (fs.existsSync(from)) {
+    fs.renameSync(from, path.join(dir, 'assets', 'modules'));
+    for (const f of walk(dir).filter(f => /\.(js|html|json)$/.test(f))) {
+      const s = fs.readFileSync(f, 'utf8');
+      if (s.includes(`${base}assets/node_modules/`)) fs.writeFileSync(f, s.split(`${base}assets/node_modules/`).join(`${base}assets/modules/`));
+    }
   }
-  const left = walk(dir).filter(f => f.includes('node_modules') || (/\.js$/.test(f) && fs.readFileSync(f, 'utf8').includes('assets/node_modules')));
-  if (left.length) throw new Error(`still under node_modules (Pages will not upload them): ${left.join(', ')}`);
+  const left = walk(dir).filter(f => path.relative(dir, f).includes('node_modules') || (/\.js$/.test(f) && /assets\/[^"']*node_modules\//.test(fs.readFileSync(f, 'utf8'))));
+  if (left.length) throw new Error(`still under node_modules (Pages will not upload them): ${left.slice(0, 5).join(', ')}${left.length > 5 ? ` and ${left.length - 5} more` : ''}`);
 }
 
 // What the iPhone app has around it, for the web: its launch screen (expo-splash-screen's picture and colours in
