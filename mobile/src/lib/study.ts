@@ -129,3 +129,61 @@ export async function refText(ref: string, arabic: boolean): Promise<string> {
   const words = verses.filter((v) => v.n >= p.verse && v.n <= last).map((v) => (arabic ? v.ar : v.en)).join(' ');
   return p.endChapter !== p.chapter && words ? `${words} …` : words;
 }
+
+// The Bible timeline (data/study/timeline.json, written for the app): eras of events, each with its verses.
+export interface TimelineEvent {
+  /** the year, negative before Christ; none when no date can be set */
+  y?: number;
+  /** the end of a span */
+  y2?: number;
+  /** a date historians agree on; every other date is "about" */
+  exact?: boolean;
+  /** told by the Church's tradition or by history rather than by the Bible */
+  from?: 'tradition' | 'history';
+  en: string;
+  ar: string;
+  enNote: string;
+  arNote: string;
+  refs: string[];
+}
+export interface TimelineEra {
+  id: string;
+  en: string;
+  ar: string;
+  enNote?: string;
+  arNote?: string;
+  events: TimelineEvent[];
+}
+export const loadTimeline = () => getJSON<{ eras: TimelineEra[] }>('study/timeline.json');
+
+/** "about 1446 BC", "about 6–4 BC", "AD 70", "نحو 30 م", "سنة 722 ق.م" (nothing for an undated event). */
+export function yearLabel(e: { y?: number; y2?: number; exact?: boolean }, lang: Lang): string {
+  if (e.y === undefined) return '';
+  const bc = e.y < 0;
+  const span = e.y2 !== undefined ? `${Math.abs(e.y)}–${Math.abs(e.y2)}` : String(Math.abs(e.y));
+  if (lang === 'ar') return `${e.exact ? 'سنة' : 'نحو'} ${span} ${bc ? 'ق.م' : 'م'}`;
+  const when = bc ? `${span} BC` : `AD ${span}`;
+  return e.exact ? when : `about ${when}`;
+}
+
+/** The dates an era runs across, from its first dated event to its last ("" when none is dated). */
+export function eraSpan(era: TimelineEra, lang: Lang): string {
+  const dated = era.events.filter((e) => e.y !== undefined);
+  if (!dated.length) return '';
+  const from = dated[0].y as number;
+  const lastOne = dated[dated.length - 1];
+  const to = lastOne.y2 ?? (lastOne.y as number);
+  if (from === to) return yearLabel({ y: from }, lang);
+  // a span across the birth of Christ names both sides
+  if (from < 0 && to > 0) return lang === 'ar' ? `نحو ${-from} ق.م – ${to} م` : `about ${-from} BC – AD ${to}`;
+  return yearLabel({ y: from, y2: to }, lang);
+}
+
+/** Where the timeline touches a chapter: [era, event] of every event with a verse in it. */
+export function timelineIn(eras: TimelineEra[], book: string, chapter: number): [number, number][] {
+  const found: [number, number][] = [];
+  eras.forEach((era, i) => era.events.forEach((e, j) => {
+    if (e.refs.some((r) => { const p = parseRef(r); return !!p && p.book === book && chapter >= p.chapter && chapter <= p.endChapter; })) found.push([i, j]);
+  }));
+  return found;
+}

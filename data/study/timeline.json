@@ -1,0 +1,165 @@
+{
+  "about": "A Bible timeline written for Ask Holy Bible: the events, their usual approximate dates and their verses. Dates before about 1000 BC follow the Bible's own numbers (Exodus 12:40, 1 Kings 6:1), as most such timelines do. y is the year (negative before Christ), y2 the end of a span; every date is approximate unless exact is true. from: tradition or history marks an event told by the Church's tradition or by history rather than by the Bible.",
+  "eras": [
+    {
+      "id": "beginnings", "en": "Beginnings", "ar": "البدايات",
+      "enNote": "These events come before any date can be set with confidence.",
+      "arNote": "أحداث سابقة لكل تاريخ يمكن تحديده بثقة.",
+      "events": [
+        { "en": "Creation", "ar": "الخليقة", "enNote": "God creates the heavens and the earth, and makes man in His own image.", "arNote": "الله يخلق السماوات والأرض، ويخلق الإنسان على صورته.", "refs": ["Gen.1.1", "Gen.1.27"] },
+        { "en": "The fall, and the first promise", "ar": "السقوط والوعد الأول", "enNote": "Adam and Eve disobey, and God promises that the woman's seed will crush the serpent's head.", "arNote": "آدم وحواء يعصيان الله، والله يعد بأن نسل المرأة يسحق رأس الحية.", "refs": ["Gen.3.6", "Gen.3.15"] },
+        { "en": "Enoch walks with God", "ar": "أخنوخ يسير مع الله", "enNote": "God takes Enoch, and he does not see death.", "arNote": "الله ينقل أخنوخ فلا يرى الموت.", "refs": ["Gen.5.24", "Heb.11.5"] },
+        { "en": "The flood", "ar": "الطوفان", "enNote": "Noah and his family are saved in the ark, and God sets the rainbow as the sign of His covenant.", "arNote": "نوح وأهل بيته يخلصون في الفلك، والله يجعل قوس السحاب علامة لعهده.", "refs": ["Gen.7.23", "Gen.9.13"] },
+        { "en": "The tower of Babel", "ar": "برج بابل", "enNote": "People build a tower to make a name for themselves, and God confuses their language and scatters them.", "arNote": "الناس يبنون برجًا ليصنعوا لأنفسهم اسمًا، والله يبلبل لسانهم ويبددهم.", "refs": ["Gen.11.4", "Gen.11.9"] }
+      ]
+    },
+    {
+      "id": "patriarchs", "en": "The patriarchs", "ar": "الآباء",
+      "events": [
+        { "y": -2091, "en": "God calls Abram", "ar": "دعوة أبرام", "enNote": "Abram leaves Haran for the land God will show him, with the promise that all the families of the earth will be blessed in him.", "arNote": "أبرام يخرج من حاران إلى الأرض التي يريه الله إياها، ومعه الوعد بأن تتبارك فيه جميع قبائل الأرض.", "refs": ["Gen.12.1-3"] },
+        { "en": "Melchizedek brings bread and wine", "ar": "ملكي صادق يقدّم خبزًا وخمرًا", "enNote": "The priest of God Most High blesses Abram; the Church sees in him a figure of Christ's priesthood.", "arNote": "كاهن الله العلي يبارك أبرام، وترى فيه الكنيسة رمزًا لكهنوت المسيح.", "refs": ["Gen.14.18-19", "Heb.7.17"] },
+        { "en": "God's covenant with Abram", "ar": "عهد الله مع أبرام", "enNote": "God promises him descendants as many as the stars, and Abram believes the Lord.", "arNote": "الله يعده بنسل كنجوم السماء، وأبرام يؤمن بالرب.", "refs": ["Gen.15.5-6"] },
+        { "y": -2066, "en": "Isaac is born", "ar": "ميلاد إسحاق", "enNote": "Sarah bears the son of the promise in her old age.", "arNote": "سارة تلد ابن الموعد في شيخوختها.", "refs": ["Gen.21.2-3"] },
+        { "en": "Abraham offers Isaac", "ar": "تقديم إسحاق", "enNote": "God stops Abraham's hand and provides a ram in Isaac's place.", "arNote": "الله يمنع يد إبراهيم ويدبّر كبشًا عوضًا عن إسحاق.", "refs": ["Gen.22.2", "Gen.22.13"] },
+        { "en": "Jacob's dream at Bethel", "ar": "حلم يعقوب في بيت إيل", "enNote": "Jacob sees a ladder reaching to heaven, and God renews to him the promise made to Abraham.", "arNote": "يعقوب يرى سلّمًا تصل إلى السماء، والله يجدد له الوعد الذي أعطاه لإبراهيم.", "refs": ["Gen.28.12-13"] },
+        { "en": "Jacob is named Israel", "ar": "يعقوب يُدعى إسرائيل", "enNote": "After wrestling through the night, Jacob receives a new name.", "arNote": "بعد صراع طوال الليل ينال يعقوب اسمًا جديدًا.", "refs": ["Gen.32.28"] },
+        { "y": -1898, "en": "Joseph is sold into Egypt", "ar": "بيع يوسف إلى مصر", "enNote": "His brothers sell him to traders going down to Egypt.", "arNote": "إخوته يبيعونه لتجار نازلين إلى مصر.", "refs": ["Gen.37.28"] },
+        { "y": -1885, "en": "Joseph rules over Egypt", "ar": "يوسف على أرض مصر", "enNote": "Pharaoh sets him over the land to store grain before the famine.", "arNote": "فرعون يقيمه على كل أرض مصر ليخزن القمح قبل المجاعة.", "refs": ["Gen.41.41", "Gen.41.46"] },
+        { "y": -1876, "en": "Jacob's family goes down to Egypt", "ar": "يعقوب وبنوه ينزلون إلى مصر", "enNote": "God promises to go down with them and to bring them up again; later Joseph forgives his brothers.", "arNote": "الله يعد بأن ينزل معهم ويُصعدهم أيضًا، ويوسف يصفح عن إخوته فيما بعد.", "refs": ["Gen.46.3-4", "Gen.50.20"] }
+      ]
+    },
+    {
+      "id": "exodus", "en": "The Exodus and the wilderness", "ar": "الخروج والبرية",
+      "events": [
+        { "en": "Israel is enslaved", "ar": "استعباد بني إسرائيل", "enNote": "A new king who did not know Joseph makes their lives bitter with hard work.", "arNote": "ملك جديد لم يعرف يوسف يمرّر حياتهم بعبودية قاسية.", "refs": ["Exod.1.8", "Exod.1.14"] },
+        { "y": -1526, "en": "Moses is born", "ar": "ميلاد موسى", "enNote": "Pharaoh's daughter draws him out of the water and brings him up as her son.", "arNote": "ابنة فرعون تنتشله من الماء وتربيه ابنًا لها.", "refs": ["Exod.2.10"] },
+        { "en": "The burning bush", "ar": "العليقة المشتعلة", "enNote": "God calls Moses from a bush that burns and is not consumed; the Church sees in it a figure of the Virgin Mary, who bore God.", "arNote": "الله يدعو موسى من عليقة تتوقد بالنار ولا تحترق، وترى فيها الكنيسة رمزًا للعذراء مريم والدة الإله.", "refs": ["Exod.3.2", "Exod.3.14"] },
+        { "y": -1446, "en": "The Passover and the Exodus", "ar": "الفصح والخروج من مصر", "enNote": "The blood of the lamb saves Israel's firstborn, and after 430 years the people leave Egypt.", "arNote": "دم الخروف ينجّي أبكار إسرائيل، وبعد 430 سنة يخرج الشعب من مصر.", "refs": ["Exod.12.13", "Exod.12.40-41"] },
+        { "en": "Crossing the Red Sea", "ar": "عبور البحر الأحمر", "enNote": "The Lord divides the sea and Israel crosses on dry ground; Moses' song is the First Hoos of the Coptic midnight praise.", "arNote": "الرب يشق البحر فيعبر بنو إسرائيل على اليابسة، وتسبحة موسى هي الهوس الأول في تسبحة نصف الليل.", "refs": ["Exod.14.21-22", "Exod.15.1"] },
+        { "en": "Manna from heaven", "ar": "المن من السماء", "enNote": "God feeds His people in the wilderness with bread from heaven.", "arNote": "الله يُطعم شعبه في البرية خبزًا من السماء.", "refs": ["Exod.16.15", "John.6.35"] },
+        { "y": -1446, "en": "The Law at Mount Sinai", "ar": "الشريعة على جبل سيناء", "enNote": "God gives the Ten Commandments and makes His covenant with Israel.", "arNote": "الله يعطي الوصايا العشر ويقطع عهده مع إسرائيل.", "refs": ["Exod.20.2-3"] },
+        { "y": -1445, "en": "The tabernacle is set up", "ar": "إقامة خيمة الاجتماع", "enNote": "The glory of the Lord fills the tent where He meets His people.", "arNote": "مجد الرب يملأ الخيمة التي يلتقي فيها بشعبه.", "refs": ["Exod.40.34"] },
+        { "en": "Forty years in the wilderness", "ar": "أربعون سنة في البرية", "enNote": "Because the people refuse to enter the land, they wander for forty years.", "arNote": "لأن الشعب رفض دخول الأرض تاهوا في البرية أربعين سنة.", "refs": ["Num.14.33-34"] },
+        { "en": "The bronze serpent", "ar": "الحية النحاسية", "enNote": "Whoever looks at the serpent lifted up lives; Christ speaks of it as a figure of His cross.", "arNote": "من ينظر إلى الحية المرفوعة يحيا، والمسيح يتكلم عنها رمزًا لصليبه.", "refs": ["Num.21.8-9", "John.3.14-15"] },
+        { "y": -1406, "en": "Moses dies", "ar": "نياحة موسى", "enNote": "Moses sees the promised land from Mount Nebo and dies there.", "arNote": "موسى يرى أرض الموعد من جبل نبو ويتنيح هناك.", "refs": ["Deut.34.4-5"] }
+      ]
+    },
+    {
+      "id": "judges", "en": "Joshua and the judges", "ar": "يشوع والقضاة",
+      "events": [
+        { "y": -1406, "en": "Israel crosses the Jordan", "ar": "عبور الأردن", "enNote": "The priests carrying the ark stand in the river, and the people cross on dry ground.", "arNote": "الكهنة حاملو التابوت يقفون في النهر، والشعب يعبر على اليابسة.", "refs": ["Josh.1.9", "Josh.3.17"] },
+        { "en": "The walls of Jericho fall", "ar": "سقوط أسوار أريحا", "enNote": "After seven days of marching around it, the city falls at the shout of the people.", "arNote": "بعد سبعة أيام من الدوران حولها تسقط المدينة عند هتاف الشعب.", "refs": ["Josh.6.20"] },
+        { "en": "Choose whom you will serve", "ar": "اختاروا من تعبدون", "enNote": "At the end of his life Joshua calls Israel to serve the Lord alone.", "arNote": "يشوع في آخر أيامه يدعو الشعب إلى عبادة الرب وحده.", "refs": ["Josh.24.15"] },
+        { "y": -1375, "y2": -1050, "en": "The days of the judges", "ar": "أيام القضاة", "enNote": "Israel falls away again and again, and God raises up judges to save them.", "arNote": "إسرائيل يبتعد مرة بعد مرة، والله يقيم قضاة يخلّصونهم.", "refs": ["Judg.2.16", "Judg.21.25"] },
+        { "en": "Deborah and Barak", "ar": "دبورة وباراق", "enNote": "The prophetess Deborah judges Israel and leads it to victory.", "arNote": "النبية دبورة تقضي لإسرائيل وتقوده إلى النصرة.", "refs": ["Judg.4.4"] },
+        { "en": "Gideon and the three hundred", "ar": "جدعون والثلاث مئة", "enNote": "God saves Israel from Midian with a few men, so that the victory is His.", "arNote": "الله يخلّص إسرائيل من مديان بعدد قليل، لتكون النصرة له.", "refs": ["Judg.6.12", "Judg.7.7"] },
+        { "en": "Samson", "ar": "شمشون", "enNote": "Given strength by the Spirit of the Lord, he dies bringing down the house of the Philistines.", "arNote": "روح الرب يعطيه قوة، ويموت وهو يهدم بيت الفلسطينيين.", "refs": ["Judg.16.28", "Judg.16.30"] },
+        { "en": "Ruth", "ar": "راعوث", "enNote": "Ruth the Moabite clings to Naomi and to her God, and becomes the grandmother of Jesse, David's father.", "arNote": "راعوث الموآبية تلتصق بنعمي وبإلهها، وتصير جدة يسى أبي داود.", "refs": ["Ruth.1.16", "Ruth.4.17"] },
+        { "en": "God calls Samuel", "ar": "الله يدعو صموئيل", "enNote": "The boy Samuel answers God's call and becomes prophet and judge.", "arNote": "الصبي صموئيل يستجيب لدعوة الله، ويصير نبيًا وقاضيًا.", "refs": ["1Sam.3.10"] }
+      ]
+    },
+    {
+      "id": "kingdom", "en": "The kingdom of Israel", "ar": "المملكة الموحدة",
+      "events": [
+        { "y": -1050, "en": "Saul, the first king", "ar": "شاول أول ملك", "enNote": "The people ask for a king, and Samuel anoints Saul.", "arNote": "الشعب يطلب ملكًا، وصموئيل يمسح شاول.", "refs": ["1Sam.8.5", "1Sam.10.1"] },
+        { "y": -1025, "en": "Samuel anoints David", "ar": "صموئيل يمسح داود", "enNote": "God chooses the youngest son of Jesse, for the Lord looks on the heart.", "arNote": "الله يختار أصغر أبناء يسى، لأن الرب ينظر إلى القلب.", "refs": ["1Sam.16.7", "1Sam.16.13"] },
+        { "en": "David and Goliath", "ar": "داود وجليات", "enNote": "The shepherd boy defeats the giant in the name of the Lord.", "arNote": "الراعي الصغير يغلب الجبار باسم رب الجنود.", "refs": ["1Sam.17.45", "1Sam.17.50"] },
+        { "y": -1010, "en": "David becomes king", "ar": "داود ملكًا", "enNote": "At thirty, David is anointed king, and he reigns for forty years.", "arNote": "داود ابن ثلاثين سنة يُمسح ملكًا، ويملك أربعين سنة.", "refs": ["2Sam.5.3-4"] },
+        { "en": "The ark comes to Jerusalem", "ar": "التابوت يدخل أورشليم", "enNote": "David dances before the Lord as the ark is brought into the city of David.", "arNote": "داود يرقص أمام الرب والتابوت يُصعد إلى مدينة داود.", "refs": ["2Sam.6.14-15"] },
+        { "en": "God's promise to David", "ar": "وعد الله لداود", "enNote": "God promises David a son whose throne will stand for ever, fulfilled in Christ, the Son of David.", "arNote": "الله يعد داود بنسل يثبت كرسيه إلى الأبد، وقد تم في المسيح ابن داود.", "refs": ["2Sam.7.12-13", "Luke.1.32-33"] },
+        { "y": -970, "en": "Solomon asks for wisdom", "ar": "سليمان يطلب الحكمة", "enNote": "The new king asks God for an understanding heart to judge His people.", "arNote": "الملك الجديد يطلب من الله قلبًا فهيمًا ليحكم شعبه.", "refs": ["1Kgs.3.9"] },
+        { "y": -966, "y2": -959, "en": "Solomon builds the Temple", "ar": "سليمان يبني الهيكل", "enNote": "The building begins in the 480th year after the Exodus, and the glory of the Lord fills the house.", "arNote": "البناء يبدأ في السنة الأربع مئة والثمانين بعد الخروج، ومجد الرب يملأ البيت.", "refs": ["1Kgs.6.1", "1Kgs.8.10-11"] }
+      ]
+    },
+    {
+      "id": "divided", "en": "The divided kingdom", "ar": "المملكة المنقسمة",
+      "events": [
+        { "y": -930, "en": "The kingdom divides", "ar": "انقسام المملكة", "enNote": "Ten tribes follow Jeroboam as the kingdom of Israel; Judah stays with Rehoboam, Solomon's son.", "arNote": "عشرة أسباط تتبع يربعام وتصير مملكة إسرائيل، ويبقى يهوذا مع رحبعام بن سليمان.", "refs": ["1Kgs.12.16", "1Kgs.12.20"] },
+        { "y": -860, "en": "Elijah on Mount Carmel", "ar": "إيليا على جبل الكرمل", "enNote": "Fire from heaven answers Elijah's prayer, and the people confess that the Lord is God.", "arNote": "نار من السماء تستجيب لصلاة إيليا، فيعترف الشعب بأن الرب هو الله.", "refs": ["1Kgs.18.38-39"] },
+        { "y": -850, "en": "Elijah is taken up", "ar": "صعود إيليا", "enNote": "A chariot of fire takes Elijah into heaven, and his spirit rests on Elisha.", "arNote": "مركبة من نار تُصعد إيليا إلى السماء، وروحه تستقر على أليشع.", "refs": ["2Kgs.2.11", "2Kgs.2.15"] },
+        { "y": -760, "en": "Jonah preaches in Nineveh", "ar": "يونان في نينوى", "enNote": "The great city repents and God spares it; the Coptic Church keeps the three-day Fast of Nineveh.", "arNote": "المدينة العظيمة تتوب والله يعفو عنها، والكنيسة القبطية تصوم صوم نينوى ثلاثة أيام.", "refs": ["Jonah.3.5", "Jonah.3.10"] },
+        { "y": -740, "en": "Isaiah sees the Lord", "ar": "إشعياء يرى الرب", "enNote": "In the year King Uzziah dies, Isaiah sees the Lord on His throne and hears the seraphim cry Holy, Holy, Holy.", "arNote": "في سنة وفاة الملك عُزيّا يرى إشعياء الرب على كرسيه ويسمع السرافيم يصرخون: قدوس قدوس قدوس.", "refs": ["Isa.6.1", "Isa.6.3"] },
+        { "y": -735, "en": "The sign of Immanuel", "ar": "علامة عمانوئيل", "enNote": "Isaiah foretells that a virgin will conceive and bear a son.", "arNote": "إشعياء يتنبأ بأن العذراء تحبل وتلد ابنًا.", "refs": ["Isa.7.14", "Matt.1.22-23"] },
+        { "en": "The suffering Servant", "ar": "العبد المتألم", "enNote": "Isaiah tells of the Servant wounded for our transgressions, fulfilled in the passion of Christ.", "arNote": "إشعياء يتكلم عن العبد المجروح لأجل معاصينا، وقد تم في آلام المسيح.", "refs": ["Isa.53.5", "1Pet.2.24"] },
+        { "y": -722, "exact": true, "en": "Samaria falls to Assyria", "ar": "سقوط السامرة", "enNote": "The northern kingdom ends, and its people are carried away to Assyria.", "arNote": "مملكة إسرائيل الشمالية تنتهي، ويُسبى شعبها إلى أشور.", "refs": ["2Kgs.17.6"] },
+        { "y": -701, "en": "Jerusalem saved from Sennacherib", "ar": "خلاص أورشليم من سنحاريب", "enNote": "Hezekiah prays, and the Assyrian army is struck down in the night.", "arNote": "حزقيا يصلي، وجيش أشور يُضرب في الليل.", "refs": ["2Kgs.19.19", "2Kgs.19.35"] },
+        { "y": -627, "en": "Jeremiah is called", "ar": "دعوة إرميا", "enNote": "Called while still young, Jeremiah warns Judah for about forty years before Jerusalem falls.", "arNote": "الله يدعوه وهو صغير، فينذر يهوذا نحو أربعين سنة قبل سقوط أورشليم.", "refs": ["Jer.1.4-5"] },
+        { "y": -622, "en": "Josiah finds the Book of the Law", "ar": "يوشيا يجد سفر الشريعة", "enNote": "The book is found in the Temple, and the king leads Judah back to the covenant.", "arNote": "السفر يوجد في الهيكل، والملك يرد يهوذا إلى العهد.", "refs": ["2Kgs.22.8", "2Kgs.23.25"] }
+      ]
+    },
+    {
+      "id": "exile", "en": "Exile and return", "ar": "السبي والعودة",
+      "events": [
+        { "y": -605, "en": "Daniel is taken to Babylon", "ar": "سبي دانيال إلى بابل", "enNote": "Nebuchadnezzar carries away young men of Judah, and Daniel resolves not to defile himself.", "arNote": "نبوخذنصر يسبي فتيانًا من يهوذا، ودانيال يعزم ألا يتنجس.", "refs": ["Dan.1.1", "Dan.1.8"] },
+        { "y": -593, "en": "Ezekiel's vision by the river", "ar": "رؤيا حزقيال عند النهر", "enNote": "Among the exiles in Babylon, Ezekiel sees the glory of God.", "arNote": "بين المسبيين في بابل يرى حزقيال مجد الله.", "refs": ["Ezek.1.1", "Ezek.1.28"] },
+        { "y": -586, "en": "Jerusalem and the Temple are destroyed", "ar": "خراب أورشليم والهيكل", "enNote": "The Babylonians burn the Temple and carry Judah into exile.", "arNote": "البابليون يحرقون الهيكل ويسبون يهوذا.", "refs": ["2Kgs.25.8-9", "Lam.1.1"] },
+        { "en": "Three young men in the furnace", "ar": "الفتية الثلاثة في أتون النار", "enNote": "A fourth walks with them in the fire; their praise is the Third Hoos of the Coptic midnight praise.", "arNote": "رابع يتمشى معهم في النار، وتسبحتهم هي الهوس الثالث في تسبحة نصف الليل.", "refs": ["Dan.3.25"] },
+        { "y": -539, "exact": true, "en": "Babylon falls", "ar": "سقوط بابل", "enNote": "The writing on the wall comes true that same night, and the Persians take the city.", "arNote": "الكتابة على الحائط تتم في الليلة نفسها، والفرس يأخذون المدينة.", "refs": ["Dan.5.25", "Dan.5.30-31"] },
+        { "en": "Daniel in the lions' den", "ar": "دانيال في جب الأسود", "enNote": "God shuts the lions' mouths, and King Darius honours Daniel's God.", "arNote": "الله يسد أفواه الأسود، والملك داريوس يمجد إله دانيال.", "refs": ["Dan.6.22", "Dan.6.26"] },
+        { "y": -538, "en": "Cyrus lets the exiles return", "ar": "كورش يطلق المسبيين", "enNote": "The Persian king lets the Jews go home to rebuild the Temple, as Isaiah had foretold, naming him.", "arNote": "الملك الفارسي يسمح لليهود بالعودة لبناء الهيكل، كما تنبأ إشعياء وذكره باسمه.", "refs": ["Ezra.1.2-3", "Isa.44.28"] },
+        { "y": -516, "en": "The second Temple is finished", "ar": "إكمال الهيكل الثاني", "enNote": "Urged on by Haggai and Zechariah, the people finish the house of God.", "arNote": "بتشجيع حجي وزكريا يُكمل الشعب بيت الله.", "refs": ["Ezra.6.14-15"] },
+        { "y": -474, "en": "Esther saves her people", "ar": "أستير تنقذ شعبها", "enNote": "Queen Esther risks her life before the king to save the Jews from destruction.", "arNote": "الملكة أستير تخاطر بحياتها أمام الملك لتنقذ اليهود من الهلاك.", "refs": ["Esth.4.14", "Esth.4.16"] },
+        { "y": -458, "en": "Ezra comes to Jerusalem", "ar": "عزرا في أورشليم", "enNote": "The scribe sets his heart to seek the law of the Lord, to do it, and to teach it.", "arNote": "الكاتب يهيئ قلبه لطلب شريعة الرب والعمل بها وتعليمها.", "refs": ["Ezra.7.10"] },
+        { "y": -445, "en": "Nehemiah rebuilds the walls", "ar": "نحميا يبني الأسوار", "enNote": "The walls of Jerusalem are rebuilt in fifty-two days.", "arNote": "أسوار أورشليم تُبنى في اثنين وخمسين يومًا.", "refs": ["Neh.2.17", "Neh.6.15"] },
+        { "y": -430, "en": "Malachi, the last of the prophets", "ar": "ملاخي آخر الأنبياء", "enNote": "He foretells the messenger who will prepare the way of the Lord.", "arNote": "يتنبأ عن الرسول الذي يهيئ الطريق أمام الرب.", "refs": ["Mal.3.1", "Mal.4.5"] }
+      ]
+    },
+    {
+      "id": "between", "en": "Between the Testaments", "ar": "بين العهدين",
+      "events": [
+        { "y": -332, "en": "Alexander the Great", "ar": "الإسكندر الأكبر", "enNote": "Alexander conquers the East and founds Alexandria in Egypt; Daniel had seen his kingdom in a vision.", "arNote": "الإسكندر يغزو الشرق ويؤسس الإسكندرية في مصر، وكان دانيال قد رأى مملكته في رؤيا.", "refs": ["1Macc.1.1", "Dan.8.21"] },
+        { "y": -250, "from": "history", "en": "The Septuagint", "ar": "الترجمة السبعينية", "enNote": "Jewish scholars in Alexandria translate the Old Testament into Greek, the version used by the apostles and the early Church.", "arNote": "علماء يهود في الإسكندرية يترجمون العهد القديم إلى اليونانية، وهي الترجمة التي استخدمها الرسل والكنيسة الأولى.", "refs": [] },
+        { "y": -167, "exact": true, "en": "The Temple is defiled", "ar": "تدنيس الهيكل", "enNote": "King Antiochus sets up the abomination of desolation on the altar and forbids the law.", "arNote": "الملك أنطيوخس يقيم رجسة الخراب على المذبح ويمنع الشريعة.", "refs": ["2Macc.6.2", "Dan.11.31"] },
+        { "y": -167, "exact": true, "en": "Mattathias calls the faithful", "ar": "متتيا يدعو الغيورين", "enNote": "The old priest and his sons rise up for the law of their fathers.", "arNote": "الكاهن الشيخ وبنوه يقومون غيرةً على شريعة آبائهم.", "refs": ["1Macc.2.27"] },
+        { "en": "The Maccabean martyrs", "ar": "شهداء المكابيين", "enNote": "The aged Eleazar, and a mother with her seven sons, die rather than break God's law, trusting in the resurrection.", "arNote": "الشيخ ألعازار، وأم مع أبنائها السبعة، يموتون ولا يكسرون شريعة الله، متكلين على القيامة.", "refs": ["2Macc.6.30", "2Macc.7.9"] },
+        { "y": -164, "exact": true, "en": "Judas Maccabeus rededicates the Temple", "ar": "يهوذا المكابي يجدد الهيكل", "enNote": "The altar is dedicated again with eight days of joy; Jesus later keeps this feast in the Temple.", "arNote": "المذبح يُدشَّن من جديد بفرح ثمانية أيام، والسيد المسيح يحضر هذا العيد في الهيكل فيما بعد.", "refs": ["1Macc.4.56", "John.10.22-23"] },
+        { "y": -63, "exact": true, "from": "history", "en": "Rome takes Jerusalem", "ar": "روما تأخذ أورشليم", "enNote": "The Roman general Pompey enters Jerusalem, and Judea comes under Rome.", "arNote": "القائد الروماني بومبي يدخل أورشليم، وتصير اليهودية تحت حكم روما.", "refs": [] },
+        { "y": -37, "exact": true, "en": "Herod the Great, king of Judea", "ar": "هيرودس الكبير ملكًا على اليهودية", "enNote": "Rome makes Herod king; he rebuilds the Temple in splendour, and Christ is born in his days.", "arNote": "روما تقيم هيرودس ملكًا، فيجدد الهيكل بفخامة، وفي أيامه يولد المسيح.", "refs": ["John.2.20", "Matt.2.1"] }
+      ]
+    },
+    {
+      "id": "christ", "en": "The life of Christ", "ar": "حياة السيد المسيح",
+      "events": [
+        { "en": "The Annunciation", "ar": "البشارة", "enNote": "The angel Gabriel announces to the Virgin Mary that she will bear the Son of God.", "arNote": "الملاك جبرائيل يبشر العذراء مريم بأنها ستلد ابن الله.", "refs": ["Luke.1.30-31", "Luke.1.35"] },
+        { "y": -6, "y2": -4, "en": "The Nativity", "ar": "الميلاد", "enNote": "Christ is born in Bethlehem and laid in a manger, before Herod dies; the Coptic Church keeps the feast on 29 Kiahk.", "arNote": "المسيح يولد في بيت لحم ويُضجع في مذود قبل موت هيرودس، والكنيسة القبطية تعيد له في 29 كيهك.", "refs": ["Luke.2.7", "Luke.2.11"] },
+        { "en": "The wise men worship Him", "ar": "المجوس يسجدون له", "enNote": "Wise men from the East bring gold, frankincense and myrrh.", "arNote": "مجوس من المشرق يقدمون له ذهبًا ولبانًا ومرًّا.", "refs": ["Matt.2.11"] },
+        { "en": "The Holy Family in Egypt", "ar": "العائلة المقدسة في مصر", "enNote": "Joseph takes the Child and His mother into Egypt; the Coptic Church keeps the feast of the Lord's entry into Egypt on 24 Bashans.", "arNote": "يوسف يأخذ الصبي وأمه إلى مصر، والكنيسة القبطية تعيد لدخول السيد المسيح أرض مصر في 24 بشنس.", "refs": ["Matt.2.14-15", "Isa.19.1"] },
+        { "y": 8, "en": "The boy Jesus in the Temple", "ar": "يسوع الصبي في الهيكل", "enNote": "At twelve He sits among the teachers, in His Father's house.", "arNote": "في الثانية عشرة يجلس في وسط المعلمين، في بيت أبيه.", "refs": ["Luke.2.46", "Luke.2.49"] },
+        { "y": 27, "en": "The Baptism of Christ", "ar": "عماد السيد المسيح", "enNote": "John baptizes Him in the Jordan, the Spirit descends like a dove and the Father speaks: the feast of the Theophany, 11 Toba.", "arNote": "يوحنا يعمده في الأردن، والروح ينزل مثل حمامة، وصوت الآب يُسمع: عيد الغطاس في 11 طوبة.", "refs": ["Matt.3.16-17", "Luke.3.23"] },
+        { "en": "The temptation in the wilderness", "ar": "التجربة في البرية", "enNote": "After fasting forty days, He overcomes the devil with the word of God.", "arNote": "بعد صوم أربعين يومًا يغلب إبليس بكلمة الله.", "refs": ["Matt.4.1-2", "Matt.4.10"] },
+        { "en": "The wedding at Cana", "ar": "عرس قانا الجليل", "enNote": "At His mother's word He turns water into wine, the first of His signs.", "arNote": "بكلمة أمه يحوّل الماء خمرًا، وهي أولى آياته.", "refs": ["John.2.5", "John.2.11"] },
+        { "en": "The Sermon on the Mount", "ar": "الموعظة على الجبل", "enNote": "He teaches the Beatitudes and the Lord's Prayer.", "arNote": "يعلّم التطويبات والصلاة الربانية.", "refs": ["Matt.5.3", "Matt.6.9"] },
+        { "en": "Feeding the five thousand", "ar": "إشباع الخمسة آلاف", "enNote": "With five loaves and two fish He feeds the crowds.", "arNote": "بخمس خبزات وسمكتين يُشبع الجموع.", "refs": ["Matt.14.19-20", "John.6.35"] },
+        { "en": "Peter's confession", "ar": "اعتراف بطرس", "enNote": "Peter confesses Him as the Christ, the Son of the living God.", "arNote": "بطرس يعترف بأنه المسيح ابن الله الحي.", "refs": ["Matt.16.16"] },
+        { "en": "The Transfiguration", "ar": "التجلي", "enNote": "On the mountain His face shines like the sun, and Moses and Elijah appear with Him.", "arNote": "على الجبل يضيء وجهه كالشمس، ويظهر معه موسى وإيليا.", "refs": ["Matt.17.2-3"] },
+        { "en": "Lazarus is raised", "ar": "إقامة لعازر", "enNote": "The resurrection and the life calls Lazarus out of the tomb after four days.", "arNote": "القيامة والحياة يدعو لعازر من القبر بعد أربعة أيام.", "refs": ["John.11.25", "John.11.43-44"] },
+        { "y": 30, "en": "The entry into Jerusalem", "ar": "دخول أورشليم", "enNote": "The crowds wave palm branches and cry Hosanna: Palm Sunday.", "arNote": "الجموع تحمل سعف النخل وتصرخ: أوصنا. وهو أحد الشعانين.", "refs": ["John.12.13"] },
+        { "en": "The Last Supper", "ar": "العشاء الأخير", "enNote": "He gives His disciples His body and blood and washes their feet: Covenant Thursday.", "arNote": "يعطي تلاميذه جسده ودمه ويغسل أرجلهم، وهو خميس العهد.", "refs": ["Luke.22.19-20", "John.13.5"] },
+        { "y": 30, "en": "The Crucifixion", "ar": "الصلب", "enNote": "Christ dies on the cross for the life of the world: Good Friday. Many date it to AD 30, others to AD 33.", "arNote": "المسيح يموت على الصليب لأجل حياة العالم، وهي الجمعة العظيمة. يؤرخها كثيرون بسنة 30 م وآخرون بسنة 33 م.", "refs": ["John.19.18", "John.19.30"] },
+        { "en": "The Resurrection", "ar": "القيامة", "enNote": "On the third day He rises from the dead: the Feast of the Resurrection.", "arNote": "في اليوم الثالث يقوم من بين الأموات: عيد القيامة المجيد.", "refs": ["Matt.28.5-6", "1Cor.15.3-4"] },
+        { "en": "The Ascension", "ar": "الصعود", "enNote": "After forty days with His disciples He is taken up into heaven.", "arNote": "بعد أربعين يومًا مع تلاميذه يُرفع إلى السماء.", "refs": ["Acts.1.3", "Acts.1.9"] }
+      ]
+    },
+    {
+      "id": "church", "en": "The early Church", "ar": "الكنيسة الأولى",
+      "events": [
+        { "y": 30, "en": "Pentecost", "ar": "حلول الروح القدس", "enNote": "The Holy Spirit comes upon the apostles, and about three thousand are baptized.", "arNote": "الروح القدس يحل على الرسل في يوم الخمسين، ويعتمد نحو ثلاثة آلاف نفس.", "refs": ["Acts.2.4", "Acts.2.41"] },
+        { "y": 34, "en": "Stephen, the first martyr", "ar": "استفانوس أول الشهداء", "enNote": "The deacon Stephen is stoned, praying for those who kill him.", "arNote": "رئيس الشمامسة استفانوس يُرجم وهو يصلي لأجل راجميه.", "refs": ["Acts.7.59-60"] },
+        { "en": "Philip and the Ethiopian", "ar": "فيلبس والخصي الحبشي", "enNote": "Philip explains Isaiah to the Ethiopian official and baptizes him.", "arNote": "فيلبس يشرح نبوة إشعياء للخصي الحبشي ويعمده.", "refs": ["Acts.8.35", "Acts.8.38"] },
+        { "y": 35, "en": "Saul meets Christ", "ar": "دعوة شاول", "enNote": "On the road to Damascus the persecutor hears the voice of Jesus, and becomes the apostle Paul.", "arNote": "في الطريق إلى دمشق يسمع المضطهِد صوت يسوع، ويصير بولس الرسول.", "refs": ["Acts.9.3-4"] },
+        { "y": 40, "en": "Peter and Cornelius", "ar": "بطرس وكرنيليوس", "enNote": "The Holy Spirit falls on Gentiles, and Peter baptizes them.", "arNote": "الروح القدس يحل على الأمم، وبطرس يعمدهم.", "refs": ["Acts.10.34-35", "Acts.10.44"] },
+        { "y": 43, "en": "First called Christians", "ar": "دُعوا مسيحيين أولًا", "enNote": "In Antioch, where Barnabas and Saul teach for a whole year, the disciples are first called Christians.", "arNote": "في أنطاكية، حيث علّم برنابا وشاول سنة كاملة، دُعي التلاميذ مسيحيين أولًا.", "refs": ["Acts.11.26"] },
+        { "y": 44, "exact": true, "en": "James is killed, Peter is freed", "ar": "استشهاد يعقوب ونجاة بطرس", "enNote": "Herod kills James the brother of John, and an angel leads Peter out of prison.", "arNote": "هيرودس يقتل يعقوب أخا يوحنا، وملاك يُخرج بطرس من السجن.", "refs": ["Acts.12.2", "Acts.12.7"] },
+        { "y": 47, "y2": 48, "en": "Paul's first journey", "ar": "رحلة بولس الأولى", "enNote": "The Holy Spirit sends Barnabas and Saul out from Antioch, with Mark at first.", "arNote": "الروح القدس يرسل برنابا وشاول من أنطاكية، ومعهما مرقس في البداية.", "refs": ["Acts.13.2-3", "Acts.13.5"] },
+        { "y": 49, "en": "The Council of Jerusalem", "ar": "مجمع أورشليم", "enNote": "The apostles and elders agree that Gentile believers are saved by grace, without keeping the law of Moses.", "arNote": "الرسل والمشايخ يقررون أن المؤمنين من الأمم يخلصون بالنعمة دون حفظ ناموس موسى.", "refs": ["Acts.15.11", "Acts.15.28"] },
+        { "y": 50, "y2": 52, "en": "Paul's second journey", "ar": "رحلة بولس الثانية", "enNote": "A vision calls Paul to Macedonia, and the Gospel reaches Europe.", "arNote": "رؤيا تدعو بولس إلى مكدونية، فيصل الإنجيل إلى أوروبا.", "refs": ["Acts.16.9-10"] },
+        { "y": 53, "y2": 57, "en": "Paul's third journey", "ar": "رحلة بولس الثالثة", "enNote": "Paul teaches in Ephesus for two years, and all Asia hears the word.", "arNote": "بولس يعلّم في أفسس سنتين، فيسمع كل سكان أسيا الكلمة.", "refs": ["Acts.19.10"] },
+        { "y": 60, "y2": 62, "en": "Paul in Rome", "ar": "بولس في روما", "enNote": "Under guard in a house he rents, Paul preaches the kingdom of God openly.", "arNote": "تحت الحراسة في بيت استأجره يكرز بملكوت الله بكل مجاهرة.", "refs": ["Acts.28.16", "Acts.28.30-31"] },
+        { "y": 67, "from": "tradition", "en": "Peter and Paul are martyred", "ar": "استشهاد بطرس وبولس", "enNote": "By the Church's tradition both apostles die for Christ in Rome under Nero; the Coptic Church remembers them on 5 Abib.", "arNote": "بحسب تقليد الكنيسة يستشهد الرسولان في روما أيام نيرون، والكنيسة القبطية تعيد لهما في 5 أبيب.", "refs": ["John.21.18-19", "2Tim.4.6-7"] },
+        { "y": 68, "from": "tradition", "en": "St Mark is martyred in Alexandria", "ar": "استشهاد مار مرقس في الإسكندرية", "enNote": "By the Church's tradition Mark brought the Gospel to Egypt and founded its Church; the Coptic Church remembers his martyrdom on 30 Baramouda.", "arNote": "بحسب تقليد الكنيسة بشّر مرقس الرسول مصر وأسس كنيستها، والكنيسة القبطية تعيد لاستشهاده في 30 برمودة.", "refs": ["Acts.12.12", "2Tim.4.11"] },
+        { "y": 70, "exact": true, "from": "history", "en": "Rome destroys the Temple", "ar": "الرومان يهدمون الهيكل", "enNote": "The Roman army under Titus destroys Jerusalem and the Temple, as Jesus had foretold.", "arNote": "الجيش الروماني بقيادة تيطس يخرب أورشليم والهيكل، كما سبق السيد المسيح وأنبأ.", "refs": ["Matt.24.1-2", "Luke.19.43-44"] },
+        { "y": 95, "en": "John's Revelation on Patmos", "ar": "رؤيا يوحنا في بطمس", "enNote": "Exiled for the word of God, John sees the Lord and writes the last book of the Bible.", "arNote": "يوحنا المنفي لأجل كلمة الله يرى الرب ويكتب آخر أسفار الكتاب.", "refs": ["Rev.1.9", "Rev.22.20"] }
+      ]
+    }
+  ]
+}

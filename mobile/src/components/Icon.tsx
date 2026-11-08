@@ -69,6 +69,7 @@ const ICONS = {
   quiz: { ios: 'questionmark.circle', android: 'quiz', web: 'quiz' },
   topics: { ios: 'list.bullet.rectangle', android: 'topic', web: 'topic' },
   word: { ios: 'character.bubble', android: 'translate', web: 'translate' },
+  timeline: { ios: 'calendar.day.timeline.left', android: 'timeline', web: 'timeline' },
   related: { ios: 'arrow.triangle.branch', android: 'hub', web: 'hub' },
   pray: { ios: 'hands.sparkles', android: 'volunteer_activism', web: 'volunteer_activism' },
   memorize: { ios: 'brain.head.profile', android: 'psychology', web: 'psychology' },

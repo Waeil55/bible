@@ -130,6 +130,7 @@ function Nav() {
         <Stack.Screen name="word/[id]" options={{ title: t('wordStudy') }} />
         <Stack.Screen name="topics/index" options={{ title: t('topics') }} />
         <Stack.Screen name="topics/[n]" options={{ title: t('topics') }} />
+        <Stack.Screen name="timeline" options={{ title: t('timeline') }} />
         <Stack.Screen name="explain/[book]/[chapter]" options={{ title: t('explanation') }} />
         <Stack.Screen name="share" options={{ ...over, title: t('shareVerse') }} />
         <Stack.Screen name="readings" options={{ title: t('readings') }} />
