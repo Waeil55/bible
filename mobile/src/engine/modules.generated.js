@@ -2602,7 +2602,7 @@ function evidenceBlock(ev, small) {
 // The model's answer is shown a paragraph at a time, each one checked first (lib/cite-check.js): its Bible references
 // and quotations against the Bible text, and one language only.
 function checkedStream(onDelta, L) {
-  let buf = '', out = '', chain = Promise.resolve(), failed = null; const fixes = [];
+  let buf = '', out = '', chain = Promise.resolve(), failed = null, started = false; const fixes = [];
   const emit = (piece) => {
     chain = chain.then(async () => {
       if (failed) return;
@@ -2612,7 +2612,17 @@ function checkedStream(onDelta, L) {
     }).catch(e => { failed = failed || e; });
   };
   return {
-    push(t) { buf += t; let i; while ((i = buf.indexOf('\n\n')) >= 0) { emit(buf.slice(0, i + 2)); buf = buf.slice(i + 2); } },
+    push(t) {
+      buf += t; let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) { emit(buf.slice(0, i + 2)); buf = buf.slice(i + 2); started = true; }
+      // the first words sooner: before anything has gone out, the opening sentences go as soon as one is complete and
+      // long enough to stand on its own, rather than when the whole first paragraph is written (about a second later);
+      // every later paragraph still goes whole, so the citation check sees each quotation with its reference
+      if (!started && buf.length >= 160) {
+        const m = buf.match(/^[\s\S]*?[.!?؟](?=\s)/);
+        if (m && m[0].length >= 120 && !/[«"“]([^»"”]*)$/.test(m[0])) { emit(m[0]); buf = buf.slice(m[0].length); started = true; }
+      }
+    },
     async end() { if (buf) emit(buf); buf = ''; await chain; if (failed) throw failed; return { text: out, fixes }; },
   };
 }
@@ -2780,7 +2790,8 @@ async function answer({ question, book, chapter, verse, lang, author, voice = fa
     if (engine.id === 'ollama') res = await providers.streamOllama({ model: engine.model, system: HELPER_SYSTEM, messages }, checked.push);
     else if (engine.id === 'gemini') res = await providers.streamGemini({ model: engine.model, system: HELPER_SYSTEM, messages, key: engine.key }, checked.push);
     // longer thought where the answer needs it: a deep study, or a question of teaching that no verse names or answers
-    else if (engine.id === 'openai') res = await providers.streamOpenAI({ model: engine.model, system: HELPER_SYSTEM, messages, effort: style === 'deep' || (!keys.length && question.length > 25) ? 'medium' : EFFORT }, checked.push);
+    // (a plain-words answer thinks the least: it is about saying the explanations simply, and it should come fastest)
+    else if (engine.id === 'openai') res = await providers.streamOpenAI({ model: engine.model, system: HELPER_SYSTEM, messages, effort: style === 'deep' || (!keys.length && question.length > 25) ? 'medium' : style === 'simple' ? 'none' : EFFORT }, checked.push);
     else res = await streamText({ system: [{ type: 'text', text: HELPER_SYSTEM, cache_control: { type: 'ephemeral' } }], messages, maxTokens: 16000, effort: 'medium' }, checked.push);
     const done = await checked.end();
     return { text: done.text, sources: citedSources(done.text, kept, qLang), model: res.model, engine: engine.id, checked: done.fixes, raw: res.text };
