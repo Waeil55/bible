@@ -90,6 +90,22 @@ const ICONS = {
   heart: { ios: 'heart', android: 'favorite_border', web: 'favorite_border' },
   mail: { ios: 'envelope', android: 'mail', web: 'mail' },
   edit: { ios: 'square.and.pencil', android: 'edit', web: 'edit' },
+  // the classroom
+  trophy: { ios: 'trophy', android: 'emoji_events', web: 'emoji_events' },
+  hand: { ios: 'hand.raised', android: 'front_hand', web: 'front_hand' },
+  cards: { ios: 'rectangle.on.rectangle', android: 'style', web: 'style' },
+  exam: { ios: 'doc.text', android: 'assignment', web: 'assignment' },
+  chat: { ios: 'bubble.left.and.bubble.right', android: 'chat', web: 'chat' },
+  bolt: { ios: 'bolt.fill', android: 'bolt', web: 'bolt' },
+  gift: { ios: 'gift', android: 'redeem', web: 'redeem' },
+  medal: { ios: 'rosette', android: 'military_tech', web: 'military_tech' },
+  star: { ios: 'star.fill', android: 'star', web: 'star' },
+  school: { ios: 'graduationcap', android: 'school', web: 'school' },
+  love: { ios: 'heart.fill', android: 'favorite', web: 'favorite' },
+  like: { ios: 'hand.thumbsup', android: 'thumb_up', web: 'thumb_up' },
+  feed: { ios: 'newspaper', android: 'newspaper', web: 'newspaper' },
+  target: { ios: 'target', android: 'target', web: 'target' },
+  crown: { ios: 'crown', android: 'workspace_premium', web: 'workspace_premium' },
 } satisfies Record<string, Name>;
 
 export type IconName = keyof typeof ICONS;

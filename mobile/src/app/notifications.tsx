@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ago } from '@/components/church/bits';
+import { badgeName } from '@/components/church/classroom';
 import { Icon, type IconName } from '@/components/Icon';
 import { Button, Empty, ErrorView, Loading, wide } from '@/components/ui';
 import { markRead, notifications, type Notice } from '@/lib/church';
@@ -43,6 +44,15 @@ export default function NotificationsScreen() {
       case 'classApproved': return ['check', t('nClassApproved', { cls: n.className || '' })];
       case 'classJoined': return ['people', t('nClassJoined', { name: n.name || '', cls: n.className || '' })];
       case 'lesson': return ['book', t('nLesson', { cls: n.className || '', title: n.title || '' })];
+      case 'classStudy': return ['eye', t('nClassStudy', { cls: n.className || '', title: n.title || '' })];
+      case 'classHand': return ['hand', t('nClassHand', { name: n.name || '', cls: n.className || '' })];
+      case 'classBadge': return ['medal', t('nClassBadge', { badge: badgeName(n.badge || '', lang) })];
+      case 'classPrize': return ['trophy', t('nClassPrize', { place: t(n.place === 2 ? 'crPlace2' : n.place === 3 ? 'crPlace3' : 'crPlace1'), title: n.title || '' })];
+      case 'classComment': return ['comment', t('nClassComment', { name: n.name || '' })];
+      case 'classReactions': return ['heart', t('nClassReactions', { n: n.count || 1 })];
+      case 'classChallenge': return ['bolt', t('nClassChallenge', { cls: n.className || '', title: n.title || '' })];
+      case 'classExam': return ['exam', t('nClassExam', { cls: n.className || '', title: n.title || '' })];
+      case 'classExamDone': return ['exam', t('nClassExamDone', { name: n.name || '', title: n.title || '', r: n.right ?? 0, n: n.total ?? 0 })];
       default: return ['bell', t('nOther')];
     }
   };
@@ -50,6 +60,11 @@ export default function NotificationsScreen() {
     if (!d.data.read) void markRead(d.id).catch(() => undefined);
     const n = d.data;
     if (n.postId) router.push({ pathname: '/post/[id]', params: { id: n.postId } });
+    else if (n.classId && n.challengeId) router.push({ pathname: n.kind === 'classExam' || n.kind === 'classExamDone' ? '/class-exam' : '/class-challenge', params: { id: n.classId, ch: n.challengeId } });
+    else if (n.classId && n.kind === 'classHand') router.push({ pathname: '/class-hands', params: { id: n.classId } });
+    else if (n.classId && (n.kind === 'classComment' || n.kind === 'classReactions')) router.push({ pathname: '/class-feed', params: { id: n.classId, item: n.itemId || '' } });
+    else if (n.classId && n.kind === 'classBadge') router.push({ pathname: '/class-board', params: { id: n.classId } });
+    else if (n.classId && n.kind === 'classStudy') router.push({ pathname: '/class-study', params: { id: n.classId } });
     else if (n.classId) router.push({ pathname: '/class/[id]', params: { id: n.classId } });
     else if (n.kind === 'invitation') router.push('/invite');
     else if (n.kind === 'channelRequest' || n.kind === 'urgentReport' || n.kind === 'budget') router.push('/owner');
