@@ -12,15 +12,12 @@ would be published (`npm run build:pages`), with the data that is not live yet a
 | Every chapter in the app, Arabic | opened all 1,326 chapters one after another with the app's own Next arrow, in Chromium at phone size: title, first verse, number of verses, last verse reached by scrolling | **1,326 of 1,326 right** |
 | Every chapter in the app, English | the same | 1,324 of 1,326 on the first run. The two others (1 Samuel 6, 2 Corinthians 4) turned late while this PC was at 100%, and were right when walked again |
 | A verse with no words in a version | Deuterocanon verses missing in one language | were shown as "—" (307 in English, 39 in Arabic); the reader now leaves them out |
+| Every chapter in WebKit (Safari's engine), Arabic and English | 8 November, on the live askholybible.com/m/ after publishing: the same walk with the app's Next arrow, four runs side by side | **1,326 of 1,326 right in Arabic and 1,326 of 1,326 in English** |
 
-WebKit, the engine of Safari on iPhone, was used for the new pages (below). Walking all 1,326 chapters in it was not
-possible on this PC: Playwright's WebKit for Windows needs many seconds per page turn when the processor is busy, and
-other sessions kept it at 100%. Instead it walked eight stretches with the same checks and the same Next arrow, across
-the joins between books (Genesis 1–6, Genesis 49 – Exodus 2, Psalms 118–120, Psalms 149 – Proverbs 2, Malachi 3 –
-Matthew 1, Matthew 27 – Mark 2, John 3–4, Revelation 21–22): **29 of 29 chapters right in Arabic and 29 of 29 in
-English**. (A first try "failed" because the walker tapped the end-of-chapter Next button while it was below the screen;
-it now taps only the arrow the browser says is under the finger.) The chapter pages are the same code in both engines.
-A real iPhone is still the final word.
+WebKit is the engine of Safari on iPhone. On 7 November the PC was too busy for a full walk in it, so it walked eight
+stretches across the joins between books first (29 of 29 chapters right in each language); the whole walk ran the next
+day once the PC was free. A first try "failed" because the walker tapped the end-of-chapter Next button while it was
+below the screen; it now taps only the arrow the browser says is under the finger. A real iPhone is still the final word.
 
 ## The new pages, by script
 

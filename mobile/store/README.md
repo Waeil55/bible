@@ -48,6 +48,11 @@ npx eas-cli@latest submit --platform ios --latest
 `submit` creates the app in App Store Connect if it doesn't exist yet and uploads the build to TestFlight. Then, in
 [App Store Connect](https://appstoreconnect.apple.com):
 
+The texts, categories and age-rating answers can also be sent by EAS Metadata: `node store/tools/store-config.js`
+writes `store.config.json` from `listing.json`, then `npx eas-cli@latest metadata:push`. (On 8 November 2026 Apple
+refused it from this PC with "401: credentials missing or invalid", both with the API key and the saved session, so
+the texts were pasted by hand. Screenshots and App Privacy are never part of it.)
+
 1. **App Information.** Name and subtitle from `LISTING.md`. Category: **Reference**; secondary: **Books**.
    Content Rights: see below. Age Rating: [answers](#age-rating).
 2. **Pricing and Availability.** Free, all countries.
