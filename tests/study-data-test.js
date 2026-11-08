@@ -99,6 +99,17 @@ test('every study source is public domain', () => {
   for (const s of sources) assert.strictEqual(s.licence, 'Public domain', s.t);
 });
 
+test('the published site puts the study files where the app asks for them', () => {
+  // the app reads <data host>/api/study/... (mobile/src/lib/study.ts through its api/ base); the static build must
+  // copy data/study there, as it writes every other data file under api/
+  const app = fs.readFileSync(path.join(ROOT, 'mobile', 'src', 'lib', 'study.ts'), 'utf8');
+  assert.match(app, /getJSON<[^>]+>\(`study\/refs\//, 'the app asks for study/... under its api base');
+  const build = fs.readFileSync(path.join(ROOT, 'tools', 'build-static.js'), 'utf8');
+  const copy = /copyDir\(path\.join\(ROOT, 'data', 'study'\), path\.join\(OUT, ([^)]*)\)\)/.exec(build);
+  assert.ok(copy, 'build-static copies data/study');
+  assert.strictEqual(copy[1].replace(/\s/g, ''), "'api','study'", `data/study is published at ${copy[1]}, not api/study`);
+});
+
 test('every free book says why it is free, and opens', () => {
   const lib = path.join(ROOT, 'data', 'library', 'en');
   const catalog = JSON.parse(fs.readFileSync(path.join(lib, 'catalog.json'), 'utf8'));
