@@ -1,15 +1,18 @@
 // The reader's notifications (Task1 §23), written by the backend about things they may see: replies, reactions,
-// invitations, role changes, approvals. Kept 60 days (Firestore TTL).
+// invitations, role changes, approvals, the pastor's announcements. Kept 60 days (Firestore TTL). On a phone they can
+// also come as push notifications (PushCard, lib/push.ts).
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ago } from '@/components/church/bits';
 import { badgeName } from '@/components/church/classroom';
 import { Icon, type IconName } from '@/components/Icon';
+import { PushCard } from '@/components/PushCard';
 import { Button, Empty, ErrorView, Loading, wide } from '@/components/ui';
 import { markRead, notifications, type Notice } from '@/lib/church';
 import type { Doc } from '@/lib/cloud';
 import { useAsync, useLang, useT, useTheme } from '@/lib/hooks';
+import { noticeLink } from '@/lib/push';
 import { useApp } from '@/lib/store';
 
 export default function NotificationsScreen() {
@@ -22,11 +25,12 @@ export default function NotificationsScreen() {
   if (!session) return <View style={{ flex: 1, backgroundColor: c.bg }}><Empty text={t('chSignInFirst')} /><Button title={t('signIn')} onPress={() => router.push('/login')} /></View>;
   if (error) return <ErrorView error={error} onRetry={reload} />;
   if (loading && !data) return <Loading />;
-  if (!data?.length) return <View style={{ flex: 1, backgroundColor: c.bg }}><Empty text={t('chNoNotifications')} /></View>;
+  if (!data?.length) return <View style={{ flex: 1, backgroundColor: c.bg }}><View style={[styles.pad, wide]}><PushCard /></View><Empty text={t('chNoNotifications')} /></View>;
 
   const role = (r?: string) => (r === 'pastor' ? t('rolePastor') : r === 'teacher' ? t('roleTeacher') : t('roleMember'));
   const describe = (n: Notice): [IconName, string] => {
     switch (n.kind) {
+      case 'announcement': return ['church', t('nAnnouncement', { church: n.churchName || '', text: n.text || '' })];
       case 'comment': return ['comment', t('nComment', { name: n.name || '' })];
       case 'reply': return ['comment', t('nReply', { name: n.name || '' })];
       case 'reactions': return ['heart', t('nReactions', { n: n.count || 1 })];
@@ -58,21 +62,13 @@ export default function NotificationsScreen() {
   };
   const open = (d: Doc<Notice>) => {
     if (!d.data.read) void markRead(d.id).catch(() => undefined);
-    const n = d.data;
-    if (n.postId) router.push({ pathname: '/post/[id]', params: { id: n.postId } });
-    else if (n.classId && n.challengeId) router.push({ pathname: n.kind === 'classExam' || n.kind === 'classExamDone' ? '/class-exam' : '/class-challenge', params: { id: n.classId, ch: n.challengeId } });
-    else if (n.classId && n.kind === 'classHand') router.push({ pathname: '/class-hands', params: { id: n.classId } });
-    else if (n.classId && (n.kind === 'classComment' || n.kind === 'classReactions')) router.push({ pathname: '/class-feed', params: { id: n.classId, item: n.itemId || '' } });
-    else if (n.classId && n.kind === 'classBadge') router.push({ pathname: '/class-board', params: { id: n.classId } });
-    else if (n.classId && n.kind === 'classStudy') router.push({ pathname: '/class-study', params: { id: n.classId } });
-    else if (n.classId) router.push({ pathname: '/class/[id]', params: { id: n.classId } });
-    else if (n.kind === 'invitation') router.push('/invite');
-    else if (n.kind === 'channelRequest' || n.kind === 'urgentReport' || n.kind === 'budget') router.push('/owner');
-    else if (n.churchId) router.push({ pathname: '/church/[id]', params: { id: n.churchId } });
+    const href = noticeLink(d.data);
+    if (href) router.push(href);
   };
 
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={[styles.pad, wide]}>
+      <PushCard />
       {data.map((d) => {
         const [icon, text] = describe(d.data);
         return (

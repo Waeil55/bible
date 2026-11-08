@@ -63,6 +63,21 @@ service cloud.firestore {
         allow update: if signedIn() && request.auth.uid == uid && onlyChanges(['read'])
           && request.resource.data.read is bool;
       }
+
+      // The reader's phones that receive their notifications (mobile/src/lib/push.ts): one per phone, written and
+      // removed by its owner only; the backend reads them to send (functions/src/push.js) and forgets dead ones.
+      match /devices/{deviceId} {
+        allow read, delete: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn() && request.auth.uid == uid && deviceId.size() <= 64
+          && request.resource.data.keys().hasOnly(['token', 'type', 'platform', 'lang', 'updatedAt'])
+          && request.resource.data.token is string && request.resource.data.token.size() > 0
+          && request.resource.data.token.size() <= 400
+          && ((request.resource.data.type == 'expo' && request.resource.data.token.matches('^Expo(nent)?PushToken\\[[^\\]]+\\]$'))
+            || request.resource.data.type == 'fcm')
+          && request.resource.data.platform in ['ios', 'android']
+          && request.resource.data.lang in ['ar', 'en']
+          && request.resource.data.updatedAt == request.time;
+      }
     }
 
     // The reader's own saved verses, plans and settings (mobile/src/lib/auth.ts): theirs alone, nobody else's.

@@ -145,3 +145,69 @@ test('progress: points and counts add up, the streak follows the days, badges ar
   r = applyBump(r.next, { points: 300, counts: { wins: 1, podiums: 1 } }, day('2026-11-20'));
   assert.ok(r.newBadges.includes('winner') && r.newBadges.includes('podium'));
 });
+
+// ---------- push notifications (functions/src/push.js): Expo's service and Firebase messaging replaced ----------
+const { _test: push } = fnRequire('./src/push.js');
+
+test('push texts: the inbox sentence in the phone\'s language, the church or class as the title', () => {
+  const a = push.pushText({ kind: 'announcement', churchName: 'St. Mark', text: 'Liturgy  at\n7 tomorrow' }, 'en');
+  assert.deepEqual(a, { title: 'St. Mark', body: 'Liturgy at 7 tomorrow' });
+  const c = push.pushText({ kind: 'classChallenge', className: 'Grade 5', title: 'Genesis quiz' }, 'ar');
+  assert.deepEqual(c, { title: 'Grade 5', body: 'تحدٍّ يبدأ الآن في Grade 5: Genesis quiz' });
+  assert.equal(push.pushText({ kind: 'roleChanged', role: 'teacher' }, 'ar').body, 'أصبح دورك في الكنيسة: خادم.');
+  assert.equal(push.pushText({ kind: 'classPrize', place: 2, title: 'Exodus' }, 'en').body, 'You came second in Exodus!');
+  assert.deepEqual(push.pushText({ kind: 'somethingNew' }, 'en'), { title: 'Ask Holy Bible', body: 'New notification' });
+  assert.ok(push.pushText({ kind: 'announcement', churchName: 'X', text: 'a'.repeat(500) }, 'en').body.length <= 180);
+  assert.deepEqual(push.pushData({ kind: 'lesson', classId: 'k1', churchId: 'c1', className: 'not sent', title: 'not sent' }, 'n1'), { nid: 'n1', kind: 'lesson', churchId: 'c1', classId: 'k1' });
+});
+
+test('push delivery: iPhones through Expo, Android through Firebase, reactions stay quiet, dead phones are forgotten', async () => {
+  const uid = 'pushUser';
+  await db.recursiveDelete(db.collection(`users/${uid}/devices`));
+  const put = (id, d) => db.doc(`users/${uid}/devices/${id}`).set({ platform: 'ios', lang: 'en', updatedAt: new Date(), ...d });
+  await put('iphone', { token: 'ExponentPushToken[live]', type: 'expo', lang: 'ar' });
+  await put('oldIphone', { token: 'ExponentPushToken[gone]', type: 'expo' });
+  await put('android', { token: 'fcm-live', type: 'fcm', platform: 'android' });
+  await put('oldAndroid', { token: 'fcm-gone', type: 'fcm', platform: 'android' });
+  await put('junk', { token: 'not a token', type: 'expo' });
+  const expoSent = [];
+  global.fetch = async (url, init) => {
+    assert.equal(url, 'https://exp.host/--/api/v2/push/send');
+    const msgs = JSON.parse(init.body);
+    expoSent.push(...msgs);
+    return new Response(JSON.stringify({ data: msgs.map((m) => (m.to.includes('gone') ? { status: 'error', details: { error: 'DeviceNotRegistered' } } : { status: 'ok', id: 'x' })) }), { status: 200 });
+  };
+  const fcmSent = [];
+  const fcmSend = async (m) => {
+    if (m.token === 'fcm-gone') throw Object.assign(new Error('gone'), { code: 'messaging/registration-token-not-registered' });
+    fcmSent.push(m);
+    return 'id';
+  };
+  const n = { kind: 'lesson', className: 'Grade 5', title: 'Moses', classId: 'k1', churchId: 'c1' };
+  const r = await push.deliver(uid, 'n1', n, { fcmSend });
+  assert.deepEqual(r, { sent: 2, forgotten: 3 });
+  assert.equal(expoSent.length, 2);
+  const live = expoSent.find((m) => m.to === 'ExponentPushToken[live]');
+  assert.equal(live.title, 'Grade 5');
+  assert.equal(live.body, 'درس جديد في Grade 5: Moses');
+  assert.deepEqual(live.data, { nid: 'n1', kind: 'lesson', churchId: 'c1', classId: 'k1' });
+  assert.equal(live.channelId, 'church');
+  assert.equal(fcmSent.length, 1);
+  assert.equal(fcmSent[0].data.message, 'New lesson in Grade 5: Moses');
+  assert.equal(fcmSent[0].data.channelId, 'church');
+  assert.deepEqual(JSON.parse(fcmSent[0].data.body), { nid: 'n1', kind: 'lesson', churchId: 'c1', classId: 'k1' });
+  assert.equal(fcmSent[0].android.priority, 'high');
+  const left = (await db.collection(`users/${uid}/devices`).get()).docs.map((d) => d.id).sort();
+  assert.deepEqual(left, ['android', 'iphone']);
+  // reactions are only counted in the inbox
+  expoSent.length = 0; fcmSent.length = 0;
+  assert.deepEqual(await push.deliver(uid, 'n2', { kind: 'reactions', count: 3 }, { fcmSend }), { sent: 0 });
+  assert.equal(expoSent.length + fcmSent.length, 0);
+  // Expo's service out of reach: nothing is forgotten, nothing breaks
+  global.fetch = async () => { throw new Error('offline'); };
+  const r2 = await push.deliver(uid, 'n3', n, { fcmSend });
+  assert.deepEqual(r2, { sent: 1, forgotten: 0 });
+  assert.equal((await db.collection(`users/${uid}/devices`).get()).size, 2);
+  // someone without phones costs one read
+  assert.deepEqual(await push.deliver('nobody', 'n4', n, { fcmSend }), { sent: 0 });
+});

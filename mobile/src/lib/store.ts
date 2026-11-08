@@ -373,6 +373,8 @@ export async function signedIn(s: auth.Session) {
 }
 
 export async function signOut() {
+  // this phone stops getting the account's notifications (lib/push.ts; loaded here, as it reads this store)
+  await import('./push').then((p) => p.turnOffPush()).catch(() => undefined);
   await auth.signOut(state.session);
   setState({ session: null, syncedAt: null });
 }

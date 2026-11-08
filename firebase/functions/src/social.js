@@ -87,10 +87,24 @@ exports.onReactionWritten = onDocumentWritten('posts/{postId}/reactions/{uid}', 
   }
 });
 
-/** A new post updates its church's "last post" time (the app shows new posts from it without a fan-out to members). */
+/**
+ * A new post updates its church's "last post" time (the app shows new posts from it without a fan-out to members).
+ * An announcement is the pastor's word to the whole church, so it also goes to each member's notifications (and from
+ * there to their phones): every active member, or only the teachers when it is for them.
+ */
 exports.onPostCreated = onDocumentCreated('posts/{postId}', async (event) => {
   const p = event.data.data();
   await db.doc(`churches/${p.churchId}`).update({ lastPostAt: FieldValue.serverTimestamp() }).catch(() => undefined);
+  if (p.kind !== 'announcement' || p.status !== 'visible' || !p.churchOk) return;
+  const people = await db.collection('memberships').where('churchId', '==', p.churchId).where('status', '==', 'active').limit(5000).get();
+  const to = people.docs
+    .filter((d) => p.visibility !== 'teachers' || ['pastor', 'teacher'].includes(d.get('role')))
+    .map((d) => d.get('uid'))
+    .filter((uid) => uid && uid !== p.authorId);
+  const about = { postId: event.params.postId, churchId: p.churchId, churchName: p.churchName || '', text: String(p.text || '').slice(0, 300) };
+  for (let i = 0; i < to.length; i += 100) {
+    await Promise.all(to.slice(i, i + 100).map((uid) => notify(uid, 'announcement', about, `ann_${event.params.postId}`)));
+  }
 });
 
 /** A deleted post takes its photos, comments and reactions with it (stories expire the same way). */

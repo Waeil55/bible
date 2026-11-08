@@ -105,7 +105,9 @@ is about.
 
 ### Things the console does not do
 
-- **Push notifications** to phones are not built. In-app notifications and the announcement are.
+- **Sending your own push notification** to everyone. Phones get the notices people already get in their inbox
+  (announcements, lessons, class challenges and exams, invitations...), and the announcement banner reaches everyone
+  in the app.
 - **Removing a whole church's data**: see above.
 - **Changing Bible text, commentaries, the library or audio**: these live in `data/` in the code and reach people by
   publishing (section 5).
@@ -221,4 +223,6 @@ These need your accounts or your decision. Nobody can do them for you.
 
 12. A **YouTube API key** for exact live status (`docs/YOUTUBE.md`). Without it, videos still appear from the free feed.
 13. A **Gemini key** as a second AI provider (`DECISIONS-Task1.md`, D12).
-14. **Push notifications:** not built. They need Firebase Cloud Messaging and Apple keys in a new store build.
+14. **Push notifications:** built (each notice in a person's inbox goes to the phones they turned on). Nothing to set
+    up: iPhones go through Expo with the Apple key EAS keeps, Android phones through this Firebase project. They work
+    from the first store build that has them (iOS build 5, Android 12) and the functions deploy that adds `onNoticeCreated`.

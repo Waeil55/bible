@@ -14,6 +14,7 @@ import 'react-native-reanimated';
 import { AskFab } from '@/components/AskFab';
 import { ListenFab } from '@/components/ListenFab';
 import { PagePlayer } from '@/components/MiniPlayer';
+import { PushTaps } from '@/components/PushTaps';
 import { installWebAlerts, WebAlerts } from '@/components/WebAlerts';
 import { CloseButton, ErrorView } from '@/components/ui';
 import { boot, wakeHelper } from '@/engine';
@@ -120,6 +121,7 @@ function Nav() {
     <ThemeProvider value={navTheme}>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
       <KeepLastPage />
+      <PushTaps />
       <Stack screenOptions={header}>
         {/* (the title is what the back button of the next screen says) */}
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: t('appName') }} />

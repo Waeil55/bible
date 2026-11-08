@@ -280,6 +280,30 @@ test('reactions are counted by the backend, and the author hears once a day', as
   assert.equal(notes.size, 1);
 });
 
+test('an announcement reaches every member once (only teachers when it is for them); ordinary posts reach nobody', async () => {
+  const { pastor, churchId } = await churchWithPastor('Abraam');
+  const mary = await person('mary');
+  const tom = await person('tom');
+  await addMember(churchId, mary);
+  await addMember(churchId, tom, 'teacher');
+  const ann = await addPost(churchId, pastor.uid, { kind: 'announcement', churchName: 'St. Abraam', text: 'Liturgy at 7 tomorrow' });
+  const notice = (p, id) => db.doc(`users/${p.uid}/notifications/ann_${id}`).get();
+  const got = await until(async () => {
+    const [m, t] = await Promise.all([notice(mary, ann), notice(tom, ann)]);
+    return m.exists && t.exists && m;
+  }, 'the announcement notices');
+  assert.equal(got.get('kind'), 'announcement');
+  assert.equal(got.get('text'), 'Liturgy at 7 tomorrow');
+  assert.equal(got.get('churchName'), 'St. Abraam');
+  assert.equal((await notice(pastor, ann)).exists, false, 'not to its author');
+  const forTeachers = await addPost(churchId, pastor.uid, { kind: 'announcement', visibility: 'teachers', text: 'Servants meet at 6' });
+  await until(async () => (await notice(tom, forTeachers)).exists, 'the teachers\' notice');
+  const post = await addPost(churchId, pastor.uid, { text: 'A photo from the trip' });
+  await wait(1500);
+  assert.equal((await notice(mary, forTeachers)).exists, false, 'members do not get the teachers\' announcement');
+  assert.equal((await db.collection(`users/${mary.uid}/notifications`).where('postId', '==', post).get()).size, 0);
+});
+
 test('classes: the backend counts admitted members, tells the teacher and the class, and cleans up after them', async () => {
   const { pastor, churchId } = await churchWithPastor('Timothy');
   const k = db.collection('classes').doc();

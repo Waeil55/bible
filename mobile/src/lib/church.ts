@@ -119,6 +119,8 @@ export interface Notice {
   place?: number;
   right?: number;
   total?: number;
+  /** an announcement's first words */
+  text?: string;
 }
 /** A class: a Sunday school class, the teacher's own students, who join with a code. A meeting: open to every member. */
 export type ClassKind = 'class' | 'meeting';

@@ -230,6 +230,23 @@ test('saved posts and notifications are private to their owner', async () => {
   await assertFails(setDoc(doc(as('memberA'), 'users/memberA/notifications/n2'), { kind: 'invitation' }));
 });
 
+test('phones for push notifications: each person writes only their own, with a real token and nothing else', async () => {
+  const phone = (extra = {}) => ({ token: 'ExponentPushToken[abc123]', type: 'expo', platform: 'ios', lang: 'ar', updatedAt: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(as('memberA'), 'users/memberA/devices/p1'), phone()));
+  await assertSucceeds(setDoc(doc(as('memberA'), 'users/memberA/devices/p2'), phone({ token: 'fcm-token:APA91b', type: 'fcm', platform: 'android', lang: 'en' })));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'users/memberA/devices/p1')));
+  await assertFails(getDoc(doc(as('teacherA'), 'users/memberA/devices/p1')));
+  await assertFails(setDoc(doc(as('teacherA'), 'users/memberA/devices/p3'), phone()));
+  await assertFails(setDoc(doc(as(null), 'users/memberA/devices/p3'), phone()));
+  await assertFails(setDoc(doc(as('memberA'), 'users/memberA/devices/p3'), phone({ token: 'https://evil.example/hook' })));
+  await assertFails(setDoc(doc(as('memberA'), 'users/memberA/devices/p3'), phone({ type: 'webhook' })));
+  await assertFails(setDoc(doc(as('memberA'), 'users/memberA/devices/p3'), phone({ platform: 'web' })));
+  await assertFails(setDoc(doc(as('memberA'), 'users/memberA/devices/p3'), phone({ email: 'a@b.c' })));
+  await assertFails(setDoc(doc(as('memberA'), 'users/memberA/devices/p3'), phone({ updatedAt: Timestamp.fromMillis(0) })));
+  await assertFails(deleteDoc(doc(as('teacherA'), 'users/memberA/devices/p1')));
+  await assertSucceeds(deleteDoc(doc(as('memberA'), 'users/memberA/devices/p1')));
+});
+
 test('videos of suspended churches are hidden; nobody writes videos from the app', async () => {
   await assertSucceeds(getDoc(doc(as(null), 'videos/v1')));
   await assertFails(getDoc(doc(as(null), 'videos/v2')));

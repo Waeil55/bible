@@ -14,4 +14,5 @@ Object.assign(
   pick(require('./media')),
   pick(require('./youtube')),
   pick(require('./maintenance')),
+  pick(require('./push')),
 );

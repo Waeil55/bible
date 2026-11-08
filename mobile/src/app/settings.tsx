@@ -4,11 +4,13 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { ThemeStrip } from '@/components/LookParts';
+import { PushCard } from '@/components/PushCard';
 import { Button, Field, Group, Page, Row, SectionTitle, Segmented } from '@/components/ui';
 import { authorName, getBooks, getConfig } from '@/engine';
 import { clearStored, prefetch, storedBytes } from '@/lib/api';
 import { setAiChoice, useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
+import { pushAvailable } from '@/lib/push';
 import { setPrefs, setReadLang, setSameLang, useApp } from '@/lib/store';
 import { bibleFont } from '@/lib/theme';
 import type { Lang } from '@/lib/types';
@@ -20,6 +22,7 @@ export default function SettingsScreen() {
   const t = useT();
   const lang = useLang();
   const prefs = useApp((s) => s.prefs);
+  const session = useApp((s) => s.session);
   const [bytes, setBytes] = useState(() => storedBytes());
   const [progress, setProgress] = useState<number | null>(null);
   const [key, setKey] = useState(prefs.geminiKey);
@@ -84,6 +87,13 @@ export default function SettingsScreen() {
           <Row key={a} title={authorName(a, lang)} onPress={() => setPrefs({ author: a })} right={prefs.author === a ? <Text style={{ color: c.tint, fontSize: 18 }}>✓</Text> : <View />} last={i === authors.length - 1} />
         ))}
       </Group>
+
+      {pushAvailable && session ? (
+        <>
+          <SectionTitle>{t('chNotifications')}</SectionTitle>
+          <PushCard />
+        </>
+      ) : null}
 
       <SectionTitle>{t('offline')}</SectionTitle>
       <Group>

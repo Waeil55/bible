@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1082961281756",
+    "project_id": "askholybible",
+    "storage_bucket": "askholybible.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1082961281756:android:e687d56b5c44b98a6c6a19",
+        "android_client_info": {
+          "package_name": "org.agapecare.bible"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBIWokADn_SfbLhDI2YZidQVwyT7eFfHHU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
