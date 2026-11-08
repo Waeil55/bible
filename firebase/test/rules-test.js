@@ -506,3 +506,95 @@ test('a suspended account writes nothing, even with a sign-in it still holds; ot
   await assertFails(setDoc(doc(as('teacherA'), 'posts/mem/reactions/teacherA'), { kind: 'amen', ...stamp }));
   await assertSucceeds(setDoc(doc(as('memberA'), 'posts/mem/reactions/memberA'), { kind: 'amen', ...stamp }));
 });
+
+// --- the classroom (functions/src/classroom.js) ---
+const challenge = (by, extra = {}) => ({ title: 'Quiz', mode: 'live', status: 'draft', questions: [{ q: 'Who?', options: ['a', 'b', 'c', 'd'] }], current: -1, seconds: 20, reveal: [], createdBy: by, createdAt: serverTimestamp(), ...extra });
+test('classroom: the teacher writes challenges, cards and feed posts; students read them, react, comment, raise a hand; scores and progress are backend only', async () => {
+  await seed({
+    'memberships/A_teacher2': { churchId: 'A', uid: 'teacher2', role: 'teacher', status: 'active' },
+    'memberships/A_member2': { churchId: 'A', uid: 'member2', role: 'member', status: 'active' },
+    'classes/k1': newClass('teacherA'), 'classes/km': newClass('pastorA', { kind: 'meeting', title: 'Youth meeting' }),
+    'classes/k1/enrollments/memberA': student('memberA'),
+    'classes/k1/feed/f1': { kind: 'lesson', refId: 'l1', title: 'Lesson', text: '', by: 'teacherA', byName: 'T', reactionCount: 0, commentCount: 0, reactions: {}, createdAt: true },
+    'classes/k1/challenges/c0': challenge('teacherA', { status: 'live', current: 0 }),
+    'classes/k1/challenges/c0/secret/key': { answers: [1] },
+    'classes/k1/challenges/c0/answers/memberA': { uid: 'memberA', score: 900 },
+    'classes/k1/progress/memberA': { uid: 'memberA', points: 900, badges: ['first_answer'] },
+    'classes/k1/chat/m1': { uid: 'teacherA', name: 'T', role: 'teacher', text: 'Welcome', createdAt: true },
+  });
+  // The study: its teacher and the pastor set it; a student never; only known kinds.
+  await assertSucceeds(updateDoc(doc(as('teacherA'), 'classes/k1'), { study: { kind: 'bible', book: 'John', chapter: 3, from: 1, to: 21, title: 'John 3', setAt: 1, by: 'teacherA' } }));
+  await assertSucceeds(updateDoc(doc(as('pastorA'), 'classes/k1'), { study: { kind: 'agpeya', hour: 'prime', title: 'Prime', setAt: 2, by: 'pastorA' } }));
+  await assertFails(updateDoc(doc(as('memberA'), 'classes/k1'), { study: { kind: 'bible', book: 'John', chapter: 3, setAt: 3, by: 'memberA' } }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'classes/k1'), { study: { kind: 'party', setAt: 4, by: 'teacherA' } }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'classes/k1'), { study: { kind: 'bible', secret: 'x', setAt: 4, by: 'teacherA' } }));
+  // Challenges: the teacher writes them without answers; the key is the leaders'; students read the challenge but
+  // never the key, and never write answers or progress.
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'classes/k1/challenges/c1'), challenge('teacherA')));
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'classes/k1/challenges/c1/secret/key'), { answers: [1] }));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/challenges/c2'), challenge('memberA')));
+  await assertFails(setDoc(doc(as('teacher2'), 'classes/k1/challenges/c2'), challenge('teacher2')));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/challenges/c2'), challenge('teacherA', { mode: 'party' })));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/challenges/c2'), challenge('teacherA', { seconds: 2 })));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/challenges/c2'), challenge('teacherA', { winners: [] })));
+  await assertSucceeds(updateDoc(doc(as('teacherA'), 'classes/k1/challenges/c1'), { status: 'live', current: 0, questionAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'classes/k1/challenges/c1'), { status: 'ended' })); // the backend ends it
+  await assertFails(updateDoc(doc(as('memberA'), 'classes/k1/challenges/c1'), { current: 1 }));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'classes/k1/challenges/c0')));
+  await assertSucceeds(getDoc(doc(as('pastorA'), 'classes/k1/challenges/c0')));
+  await assertFails(getDoc(doc(as('member2'), 'classes/k1/challenges/c0'))); // not in the class
+  await assertFails(getDoc(doc(as('memberA'), 'classes/k1/challenges/c0/secret/key')));
+  await assertSucceeds(getDoc(doc(as('teacherA'), 'classes/k1/challenges/c0/secret/key')));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'classes/k1/challenges/c0/answers/memberA')));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/challenges/c0/answers/memberA'), { uid: 'memberA', score: 99999 }));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/challenges/c0/answers/memberA'), { uid: 'memberA', score: 0 }));
+  await assertSucceeds(getDocs(query(collection(as('memberA'), 'classes/k1/challenges/c0/answers'), orderBy('score', 'desc'))));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'classes/k1/progress/memberA')));
+  await assertFails(updateDoc(doc(as('memberA'), 'classes/k1/progress/memberA'), { points: 1000000 }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'classes/k1/progress/memberA'), { badges: ['winner'] }));
+  // Cards: the teacher's deck.
+  const card = { kind: 'verse', front: 'John 3:16', back: 'For God so loved...', ref: 'John.3.16', createdBy: 'teacherA', createdAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'classes/k1/cards/v1'), card));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/cards/v2'), { ...card, createdBy: 'memberA' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/cards/v2'), { ...card, kind: 'joke' }));
+  await assertSucceeds(getDoc(doc(as('memberA'), 'classes/k1/cards/v1')));
+  await assertFails(getDoc(doc(as('member2'), 'classes/k1/cards/v1')));
+  // Hands: a student raises their own; the teacher answers it; nobody raises another's.
+  const hand = { uid: 'memberA', name: 'M', kind: 'question', text: 'Why?', status: 'raised', raisedAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(as('memberA'), 'classes/k1/hands/memberA'), hand));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/hands/member2'), { ...hand, uid: 'member2' }));
+  await assertFails(setDoc(doc(as('member2'), 'classes/k1/hands/member2'), { ...hand, uid: 'member2' }));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/hands/memberA'), { ...hand, status: 'done' }));
+  await assertSucceeds(updateDoc(doc(as('teacherA'), 'classes/k1/hands/memberA'), { status: 'answering' }));
+  await assertSucceeds(updateDoc(doc(as('teacherA'), 'classes/k1/hands/memberA'), { status: 'done', answer: 'Because...' }));
+  await assertFails(updateDoc(doc(as('memberA'), 'classes/k1/hands/memberA'), { answer: 'I answer myself' }));
+  await assertSucceeds(deleteDoc(doc(as('memberA'), 'classes/k1/hands/memberA')));
+  // Chat: read by the class, written only by the backend; a writer or a leader deletes.
+  await assertSucceeds(getDoc(doc(as('memberA'), 'classes/k1/chat/m1')));
+  await assertFails(getDoc(doc(as('member2'), 'classes/k1/chat/m1')));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/chat/m2'), { uid: 'memberA', name: 'M', role: 'student', text: 'hi', createdAt: serverTimestamp() }));
+  await assertFails(deleteDoc(doc(as('memberA'), 'classes/k1/chat/m1')));
+  await assertSucceeds(deleteDoc(doc(as('teacherA'), 'classes/k1/chat/m1')));
+  // The feed: the teacher posts; students read, react once (their own document), comment; counts are the backend's.
+  const post = { kind: 'post', title: '', text: 'Bring your Bibles', by: 'teacherA', byName: 'T', reactionCount: 0, commentCount: 0, reactions: {}, createdAt: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(as('teacherA'), 'classes/k1/feed/p1'), post));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/feed/p2'), { ...post, by: 'memberA' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/feed/p2'), { ...post, kind: 'badge' }));
+  await assertFails(setDoc(doc(as('teacherA'), 'classes/k1/feed/p2'), { ...post, reactionCount: 50 }));
+  await assertFails(updateDoc(doc(as('teacherA'), 'classes/k1/feed/p1'), { reactionCount: 50 }));
+  await assertSucceeds(getDocs(query(collection(as('memberA'), 'classes/k1/feed'), orderBy('createdAt', 'desc'))));
+  await assertFails(getDocs(query(collection(as('member2'), 'classes/k1/feed'), orderBy('createdAt', 'desc'))));
+  await assertSucceeds(setDoc(doc(as('memberA'), 'classes/k1/feed/f1/reactions/memberA'), { kind: 'love', name: 'M', createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/feed/f1/reactions/member2'), { kind: 'love', createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(as('member2'), 'classes/k1/feed/f1/reactions/member2'), { kind: 'love', createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/feed/f1/reactions/memberA'), { kind: 'angry', createdAt: serverTimestamp() }));
+  await assertSucceeds(setDoc(doc(as('memberA'), 'classes/k1/feed/f1/comments/x1'), { uid: 'memberA', name: 'M', text: 'Amen', createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(as('memberA'), 'classes/k1/feed/f1/comments/x2'), { uid: 'teacherA', name: 'M', text: 'Amen', createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(as('member2'), 'classes/k1/feed/f1/comments/x2'), { uid: 'member2', name: 'M', text: 'Amen', createdAt: serverTimestamp() }));
+  await assertSucceeds(deleteDoc(doc(as('teacherA'), 'classes/k1/feed/f1/comments/x1')));
+  // In a meeting every active member of the church takes part.
+  await assertSucceeds(setDoc(doc(as('member2'), 'classes/km/hands/member2'), { ...hand, uid: 'member2' }));
+  await assertSucceeds(setDoc(doc(as('pastorA'), 'classes/km/feed/p1'), { ...post, by: 'pastorA' }));
+  await assertSucceeds(setDoc(doc(as('member2'), 'classes/km/feed/p1/reactions/member2'), { kind: 'amen', createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(as('pastorB'), 'classes/km/feed/p1/reactions/pastorB'), { kind: 'amen', createdAt: serverTimestamp() }));
+});

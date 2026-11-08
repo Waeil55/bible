@@ -656,3 +656,117 @@ test('closed comments, closed church requests and a frozen network are refused b
   await owner.call('createInvitation', { kind: 'teacher', email: 'stillworks@example.com', churchId });
   await owner.call('setPlatformConfig', { networkFrozen: false });
 });
+
+test('classroom: a live challenge is answered on time and scored, ended with winners and badges; an exam is graded; the chat refuses students\' links', async () => {
+  const { churchId } = await churchWithPastor('Luke');
+  const [teacher, ann, bob, cy, outsider] = await Promise.all(['tamer', 'ann', 'bob', 'cy', 'olga'].map((n) => person(n)));
+  await addMember(churchId, teacher, 'teacher');
+  for (const p of [ann, bob, cy]) await addMember(churchId, p);
+  const k = db.collection('classes').doc();
+  await k.set({ churchId, churchName: 'St. Luke', teacherId: teacher.uid, teacherName: 'Tamer', title: 'Juniors', kind: 'class', status: 'active', churchOk: true, createdAt: Timestamp.now() });
+  for (const p of [ann, bob]) await k.collection('enrollments').doc(p.uid).set({ uid: p.uid, churchId, displayName: p.name, status: 'active', via: 'code', createdAt: Timestamp.now() });
+  // cy is a member of the church but not in the class
+
+  // The teacher writes a challenge (questions without their answers) and its key, then opens question 0.
+  const ch = k.collection('challenges').doc();
+  const questions = [{ q: 'Who baptised Jesus?', options: ['Peter', 'John', 'Andrew', 'James'] }, { q: 'Where?', options: ['Nile', 'Jordan', 'Sea', 'Lake'] }, { q: 'Dove?', options: ['Yes', 'No', 'Maybe', 'Twice'] }];
+  await ch.set({ title: 'Baptism quiz', mode: 'live', status: 'live', questions, current: 0, questionAt: Timestamp.now(), seconds: 20, reveal: [], createdBy: teacher.uid, createdAt: Timestamp.now() });
+  await ch.collection('secret').doc('key').set({ answers: [1, 1, 0] });
+  const base = { classId: k.id, challengeId: ch.id };
+  // Only students of the class answer; the teacher runs it.
+  await refused(cy.call('answerChallenge', { ...base, q: 0, choice: 1 }), 'PERMISSION_DENIED');
+  await refused(outsider.call('answerChallenge', { ...base, q: 0, choice: 1 }), 'PERMISSION_DENIED');
+  await refused(teacher.call('answerChallenge', { ...base, q: 0, choice: 1 }), 'FAILED_PRECONDITION');
+  await refused(ann.call('answerChallenge', { ...base, q: 1, choice: 1 }), 'FAILED_PRECONDITION'); // not the open question
+  const a1 = await ann.call('answerChallenge', { ...base, q: 0, choice: 1 });
+  assert.equal(a1.right, true);
+  assert.ok(a1.points > 500 && a1.points <= 1000, 'a right answer within the time: ' + a1.points); // (the emulator's cold start eats seconds)
+  const b1 = await bob.call('answerChallenge', { ...base, q: 0, choice: 2 });
+  assert.deepEqual([b1.right, b1.points], [false, 0]);
+  // Once per question: the same answer again changes nothing.
+  const again = await ann.call('answerChallenge', { ...base, q: 0, choice: 3 });
+  assert.deepEqual([again.right, again.again, again.score], [true, true, a1.points]);
+  // Question 1 opened long ago: too late.
+  await ch.update({ current: 1, questionAt: Timestamp.fromMillis(Date.now() - 60_000) });
+  await refused(ann.call('answerChallenge', { ...base, q: 1, choice: 1 }), 'FAILED_PRECONDITION');
+  await ch.update({ current: 1, questionAt: Timestamp.now() });
+  await ann.call('answerChallenge', { ...base, q: 1, choice: 1 });
+  await bob.call('answerChallenge', { ...base, q: 1, choice: 1 });
+  await ch.update({ current: 2, questionAt: Timestamp.now() });
+  await ann.call('answerChallenge', { ...base, q: 2, choice: 0 });
+  // The student's first answer earned the badge, and the progress document holds the points.
+  const pa = await k.collection('progress').doc(ann.uid).get();
+  assert.ok(pa.get('points') >= 2500 && pa.get('badges').includes('first_answer'));
+  assert.equal(pa.get('counts').right, 3);
+  await until(async () => (await db.doc('users/' + ann.uid + '/notifications/badge_' + k.id + '_first_answer').get()).exists, 'the badge is told');
+
+  // The teacher ends it: winners, the key revealed, a feed item, the prize told.
+  await refused(ann.call('endChallenge', { ...base }), 'PERMISSION_DENIED');
+  const end = await teacher.call('endChallenge', { ...base, prize: 'A book', message: 'Well done all' });
+  assert.equal(end.participants, 2);
+  assert.equal(end.winners[0].uid, ann.uid);
+  const after = await ch.get();
+  assert.deepEqual([after.get('status'), after.get('reveal'), after.get('prize')], ['ended', [1, 1, 0], 'A book']);
+  await refused(teacher.call('endChallenge', { ...base }), 'FAILED_PRECONDITION');
+  const feed = await k.collection('feed').doc('challenge_' + ch.id).get();
+  assert.equal(feed.get('kind'), 'challenge');
+  assert.equal(feed.get('data').winners[0].name, 'ann');
+  await until(async () => (await k.collection('progress').doc(ann.uid).get()).get('badges').includes('winner'), 'the winner badge');
+  assert.ok((await k.collection('progress').doc(ann.uid).get()).get('badges').includes('perfect'), 'all three right');
+  assert.equal((await db.doc('users/' + ann.uid + '/notifications/prize_' + ch.id).get()).get('prize'), 'A book');
+  // A notable badge made a feed line for the class to cheer.
+  assert.equal((await k.collection('feed').doc('badge_' + ann.uid + '_winner').get()).exists, true);
+
+  // An exam: handed in once, graded, the key returned, the teacher told.
+  const ex = k.collection('challenges').doc();
+  await ex.set({ title: 'Exam 1', mode: 'exam', status: 'live', questions, current: -1, minutes: 10, reveal: [], createdBy: teacher.uid, createdAt: Timestamp.now() });
+  await ex.collection('secret').doc('key').set({ answers: [1, 1, 0] });
+  await refused(ann.call('answerChallenge', { classId: k.id, challengeId: ex.id, q: 0, choice: 1 }), 'FAILED_PRECONDITION');
+  const g = await bob.call('submitExam', { classId: k.id, challengeId: ex.id, answers: [1, 0, 0], startedAt: Date.now() - 30_000 });
+  assert.deepEqual([g.right, g.total, g.score, g.key], [2, 3, 200, [1, 1, 0]]);
+  await refused(bob.call('submitExam', { classId: k.id, challengeId: ex.id, answers: [1, 1, 0] }), 'FAILED_PRECONDITION');
+  const res = await ex.collection('answers').doc(bob.uid).get();
+  assert.equal(res.get('right'), 2);
+  assert.ok(res.get('durationMs') >= 30_000);
+  await until(async () => (await db.doc('users/' + teacher.uid + '/notifications/exam_' + ex.id + '_' + bob.uid).get()).exists, 'the teacher hears the exam was handed in');
+  assert.ok((await k.collection('progress').doc(bob.uid).get()).get('badges').includes('passed'));
+
+  // Activity: cards count up to 60 a day; the study once a day.
+  const c1 = await ann.call('classActivity', { classId: k.id, kind: 'cards', n: 50 });
+  assert.equal(c1.points, 250);
+  const c2 = await ann.call('classActivity', { classId: k.id, kind: 'cards', n: 50 });
+  assert.equal(c2.points, 50, 'only ten more count today');
+  assert.ok(c1.badges.includes('cards50'), 'fifty cards at once earn the badge');
+  assert.equal((await ann.call('classActivity', { classId: k.id, kind: 'study' })).points, 10);
+  assert.equal((await ann.call('classActivity', { classId: k.id, kind: 'study' })).points, 0);
+  await refused(cy.call('classActivity', { classId: k.id, kind: 'study' }), 'PERMISSION_DENIED');
+
+  // The chat: students may not post links; the teacher may; messages are rate limited.
+  await refused(ann.call('sendClassMessage', { classId: k.id, text: 'see https://spam.example' }), 'INVALID_ARGUMENT');
+  const m1 = await teacher.call('sendClassMessage', { classId: k.id, text: 'Read https://st-takla.org tonight' });
+  assert.ok(m1.id);
+  const m2 = await ann.call('sendClassMessage', { classId: k.id, text: 'Thank you abouna' });
+  assert.equal((await k.collection('chat').doc(m2.id).get()).get('role'), 'student');
+  await refused(ann.call('sendClassMessage', { classId: k.id, text: 'again' }), 'RESOURCE_EXHAUSTED');
+  await refused(cy.call('sendClassMessage', { classId: k.id, text: 'hi' }), 'PERMISSION_DENIED');
+
+  // A raised hand tells the teacher; a reaction and a comment on a feed line are counted and told.
+  await k.collection('hands').doc(ann.uid).set({ uid: ann.uid, name: 'ann', kind: 'question', text: 'Why a dove?', status: 'raised', raisedAt: Timestamp.now() });
+  await until(async () => (await db.collection('users/' + teacher.uid + '/notifications').where('kind', '==', 'classHand').get()).size >= 1, 'the teacher sees the hand');
+  await until(async () => (await k.collection('progress').doc(ann.uid).get()).get('counts').hands === 1, 'the hand counts');
+  await feed.ref.collection('reactions').doc(bob.uid).set({ kind: 'love', name: 'bob', createdAt: Timestamp.now() });
+  await feed.ref.collection('comments').add({ uid: bob.uid, name: 'bob', text: 'Bravo Ann', createdAt: Timestamp.now() });
+  await until(async () => { const f = await feed.ref.get(); return f.get('reactionCount') === 1 && f.get('commentCount') === 1 && f.get('reactions').love === 1; }, 'feed counts');
+  await until(async () => (await db.collection('users/' + teacher.uid + '/notifications').where('kind', '==', 'classComment').get()).size >= 1, 'the item\'s author hears of the comment');
+  // Setting the study makes a feed line and tells the students; a lesson makes a feed line too.
+  await k.update({ study: { kind: 'bible', book: 'John', chapter: 3, from: 1, to: 21, title: 'John 3:1-21', setAt: 1234, by: teacher.uid } });
+  await until(async () => (await k.collection('feed').doc('study_1234').get()).exists, 'the study is in the feed');
+  await until(async () => (await db.doc('users/' + bob.uid + '/notifications/study_' + k.id + '_1234').get()).exists, 'students hear about the study');
+  const l = await k.collection('lessons').add({ title: 'Lesson 2', body: 'Nicodemus', authorId: teacher.uid, authorName: 'Tamer', createdAt: Timestamp.now() });
+  await until(async () => (await k.collection('feed').doc('lesson_' + l.id).get()).exists, 'the lesson is in the feed');
+  // A challenge going live tells the students.
+  const ch2 = k.collection('challenges').doc();
+  await ch2.set({ title: 'Round 2', mode: 'live', status: 'draft', questions, current: -1, seconds: 20, reveal: [], createdBy: teacher.uid, createdAt: Timestamp.now() });
+  await ch2.update({ status: 'live' });
+  await until(async () => (await db.doc('users/' + ann.uid + '/notifications/classChallenge_' + ch2.id).get()).exists, 'students hear the challenge is on');
+});

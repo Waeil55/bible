@@ -72,6 +72,10 @@
       { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" } ] },
     { "collectionGroup": "enrollments", "queryScope": "COLLECTION_GROUP", "fields": [
       { "fieldPath": "uid", "order": "ASCENDING" }, { "fieldPath": "churchId", "order": "ASCENDING" } ] },
+    { "collectionGroup": "challenges", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" } ] },
+    { "collectionGroup": "hands", "queryScope": "COLLECTION", "fields": [
+      { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "raisedAt", "order": "ASCENDING" } ] },
     { "collectionGroup": "auditEvents", "queryScope": "COLLECTION", "fields": [
       { "fieldPath": "by", "order": "ASCENDING" }, { "fieldPath": "at", "order": "DESCENDING" } ] },
     { "collectionGroup": "auditEvents", "queryScope": "COLLECTION", "fields": [

@@ -111,3 +111,37 @@ test('the spending guard switches paid features off when the budget is reached, 
   assert.equal(cfg.youtubeSyncEnabled, false);
   assert.ok(cfg.killSwitchAt);
 });
+
+// ---------- the classroom's progress (points, streak, badges), a pure function ----------
+const { _applyBump: applyBump, _pointsFor: pointsFor } = fnRequire('./src/classroom.js');
+test('challenge points: 1000 at once, down to 500 at the end of the time, none for a wrong answer', () => {
+  assert.equal(pointsFor(true, 0, 20000), 1000);
+  assert.equal(pointsFor(true, 10000, 20000), 750);
+  assert.equal(pointsFor(true, 20000, 20000), 500);
+  assert.equal(pointsFor(true, 25000, 20000), 500);
+  assert.equal(pointsFor(false, 0, 20000), 0);
+});
+test('progress: points and counts add up, the streak follows the days, badges are earned once', () => {
+  const day = (s) => Date.parse(s + 'T12:00:00Z');
+  let r = applyBump(null, { points: 700, counts: { answers: 1, right: 1 } }, day('2026-11-08'));
+  assert.equal(r.next.points, 700);
+  assert.equal(r.next.streak, 1);
+  assert.deepEqual(r.newBadges, ['first_answer', 'points500']);
+  // the same day again: the same streak, no badge twice
+  r = applyBump(r.next, { points: 10, counts: { studies: 1 } }, day('2026-11-08'));
+  assert.equal(r.next.streak, 1);
+  assert.deepEqual(r.newBadges, []);
+  // the next day, and the one after: the streak grows and its badge comes at three
+  r = applyBump(r.next, { counts: { cards: 10 } }, day('2026-11-09'));
+  r = applyBump(r.next, { counts: { cards: 10 } }, day('2026-11-10'));
+  assert.equal(r.next.streak, 3);
+  assert.ok(r.newBadges.includes('streak3'));
+  assert.equal(r.next.counts.cards, 20);
+  // a gap: back to one, but the badges earned stay
+  r = applyBump(r.next, { counts: { chats: 1 } }, day('2026-11-20'));
+  assert.equal(r.next.streak, 1);
+  assert.ok(r.next.badges.includes('streak3'));
+  // the winner's badges
+  r = applyBump(r.next, { points: 300, counts: { wins: 1, podiums: 1 } }, day('2026-11-20'));
+  assert.ok(r.newBadges.includes('winner') && r.newBadges.includes('podium'));
+});
