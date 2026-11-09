@@ -157,7 +157,6 @@ export interface AskOptions {
   verse?: number | null;
   lang?: Lang;
   author?: string;
-  geminiKey?: string;
   /** false: the reader did not allow the helper server (the phone answers by itself) */
   server: boolean;
   page?: { title: string; text?: string };
@@ -192,7 +191,6 @@ export async function sendQuestion(o: AskOptions): Promise<void> {
         lang: o.lang,
         author: o.author,
         history,
-        geminiKey: o.geminiKey,
         server: o.server,
         page: o.page,
         style: o.style,

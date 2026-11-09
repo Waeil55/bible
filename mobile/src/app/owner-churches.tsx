@@ -1,6 +1,7 @@
 // Every church on the platform for the owner, in any state, searchable by name, place or language.
+import { Text } from '@/components/ScaledText';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { churchMenu, useAskText, useRun } from '@/components/church/owner';
 import { Button, ErrorView, Field, Group, Page, Row, Segmented } from '@/components/ui';

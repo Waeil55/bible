@@ -1,6 +1,7 @@
 // One Hebrew or Greek word: what it means (Strong's dictionary, 1890), how the King James translates it, and where it appears.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { Chip, ChipRow, Empty, Loading, SectionTitle, wide } from '@/components/ui';
 import { VerseRef } from '@/components/VerseRef';

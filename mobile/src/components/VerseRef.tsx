@@ -1,7 +1,8 @@
 // One Bible reference with its words, in the language being read; a tap opens it in the reader.
 // A long list only ever loads the rows on the screen, so a topic with hundreds of verses stays quick.
+import { Text } from '@/components/ScaledText';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useAsync, useLang, useTheme } from '@/lib/hooks';
 import { openPassage } from '@/lib/refs';

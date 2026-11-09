@@ -12,19 +12,21 @@ import { AppState, Platform, View } from 'react-native';
 import 'react-native-reanimated';
 
 import { AskFab } from '@/components/AskFab';
+import { FirstRun } from '@/components/FirstRun';
 import { ListenFab } from '@/components/ListenFab';
 import { PagePlayer } from '@/components/MiniPlayer';
 import { PushTaps } from '@/components/PushTaps';
 import { installWebAlerts, WebAlerts } from '@/components/WebAlerts';
 import { CloseButton, ErrorView } from '@/components/ui';
-import { boot, wakeHelper } from '@/engine';
+import { bookById, boot, loadChapter, wakeHelper } from '@/engine';
 import { useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { useWholePage } from '@/lib/page';
 import { loadPlace, rememberPage } from '@/lib/place';
-import { loadState, useApp } from '@/lib/store';
+import { flushSaved, loadState, useApp } from '@/lib/store';
 import { loadResume } from '@/lib/player';
 import { paintWebShell } from '@/lib/webShell';
+import { verseOfTheDay } from '@/lib/votd';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -39,6 +41,7 @@ installWebAlerts();
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Amiri_400Regular, Amiri_700Bold, CrimsonPro_400Regular, CrimsonPro_600SemiBold, NotoNaskhArabic_500Medium });
   const ready = useApp((s) => s.ready);
+  const setupComplete = useApp((s) => s.prefs.setupComplete);
   const [dataError, setDataError] = useState<Error | null>(null);
   const [dataReady, setDataReady] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -48,6 +51,13 @@ export default function RootLayout() {
     void loadPlace();
     // what was playing last time, ready to carry on (not started)
     void loadResume();
+  }, []);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') void flushSaved().catch((error: unknown) => console.error('Saving app settings failed:', error));
+    });
+    return () => sub.remove();
   }, []);
 
   useEffect(() => {
@@ -67,7 +77,7 @@ export default function RootLayout() {
         setDataError(null);
         setAttempt((a) => a + 1);
       }} />;
-  return <Nav />;
+  return setupComplete ? <Nav /> : <FirstRun />;
 }
 
 function Boot({ error, retry }: { error: Error; retry: () => void }) {
@@ -100,6 +110,41 @@ function Nav() {
   useEffect(() => paintWebShell(c.bg, c.dark), [c.bg, c.dark]);
   const t = useT();
   const rtl = useLang() === 'ar';
+  const readLang = useApp((s) => s.prefs.readLang);
+  const uiFontScale = useApp((s) => Math.min(1.5, Math.max(0.9, s.prefs.uiFontScale || 1.15)));
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    let active = true;
+    const refreshWidget = async () => {
+      const { default: widget } = await import('@/widgets/DailyVerseWidget');
+      const entries = await Promise.all(
+        Array.from({ length: 7 }, async (_, offset) => {
+          const date = new Date();
+          date.setHours(0, 0, 0, 0);
+          date.setDate(date.getDate() + offset);
+          const ref = verseOfTheDay(date);
+          try {
+            const chapter = await loadChapter(ref.book, ref.chapter);
+            const verse = chapter?.verses[ref.verse - 1]?.[readLang];
+            if (!verse) return null;
+            return {
+              date: offset === 0 ? new Date() : date,
+              props: { verse, reference: `${bookById(ref.book)?.[readLang] || ref.book} ${ref.chapter}:${ref.verse}` },
+            };
+          } catch {
+            return null;
+          }
+        }),
+      );
+      if (!active) return;
+      const timeline = entries.filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+      if (timeline.length) await widget.updateTimeline(timeline);
+    };
+    void refreshWidget().catch((error: unknown) => console.error('Updating the daily verse widget failed:', error));
+    return () => {
+      active = false;
+    };
+  }, [readLang]);
   // the helper server wakes while the reader is still reading, so the first answer does not wait for it
   const aiChoice = useAiChoice();
   useEffect(() => {
@@ -116,7 +161,7 @@ function Nav() {
   }, [c]);
   // a screen shown over another: its X on the closing side (the right, or the left in Arabic), and no back arrow
   const over = rtl ? { presentation: 'modal' as const, headerBackVisible: false, headerLeft: headerClose } : { presentation: 'modal' as const, headerBackVisible: false, headerRight: headerClose };
-  const header = { headerStyle: { backgroundColor: c.bg }, headerTintColor: c.tint, headerTitleStyle: { color: c.text }, headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' as const, headerTitleAlign: rtl ? ('center' as const) : ('left' as const) };
+  const header = { headerStyle: { backgroundColor: c.bg }, headerTintColor: c.tint, headerTitleStyle: { color: c.text, fontSize: 17 * uiFontScale }, headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' as const, headerTitleAlign: rtl ? ('center' as const) : ('left' as const) };
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={c.dark ? 'light' : 'dark'} />

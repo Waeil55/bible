@@ -1,11 +1,12 @@
 // The pastor's console for their own church (Task1 §11, §30): its profile and logo, who joins, members and teachers,
 // invitations, the YouTube channel and reports about its content. Every action is checked by the backend against the
 // pastor's real role in this church; another church's console is refused.
+import { Text } from '@/components/ScaledText';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Share, StyleSheet, View } from 'react-native';
 
 import { ChurchAvatar, actionSheet, ago } from '@/components/church/bits';
 import { Button, ErrorView, Field, Group, Loading, Page, Row, SectionTitle, Segmented } from '@/components/ui';
@@ -33,6 +34,8 @@ export default function ChurchAdminScreen() {
   const [form, setForm] = useState<Partial<Church>>({});
   // The platform owner manages any church from here, through owner-only backend calls.
   const owner = isOwner();
+  const [teacherMode, setTeacherMode] = useState(false);
+  const [adminChurchId, setAdminChurchId] = useState('');
   const [email, setEmail] = useState('');
   const [channel, setChannel] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,6 +47,8 @@ export default function ChurchAdminScreen() {
     fetchAdmin(churchId).then(
       (r) => {
         if (!live) return;
+        setTeacherMode(r.teacherMode);
+        setAdminChurchId(churchId);
         setChurch(r.church);
         setForm({ ...(owner ? { name: r.church.name } : {}), about: r.church.about, city: r.church.city, country: r.church.country, language: r.church.language, website: r.church.website || '', contact: r.church.contact || '', joinPolicy: r.church.joinPolicy });
         setPeople(r.people);
@@ -61,7 +66,7 @@ export default function ChurchAdminScreen() {
   const load = useCallback(() => setTick((x) => x + 1), []);
 
   if (error) return <ErrorView error={error} onRetry={load} />;
-  if (!church) return <Loading />;
+  if (!church || adminChurchId !== churchId) return <Loading />;
 
   const run = async (fn: () => Promise<unknown>, done?: string) => {
     setBusy(true);
@@ -94,8 +99,23 @@ export default function ChurchAdminScreen() {
     setEmail('');
     await Share.share({ message: t('chInviteShareText', { email: email.trim(), link: r.link }) }).catch(() => undefined);
   });
+  const confirmMemberAction = (m: Membership, action: 'ban' | 'unban') => {
+    const name = m.displayName || m.uid.slice(0, 6);
+    Alert.alert(t(action === 'ban' ? 'chBan' : 'chUnban'), t(action === 'ban' ? 'chBanQ' : 'chUnbanQ', { name }), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t(action === 'ban' ? 'chBan' : 'chUnban'), style: action === 'ban' ? 'destructive' : undefined, onPress: () => void run(() => setMember(churchId, m.uid, action)) },
+    ]);
+  };
   const personMenu = (d: Doc<Membership>) => {
     const m = d.data;
+    if (teacherMode) {
+      if (m.role !== 'member' || !['active', 'banned'].includes(m.status)) return;
+      actionSheet(m.displayName || m.uid.slice(0, 6), [
+        { text: t(m.status === 'banned' ? 'chUnban' : 'chBan'), style: m.status === 'active' ? 'destructive' : undefined, onPress: () => confirmMemberAction(m, m.status === 'banned' ? 'unban' : 'ban') },
+        { text: t('cancel'), style: 'cancel' },
+      ]);
+      return;
+    }
     const opts = [];
     if (owner) {
       opts.push({ text: t('owPersonPage'), onPress: () => router.push({ pathname: '/owner-person', params: { uid: m.uid } }) });
@@ -108,8 +128,8 @@ export default function ChurchAdminScreen() {
     if (m.status === 'pending') opts.push({ text: t('chApprove'), onPress: () => void run(() => setMember(churchId, m.uid, 'approve')) });
     if (m.status === 'active' && m.role === 'member') opts.push({ text: t('chMakeTeacher'), onPress: () => void run(() => setMember(churchId, m.uid, 'makeTeacher')) });
     if (m.status === 'active' && m.role === 'teacher') opts.push({ text: t('chMakeMember'), onPress: () => void run(() => setMember(churchId, m.uid, 'makeMember')) });
-    if (m.status === 'banned') opts.push({ text: t('chUnban'), onPress: () => void run(() => setMember(churchId, m.uid, 'unban')) });
-    else opts.push({ text: t('chBan'), style: 'destructive' as const, onPress: () => void run(() => setMember(churchId, m.uid, 'ban')) });
+    if (m.status === 'banned') opts.push({ text: t('chUnban'), onPress: () => confirmMemberAction(m, 'unban') });
+    else opts.push({ text: t('chBan'), style: 'destructive' as const, onPress: () => confirmMemberAction(m, 'ban') });
     opts.push({ text: t('chRemoveMember'), style: 'destructive' as const, onPress: () => void run(() => setMember(churchId, m.uid, 'remove')) });
     opts.push({ text: t('cancel'), style: 'cancel' as const });
     actionSheet(m.displayName || m.uid.slice(0, 6), opts);
@@ -118,6 +138,28 @@ export default function ChurchAdminScreen() {
   const invState = (i: Invitation) => (i.status === 'used' ? t('chInvUsed') : i.status === 'revoked' ? t('chInvRevoked') : i.expiresAt < now ? t('chInvExpired') : t('chInvPending'));
   const pending = people.filter((p) => p.data.status === 'pending');
   const others = people.filter((p) => p.data.status !== 'pending' && (owner || p.data.role !== 'pastor'));
+  const manageable = people.filter((p) => p.data.role === 'member' && (p.data.status === 'active' || p.data.status === 'banned'));
+
+  if (teacherMode) {
+    return (
+      <Page>
+        <View style={[styles.head, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
+          <ChurchAvatar church={church} size={56} />
+          <View style={{ flex: 1 }}>
+            <Text style={[{ color: c.text, fontSize: 20, fontWeight: '800' }, align]}>{church.name}</Text>
+            <Text style={[{ color: c.muted }, align]}>{t('chManageMembersHint')}</Text>
+          </View>
+          {busy ? <ActivityIndicator color={c.tint} /> : null}
+        </View>
+        <SectionTitle>{t('chManageMembers')}</SectionTitle>
+        <Group>
+          {manageable.length ? manageable.map((p, i) => (
+            <Row key={p.id} icon="person" title={p.data.displayName || p.data.uid.slice(0, 6)} detail={roleLabel(p.data)} onPress={() => personMenu(p)} last={i === manageable.length - 1} />
+          )) : <Row title="—" last />}
+        </Group>
+      </Page>
+    );
+  }
 
   return (
     <Page>
@@ -216,13 +258,15 @@ export default function ChurchAdminScreen() {
   );
 }
 
-/** The church and its people, invitations and reports — only for its active pastor and the platform owner. */
+/** The church admin is for its active pastor and the platform owner; teachers get a member-moderation-only view. */
 async function fetchAdmin(churchId: string) {
   const [ch, me] = await Promise.all([getChurch(churchId), myMembership(churchId)]);
   const owner = isOwner();
-  if (!ch || (!owner && (!me || me.role !== 'pastor' || me.status !== 'active'))) throw new Error("Only this church's pastor can manage it.");
+  if (!ch || (!owner && (!me || !['pastor', 'teacher'].includes(me.role) || me.status !== 'active'))) throw new Error("Only this church's pastor or teacher can manage its members.");
+  const teacherMode = !owner && me?.role === 'teacher';
+  if (teacherMode) return { church: ch.data, people: await members(churchId), invites: [], reports: [], teacherMode };
   const [people, invites, reports] = await Promise.all([members(churchId), owner ? churchInvitations(churchId) : myInvitations(), churchReports(churchId).catch(() => [])]);
-  return { church: ch.data, people, invites, reports };
+  return { church: ch.data, people, invites, reports, teacherMode: false };
 }
 
 const styles = StyleSheet.create({

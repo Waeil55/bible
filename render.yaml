@@ -1,7 +1,7 @@
 # Agape Bible on Render (the repository can stay private; Render reads it through its GitHub connection).
 #   agape-bible         the website and its data files (tools/build-static.js), a free static site; the phone app
 #                       reads its Bible, explanations and readings from https://<this site>/api/
-#   agape-bible-helper  the Bible Helper's AI (helper/server.js) with the key in Render's settings, never here
+#   agape-bible-helper  the Bible Helper's AI (helper/server.js); owner-managed AI credentials are fetched securely
 # Create them from this repository: https://render.com/deploy?repo=https://github.com/Waeil55/bible
 # (Render asks for OPENAI_API_KEY once, on its own page). Later changes to this file are applied by Render.
 services:
@@ -62,6 +62,8 @@ services:
       - key: ASK_ORIGINS
         value: https://askholybible.com,https://www.askholybible.com,https://agape-bible.onrender.com,https://askholybible.pages.dev
       - key: PROXY_KEY
+        sync: false
+      - key: HELPER_CONFIG_KEY
         sync: false
       # the owner's AI switch and the budget guard (Firestore config/platform, lib/platform.js)
       - key: FIREBASE_PROJECT_ID

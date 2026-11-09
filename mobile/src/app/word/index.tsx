@@ -1,7 +1,8 @@
 // Find a Hebrew or Greek word: by the English word the King James uses for it, or by its Strong's number.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { memo, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Field, Loading, wide } from '@/components/ui';

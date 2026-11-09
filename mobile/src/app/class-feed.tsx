@@ -1,8 +1,9 @@
 // The class feed (?id=class): the teacher's posts, new lessons, the study, challenge and exam results and notable
 // badges, each to like, love, say amen to or pray for, to comment on and to share.
+import { Text, TextInput } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 import { badgeName, useClassAccess, useRtl } from '@/components/church/classroom';
 import { ago } from '@/components/church/bits';

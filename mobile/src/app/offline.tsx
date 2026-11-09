@@ -1,7 +1,8 @@
 // Offline: packs of texts to keep on this device (the Bible, the explanations, the Agpeya, the Synaxarium, a year of
 // readings, the chosen translation), each with how much of it is kept, a download that can be stopped, and removal.
+import { Text } from '@/components/ScaledText';
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { Page, wide } from '@/components/ui';

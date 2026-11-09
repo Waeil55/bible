@@ -1,8 +1,9 @@
 // Listen: the Coptic Church's hymns and sermons of her Fathers (only recordings the sites offer for free listening,
 // men's voices), by category, with "carry on listening" at the top.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';

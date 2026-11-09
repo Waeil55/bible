@@ -1,8 +1,9 @@
 // One post with its photos, reactions and comments (Task1 §17): react once, comment and reply (members of its church),
 // save, share, report; the author edits or deletes; the church's pastor hides or restores; the owner removes.
+import { Text, TextInput } from '@/components/ScaledText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 import { Photo, Photos, RoleBadge, VideoThumb, actionSheet, ago, useToken } from '@/components/church/bits';
 import { Icon } from '@/components/Icon';

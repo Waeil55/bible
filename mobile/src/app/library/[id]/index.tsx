@@ -1,6 +1,7 @@
 // One library book: its chapters.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, ErrorView, Loading, wide } from '@/components/ui';
 import { enc, getJSON } from '@/lib/api';

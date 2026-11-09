@@ -1,9 +1,10 @@
 // Writing a challenge or an exam (?id=class, &mode=live|exam to make one, &ch=… to edit, &from=study to start from the
 // class's passage): its title and time, and its questions, from the class's study or any Bible passage (the app
 // writes them from the verses, no AI needed), from the helper's AI when it is there, or typed by the teacher.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { studyTitle, useClassAccess, useRtl } from '@/components/church/classroom';
 import { Icon } from '@/components/Icon';

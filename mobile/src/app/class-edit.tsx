@@ -1,9 +1,10 @@
 // Opening a class or a meeting (churchId, kind) or editing one (id): what it is — a Sunday school class whose students
 // join with a code, or a meeting open to every member of the church — its name, when it meets and what it is about.
 // The kind is chosen once, when it is opened. The server checks the role and every field again.
+import { Text } from '@/components/ScaledText';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Button, ErrorView, Field, Loading, Segmented, SectionTitle, wide } from '@/components/ui';

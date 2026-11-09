@@ -1,12 +1,13 @@
 // Share a verse as a picture (with the app's QR codes) to any app, to Facebook / X / Instagram / TikTok /
 // WhatsApp / Telegram, or save it to Photos.
+import { Text } from '@/components/ScaledText';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import { requestPermissionsAsync, saveToLibraryAsync } from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { Icon, type IconName } from '@/components/Icon';

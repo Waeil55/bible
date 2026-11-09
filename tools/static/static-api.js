@@ -152,14 +152,14 @@
   // The online helper server (helper/server.js, address in helper/url.txt): its AI writes the answer from the same
   // explanations and verses, with the key kept on that server. Unreachable or busy: the answer is made here instead.
   const HELPER_URL = /*__HELPER_URL__*/'';
-  async function askHelper(body, geminiKey, signal) {
+  async function askHelper(body, signal) {
     if (!HELPER_URL || body.voice) return null;
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 90000);
     if (signal) signal.addEventListener('abort', () => ctl.abort());
     try {
       const r = await realFetch(HELPER_URL + '/api/ask', {
         method: 'POST', signal: ctl.signal,
-        headers: { 'Content-Type': 'application/json', ...(geminiKey ? { 'x-gemini-key': geminiKey } : {}) },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: body.question, book: body.book, chapter: body.chapter, verse: body.verse, lang: body.lang, author: body.author, history: body.history }),
       });
       clearTimeout(t);
@@ -167,29 +167,20 @@
     } catch { clearTimeout(t); return null; }
   }
 
-  // The Bible Helper (lib/ai.js, as on the server): with the reader's Gemini key (saved in Settings, public/ai-key.js)
-  // Gemini writes the answer from the pastors' explanations; without it, the built-in answers. Streamed like the server.
+  // The Bible Helper (lib/ai.js, as on the server): AI credentials are configured by the owner on the server.
   async function askRoute(body, signal) {
     const question = String((body && body.question) || '').trim().slice(0, 4000);
     if (!question) return json({ error: 'question required' }, 400);
     const { book, chapter, verse, author, voice } = body;
     const lang = body.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
-    let geminiKey = ''; try { geminiKey = localStorage.getItem('agape-gemini-key') || ''; } catch {}
-    const online = await askHelper({ ...body, question, lang }, geminiKey, signal);
+    const online = await askHelper({ ...body, question, lang }, signal);
     if (online) return online;
     const builtin = req('./builtin');
-    // With a key, fetch what the AI engine is given to read (lib/ai.js reads it at once): the open chapter, the verse
-    // and chapters named in the question, and the explanations that best match it. The built-in answer
-    // (lib/answer.js) fetches what it needs itself, through answerSource.
+    // Load the open chapter and verse; the built-in answer fetches its own evidence through answerSource.
     const want = [];
     if (book && chapter != null) { want.push([book, Number(chapter)]); await chapterFile(book, chapter).catch(() => null); }
     const tv = builtin.targetVerse({ question, book, chapter, verse });
     if (tv) { want.push([tv.book, tv.chapter]); await chapterFile(tv.book, tv.chapter); }
-    if (geminiKey) {
-      for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
-      const s = await searchFor(question);
-      if (s) for (const l of new Set(['ar', lng(lang)])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
-    }
     await Promise.all(want.map(([b, c]) => commFile(b, c)));
 
     const te = new TextEncoder(); let ctl = null, closed = false;
@@ -199,7 +190,7 @@
     (async () => {
       try {
         const history = Array.isArray(body.history) ? body.history : [];
-        const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: !!voice, history, geminiKey: geminiKey || undefined }, (t) => {
+        const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: !!voice, history }, (t) => {
           if (closed) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' });
           send({ type: 'delta', text: t });
         });

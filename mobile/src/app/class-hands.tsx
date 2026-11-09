@@ -1,9 +1,10 @@
 // Raised hands and the class chat (?id=class, &tab=chat): a student raises a hand to ask a question or to talk; the
 // teacher sees the queue, answers in class, writes the answer, or replies in the chat. The chat is the class's own,
 // read by its members; the phones look for new hands and messages every few seconds while the screen is open.
+import { Text, TextInput } from '@/components/ScaledText';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useClassAccess, useRtl } from '@/components/church/classroom';
 import { ago } from '@/components/church/bits';

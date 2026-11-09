@@ -1,10 +1,11 @@
 // The first page: the date (civil and Coptic) and the reading streak, Continue (back to the exact place the reader left),
 // everything the app holds (components/AllContents.tsx), then today: the verse of the day, the reading plan, the day's
 // readings and saint, and something to listen to.
+import { Text } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AllContents, ContinueCard } from '@/components/AllContents';

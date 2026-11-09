@@ -32,7 +32,7 @@ updates first, because it needs no store review. Every action is checked on the 
 
 | Switch | When it is off |
 |---|---|
-| AI answers | The Helper uses its built-in answers and stops spending OpenAI money. Takes up to a minute |
+| AI answers | The Helper uses its built-in answers and stops sending questions to the selected external provider. Takes up to a minute |
 | Photo uploads | New photos are refused. Existing photos stay |
 | SafeSearch | Photos are no longer checked automatically for adult or violent content. Keep it on unless the Vision cost is a problem |
 | YouTube sync | Church videos and live status stop updating |
@@ -102,6 +102,22 @@ account, then use *Delete the account for good* here.
 - Pastor invitations: create one, and see or cancel every invitation on the platform.
 - Suspended churches, and churches without a pastor.
 
+An owner-created pastor invitation is also the church-creation flow: the invited pastor accepts it, enters the church
+details, and the church is created according to the owner approval switch. The owner can then manage it under **All
+churches**.
+
+### Global AI provider
+
+Open **Owner console → Limits and announcement → Global AI provider**. Choose Gemini, OpenAI or Anthropic, enter the
+provider's API key, and save. The key is stored in a server-only Firestore document; the app never reads it, and
+ordinary users cannot see it. The Helper refreshes the setting within about 30 seconds. Choose **Built-in** to stop
+using an external text-answer provider. Until an owner-managed provider is saved, the Helper keeps its existing
+server environment configuration.
+
+The owner-managed credential configures text answers and study tools. Provider usage and charges are billed by that
+provider; set spending limits with the provider. The image and voice services may still use their own server
+credentials.
+
 ### Security log
 
 Every owner, pastor and security action in plain words, newest first, with a filter. Tap a line to open the person it
@@ -126,7 +142,7 @@ is about.
 | Costs climbing | Switch off **AI answers** and **Photo uploads**. If the budget guard is connected, it does this by itself at 100% of the budget |
 | The budget guard switched things off | Check the cost first. Raise the budget if it is too low, or the guard switches them off again at its next message. Then press **Switch all paid features back on** |
 | An owner account was stolen | From another owner account: **Remove owner access**, then sign them out. With no other owner: Firebase → Authentication → reset that account's password. Check `OWNER_EMAILS` too, and redeploy the functions if it was changed |
-| The OpenAI key leaked | Cancel it at OpenAI, make a new one, and put it in Render → helper → Environment → `OPENAI_API_KEY`. It lives only there |
+| An AI provider key leaked | Revoke it with the provider, enter a replacement in **Global AI provider**, and check the provider's usage and billing |
 | Bad data was written | Restore from a backup into a separate database (`docs/OPERATIONS.md` §3). Never overwrite the live one before checking |
 | The website is broken | Cloudflare → Pages → askholybible → Deployments → pick the last good one → **Rollback** |
 | The Helper is down | Render → agape-bible-helper → Events and Logs, then **Manual Deploy** or roll back. The app keeps giving built-in answers meanwhile |
@@ -157,7 +173,7 @@ Keep every one of these accounts on two-step sign-in. They are the real keys to 
 
 **Where the secrets are:** `docs/OPERATIONS.md` §2. In short:
 
-- The OpenAI key and `PROXY_KEY` live on Render, and `PROXY_KEY` also on Cloudflare.
+- The shared AI key lives in the server-only Firestore document configured from the owner console. `HELPER_CONFIG_KEY` must also be set as a Firebase Functions secret and as a Render environment variable; it authenticates the Helper's config request. `PROXY_KEY` lives on Render and Cloudflare.
 - `OWNER_EMAILS` and the optional YouTube key are in `firebase/functions/.env.askholybible`, which is never in Git.
 - Nothing secret is in the app.
 
@@ -206,7 +222,7 @@ These need your accounts or your decision. Nobody can do them for you.
 1. **Activate owner access** (section 1).
 2. **Connect the budget:** a Cloud Billing budget that publishes to the Pub/Sub topic `budget-alerts` (`docs/COSTS.md`
    §5). Until then the system status shows "Not connected yet" and **nothing stops runaway spending automatically**.
-3. **Set a monthly spending limit at OpenAI.**
+3. **Set a monthly spending limit with the AI provider you choose.**
 4. **Create the reviewers' demo pastor account** (`mobile/store/README.md`).
 5. **Upload the Android `.aab`** to Play Console. The first upload has to be by hand. Fill in the listing and the Data
    safety answers from `mobile/store/README.md`.
@@ -226,7 +242,7 @@ These need your accounts or your decision. Nobody can do them for you.
 **Optional:**
 
 12. A **YouTube API key** for exact live status (`docs/YOUTUBE.md`). Without it, videos still appear from the free feed.
-13. A **Gemini key** as a second AI provider (`DECISIONS-Task1.md`, D12).
+13. Choose a global AI provider and API key in the owner console, or choose Built-in.
 14. **Push notifications:** built (each notice in a person's inbox goes to the phones they turned on). Nothing to set
     up: iPhones go through Expo with the Apple key EAS keeps, Android phones through this Firebase project. They work
     from the first store build that has them (iOS build 5, Android 12) and the functions deploy that adds `onNoticeCreated`.

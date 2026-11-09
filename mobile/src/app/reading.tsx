@@ -1,8 +1,9 @@
 // The reading look: a live preview on a real verse, the gallery of reading styles (tap to preview, then use), every
 // theme, the reader's own text and page colours, the font, size, spacing, margins and paper. What is chosen here is the
 // look of the Bible reader, the explanations, the Agpeya and the library's books (lib/look.ts).
+import { Text } from '@/components/ScaledText';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useColorScheme, useWindowDimensions, View } from 'react-native';
 
 import { ColorPicker, FONT_LABEL, MARGIN_LABEL, PAPER_LABEL, ReadingPreview, STYLE_LABEL, styleLook, StyleCard, ThemeTile, useLookPrefs, usePreviewVerses } from '@/components/LookParts';
 import { useBoldArabic, useLook } from '@/components/Reading';

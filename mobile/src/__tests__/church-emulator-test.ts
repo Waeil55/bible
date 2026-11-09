@@ -117,7 +117,36 @@ run('the church network from the app, in the emulators', () => {
     expect(m).toMatchObject({ status: 'active', role: 'member' });
     expect((await church.churchFeed(churchId, m)).map((d) => d.id)).toContain(priv);
 
+    // A teacher can block or unblock ordinary members, but cannot use the pastor's other membership tools.
+    as(pastor);
+    const teacherInvite = await church.createInvitation('teacher', `teacher.${stamp}@example.com`, churchId);
+    const teacherLink = church.parseInviteLink(teacherInvite.link)!;
+    const teacher = await account(`teacher.${stamp}@example.com`, 'Teacher Anna');
+    as(teacher);
+    await church.redeemInvitation(teacherLink.id, teacherLink.token);
+    expect(await church.myMembership(churchId)).toMatchObject({ status: 'active', role: 'teacher' });
+    expect((await church.members(churchId)).map((d) => d.data.uid)).toContain(member.userId);
+    await church.setMember(churchId, member.userId, 'ban');
+    expect(await church.myMembership(churchId)).toMatchObject({ status: 'active', role: 'teacher' });
+    await expect(church.setMember(churchId, member.userId, 'remove')).rejects.toThrow();
+    await expect(church.setMember(churchId, pastor.userId, 'ban')).rejects.toThrow();
+    as(member);
+    expect(await church.myMembership(churchId)).toMatchObject({ status: 'banned', role: 'member' });
+    await expect(church.addComment(pub, 'I am blocked')).rejects.toThrow();
+    as(teacher);
+    await church.setMember(churchId, member.userId, 'unban');
+    as(member);
+    expect(await church.myMembership(churchId)).toMatchObject({ status: 'active', role: 'member' });
+
+    // A pastor blocking and restoring a teacher must preserve the teacher's role.
+    as(pastor);
+    await church.setMember(churchId, teacher.userId, 'ban');
+    expect((await church.members(churchId, 'banned')).find((d) => d.data.uid === teacher.userId)?.data).toMatchObject({ role: 'teacher', status: 'banned' });
+    await church.setMember(churchId, teacher.userId, 'unban');
+    expect((await church.members(churchId)).find((d) => d.data.uid === teacher.userId)?.data).toMatchObject({ role: 'teacher', status: 'active' });
+
     // Comments, a reply, a reaction, saving.
+    as(member);
     const { id: commentId } = await church.addComment(pub, 'Amen');
     await church.react(pub, 'amen');
     expect(await church.myReaction(pub)).toBe('amen');

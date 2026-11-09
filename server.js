@@ -1,6 +1,7 @@
 // Agape Bible - Arabic/English Holy Bible reader with Coptic Orthodox commentaries and an AI "Bible Helper" chat.
 // All explanations are stored data (the pastors' own Arabic and English texts); AI is used only to answer questions.
 require('./lib/env')();
+const { syncGlobalAIConfig } = require('./lib/global-ai-config');
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
@@ -30,7 +31,7 @@ const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|192\.168\.\d{1
 app.use('/api/ask', (req, res, next) => {
   const origin = req.get('origin');
   if (origin && (LOCAL_ORIGIN.test(origin) || ASK_ORIGINS.includes(origin))) {
-    res.set({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type, x-gemini-key', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' });
+    res.set({ 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' });
   }
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
@@ -60,6 +61,7 @@ app.get('/api/config', async (req, res) => {
   const bgDir = path.join(__dirname, 'assets');
   const bg = fs.existsSync(bgDir) ? fs.readdirSync(bgDir).find(f => /^background\.(jpe?g|png|webp)$/i.test(f)) : null;
   // the helper always works (built-in answers); `engine` says whether an AI engine is also available
+  await syncGlobalAIConfig();
   res.json({ background: bg ? `/assets/${bg}` : null, engine: await ai.status(), authors: commentary.AUTHORS });
 });
 
@@ -96,9 +98,8 @@ app.post('/api/ask', async (req, res) => {
   if (!question || typeof question !== 'string' || !question.trim()) return res.status(400).json({ error: 'question required' });
   const send = sse(res);
   try {
-    // x-gemini-key: the reader's own Gemini key, saved in the app on their device (public/ai-key.js); never stored here
-    const geminiKey = String(req.get('x-gemini-key') || '').trim().slice(0, 200) || undefined;
-    const r = await ai.answer({ question: question.trim().slice(0, 4000), book, chapter, verse, lang, author, voice: !!voice, history: Array.isArray(history) ? history : [], geminiKey }, (t) => {
+    await syncGlobalAIConfig();
+    const r = await ai.answer({ question: question.trim().slice(0, 4000), book, chapter, verse, lang, author, voice: !!voice, history: Array.isArray(history) ? history : [] }, (t) => {
       if (res.destroyed) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' }); // stop writing a closed answer
       send({ type: 'delta', text: t });
     });

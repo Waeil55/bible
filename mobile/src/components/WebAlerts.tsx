@@ -2,8 +2,9 @@
 // react-native-web's Alert.alert does nothing, so every question (delete, block, leave a church, the AI permission) and
 // every message was lost. installWebAlerts() makes Alert.alert and Alert.prompt work as on iOS, showActionSheet stands in
 // for ActionSheetIOS, and <WebAlerts /> (root layout) shows them one at a time, in the iPhone's look.
+import { Text, TextInput } from '@/components/ScaledText';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, Animated, Easing, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View, type AlertButton } from 'react-native';
+import { Alert, Animated, Easing, Modal, Platform, Pressable, StyleSheet, View, type AlertButton } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT, useTheme } from '../lib/hooks';

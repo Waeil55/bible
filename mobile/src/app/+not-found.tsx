@@ -1,5 +1,6 @@
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui';
 import { useT, useTheme } from '@/lib/hooks';

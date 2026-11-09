@@ -1,7 +1,8 @@
 // The reader's profile: account, activity, recent chapters and readings, saved verses, plan, preferences.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { THEME_LABEL } from '@/components/LookParts';

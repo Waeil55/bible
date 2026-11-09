@@ -45,8 +45,7 @@ test('the AI switch: on without a project; off when config/platform says so; the
     assert.equal(await platform.aiEnabled(), false);
     const providers = require('../lib/providers');
     assert.equal((await providers.active()).id, 'builtin');
-    // a reader's own Gemini key is theirs to use
-    assert.equal((await providers.active({ geminiKey: 'readers-key' })).id, 'gemini');
+    assert.equal((await providers.active()).id, 'builtin');
     global.fetch = async () => { throw new Error('offline'); };
     platform.reset();
     assert.equal(await platform.aiEnabled(), true); // never stops answers because Firestore could not be reached

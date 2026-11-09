@@ -1,9 +1,9 @@
 {
-  "updated": "2026-11-08",
+  "updated": "2026-11-09",
   "contact": "waeil.dev@gmail.com",
   "en": {
     "title": "Privacy Policy",
-    "updated": "Last updated: 8 November 2026",
+    "updated": "Last updated: 9 November 2026",
     "intro": "Ask Holy Bible is a free app for reading the Holy Bible with the explanations of Coptic Orthodox pastors. It has no ads, no analytics and no tracking. This policy explains what happens to your information in the iPhone, iPad and Android apps and on the website askholybible.com.",
     "sections": [
       {
@@ -24,11 +24,11 @@
       {
         "h": "The Bible Helper and AI answers",
         "p": [
-          "The app asks you the first time before any question leaves your phone. If you allow it, the app sends your question, the chapter you are reading, your preferred pastor and the recent messages of that conversation to our helper server (agape-bible-helper.onrender.com). The server finds the matching explanations and verses and asks OpenAI's AI to write the answer from them.",
-          "OpenAI receives the question and those texts, never your name, email or account. Under OpenAI's API terms, data sent through its API is not used to train its models and is kept for up to 30 days for abuse monitoring.",
+          "The app asks you the first time before any question leaves your phone. If you allow it, the app sends your question, the chapter you are reading, your preferred pastor and the recent messages of that conversation to our helper server (agape-bible-helper.onrender.com). The server finds the matching explanations and verses and asks the AI provider selected by the app owner to write the answer from them.",
+          "The selected AI provider receives the question and those texts, never your name, email or account. The provider's own terms and privacy policy apply to that processing.",
           "Our helper server does not store questions or answers. It keeps your IP address in memory for 10 minutes only, to limit each device to 30 questions in 10 minutes.",
           "If you do not allow it, or you are offline, the helper answers on your phone from the stored explanations and nothing is sent. You can change your choice at any time in Settings, under AI-written answers.",
-          "Your own Gemini key (optional): if you enter a Google AI Studio key in Settings, your questions are sent to Google's Gemini service with your key, under Google's terms. The key is kept only on your device."
+          "The app owner configures the shared AI provider and API key in the owner console. The key is kept in a server-only Firebase document and is never sent to readers' devices or stored in their app preferences."
         ]
       },
       {
@@ -86,7 +86,7 @@
   },
   "ar": {
     "title": "سياسة الخصوصية",
-    "updated": "آخر تحديث: 8 نوفمبر 2026",
+    "updated": "آخر تحديث: 9 نوفمبر 2026",
     "intro": "تطبيق Ask Holy Bible (الكتاب المقدس) تطبيق مجاني لقراءة الكتاب المقدس مع تفاسير آباء الكنيسة القبطية الأرثوذكسية. لا يحتوي على إعلانات ولا أدوات تحليل ولا تتبع. توضح هذه السياسة ما يحدث لمعلوماتك في تطبيقات آيفون وآيباد وأندرويد وفي الموقع askholybible.com.",
     "sections": [
       {
@@ -107,11 +107,11 @@
       {
         "h": "مساعد الكتاب المقدس وإجابات الذكاء الاصطناعي",
         "p": [
-          "يسألك التطبيق في المرة الأولى قبل أن يخرج أي سؤال من هاتفك. إذا سمحت، يرسل التطبيق سؤالك والأصحاح الذي تقرؤه والأب المفضل لديك والرسائل الأخيرة من المحادثة إلى خادم المساعد (agape-bible-helper.onrender.com). يجد الخادم التفاسير والآيات المناسبة ويطلب من الذكاء الاصطناعي لدى OpenAI أن يكتب الإجابة منها.",
-          "تستقبل OpenAI السؤال وهذه النصوص فقط، ولا تستقبل أبدًا اسمك أو بريدك أو حسابك. وبحسب شروط واجهة OpenAI البرمجية، لا تُستخدم البيانات المرسلة عبرها لتدريب نماذجها وتُحفظ 30 يومًا على الأكثر لمراقبة إساءة الاستخدام.",
+          "يسألك التطبيق في المرة الأولى قبل أن يخرج أي سؤال من هاتفك. إذا سمحت، يرسل التطبيق سؤالك والأصحاح الذي تقرؤه والأب المفضل لديك والرسائل الأخيرة من المحادثة إلى خادم المساعد (agape-bible-helper.onrender.com). يجد الخادم التفاسير والآيات المناسبة ويطلب من مزوّد الذكاء الاصطناعي الذي اختاره مالك التطبيق أن يكتب الإجابة منها.",
+          "يستقبل مزوّد الذكاء الاصطناعي السؤال وهذه النصوص فقط، ولا يستقبل اسمك أو بريدك أو حسابك. وتسري على معالجة البيانات شروط المزوّد وسياسة خصوصيته.",
           "لا يحفظ خادم المساعد الأسئلة ولا الإجابات. ويحتفظ بعنوان IP في الذاكرة لمدة 10 دقائق فقط، ليحدد لكل جهاز 30 سؤالًا كل 10 دقائق.",
           "إذا لم تسمح، أو لم تكن متصلًا بالإنترنت، يجيب المساعد على هاتفك من التفاسير المحفوظة ولا يُرسل شيء. يمكنك تغيير اختيارك في أي وقت من الإعدادات، في «إجابات يكتبها الذكاء الاصطناعي».",
-          "مفتاح Gemini الخاص بك (اختياري): إذا أدخلت مفتاحًا من Google AI Studio في الإعدادات، تُرسل أسئلتك إلى خدمة Gemini من Google بمفتاحك وبحسب شروط Google. ويُحفظ المفتاح على جهازك فقط."
+          "يضبط مالك التطبيق مزوّد الذكاء الاصطناعي ومفتاح API المشترك في لوحة المالك. يُحفظ المفتاح في مستند Firebase خاص بالخادم فقط، ولا يُرسل إلى أجهزة القرّاء أو يُحفظ في تفضيلات التطبيق."
         ]
       },
       {

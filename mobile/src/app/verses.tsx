@@ -1,8 +1,9 @@
 // Verses found by the helper's AI, each with why it was chosen; a tap opens it in the Bible.
 //   ?kind=related&book=…&chapter=…&verse=…   the verses most closely related to one verse
 //   ?kind=meaning&q=…                         the verses about what the reader described in their own words
+import { Text } from '@/components/ScaledText';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Empty, ErrorView, Loading, wide } from '@/components/ui';

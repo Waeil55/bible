@@ -104,6 +104,25 @@ test('only listed, confirmed emails become the owner', async () => {
   await refused(eve.call('ownerOverview'), 'PERMISSION_DENIED');
 });
 
+test('only the owner can manage global AI credentials and reads never return the key', async () => {
+  const ref = db.doc('private/globalAI');
+  const previous = await ref.get();
+  try {
+    const saved = await owner.call('setGlobalAIConfig', { provider: 'openai', apiKey: 'server-only-test-key' });
+    assert.deepEqual(saved, { provider: 'openai', configured: true });
+    assert.deepEqual(await owner.call('getGlobalAIConfig'), { provider: 'openai', configured: true });
+    assert.equal((await ref.get()).get('apiKey'), 'server-only-test-key');
+    await refused(person('reader').then((p) => p.call('getGlobalAIConfig')), 'PERMISSION_DENIED');
+
+    await owner.call('setGlobalAIConfig', { provider: 'builtin' });
+    assert.deepEqual(await owner.call('getGlobalAIConfig'), { provider: 'builtin', configured: false });
+    assert.equal((await ref.get()).get('apiKey'), undefined);
+  } finally {
+    if (previous.exists) await ref.set(previous.data());
+    else await ref.delete();
+  }
+});
+
 // ---------- invitations ----------
 test('a pastor invitation: preview, wrong person, unconfirmed email, redemption, and never twice', async () => {
   const anna = await person('anna');
@@ -193,7 +212,7 @@ test('pastors invite pastors (pending until the owner approves, limited per day)
 });
 
 // ---------- members and teachers ----------
-test('a pastor manages only their own church\'s people; teachers and other pastors cannot', async () => {
+test('pastors manage church members; teachers may only block or unblock ordinary members', async () => {
   const { pastor, churchId } = await churchWithPastor('Paul');
   const other = await churchWithPastor('Peter');
   const teacher = await person('tim');
@@ -201,14 +220,30 @@ test('a pastor manages only their own church\'s people; teachers and other pasto
   await addMember(churchId, teacher, 'teacher');
   await db.doc(`memberships/${churchId}_${joiner.uid}`).set({ churchId, uid: joiner.uid, role: 'member', status: 'pending', createdAt: Timestamp.now() });
   await refused(teacher.call('setMember', { churchId, uid: joiner.uid, action: 'approve' }), 'PERMISSION_DENIED');
+  await refused(teacher.call('setMember', { churchId, uid: joiner.uid, action: 'ban' }), 'FAILED_PRECONDITION');
   await refused(other.pastor.call('setMember', { churchId, uid: joiner.uid, action: 'approve' }), 'PERMISSION_DENIED');
   await refused(joiner.call('setMember', { churchId, uid: joiner.uid, action: 'approve' }), 'INVALID_ARGUMENT');
   await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'approve' });
   await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'makeTeacher' });
   assert.equal((await db.doc(`memberships/${churchId}_${joiner.uid}`).get()).get('role'), 'teacher');
+  await refused(teacher.call('setMember', { churchId, uid: joiner.uid, action: 'ban' }), 'PERMISSION_DENIED');
   await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'makeMember' });
-  await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'ban' });
+  await teacher.call('setMember', { churchId, uid: joiner.uid, action: 'ban' });
   assert.equal((await db.doc(`memberships/${churchId}_${joiner.uid}`).get()).get('status'), 'banned');
+  await refused(teacher.call('setMember', { churchId, uid: joiner.uid, action: 'remove' }), 'PERMISSION_DENIED');
+  await teacher.call('setMember', { churchId, uid: joiner.uid, action: 'unban' });
+  assert.equal((await db.doc(`memberships/${churchId}_${joiner.uid}`).get()).get('status'), 'active');
+  await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'makeTeacher' });
+  await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'ban' });
+  assert.deepEqual(
+    (({ role, status }) => ({ role, status }))((await db.doc(`memberships/${churchId}_${joiner.uid}`).get()).data()),
+    { role: 'teacher', status: 'banned' },
+  );
+  await pastor.call('setMember', { churchId, uid: joiner.uid, action: 'unban' });
+  assert.deepEqual(
+    (({ role, status }) => ({ role, status }))((await db.doc(`memberships/${churchId}_${joiner.uid}`).get()).data()),
+    { role: 'teacher', status: 'active' },
+  );
   await refused(other.pastor.call('setMember', { churchId, uid: pastor.uid, action: 'remove' }), 'PERMISSION_DENIED');
   const n = await until(async () => (await db.collection(`users/${joiner.uid}/notifications`).where('kind', '==', 'membershipApproved').get()).size, 'approval notice');
   assert.equal(n, 1);

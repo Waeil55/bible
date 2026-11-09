@@ -3,6 +3,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const { themeColours, earlyColours, fitCheck, shellHead } = require('../tools/web-shell');
 
@@ -25,7 +27,10 @@ function paint({ saved, phoneDark }) {
 const c = themes.colours;
 
 test('the themes are read from the app', () => {
-  assert.deepStrictEqual(Object.keys(c).sort(), ['classic', 'dark', 'light']);
+  const appThemeNames = [...fs.readFileSync(path.join(__dirname, '..', 'mobile', 'src', 'lib', 'theme.ts'), 'utf8').matchAll(/name: '(\w+)', dark: (?:true|false), bg:/g)]
+    .map(([, name]) => name)
+    .sort();
+  assert.deepStrictEqual(Object.keys(c).sort(), appThemeNames);
   assert.strictEqual(themes.first, 'classic');
 });
 

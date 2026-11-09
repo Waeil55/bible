@@ -1,7 +1,8 @@
 // Posts the reader saved (Task1 §17). Each is read again through its own rules, so saving never gives access: a post
 // that was hidden, deleted or made private shows as unavailable.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { PostCard, useToken } from '@/components/church/bits';
 import { Button, Empty, ErrorView, Loading, wide } from '@/components/ui';

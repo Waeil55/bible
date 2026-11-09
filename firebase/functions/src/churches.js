@@ -129,8 +129,8 @@ exports.transferPastor = onCall(async (request) => {
 });
 
 /**
- * setMember({ churchId, uid, action }) — a pastor (or the owner) manages one person in their own church:
- * approve | ban | unban | remove | makeTeacher | makeMember. A pastor cannot act on themselves or on a pastor.
+ * setMember({ churchId, uid, action }) — a pastor (or the owner) manages one person in their own church.
+ * Teachers may only ban or unban regular members. A pastor cannot act on themselves or on another pastor.
  */
 exports.setMember = onCall(async (request) => {
   const c = caller(request);
@@ -141,18 +141,23 @@ exports.setMember = onCall(async (request) => {
   if (!['approve', 'ban', 'unban', 'remove', 'makeTeacher', 'makeMember'].includes(action)) throw new HttpsError('invalid-argument', 'Unknown action.');
   if (uid === c.uid) throw new HttpsError('invalid-argument', 'You cannot change your own role.');
   const outcome = await db.runTransaction(async (tx) => {
-    await requireChurchRole(c, churchId, ['pastor'], tx);
+    const { membership } = await requireChurchRole(c, churchId, ['pastor', 'teacher'], tx);
+    const isTeacher = membership && membership.role === 'teacher';
+    if (isTeacher && !['ban', 'unban'].includes(action)) throw new HttpsError('permission-denied', 'Teachers may only block or unblock church members.');
     const ref = db.doc(`memberships/${membershipId(churchId, uid)}`);
     const snap = await tx.get(ref);
     if (!snap.exists) throw new HttpsError('not-found', 'This person is not in your church.');
     const m = snap.data();
+    if (isTeacher && m.role !== 'member') throw new HttpsError('permission-denied', 'Teachers may only block or unblock regular members.');
+    if (isTeacher && action === 'ban' && m.status !== 'active') throw new HttpsError('failed-precondition', 'Only an active member can be blocked.');
     if (m.role === 'pastor') throw new HttpsError('permission-denied', 'A pastor\'s role changes only through the platform owner.');
     const now = FieldValue.serverTimestamp();
     if (action === 'approve') {
       if (m.status !== 'pending') throw new HttpsError('failed-precondition', 'This person is not waiting for approval.');
       tx.update(ref, { status: 'active', updatedAt: now });
     } else if (action === 'ban') {
-      tx.update(ref, { status: 'banned', role: 'member', updatedAt: now });
+      if (m.status === 'banned') throw new HttpsError('failed-precondition', 'This person is already blocked.');
+      tx.update(ref, { status: 'banned', updatedAt: now });
     } else if (action === 'unban') {
       if (m.status !== 'banned') throw new HttpsError('failed-precondition', 'This person is not banned.');
       tx.update(ref, { status: 'active', updatedAt: now });

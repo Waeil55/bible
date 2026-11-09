@@ -1,6 +1,7 @@
 // The daily reading reminder, on phones only: on or off, and at what hour.
+import { Text } from '@/components/ScaledText';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { dailyReminderHour, remindersAvailable, setDailyReminder } from '@/lib/reminders';
@@ -17,17 +18,28 @@ export function ReminderCard() {
   const align = rtl ? 'right' : 'left';
   const [hour, setHour] = useState<number | null>(null);
   const [denied, setDenied] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (remindersAvailable) void dailyReminderHour().then(setHour).catch(() => undefined);
+    if (remindersAvailable) void dailyReminderHour().then(setHour).catch((error: unknown) => {
+      console.error('Loading the daily reminder failed:', error);
+      setFailed(true);
+    });
   }, []);
 
   if (!remindersAvailable) return null;
 
   const choose = async (h: number | null) => {
-    const result = await setDailyReminder(h, t('rmTitle'), t('rmBody')).catch(() => 'denied' as const);
-    setDenied(result === 'denied');
-    setHour(result === 'on' ? h : null);
+    try {
+      const result = await setDailyReminder(h, t('rmTitle'), t('rmBody'));
+      setDenied(result === 'denied');
+      setFailed(false);
+      setHour(result === 'on' ? h : null);
+    } catch (error) {
+      console.error('Setting the daily reminder failed:', error);
+      setDenied(false);
+      setFailed(true);
+    }
   };
 
   return (
@@ -35,7 +47,7 @@ export function ReminderCard() {
       <View style={[styles.line, { flexDirection: rtl ? 'row-reverse' : 'row' }]}>
         <View style={styles.flex}>
           <Text style={[styles.title, { color: c.text, textAlign: align }]}>{t('rmTitle')}</Text>
-          <Text style={{ color: c.muted, fontSize: 13, lineHeight: 18, textAlign: align }}>{denied ? t('rmDenied') : t('rmSub')}</Text>
+          <Text style={{ color: c.muted, fontSize: 13, lineHeight: 18, textAlign: align }}>{failed ? t('rmFailed') : denied ? t('rmDenied') : t('rmSub')}</Text>
         </View>
         <Switch value={hour != null} onValueChange={(on) => void choose(on ? FIRST_HOUR : null)} trackColor={{ true: c.tint, false: c.border }} accessibilityLabel={t('rmTitle')} />
       </View>

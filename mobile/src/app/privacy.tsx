@@ -1,6 +1,7 @@
 // The privacy policy, in the app's language (src/lib/privacy.json; the website's privacy.html is made from the same text).
+import { Text } from '@/components/ScaledText';
 import { Stack } from 'expo-router';
-import { Linking, StyleSheet, Text } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 
 import { Group, Page, Row, SectionTitle } from '@/components/ui';
 import { CONFIG } from '@/lib/config';

@@ -1,16 +1,19 @@
-// Preferences: languages, theme, text, preferred pastor, offline copy, AI answers, optional Gemini key, privacy.
+// Preferences: languages, theme, text, preferred pastor, offline copy, AI answers and privacy.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { ThemeStrip } from '@/components/LookParts';
 import { PushCard } from '@/components/PushCard';
-import { Button, Field, Group, Page, Row, SectionTitle, Segmented } from '@/components/ui';
+import { ReminderCard } from '@/components/ReminderCard';
+import { Group, Page, Row, SectionTitle, Segmented } from '@/components/ui';
 import { authorName, getBooks, getConfig } from '@/engine';
 import { clearStored, prefetch, storedBytes } from '@/lib/api';
 import { setAiChoice, useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { pushAvailable } from '@/lib/push';
+import { remindersAvailable } from '@/lib/reminders';
 import { setPrefs, setReadLang, setSameLang, useApp } from '@/lib/store';
 import { bibleFont } from '@/lib/theme';
 import type { Lang } from '@/lib/types';
@@ -25,7 +28,6 @@ export default function SettingsScreen() {
   const session = useApp((s) => s.session);
   const [bytes, setBytes] = useState(() => storedBytes());
   const [progress, setProgress] = useState<number | null>(null);
-  const [key, setKey] = useState(prefs.geminiKey);
   const aiChoice = useAiChoice();
   const authors = Object.keys(getConfig()?.authors || {});
   const langs = [{ value: 'ar' as Lang, label: 'العربية' }, { value: 'en' as Lang, label: 'English' }];
@@ -81,6 +83,19 @@ export default function SettingsScreen() {
         <Row title={t('verseNumbers')} right={<Switch value={prefs.verseNumbers} onValueChange={(v) => setPrefs({ verseNumbers: v })} trackColor={{ true: c.tint, false: c.border }} />} last />
       </Group>
 
+      <SectionTitle>{t('appTextSize')}</SectionTitle>
+      <Group>
+        <View style={[styles.stepper, { flexDirection: lang === 'ar' ? 'row-reverse' : 'row' }]}>
+          <Pressable onPress={() => setPrefs({ uiFontScale: Math.max(0.9, +(prefs.uiFontScale - 0.1).toFixed(2)) })} style={[styles.step, { backgroundColor: c.chip }]} accessibilityLabel="A-">
+            <Text style={{ color: c.tint, fontSize: 16, fontWeight: '800' }}>A−</Text>
+          </Pressable>
+          <Text style={{ color: c.text, fontSize: 17, fontFamily: bibleFont(prefs.readLang === 'ar') }}>{Math.round(prefs.uiFontScale * 100)}%</Text>
+          <Pressable onPress={() => setPrefs({ uiFontScale: Math.min(1.5, +(prefs.uiFontScale + 0.1).toFixed(2)) })} style={[styles.step, { backgroundColor: c.chip }]} accessibilityLabel="A+">
+            <Text style={{ color: c.tint, fontSize: 20, fontWeight: '800' }}>A+</Text>
+          </Pressable>
+        </View>
+      </Group>
+
       <SectionTitle>{t('preferredPastor')}</SectionTitle>
       <Group>
         {authors.map((a, i) => (
@@ -92,6 +107,13 @@ export default function SettingsScreen() {
         <>
           <SectionTitle>{t('chNotifications')}</SectionTitle>
           <PushCard />
+        </>
+      ) : null}
+
+      {remindersAvailable ? (
+        <>
+          <SectionTitle>{t('rmTitle')}</SectionTitle>
+          <ReminderCard />
         </>
       ) : null}
 
@@ -107,13 +129,6 @@ export default function SettingsScreen() {
       </Group>
       <Text style={[styles.note, styles.below, { color: c.muted, textAlign: lang === 'ar' ? 'right' : 'left' }]}>{t('aiNote')}</Text>
 
-      <SectionTitle>{t('geminiKey')}</SectionTitle>
-      <Text style={[styles.note, { color: c.muted, textAlign: lang === 'ar' ? 'right' : 'left' }]}>{t('geminiNote')}</Text>
-      <View style={styles.keyRow}>
-        <Field value={key} onChangeText={setKey} placeholder="AIza…" autoCapitalize="none" autoCorrect={false} secureTextEntry style={styles.flex} />
-        <Button title={t('save')} small onPress={() => setPrefs({ geminiKey: key.trim() })} />
-      </View>
-
       <SectionTitle>{t('privacy')}</SectionTitle>
       <Group>
         <Row icon="lock" title={t('privacy')} onPress={() => router.push('/privacy')} last />
@@ -124,10 +139,8 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   oneLang: { marginTop: 10 },
-  flex: { flex: 1 },
   stepper: { alignItems: 'center', justifyContent: 'space-between', padding: 12, gap: 10 },
   step: { width: 48, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   note: { fontSize: 13, lineHeight: 19, marginBottom: 10 },
-  keyRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   below: { marginTop: 8 },
 });

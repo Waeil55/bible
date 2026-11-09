@@ -442,7 +442,7 @@ export function parseInviteLink(link: string): { id: string; token: string } | n
 }
 export const requestChurch = (d: { name: string; city: string; country: string; language: string; about: string; contact: string }) => call<{ id: string }>('requestChurch', d);
 
-// ---------- the pastor's tools ----------
+// ---------- church membership tools ----------
 export const members = (churchId: string, status?: Membership['status']) =>
   query<Membership>('memberships', { where: [['churchId', '==', churchId], ...(status ? [['status', '==', status] as [string, '==', string]] : [])], orderBy: [['createdAt', 'desc']], limit: 100 });
 export const setMember = (churchId: string, uid: string, action: 'approve' | 'ban' | 'unban' | 'remove' | 'makeTeacher' | 'makeMember') => call('setMember', { churchId, uid, action });
@@ -488,6 +488,11 @@ export const churchRequests = () => query<ChurchRequest>('churchRequests', { whe
 export const reviewChurchRequest = (id: string, approve: boolean, note = '') => call<{ churchId: string | null }>('reviewChurchRequest', { id, approve, note });
 export const openReports = () => query<Report>('reports', { where: [['status', '==', 'open']], orderBy: [['createdAt', 'desc']], limit: 50 });
 export const setPlatformConfig = (patch: Record<string, number | boolean>) => call('setPlatformConfig', patch);
+export type GlobalAIProvider = 'builtin' | 'gemini' | 'openai' | 'anthropic';
+export interface GlobalAIStatus { provider: GlobalAIProvider; configured: boolean }
+export const getGlobalAIConfig = () => call<GlobalAIStatus>('getGlobalAIConfig');
+export const setGlobalAIConfig = (provider: GlobalAIProvider, apiKey: string) =>
+  call<GlobalAIStatus>('setGlobalAIConfig', { provider, apiKey });
 export interface AuditLine { event: string; by: string; at: number; uid?: string | null; churchId?: string | null; reason?: string | null }
 /** The security log, newest first; `after` is the time of the last line already shown. */
 export const auditLog = (after?: number, limit = 40) => query<AuditLine>('auditEvents', { orderBy: [['at', 'desc']], limit, after: after ? [stamp(after)] : undefined });

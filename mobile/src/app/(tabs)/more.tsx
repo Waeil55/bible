@@ -1,6 +1,7 @@
 // "More": the profile, then every other page.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';

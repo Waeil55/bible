@@ -1,8 +1,9 @@
 // A church video or livestream, played inside the app through YouTube's own embedded player (Task1 §13): YouTube
 // delivers the video (no hosting cost for us), its ads and statistics stay YouTube's and the channel owner's, and
 // nothing plays until the reader presses play. A channel's live page is used when the live state is not known.
+import { Text } from '@/components/ScaledText';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 import { Button, wide } from '@/components/ui';

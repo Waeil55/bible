@@ -1,7 +1,8 @@
 // Small building blocks shared by every screen.
+import { Text, TextInput } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewProps, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { useLang, useT, useTheme } from '../lib/hooks';
 import { useButtonsRoom } from './AskFab';

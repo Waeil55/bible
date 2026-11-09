@@ -1,9 +1,10 @@
 // The platform owner's console (Task1 §9, §30): real counts, the state of the system, the switches and the emergency
 // stop, everything waiting for a decision, and the way to every church, person, limit and log. Only an owner account
 // sees any of it: the backend and the rules refuse everyone else. docs/OWNER.md is the complete guide.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Share, StyleSheet, Switch, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Share, StyleSheet, Switch, View } from 'react-native';
 
 import { actionSheet, ago } from '@/components/church/bits';
 import { churchMenu, useAskText, useRun } from '@/components/church/owner';

@@ -1,10 +1,11 @@
 // The owner's numbers (config/platform: invitations, comments, class codes, stories) and the announcement to everyone.
+import { Text } from '@/components/ScaledText';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, View } from 'react-native';
 
 import { useRun } from '@/components/church/owner';
-import { Button, ErrorView, Field, Page, SectionTitle } from '@/components/ui';
-import { ownerOverview, ownerRecount, platformConfig, setAnnouncement, setPlatformConfig, type Overview } from '@/lib/church';
+import { Button, ErrorView, Field, Page, SectionTitle, Segmented } from '@/components/ui';
+import { getGlobalAIConfig, ownerOverview, ownerRecount, platformConfig, setAnnouncement, setGlobalAIConfig, setPlatformConfig, type GlobalAIProvider, type Overview } from '@/lib/church';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import type { StringKey } from '@/lib/i18n';
 
@@ -39,6 +40,10 @@ export default function OwnerSettingsScreen() {
   const [en, setEn] = useState('');
   const [ar, setAr] = useState('');
   const [days, setDays] = useState('7');
+  const [aiProvider, setAiProvider] = useState<GlobalAIProvider>('builtin');
+  const [savedAIProvider, setSavedAIProvider] = useState<GlobalAIProvider>('builtin');
+  const [aiKey, setAiKey] = useState('');
+  const [aiConfigured, setAiConfigured] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((x) => x + 1), []);
@@ -46,14 +51,17 @@ export default function OwnerSettingsScreen() {
 
   useEffect(() => {
     let live = true;
-    Promise.all([ownerOverview(), platformConfig()]).then(
-      ([overview, cfg]) => {
+    Promise.all([ownerOverview(), platformConfig(), getGlobalAIConfig()]).then(
+      ([overview, cfg, ai]) => {
         if (!live) return;
         // The defaults, then what the owner has set (the overview's copy can be a minute old).
         const now = { ...overview.config, ...cfg };
         setO(overview);
         setSaved(now);
         setForm(Object.fromEntries(LIMITS.map(([k]) => [k, String(now[k] ?? '')])));
+        setAiProvider(ai.provider);
+        setSavedAIProvider(ai.provider);
+        setAiConfigured(ai.configured);
         setError(null);
       },
       (e: unknown) => live && setError(e instanceof Error ? e : new Error(String(e))),
@@ -82,9 +90,33 @@ export default function OwnerSettingsScreen() {
     setEn('');
     setAr('');
   }, t('owAnnPublished'));
+  const saveAI = () => run(async () => {
+    const savedAI = await setGlobalAIConfig(aiProvider, aiKey);
+    setSavedAIProvider(savedAI.provider);
+    setAiConfigured(savedAI.configured);
+    setAiKey('');
+  }, t('owAISaved'));
 
   return (
     <Page>
+      <SectionTitle>{t('owAIConfig')}</SectionTitle>
+      <View style={{ gap: 10, marginBottom: 14 }}>
+        <Text style={[{ color: c.muted, fontSize: 13.5, lineHeight: 20 }, align]}>{t('owAIConfigHelp')}</Text>
+        <Segmented value={aiProvider} onChange={setAiProvider} options={[
+          { value: 'builtin', label: t('owAIBuiltin') },
+          { value: 'gemini', label: 'Gemini' },
+          { value: 'openai', label: 'OpenAI' },
+          { value: 'anthropic', label: 'Anthropic' },
+        ]} />
+        {aiProvider !== 'builtin' ? (
+          <>
+            <Field value={aiKey} onChangeText={setAiKey} placeholder={aiConfigured && aiProvider === savedAIProvider ? t('owAIKeySaved') : t('owAIKey')} autoCapitalize="none" autoCorrect={false} secureTextEntry />
+            <Text style={[{ color: c.muted, fontSize: 13 }, align]}>{aiConfigured && aiProvider === savedAIProvider ? t('owAIConfigured') : t('owAINotConfigured')}</Text>
+          </>
+        ) : null}
+        <Button title={t('save')} onPress={() => void saveAI()} disabled={busy || (aiProvider !== 'builtin' && !aiKey.trim() && !(aiConfigured && aiProvider === savedAIProvider))} />
+      </View>
+
       <SectionTitle>{t('owAnnouncement')}</SectionTitle>
       <View style={{ gap: 10 }}>
         <Text style={[{ color: c.muted, fontSize: 13.5, lineHeight: 20 }, align]}>{t('owAnnouncementHelp')}</Text>

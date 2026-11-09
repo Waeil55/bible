@@ -3,12 +3,13 @@
 // read aloud followed on the page, and every verse's actions. Over the pages a floating bar with the chapter and how far
 // through it the reader is; scrolling down puts the bars away so only the words are left, scrolling up brings them back.
 // Also the reader's own settings (Aa) and read mode (auto-scroll, no bars at all).
+import { Text } from '@/components/ScaledText';
 import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useNavigation } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { ActivityIndicator, Animated, FlatList, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
+import { ActivityIndicator, Animated, FlatList, Platform, Pressable, StyleSheet, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent, type ViewToken } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChapterSwiper } from '@/components/ChapterSwiper';

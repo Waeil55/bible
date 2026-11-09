@@ -1,7 +1,8 @@
 // The class's leaderboard and badges (?id=class): everyone's points and streak, and the reader's own badges, earned
 // and still to earn.
+import { Text } from '@/components/ScaledText';
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { BadgeChip, useClassAccess, useRtl } from '@/components/church/classroom';
 import { Icon } from '@/components/Icon';

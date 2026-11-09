@@ -1,7 +1,8 @@
 // "My Church" (Task1 §12): the reader's chosen church first; without one, a way to find it. Choosing a church is a
 // preference only: reading the Bible and asking the Helper never need it.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ChurchView } from '@/components/church/ChurchView';
 import { Button, Page } from '@/components/ui';

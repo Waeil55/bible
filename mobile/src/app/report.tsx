@@ -1,8 +1,9 @@
 // Reporting a post, a comment or a church (Task1 §22). The report goes to the church's pastor and the platform owner;
 // enough reports from different people hide the item until it is reviewed.
+import { Text } from '@/components/ScaledText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import { Button, Field, Group, Page, Row } from '@/components/ui';
 import { report, type ReportCategory } from '@/lib/church';

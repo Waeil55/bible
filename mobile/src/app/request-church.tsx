@@ -1,8 +1,9 @@
 // A church without an invitation asks the platform owner (Task1 §10, "Public church requests"). Nothing is created
 // until the owner approves it.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 
 import { Button, Field, Page } from '@/components/ui';
 import { requestChurch } from '@/lib/church';

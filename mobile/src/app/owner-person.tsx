@@ -1,8 +1,9 @@
 // One account, for the owner: its state, churches, what it wrote and its lines in the log, and everything that can be
 // done to it. The backend checks each action again and writes it to the security log.
+import { Text } from '@/components/ScaledText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
 import { ago } from '@/components/church/bits';
 import { useAskText, useRun } from '@/components/church/owner';

@@ -284,6 +284,9 @@ test('anyone signed in can report; the owner and the church\'s own pastor read r
   await assertFails(setDoc(doc(asOwner(), 'config/platform'), { aiEnabled: false })); // through setPlatformConfig only
   await assertSucceeds(getDoc(doc(as(null), 'config/platform')));
   await assertFails(getDoc(doc(as('pastorA'), 'config/owners')));
+  await assertFails(getDoc(doc(asOwner(), 'private/globalAI')));
+  await assertFails(getDoc(doc(as('pastorA'), 'private/globalAI')));
+  await assertFails(setDoc(doc(asOwner(), 'private/globalAI'), { provider: 'openai', apiKey: 'not-from-client' }));
 });
 
 // --- Storage: photos ---

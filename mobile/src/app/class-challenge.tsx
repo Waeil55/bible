@@ -1,10 +1,11 @@
 // A live challenge (?id=class&ch=challenge): the teacher runs it from their phone (start, show each question, show its
 // answer, next, end with a prize and a word), the students answer on theirs as the seconds run, and the leaderboard
 // and the podium show at the end. The phones ask the server for the state every second and a half while it runs.
+import { Text } from '@/components/ScaledText';
 import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Countdown, Podium, QuestionView, useClassAccess, useRtl } from '@/components/church/classroom';
 import { Icon } from '@/components/Icon';

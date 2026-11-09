@@ -1,8 +1,9 @@
 // The first page's two ways in: Continue, back to the exact place the reader left, and everything the app holds in
 // one view, so nothing has to be looked for. The six main parts are large coloured tiles, the rest small ones.
+import { Text } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { bookById, loadChapter } from '@/engine';
 import { askHelper } from '@/lib/askHelper';

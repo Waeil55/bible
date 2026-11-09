@@ -1,7 +1,8 @@
 // The whole security log for the owner, newest first. Tap a line for the person it is about.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { ago } from '@/components/church/bits';
 import { Button, ErrorView, Field, Group, Page, Row } from '@/components/ui';

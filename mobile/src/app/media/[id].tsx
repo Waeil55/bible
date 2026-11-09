@@ -1,7 +1,8 @@
 // One album of hymns or sermons: play it all, shuffle it, or start from any track; its source and licence.
+import { Text } from '@/components/ScaledText';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { FlatList, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { useButtonsRoom } from '@/components/AskFab';
 import { Icon } from '@/components/Icon';

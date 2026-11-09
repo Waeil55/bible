@@ -1,8 +1,9 @@
 // A church's classes and meetings. Meetings are open to every member of the church; a Sunday school class is its
 // teacher's own students, who join with the code the teacher gives them (the box here, or a shared link that fills
 // it in). The pastor sees every class, a teacher also their own closed ones; both open new classes and meetings.
+import { Text } from '@/components/ScaledText';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { JoinWithCode } from '@/components/church/ClassCode';
 import { Icon } from '@/components/Icon';

@@ -1,8 +1,9 @@
 // An exam (?id=class&ch=exam): a student sits it alone, within its minutes, and hands it in once; the server grades
 // it and the corrections show. The teacher opens and closes it and sees every student's result.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { QuestionView, useClassAccess, useRtl } from '@/components/church/classroom';
 import { Icon } from '@/components/Icon';

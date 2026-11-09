@@ -2,9 +2,10 @@
 // dragged, ±15 s, previous / play / next, speed, a sleep timer and what comes next. A chapter shows the verse being
 // read (and goes verse by verse), a text read aloud shows the sentence being read (and goes sentence by sentence) and
 // whose voice reads it; a recording that would not play says so, with Retry.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { ActivityIndicator, PanResponder, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { MediaArt } from '@/components/MediaArt';

@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Appearance } from 'react-native';
 
 import * as auth from '@/lib/auth';
-import { block, getState, loadState, overlay, setPrefs, setReadLang, setSameLang, setState, syncDown, unblock } from '@/lib/store';
+import { block, completeSetup, flushSaved, getState, loadState, overlay, setPrefs, setReadLang, setSameLang, setState, syncDown, unblock } from '@/lib/store';
 
 describe('saved settings over the defaults', () => {
   const def = { readLang: 'ar', version: '', fontScale: 1, keepAwake: true, plan: null as null | { id: string } };
@@ -20,6 +20,35 @@ describe('saved settings over the defaults', () => {
     expect(overlay(def, null)).toEqual(def);
     expect(overlay(def, ['en'])).toEqual(def);
     expect(overlay(def, 'en')).toEqual(def);
+  });
+});
+
+describe('first-run setup and saved app text size', () => {
+  test('a fresh install asks for setup and keeps the selected language, font and size', async () => {
+    await AsyncStorage.clear();
+    await loadState();
+    expect(getState().prefs).toMatchObject({ setupComplete: false, uiFontScale: 1.15 });
+
+    await completeSetup({ uiLang: 'ar', readLang: 'ar', exLang: 'ar', readFont: 'manuscript', uiFontScale: 1.3 });
+
+    expect(getState().prefs).toMatchObject({ setupComplete: true, uiLang: 'ar', readLang: 'ar', exLang: 'ar', readFont: 'manuscript', uiFontScale: 1.3 });
+    expect(JSON.parse((await AsyncStorage.getItem('agape.prefs')) || '{}')).toMatchObject({ setupComplete: true, readFont: 'manuscript', uiFontScale: 1.3 });
+  });
+
+  test('an existing install is not sent through first-run setup again', async () => {
+    await AsyncStorage.clear();
+    await AsyncStorage.setItem('agape.prefs', JSON.stringify({ readLang: 'en', uiFontScale: 1.25 }));
+    await loadState();
+    expect(getState().prefs).toMatchObject({ setupComplete: true, uiFontScale: 1.25 });
+  });
+
+  test('a legacy per-device AI key is removed from saved preferences', async () => {
+    await AsyncStorage.clear();
+    await AsyncStorage.setItem('agape.prefs', JSON.stringify({ setupComplete: true, geminiKey: 'old-device-key' }));
+    await loadState();
+    expect(getState().prefs).not.toHaveProperty('geminiKey');
+    await flushSaved();
+    expect(JSON.parse((await AsyncStorage.getItem('agape.prefs')) || '{}')).not.toHaveProperty('geminiKey');
   });
 });
 

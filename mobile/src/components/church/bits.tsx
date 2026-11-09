@@ -1,7 +1,8 @@
 // Small pieces shared by the church screens: post cards, photos, video tiles, church avatars, role badges.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActionSheetIOS, Alert, Image, Platform, Pressable, StyleSheet, Text, View, type ImageStyle, type StyleProp } from 'react-native';
+import { ActionSheetIOS, Alert, Image, Platform, Pressable, StyleSheet, View, type ImageStyle, type StyleProp } from 'react-native';
 
 import { type Attachment, type Church, type Post, type Role, type Video } from '../../lib/church';
 import { idToken, mediaSource } from '../../lib/cloud';

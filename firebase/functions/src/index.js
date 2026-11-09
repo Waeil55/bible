@@ -8,6 +8,7 @@ Object.assign(
   pick(require('./invitations')),
   pick(require('./churches')),
   pick(require('./owner')),
+  pick(require('./ai-config')),
   pick(require('./social')),
   pick(require('./classes')),
   pick(require('./classroom')),

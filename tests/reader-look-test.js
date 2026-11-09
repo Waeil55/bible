@@ -18,13 +18,18 @@ test('the burnt foot of the parchment stays below the screen', () => {
 });
 
 test('only the classic theme reads on parchment', () => {
-  assert.match(app('app/(tabs)/bible.tsx'), /const paper = theme\.name === 'classic';/);
+  assert.match(app('lib/look.ts'), /base\.name === 'classic' && !bg \? 'parchment' : 'plain'/);
+  assert.match(app('components/Reading.tsx'), /if \(look\.paper === 'parchment'\) return <Parchment \/>/);
 });
 
 for (const f of ['app/(tabs)/index.tsx', 'app/memorize.tsx', 'app/search.tsx', 'app/settings.tsx', 'app/verses.tsx', 'app/verse/[book]/[chapter]/[verse].tsx', 'components/ShareCard.tsx', 'components/VerseSheet.tsx']) {
   test(`Bible text in ${f} has the Bible font`, () => {
     assert.doesNotMatch(app(f), /Amiri_400Regular/);
-    assert.match(app(f), /bibleFont\(/);
+    if (f === 'app/verse/[book]/[chapter]/[verse].tsx') {
+      assert.match(app(f), /lookFont\(look, readLang === 'ar', 'bible'\)/);
+    } else {
+      assert.match(app(f), /bibleFont\(/);
+    }
   });
 }
 

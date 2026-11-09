@@ -1,7 +1,8 @@
 // The pieces of the reading-look settings (app/reading.tsx, the reader's Aa sheet, Settings): a theme's tile, the row
 // of themes, a reading style's card, the live preview on a real verse, and the colour picker.
+import { Text } from '@/components/ScaledText';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { loadChapter } from '../engine';
 import { contrast, hsl, normalHex } from '../lib/colors';

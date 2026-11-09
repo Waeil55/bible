@@ -42,7 +42,7 @@ function seed(lang) {
   const read = {};
   ['Gen:1', 'Gen:2', 'Gen:3', 'Ps:23', 'Ps:51', 'Matt:5', 'Matt:6', 'John:1', 'John:2', 'John:3'].forEach((k, i) => { read[k] = now - i * day; });
   return {
-    'agape.prefs': { uiLang: lang, readLang: lang, exLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', geminiKey: '', cardStyle: 0 },
+    'agape.prefs': { uiLang: lang, readLang: lang, exLang: lang, theme: 'classic', fontScale: 1, verseNumbers: true, author: 'malaty', cardStyle: 0 },
     'agape.history': {
       last: { book: 'John', chapter: 3 },
       chapters: [{ book: 'John', chapter: 3, t: now - 3600e3 }, { book: 'Ps', chapter: 23, t: now - day }, { book: 'Matt', chapter: 5, t: now - 2 * day }],

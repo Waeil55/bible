@@ -11,6 +11,13 @@ capped at **0–2 instances**, billed only while serving (CLAUDE.md); nothing el
 2. Firebase console → **Storage → Get started**, location **us-central1** (the free allowance applies only to
    us-central1, us-east1 and us-west1 buckets).
 3. Optional: a YouTube Data API key in `functions/.env.askholybible` (docs/YOUTUBE.md).
+4. Create a long random `HELPER_CONFIG_KEY` and set the same value as a Firebase Functions secret and as a Render
+   helper environment variable. From `firebase/`, run:
+   ```sh
+   npx firebase functions:secrets:set HELPER_CONFIG_KEY --project askholybible
+   ```
+   Then add `HELPER_CONFIG_KEY` and `FIREBASE_PROJECT_ID=askholybible` to Render. The Helper uses this secret only to
+   fetch the owner's private AI configuration. Redeploy functions after setting the secret.
 
 **Each release** (after `npm test`, `npm run test:functions` and `npm run test:app` pass — CI runs them on every push):
 ```
@@ -30,8 +37,10 @@ The phone app reaches people through a store build: from a clean checkout, `eas 
 
 | Where | What | Secret? |
 |---|---|---|
-| Render (helper) | `OPENAI_API_KEY`, later `GEMINI_API_KEY`, `PROXY_KEY` | Yes — only in Render |
+| Render (helper) | `HELPER_CONFIG_KEY` (same value as the Firebase secret), `FIREBASE_PROJECT_ID=askholybible`, `PROXY_KEY`; optional `AI_CONFIG_URL` | Yes — only in Render |
 | Cloudflare Pages | `PROXY_KEY` (same value as Render) | Yes |
+| Firebase Functions Secret Manager | `HELPER_CONFIG_KEY` | Yes — only the `helperAIConfig` function can read it |
+| Firestore `private/globalAI` | Owner-selected provider and API key | Yes — no app or user has Firestore read access |
 | `firebase/functions/.env.askholybible` (not committed) | `OWNER_EMAILS`, `SITE_URL`, optional `YOUTUBE_API_KEY` | The YouTube key: restrict it to the YouTube Data API |
 | `mobile/eas.json`, `mobile/.env` | Firebase web settings (`EXPO_PUBLIC_FIREBASE_*`) | No — public identifiers; access is decided by the rules. Restrict the browser key in Google Cloud → Credentials to the Firebase APIs it needs |
 | Firebase Auth | email templates (`firebase/email-templates.md`) | No |
@@ -61,7 +70,9 @@ In Google Cloud console → Monitoring → **Alerting**, create (after Blaze):
 - *Firestore document reads* > 2,000,000 a day (unexpected traffic);
 - *Cloud Functions instance count* = 2 for 15 minutes (at the cap: think about capacity);
 - the **budget** alerts of `docs/COSTS.md` §5 (with the automatic kill switch).
-AI usage: the OpenAI (or Gemini) usage page; the helper logs only timings, never questions.
+AI usage: the selected provider's usage page; the helper logs only timings, never questions. Choose and rotate the
+global provider/key from **Owner console → Limits and announcement**; do not put provider keys in app preferences,
+public configuration, or `config/platform`.
 
 **The helper stays awake.** Render's free plan puts a server to sleep after 15 minutes without a visit, and waking it
 took about a minute (the reader's question waited). The helper visits its own `/ping` every 10 minutes

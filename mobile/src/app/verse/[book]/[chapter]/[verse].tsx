@@ -1,7 +1,8 @@
 // One verse's explanation by each pastor, in Arabic or (where published) English.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Html } from '@/components/Html';
 import { Icon } from '@/components/Icon';

@@ -1,7 +1,8 @@
 // Bookmarks, highlights and notes.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { Pressable, SectionList, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, SectionList, Share, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Empty, wide } from '@/components/ui';

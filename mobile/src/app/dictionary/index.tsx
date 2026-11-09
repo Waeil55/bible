@@ -1,7 +1,8 @@
 // The Bible dictionary: st-takla's Arabic dictionary, or Easton's in English. Browse by letter or search.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { ChipRow, ErrorView, Field, Loading, Segmented, wide } from '@/components/ui';

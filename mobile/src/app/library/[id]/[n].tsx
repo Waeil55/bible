@@ -1,7 +1,8 @@
 // A chapter of a library book, with previous / next.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useButtonsRoom } from '@/components/AskFab';
 import { Html } from '@/components/Html';

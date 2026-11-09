@@ -1,7 +1,8 @@
 // Every account on the platform for the owner: search by email, name or id; with no words, those seen most recently.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { ago } from '@/components/church/bits';
 import { Button, ErrorView, Field, Group, Page, Row } from '@/components/ui';

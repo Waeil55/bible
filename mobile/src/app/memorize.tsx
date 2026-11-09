@@ -1,9 +1,10 @@
 // Learning verses by heart: the reader's saved verses (bookmarks, highlights, notes); the one chosen is shown with
 // more of its words hidden at each level (1: one word in four … 4: every word). A hidden word shows when tapped, and
 // "I know it" marks the verse memorized (kept on this phone).
+import { Text } from '@/components/ScaledText';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Button, Empty, Loading, wide } from '@/components/ui';

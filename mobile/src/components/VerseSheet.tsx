@@ -1,9 +1,10 @@
 // What can be done with a verse: listen from it, its explanation, share as a picture, bookmark, highlight, note, copy, ask.
+import { Text, TextInput } from '@/components/ScaledText';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bookById } from '../engine';

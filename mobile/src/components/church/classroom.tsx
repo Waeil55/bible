@@ -1,8 +1,9 @@
 // Pieces shared by the classroom screens (app/class-*.tsx): who the reader is in a class, the "studying now" card,
 // a question with its options, the countdown of a live question, the podium of the winners and the badges.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { bookById } from '@/engine';
 import { classKind, getClass, isOwner, myEnrollment, myMembership, type ChurchClass, type Enrollment, type Membership, type Role } from '@/lib/church';

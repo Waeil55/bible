@@ -1,9 +1,10 @@
 // The Bible Helper's saved conversations (on this device only): start a new one, find one, open it again, pin it on
 // top, share it, or delete it. Opened from the Ask tab or from the helper over a page (?from=ask|helper): choosing a
 // conversation goes back there with it open.
+import { Text, TextInput } from '@/components/ScaledText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, FlatList, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Button, Empty, wide } from '@/components/ui';

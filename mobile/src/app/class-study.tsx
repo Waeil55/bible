@@ -1,8 +1,9 @@
 // What the class studies now (?id=class): a Bible passage with the Fathers' explanations (tap a verse for its own), an
 // Agpeya hour, the Synaxarium of a day, or a chapter of a church book, as the teacher chose it (class-pick.tsx).
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useButtonsRoom } from '@/components/AskFab';
 import { studyIcon, studyTitle, useClassAccess } from '@/components/church/classroom';

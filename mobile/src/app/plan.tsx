@@ -1,7 +1,8 @@
 // Reading plans (the same plans as the website). Chapters tick themselves when the reader reaches their last verse.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { ReminderCard } from '@/components/ReminderCard';

@@ -1,11 +1,12 @@
 // The class's flashcards (?id=class): verses to learn by heart, questions and answers, saints and feasts. The
 // teacher builds the deck (by hand, from the study's verses, from today's saints); every student reviews it with
 // spaced repetition (lib/spaced.ts), kept on their phone; the cards reviewed count for the class (points, streak).
+import { Text } from '@/components/ScaledText';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { studyTitle, useClassAccess, useRtl } from '@/components/church/classroom';
 import { Icon } from '@/components/Icon';

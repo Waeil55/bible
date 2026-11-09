@@ -1,8 +1,9 @@
 // Going anywhere in the Bible: type a book or a reference ("يوحنا 3:16"), go back to something read lately, or choose a
 // book from its group, then its chapter.
+import { Text, TextInput } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Segmented, wide } from '@/components/ui';

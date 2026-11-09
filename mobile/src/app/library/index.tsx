@@ -1,7 +1,8 @@
 // The church library: categories of books (st-takla.org in Arabic, st-takla.org and the Fathers in English).
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Pressable, SectionList, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Chip, ChipRow, ErrorView, Field, Loading, Segmented, wide } from '@/components/ui';

@@ -3,9 +3,10 @@
 // glass of components/TabBar.tsx) it has no background or edge of its own, and it can be put away: its ⌄ button (or its
 // handle, or swiping the bar down) makes it a small bubble (MiniBubble: the album's art and play / pause, tap the art to bring
 // the bar back), and its X closes it (paused and hidden; "Carry on listening" stays on Today and Listen).
+import { Text } from '@/components/ScaledText';
 import { router, usePathname, useSegments } from 'expo-router';
 import { useEffect, useMemo } from 'react';
-import { ActivityIndicator, LayoutAnimation, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, LayoutAnimation, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT, useTheme } from '../lib/hooks';

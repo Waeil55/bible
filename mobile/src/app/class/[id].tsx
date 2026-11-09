@@ -1,9 +1,10 @@
 // One class or meeting: what it is and who leads it, and its lessons (a meeting's topics). A meeting is open to every
 // member of the church with no join step; a Sunday school class is for its students, who join with the teacher's code.
 // Its teacher and the pastor see the code to share, the students, the tools to edit, close and delete it.
+import { Text } from '@/components/ScaledText';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { CodeCard, JoinWithCode } from '@/components/church/ClassCode';
 import { StudyCard, Tool } from '@/components/church/classroom';

@@ -1,5 +1,6 @@
 // The platform owner's message to everyone, at the top of Today, until it ends or the reader closes it.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text } from '@/components/ScaledText';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { currentAnnouncement } from '../lib/church';
 import { cloudConfigured } from '../lib/config';

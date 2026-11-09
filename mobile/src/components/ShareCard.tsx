@@ -2,9 +2,10 @@
 // name and, at the foot, "Download the Holy Bible app" with two small QR codes (App Store and Google Play). An optional
 // picture goes behind it, darkened so the words stay clear: a photo made by the helper's AI, or a Christian scene drawn
 // in the app (components/ScenePicture.tsx).
+import { Text } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { forwardRef } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { CONFIG } from '../lib/config';

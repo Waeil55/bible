@@ -1,7 +1,8 @@
 // A whole chapter's explanation (chapter 0 = the book's introduction) by each pastor.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Html } from '@/components/Html';
 import { PastorPicker } from '@/components/PastorPicker';

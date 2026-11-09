@@ -1,7 +1,8 @@
 // Church and class notifications on this phone: on or off. Phones only, and only with an account (the notices are the
 // account's). Turning it on asks the phone's permission at that moment, never before.
+import { Text } from '@/components/ScaledText';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { pushAvailable, pushIsOn, turnOffPush, turnOnPush } from '@/lib/push';

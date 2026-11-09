@@ -1,5 +1,5 @@
 // The Bible Helper's AI, online: one small server that answers POST /api/ask for the website and the phone app with
-// the AI key kept here (OPENAI_API_KEY or GEMINI_API_KEY in this host's settings), never in the app or the pages.
+// the app owner's private AI key fetched from Firebase, never in the app or the pages.
 // It runs the same lib/ modules as the website and the phone, over the website's published data files
 // (API_DIR, built next to it, or API_BASE online), reading only the pieces each question needs, so it fits a small
 // free host.
@@ -12,6 +12,8 @@
 //   ASK_ORIGINS     web pages allowed to ask (default the site: askholybible.com, www, agape-bible.onrender.com), comma separated
 //   PROXY_KEY       shared secret with the askholybible.com proxy (functions/api), so it can pass on the visitor's address
 //   FIREBASE_PROJECT_ID  the Firebase project whose config/platform switches the paid AI off (lib/platform.js)
+//   HELPER_CONFIG_KEY  shared with Firebase Functions to fetch the owner's private AI provider configuration
+//   AI_CONFIG_URL      optional override for the Firebase helperAIConfig endpoint
 //   ASK_LIMIT       questions per device per 10 minutes (default 30)
 //   IMAGE_LIMIT     AI pictures per device per day (default 8), with OPENAI_IMAGE_MODEL (helper/images.js)
 //   KEEP_AWAKE      0: let the free host put the server to sleep (by default it visits itself to stay awake)
@@ -19,6 +21,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { syncGlobalAIConfig } = require('../lib/global-ai-config');
 
 const LIB = path.join(__dirname, '..', 'lib');
 const images = require('./images');
@@ -176,13 +179,14 @@ async function ask(body, send, isClosed) {
   const { book, chapter, verse, author } = body;
   const lang = body.lang || (/[؀-ۿ]/.test(question) ? 'ar' : 'en');
   const builtin = req('./builtin');
-  const engine = await req('./providers').active({ geminiKey: body.geminiKey });
+  await syncGlobalAIConfig();
+  const engine = await req('./providers').active();
   const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
   // A question about suicide, self-harm or abuse: a fixed message pointing to real people comes first, and the answer
   // is personal, so it is never cached (lib/safety.js).
   const crisis = req('./safety').crisis(question);
   if (crisis) send({ type: 'delta', text: `${req('./safety').message(crisis, lang)}\n\n---\n\n` });
-  const key = !history.length && !body.geminiKey && !crisis ? answerKey(body, lang) : null;
+  const key = !history.length && !crisis ? answerKey(body, lang) : null;
   const hit = key && answered.get(key);
   if (hit && Date.now() - hit.at < ANSWER_TTL) {
     // the same words again, a paragraph at a time
@@ -199,7 +203,7 @@ async function ask(body, send, isClosed) {
   // (verses, the dictionary, the church books), and the data files of the open chapter, the named verses and the
   // explanations that best match the question
   const versesP = ai && !tv
-    ? req('./ai').keyVerses({ question, book, chapter, page, geminiKey: body.geminiKey }).catch((e) => { console.error('keyVerses:', e && e.message); return []; })
+    ? req('./ai').keyVerses({ question, book, chapter, page }).catch((e) => { console.error('keyVerses:', e && e.message); return []; })
     : Promise.resolve([]);
   const want = [];
   const filesP = (async () => {
@@ -230,10 +234,10 @@ async function ask(body, send, isClosed) {
   if (isClosed()) return;
   send({ type: 'status', step: 'write' });
   // the questions the reader may ask next, found while the answer is written
-  const nextP = ai ? req('./ai').followUps({ question, lang, geminiKey: body.geminiKey }).catch(() => []) : Promise.resolve([]);
+  const nextP = ai ? req('./ai').followUps({ question, lang }).catch(() => []) : Promise.resolve([]);
   const style = ['simple', 'deep'].includes(body.style) ? body.style : null;
   let first = 0;
-  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, geminiKey: body.geminiKey, page, verses, evidence: evidenceP, style }, (t) => {
+  const r = await req('./ai').answer({ question, book, chapter, verse, lang, author, voice: false, history, page, verses, evidence: evidenceP, style }, (t) => {
     if (isClosed()) throw Object.assign(new Error('the reader stopped the answer'), { code: 'CLOSED' });
     if (!first) { first = 1; mark('first'); }
     send({ type: 'delta', text: t });
@@ -241,7 +245,7 @@ async function ask(body, send, isClosed) {
   mark('total');
   // only the times, never the question
   console.log(`ask ${lang} ${r.engine}: ${Object.entries(took).map(([k, v]) => `${k} ${v}`).join(', ')} ms`);
-  const next = r.fallback ? [] : await Promise.race([nextP, new Promise((ok) => setTimeout(() => ok([]), 3000))]);
+  const next = r.fallback ? [] : await Promise.race([nextP, new Promise((ok) => setTimeout(() => ok([]), 500))]);
   send({ type: 'done', sources: r.sources, model: r.model, engine: r.engine, fallback: r.fallback || null, next, safety: crisis || null });
   if (key && r.engine !== 'builtin' && !r.fallback && r.text) {
     answered.set(key, { at: Date.now(), text: r.text, sources: r.sources, model: r.model, engine: r.engine, next });
@@ -305,7 +309,7 @@ const server = http.createServer(async (req_, res) => {
   const origin = req_.headers.origin;
   if (origin && (LOCAL_ORIGIN.test(origin) || ASK_ORIGINS.includes(origin))) {
     res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-gemini-key');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Expose-Headers', 'X-Resumable');
     // the browser asks this once, not before every question (one trip less each time on a slow line)
@@ -317,6 +321,7 @@ const server = http.createServer(async (req_, res) => {
   if (req_.method === 'GET' && url.pathname === '/ping') { res.writeHead(204); return res.end(); }
   if (req_.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
     void warm();
+    await syncGlobalAIConfig();
     const e = await req('./providers').active().catch(() => ({ id: 'builtin' }));
     // images: AI pictures can be made (the OpenAI key, or else the AI Horde); imagesFast: in seconds (the key)
     const fast = Boolean(await images.imageModel().catch(() => null));
@@ -353,8 +358,6 @@ const server = http.createServer(async (req_, res) => {
   const known = id ? runs.get(id) : null;
   // (taking up an answer already being written asks the AI nothing more: only a new question counts)
   if (!known && !allowed(clientIp(req_))) { res.writeHead(429, { 'Content-Type': 'application/json' }); return res.end('{"error":"too many questions, try again in a few minutes"}'); }
-  const gk = String(req_.headers['x-gemini-key'] || '').trim().slice(0, 200);
-  body.geminiKey = gk || undefined;
   // (X-Resumable: this answer can be taken up again, so the app goes on with the words it has rather than start again)
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no', ...(id ? { 'X-Resumable': '1' } : {}) });
   let closed = false; res.on('close', () => { closed = true; });
@@ -397,9 +400,9 @@ async function tool(req_, res) {
   try { b = JSON.parse(raw || '{}'); } catch { return json(400, { error: 'bad json' }); }
   const lang = b.lang === 'en' ? 'en' : 'ar';
   if (!['quiz', 'related', 'meaning'].includes(b.kind)) return json(400, { error: 'unknown tool' });
-  const geminiKey = String(req_.headers['x-gemini-key'] || '').trim().slice(0, 200) || undefined;
+  await syncGlobalAIConfig();
   // the tools are written by the AI: without an engine there is nothing to give
-  const engine = await req('./providers').active({ geminiKey }).catch(() => ({ id: 'builtin' }));
+  const engine = await req('./providers').active().catch(() => ({ id: 'builtin' }));
   if (engine.id === 'builtin') return json(503, { error: 'The study tools need the helper’s AI.' });
   const key = JSON.stringify([b.kind, lang, b.book || '', b.chapter || '', b.verse || '', String(b.query || '').trim().toLowerCase(), Number(b.seed) || 0]);
   const hit = tooled.get(key);
@@ -411,7 +414,7 @@ async function tool(req_, res) {
     if (b.kind === 'quiz') {
       if (!b.book || !(Number(b.chapter) >= 1)) return json(400, { error: 'book and chapter required' });
       if (!(await chapterFile(b.book, Number(b.chapter)))) return json(404, { error: 'no such chapter' });
-      const questions = await ai.quiz({ book: b.book, chapter: Number(b.chapter), lang, geminiKey });
+      const questions = await ai.quiz({ book: b.book, chapter: Number(b.chapter), lang });
       if (!questions) return json(502, { error: 'The quiz could not be made. Try again.' });
       out = { questions };
     } else if (b.kind === 'related' || b.kind === 'meaning') {
@@ -419,11 +422,11 @@ async function tool(req_, res) {
       if (b.kind === 'related') {
         if (!b.book || !(Number(b.chapter) >= 1) || !(Number(b.verse) >= 1)) return json(400, { error: 'book, chapter and verse required' });
         if (!(await chapterFile(b.book, Number(b.chapter)))) return json(404, { error: 'no such chapter' });
-        found = await ai.related({ book: b.book, chapter: Number(b.chapter), verse: Number(b.verse), lang, geminiKey });
+        found = await ai.related({ book: b.book, chapter: Number(b.chapter), verse: Number(b.verse), lang });
       } else {
         const query = String(b.query || '').trim();
         if (!query) return json(400, { error: 'query required' });
-        found = await ai.meaning({ query, lang, geminiKey });
+        found = await ai.meaning({ query, lang });
       }
       if (!found) return json(404, { error: 'no such verse' });
       // the words of each verse, in the reader's language (a verse that is not there is left out)

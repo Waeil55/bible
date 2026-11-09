@@ -1,8 +1,9 @@
 // A quiz on one chapter (?book=…&chapter=…), written by the helper's AI from the chapter's own words: five questions,
 // each answered by one of its verses, with that verse to read after answering, and the score at the end.
+import { Text } from '@/components/ScaledText';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Button, ErrorView, Loading, wide } from '@/components/ui';

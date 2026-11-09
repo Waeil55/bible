@@ -1,7 +1,8 @@
 // The day's readings (Katameros) and the Synaxarium, for any date.
+import { Text } from '@/components/ScaledText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useButtonsRoom } from '@/components/AskFab';
 import { Icon } from '@/components/Icon';

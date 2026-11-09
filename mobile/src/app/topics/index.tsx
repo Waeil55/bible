@@ -1,7 +1,8 @@
 // Nave's Topical Bible: start from a chosen topic, or find any of its 5,322 topics by name.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { ErrorView, Field, Loading, SectionTitle, wide } from '@/components/ui';

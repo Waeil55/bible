@@ -1,8 +1,9 @@
 // Study one verse: the verses it points to (cross-references), the Hebrew and Greek words behind it, the topics that
 // name it, and the same verse in every version the app has.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { memo, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Empty, Loading, Segmented, wide } from '@/components/ui';

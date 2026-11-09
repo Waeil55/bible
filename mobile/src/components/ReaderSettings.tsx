@@ -1,8 +1,9 @@
 // "Aa": the reader's own settings, at hand while reading: text size, line spacing, the reading styles and the themes
 // (the whole reading look is in app/reading.tsx), verse numbers, keeping the screen on, and read mode (the bars hide and
 // the text fills the screen).
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
-import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, useColorScheme, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Switch, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT, useTheme } from '../lib/hooks';

@@ -1,7 +1,8 @@
 // Sign in / create an account (Firebase, src/lib/auth.ts). When accounts are not set up, the profile name is kept on the phone.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Button, Field, Page, Segmented } from '@/components/ui';

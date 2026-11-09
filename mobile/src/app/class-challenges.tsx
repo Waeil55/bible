@@ -1,7 +1,8 @@
 // A class's challenges (live quizzes) and exams (?id=class): the teacher makes new ones and runs them; students join
 // the one that is live, sit an open exam, and look back at results.
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useClassAccess, useRtl } from '@/components/church/classroom';
 import { ago } from '@/components/church/bits';

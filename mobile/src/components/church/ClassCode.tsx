@@ -1,8 +1,9 @@
 // A class's join code on both sides: the teacher's card (see it, share it, copy it, make a new one of 4–6 digits) and
 // the student's box (type the code, join). The code itself is checked on the server (joinClass), never in the app.
+import { Text } from '@/components/ScaledText';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Share, StyleSheet, View } from 'react-native';
 
 import { Button, Field, Segmented } from '@/components/ui';
 import { classCode, codeDigits, joinClass, newClassCode, validCode, type ChurchClass, type CodeLength } from '@/lib/church';

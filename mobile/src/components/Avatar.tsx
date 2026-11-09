@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { Text } from '@/components/ScaledText';
+import { View } from 'react-native';
 
 import { useTheme } from '../lib/hooks';
 

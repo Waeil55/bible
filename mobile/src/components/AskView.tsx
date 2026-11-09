@@ -1,10 +1,11 @@
 // The Bible Helper: questions answered from the pastors' stored explanations, with their sources. Shown as the Ask
 // tab, and over any page (modal, app/helper.tsx), where it knows the page that is open (lib/page.ts). Both show the
 // same conversation (lib/chatSession.ts), saved as it is written: closing the helper never loses it.
+import { Text, TextInput } from '@/components/ScaledText';
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
@@ -115,7 +116,6 @@ export function AskView({ modal = false }: { modal?: boolean }) {
   // the page the helper was opened over (the Ask button on every page); the reader can set it aside
   const [page, setPageAbout] = useState<PageInfo | null>(() => (modal ? takePinnedPage() : null));
   const author = useApp((s) => s.prefs.author);
-  const geminiKey = useApp((s) => s.prefs.geminiKey);
   const style = useApp((s) => s.prefs.answerStyle) || 'normal';
   const aiChoice = useAiChoice();
   const { msgs, busy } = useChatSession();
@@ -143,7 +143,6 @@ export function AskView({ modal = false }: { modal?: boolean }) {
       chapter: ctx?.chapter ?? page?.chapter ?? last.chapter,
       verse: ctx?.verse ?? page?.verse ?? null,
       author,
-      geminiKey: geminiKey || undefined,
       server,
       page: page ? { title: page.title, text: page.text } : undefined,
       style,

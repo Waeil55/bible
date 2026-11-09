@@ -24,6 +24,7 @@ only **people and church data**. The rules are `firestore.rules` and `storage.ru
 | `config/owners`, `config/youtube`, `config/billing` | — | owner uids and `removed` (addresses that may not claim the role again); quota units used today; last budget message | backend only |
 | `config/announcement` | — | the owner's message to everyone: `en`, `ar`, `until`, `by`, `at` | backend writes; anyone reads |
 | `config/frozen` | — | exists only while the emergency stop is on (`networkFrozen` in `config/platform`); the rules refuse new content while it exists | backend only |
+| `private/globalAI` | — | owner-selected AI provider, its API key and update time | backend only; never readable from an app or browser |
 | `suspended/{uid}` | auth uid | an account the owner suspended: `by`, `reason`, `at`. The rules and callables refuse new content from it at once, even with a sign-in it still holds | backend only |
 | `users/{uid}` | auth uid | `displayName`, `photoURL`, `lang`, `preferredChurchId`, `createdAt` | the user (these fields); readable by them and the owner |
 | `users/{uid}/saved/{postId}` | post id | `postId`, `churchId`, `savedAt` | the user |

@@ -1,8 +1,9 @@
 // Renders the small HTML the explanations, the Agpeya, the library and the dictionary use
 // (<h3>, <p>, <b>, <br>, <sup>, <a data-v> verse links, <a data-e> dictionary links)
 // as native text, in the right direction for Arabic or English.
+import { Text } from '@/components/ScaledText';
 import { memo, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '../lib/hooks';
 import { useApp } from '../lib/store';

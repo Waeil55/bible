@@ -1,8 +1,9 @@
 // Search the whole Bible text (Arabic or English), or the pastors' explanations, or ask the helper's AI for the verses
 // about what the reader describes in their own words (?mode=meaning).
+import { Text } from '@/components/ScaledText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Chip, Field, Segmented, wide } from '@/components/ui';
 import { authorName, bookById, searchBible, searchExplanations, type SearchHit } from '@/engine';

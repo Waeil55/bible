@@ -1,7 +1,8 @@
 // About the app: what it is, where the texts come from, and links to the website and the stores.
+import { Text } from '@/components/ScaledText';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Image, Linking, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, StyleSheet, View } from 'react-native';
 
 import { Group, Page, Row, SectionTitle } from '@/components/ui';
 import { authorName, getConfig } from '@/engine';

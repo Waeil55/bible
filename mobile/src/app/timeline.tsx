@@ -1,8 +1,9 @@
 // The Bible timeline: from Creation to John's Revelation, era by era. Each event has its approximate date and its
 // verses: a tap shows them, and a verse opens in the reader. The chips at the top jump to an era and follow the reading.
+import { Text } from '@/components/ScaledText';
 import { Stack } from 'expo-router';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Chip, ChipRow, ErrorView, Loading, wide } from '@/components/ui';

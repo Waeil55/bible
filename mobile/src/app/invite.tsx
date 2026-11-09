@@ -1,9 +1,10 @@
 // Opening an invitation (Task1 §10): from a link (askholybible://invite?i=…&t=…, or the website's invite page) or
 // pasted by hand. The backend checks that it is unused, unexpired, not cancelled and meant for this (confirmed) email;
 // a pastor then fills in their church, a teacher simply accepts. A forwarded link is useless to anyone else.
+import { Text } from '@/components/ScaledText';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
 import { Button, Field, Page, SectionTitle } from '@/components/ui';
 import { choose, parseInviteLink, previewInvitation, redeemInvitation } from '@/lib/church';

@@ -246,7 +246,7 @@ export type HelperStep = 'wake' | 'search' | 'read' | 'write';
 export type AnswerStyle = 'simple' | 'normal' | 'deep';
 
 type AskInput = {
-  question: string; book?: string; chapter?: number; verse?: number | null; lang?: Lang; author?: string; history?: { role: string; content: string }[]; geminiKey?: string;
+  question: string; book?: string; chapter?: number; verse?: number | null; lang?: Lang; author?: string; history?: { role: string; content: string }[];
   /** false: never ask the helper server (the reader did not allow it, lib/consent.ts) */
   server?: boolean;
   /** the page the reader has open (lib/page.ts), so "explain this" is understood */
@@ -316,7 +316,7 @@ async function askServer(q: AskInput, onDelta?: (text: string) => void): Promise
     try {
       const res = await expoFetch(`${CONFIG.helperUrl}/api/ask`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(q.geminiKey ? { 'x-gemini-key': q.geminiKey } : {}) },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...body, resume: events }),
         signal: ctrl.signal,
       });
@@ -480,18 +480,13 @@ export async function ask(q: AskInput, onDelta?: (text: string) => void): Promis
     want.push([tv.book, tv.chapter]);
     await chapterFile(tv.book, tv.chapter);
   }
-  if (q.geminiKey) {
-    for (const r of req('./refs').findRefs(question).slice(0, 4)) want.push([r.book, r.chapter]);
-    const s = await searchFor(question);
-    if (s) for (const l of new Set(['ar', lang])) for (const d of s.query(question, { limit: 12, lang: l })) want.push([d.book, d.chapter]);
-  }
   await Promise.all(want.map(([b, c]) => commFile(b, c)));
   // A question about suicide, self-harm or abuse: the same fixed message as the helper's comes first (lib/safety.js).
   const crisis = req('./safety').crisis(question);
   let text = crisis ? `${req('./safety').message(crisis, lang)}\n\n---\n\n` : '';
   if (text) onDelta?.(text);
   const r = await req('./ai').answer(
-    { question, book: q.book, chapter: q.chapter, verse: q.verse, lang, author: q.author, voice: false, history: q.history || [], geminiKey: q.geminiKey || undefined },
+    { question, book: q.book, chapter: q.chapter, verse: q.verse, lang, author: q.author, voice: false, history: q.history || [] },
     (t: string) => {
       text += t;
       onDelta?.(text);

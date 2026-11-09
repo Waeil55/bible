@@ -1,8 +1,9 @@
 // Pieces the owner's screens share: running a backend call with its error shown, asking for a line of text on every
 // platform (Android has no Alert.prompt), and the menu of one church.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useCallback, useState, type ReactNode } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Field } from '@/components/ui';
 import { setChurchStatus, type Church } from '@/lib/church';

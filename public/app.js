@@ -1,5 +1,6 @@
 /* Agape Bible - front end */
 (() => {
+  try { localStorage.removeItem('agape-gemini-key'); } catch {}
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 

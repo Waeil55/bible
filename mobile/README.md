@@ -12,6 +12,13 @@ the same Bible Helper as the website:
 - **More.** Search, saved verses, reading plans, the church library and the Bible dictionary.
 - **Profile.** Your activity, recently read chapters and daily readings, saved verses, plan progress and preferences.
   It can sync between devices if you sign in.
+- **First launch and text size.** Choose the app language and reading font when you first open the app. A saved app-wide
+  text-size control makes labels and text on all screens larger; the Bible reading size remains adjustable separately.
+- **Notifications and widget.** Set a daily reading reminder on your phone and, when signed in, receive church and class
+  announcements. On iOS, add the **Daily Bible Verse** widget from the Home Screen widget gallery; it refreshes its
+  seven-day verse schedule whenever the app opens.
+- **Church moderation.** Pastors manage church memberships. Teachers can block or unblock ordinary members; they cannot
+  approve members, change roles, remove accounts, or block other teachers.
 - **Share a verse as a picture.** The picture shows the verse, its reference, "Download the Holy Bible app" and two
   small QR codes (App Store and Google Play). You can share it to:
   - the system share sheet;

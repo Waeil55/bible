@@ -1,6 +1,7 @@
 // The Agpeya: the hours, with the prayer for the present time marked.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { ErrorView, Loading, Page } from '@/components/ui';

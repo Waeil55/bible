@@ -1,9 +1,10 @@
 // One Agpeya hour, with a contents menu that jumps to each prayer, and Listen: the hour's recording (or, with none,
 // the hour read aloud) in the app's one player.
+import { Text } from '@/components/ScaledText';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Html } from '@/components/Html';

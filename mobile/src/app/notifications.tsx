@@ -1,8 +1,9 @@
 // The reader's notifications (Task1 §23), written by the backend about things they may see: replies, reactions,
 // invitations, role changes, approvals, the pastor's announcements. Kept 60 days (Firestore TTL). On a phone they can
 // also come as push notifications (PushCard, lib/push.ts).
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ago } from '@/components/church/bits';
 import { badgeName } from '@/components/church/classroom';

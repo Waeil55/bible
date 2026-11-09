@@ -35,7 +35,7 @@ p { margin: 6px 0; }
 <nav><a href="./">Website · الموقع</a><a href="support.html">Support · الدعم</a><a href="privacy.html">Privacy · الخصوصية</a></nav>
 <section dir="ltr" lang="en">
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: 8 November 2026</p>
+<p class="muted">Last updated: 9 November 2026</p>
 <p>Ask Holy Bible is a free app for reading the Holy Bible with the explanations of Coptic Orthodox pastors. It has no ads, no analytics and no tracking. This policy explains what happens to your information in the iPhone, iPad and Android apps and on the website askholybible.com.</p>
 <h2>What stays on your phone</h2>
 <p>Your preferences, bookmarks, highlights, notes, reading plan, reading history and the name you enter are stored on your device. If you sign in, they are also kept in your account so they sync between your devices (see Accounts).</p>
@@ -45,11 +45,11 @@ p { margin: 6px 0; }
 <p>The app downloads the Bible, the explanations, the readings and the other texts from our website (agape-bible.onrender.com, hosted by Render). Recordings, hymns and sermons are streamed from the sites that publish them: St-Takla.org, the Internet Archive, LibriVox, SoundCloud and Spotify for Podcasters (anchor.fm).</p>
 <p>Like any internet request, these servers receive your device's IP address and basic technical details needed to send the files. The app sends no personal information with these requests.</p>
 <h2>The Bible Helper and AI answers</h2>
-<p>The app asks you the first time before any question leaves your phone. If you allow it, the app sends your question, the chapter you are reading, your preferred pastor and the recent messages of that conversation to our helper server (agape-bible-helper.onrender.com). The server finds the matching explanations and verses and asks OpenAI's AI to write the answer from them.</p>
-<p>OpenAI receives the question and those texts, never your name, email or account. Under OpenAI's API terms, data sent through its API is not used to train its models and is kept for up to 30 days for abuse monitoring.</p>
+<p>The app asks you the first time before any question leaves your phone. If you allow it, the app sends your question, the chapter you are reading, your preferred pastor and the recent messages of that conversation to our helper server (agape-bible-helper.onrender.com). The server finds the matching explanations and verses and asks the AI provider selected by the app owner to write the answer from them.</p>
+<p>The selected AI provider receives the question and those texts, never your name, email or account. The provider's own terms and privacy policy apply to that processing.</p>
 <p>Our helper server does not store questions or answers. It keeps your IP address in memory for 10 minutes only, to limit each device to 30 questions in 10 minutes.</p>
 <p>If you do not allow it, or you are offline, the helper answers on your phone from the stored explanations and nothing is sent. You can change your choice at any time in Settings, under AI-written answers.</p>
-<p>Your own Gemini key (optional): if you enter a Google AI Studio key in Settings, your questions are sent to Google's Gemini service with your key, under Google's terms. The key is kept only on your device.</p>
+<p>The app owner configures the shared AI provider and API key in the owner console. The key is kept in a server-only Firebase document and is never sent to readers' devices or stored in their app preferences.</p>
 <h2>Accounts (optional)</h2>
 <p>You can read the Bible, the explanations, the readings and the prayers without an account. An account is needed only to sync your saved data between devices and to take part in a church: join it, comment, react, save posts, join its classes, follow its meetings or report something.</p>
 <p>When you create an account, your email, the name you give and your synced data (preferences, bookmarks, highlights, notes, reading plan and history) are stored with Google Firebase, our account and database provider, in the United States. Your password is handled by Firebase; we never see or store it. Your email is never shown to other people.</p>
@@ -76,7 +76,7 @@ p { margin: 6px 0; }
 </section>
 <section dir="rtl" lang="ar">
 <h1>سياسة الخصوصية</h1>
-<p class="muted">آخر تحديث: 8 نوفمبر 2026</p>
+<p class="muted">آخر تحديث: 9 نوفمبر 2026</p>
 <p>تطبيق Ask Holy Bible (الكتاب المقدس) تطبيق مجاني لقراءة الكتاب المقدس مع تفاسير آباء الكنيسة القبطية الأرثوذكسية. لا يحتوي على إعلانات ولا أدوات تحليل ولا تتبع. توضح هذه السياسة ما يحدث لمعلوماتك في تطبيقات آيفون وآيباد وأندرويد وفي الموقع askholybible.com.</p>
 <h2>ما يبقى على هاتفك</h2>
 <p>تُحفظ تفضيلاتك وعلاماتك وتظليلاتك وملاحظاتك وخطة القراءة وسجل القراءة والاسم الذي تكتبه على جهازك. وإذا سجّلت الدخول، تُحفظ أيضًا في حسابك لتتزامن بين أجهزتك (انظر «الحسابات»).</p>
@@ -86,11 +86,11 @@ p { margin: 6px 0; }
 <p>يحمّل التطبيق الكتاب المقدس والتفاسير والقراءات وباقي النصوص من موقعنا (agape-bible.onrender.com، المستضاف لدى Render). وتُشغَّل التسجيلات والألحان والعظات مباشرة من المواقع التي تنشرها: موقع الأنبا تكلا هيمانوت، وأرشيف الإنترنت، وLibriVox، وSoundCloud، وSpotify for Podcasters ‏(anchor.fm).</p>
 <p>كأي طلب عبر الإنترنت، تستقبل هذه الخوادم عنوان IP لجهازك وبيانات تقنية أساسية لازمة لإرسال الملفات. لا يرسل التطبيق أي معلومات شخصية مع هذه الطلبات.</p>
 <h2>مساعد الكتاب المقدس وإجابات الذكاء الاصطناعي</h2>
-<p>يسألك التطبيق في المرة الأولى قبل أن يخرج أي سؤال من هاتفك. إذا سمحت، يرسل التطبيق سؤالك والأصحاح الذي تقرؤه والأب المفضل لديك والرسائل الأخيرة من المحادثة إلى خادم المساعد (agape-bible-helper.onrender.com). يجد الخادم التفاسير والآيات المناسبة ويطلب من الذكاء الاصطناعي لدى OpenAI أن يكتب الإجابة منها.</p>
-<p>تستقبل OpenAI السؤال وهذه النصوص فقط، ولا تستقبل أبدًا اسمك أو بريدك أو حسابك. وبحسب شروط واجهة OpenAI البرمجية، لا تُستخدم البيانات المرسلة عبرها لتدريب نماذجها وتُحفظ 30 يومًا على الأكثر لمراقبة إساءة الاستخدام.</p>
+<p>يسألك التطبيق في المرة الأولى قبل أن يخرج أي سؤال من هاتفك. إذا سمحت، يرسل التطبيق سؤالك والأصحاح الذي تقرؤه والأب المفضل لديك والرسائل الأخيرة من المحادثة إلى خادم المساعد (agape-bible-helper.onrender.com). يجد الخادم التفاسير والآيات المناسبة ويطلب من مزوّد الذكاء الاصطناعي الذي اختاره مالك التطبيق أن يكتب الإجابة منها.</p>
+<p>يستقبل مزوّد الذكاء الاصطناعي السؤال وهذه النصوص فقط، ولا يستقبل اسمك أو بريدك أو حسابك. وتسري على معالجة البيانات شروط المزوّد وسياسة خصوصيته.</p>
 <p>لا يحفظ خادم المساعد الأسئلة ولا الإجابات. ويحتفظ بعنوان IP في الذاكرة لمدة 10 دقائق فقط، ليحدد لكل جهاز 30 سؤالًا كل 10 دقائق.</p>
 <p>إذا لم تسمح، أو لم تكن متصلًا بالإنترنت، يجيب المساعد على هاتفك من التفاسير المحفوظة ولا يُرسل شيء. يمكنك تغيير اختيارك في أي وقت من الإعدادات، في «إجابات يكتبها الذكاء الاصطناعي».</p>
-<p>مفتاح Gemini الخاص بك (اختياري): إذا أدخلت مفتاحًا من Google AI Studio في الإعدادات، تُرسل أسئلتك إلى خدمة Gemini من Google بمفتاحك وبحسب شروط Google. ويُحفظ المفتاح على جهازك فقط.</p>
+<p>يضبط مالك التطبيق مزوّد الذكاء الاصطناعي ومفتاح API المشترك في لوحة المالك. يُحفظ المفتاح في مستند Firebase خاص بالخادم فقط، ولا يُرسل إلى أجهزة القرّاء أو يُحفظ في تفضيلات التطبيق.</p>
 <h2>الحسابات (اختيارية)</h2>
 <p>يمكنك قراءة الكتاب المقدس والتفاسير والقراءات والصلوات بدون حساب. الحساب مطلوب فقط لمزامنة بياناتك المحفوظة بين أجهزتك وللمشاركة في كنيسة: الانضمام إليها والتعليق والتفاعل وحفظ المنشورات والاشتراك في فصولها ومتابعة اجتماعاتها أو الإبلاغ عن شيء.</p>
 <p>عندما تنشئ حسابًا، يُحفظ بريدك والاسم الذي تكتبه وبياناتك المتزامنة (التفضيلات والعلامات والتظليلات والملاحظات وخطة القراءة والسجل) لدى Google Firebase، مزود الحسابات وقاعدة البيانات، في الولايات المتحدة. تتولى Firebase كلمة المرور، فلا نراها ولا نحفظها أبدًا. ولا يظهر بريدك لأي شخص آخر.</p>

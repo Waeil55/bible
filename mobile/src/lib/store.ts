@@ -26,11 +26,14 @@ export interface Prefs {
   readPaper: string;
   /** this phone has been through the one move from the white page to the parchment (moveToParchment) */
   parchmentOnce: boolean;
+  /** font size for app controls and pages outside the Bible reader */
+  uiFontScale: number;
+  /** the first-run language and font choices have been saved */
+  setupComplete: boolean;
   fontScale: number;
   verseNumbers: boolean;
   author: string;
   exLang: Lang;
-  geminiKey: string;
   cardStyle: number;
   /** the Bible read in the reader: '' = Arabic or English (readLang), else a translation code (lib/translations.ts) */
   version: string;
@@ -105,7 +108,7 @@ const initial = (): AppState => {
   const lang = deviceLang();
   return {
     ready: false,
-    prefs: { uiLang: lang, readLang: lang, theme: 'classic', palette: '', readText: '', readBg: '', readFont: 'book', readMargin: 'normal', readPaper: 'auto', parchmentOnce: false, fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, geminiKey: '', cardStyle: 0, version: '', parallel: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '', blocked: {} },
+    prefs: { uiLang: lang, readLang: lang, theme: 'classic', palette: '', readText: '', readBg: '', readFont: 'book', readMargin: 'normal', readPaper: 'auto', parchmentOnce: false, uiFontScale: 1.15, setupComplete: false, fontScale: 1, verseNumbers: true, author: 'malaty', exLang: lang, cardStyle: 0, version: '', parallel: '', lineSpacing: 1, keepAwake: true, sameLang: true, answerStyle: 'normal', churchId: '', blocked: {} },
     marks: {},
     plan: { id: null, start: null, done: {}, read: {} },
     history: { last: { book: 'Gen', chapter: 1 }, chapters: [], readings: [], read: {} },
@@ -133,14 +136,31 @@ function scheduleSave(keys: SavedKey[]) {
   keys.forEach((k) => dirty.add(k));
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    const ks = [...dirty];
-    dirty.clear();
-    void AsyncStorage.multiSet(ks.map((k) => [`agape.${k}`, JSON.stringify(state[k])])).catch(() => undefined);
+    void flushSaved().catch((error: unknown) => console.error('Saving app settings failed:', error));
   }, 300);
   if (state.session) {
     if (syncTimer) clearTimeout(syncTimer);
     syncTimer = setTimeout(() => void syncUp(), 4000);
   }
+}
+
+/** Writes pending local changes now, including when the app is backgrounded. */
+export async function flushSaved(): Promise<void> {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = null;
+  const keys = [...dirty];
+  dirty.clear();
+  if (keys.length) await AsyncStorage.multiSet(keys.map((k) => [`agape.${k}`, JSON.stringify(state[k])]));
+}
+
+/** Saves first-run choices before allowing the main app to open. */
+export async function completeSetup(patch: Partial<Prefs>): Promise<void> {
+  await flushSaved();
+  const prefs = { ...state.prefs, ...patch, setupComplete: true };
+  await AsyncStorage.setItem('agape.prefs', JSON.stringify(prefs));
+  state = { ...state, prefs };
+  emit();
+  if (state.session) void syncUp();
 }
 
 export function getState(): AppState {
@@ -195,6 +215,8 @@ export async function loadState(): Promise<void> {
     const pairs = await AsyncStorage.multiGet(KEYS.map((k) => `agape.${k}`));
     const base = initial();
     const next: AppState = { ...base };
+    const hadSavedData = pairs.some(([key, value]) => Boolean(value) && key !== 'agape.prefs');
+    let migratedSetup = false;
     let unify = false;
     for (const [k, v] of pairs) {
       if (!v) continue;
@@ -203,16 +225,29 @@ export async function loadState(): Promise<void> {
         const parsed = JSON.parse(v);
         // settings saved before "one language" existed: the app now follows the language the Bible is read in
         if (key === 'prefs' && parsed && typeof parsed === 'object' && !('sameLang' in parsed)) unify = true;
-        (next as any)[key] = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? overlay((base as any)[key] || {}, parsed) : parsed;
+        const value = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? overlay((base as any)[key] || {}, parsed) : parsed;
+        if (key === 'prefs' && value && typeof value === 'object' && 'geminiKey' in value) {
+          delete (value as Record<string, unknown>).geminiKey;
+          migratedSetup = true;
+        }
+        if (key === 'prefs' && value && typeof value === 'object' && !Array.isArray(value) && parsed && typeof parsed === 'object' && !Array.isArray(parsed) && !('setupComplete' in parsed)) {
+          value.setupComplete = true;
+          migratedSetup = true;
+        }
+        (next as any)[key] = value;
       } catch {
         /* a damaged value: the default is used */
       }
+    }
+    if (hadSavedData && !next.prefs.setupComplete) {
+      next.prefs = { ...next.prefs, setupComplete: true };
+      migratedSetup = true;
     }
     if (unify && next.prefs.sameLang) next.prefs = { ...next.prefs, uiLang: next.prefs.readLang, exLang: next.prefs.readLang };
     const savedTheme = next.prefs.theme;
     next.prefs = moveToParchment(next.prefs);
     state = { ...next, session: await auth.restore(), ready: true };
-    if (state.prefs.theme !== savedTheme) scheduleSave(['prefs']);
+    if (state.prefs.theme !== savedTheme || migratedSetup) scheduleSave(['prefs']);
   } catch {
     state = { ...state, ready: true };
   }
@@ -307,7 +342,12 @@ export function setProfile(patch: Partial<Profile>) {
 }
 
 type CloudData = Pick<AppState, 'prefs' | 'marks' | 'plan' | 'history' | 'profile'>;
-const cloudData = (): CloudData => ({ prefs: { ...state.prefs, geminiKey: '' }, marks: state.marks, plan: state.plan, history: state.history, profile: state.profile });
+function withoutLegacyGeminiKey(prefs: Prefs): Prefs {
+  const clean = { ...prefs } as Prefs & { geminiKey?: string };
+  delete clean.geminiKey;
+  return clean;
+}
+const cloudData = (): CloudData => ({ prefs: withoutLegacyGeminiKey(state.prefs), marks: state.marks, plan: state.plan, history: state.history, profile: state.profile });
 
 /** Two devices' reading days: each day's larger count. */
 export function mergeDays(a: Record<string, number> | undefined, b: Record<string, number> | undefined): Record<string, number> {
@@ -336,7 +376,7 @@ function merge(remote: Partial<CloudData>) {
     : state.history;
   // (an account last saved before the move to the parchment cannot bring the white page back)
   const account = remote.prefs && !remote.prefs.parchmentOnce && showsWhite(remote.prefs.theme) ? { ...remote.prefs, theme: undefined } : remote.prefs;
-  const prefs = account ? { ...overlay(state.prefs, account), geminiKey: state.prefs.geminiKey, parchmentOnce: true } : state.prefs;
+  const prefs = withoutLegacyGeminiKey(account ? { ...overlay(state.prefs, account), parchmentOnce: true } : state.prefs);
   const profile = remote.profile ? { ...overlay(state.profile, remote.profile), name: state.profile.name || remote.profile.name || '' } : state.profile;
   setState({ marks, plan, history, prefs, profile }, ['marks', 'plan', 'history', 'prefs', 'profile']);
 }

@@ -1,7 +1,8 @@
 // One topic: its headings (English, as Nave wrote them) and every verse under them, in the language being read.
+import { Text } from '@/components/ScaledText';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { FlatList, StyleSheet } from 'react-native';
 
 import { Empty, Loading, wide } from '@/components/ui';
 import { VerseRef } from '@/components/VerseRef';

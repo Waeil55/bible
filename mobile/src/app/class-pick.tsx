@@ -1,9 +1,10 @@
 // The teacher chooses what the class studies (?id=class): a Bible passage (book, chapter, from–to), an Agpeya hour,
 // a day of the Synaxarium, or a chapter of a church book from the Library, with a word to the class. The choice opens
 // for every student inside the class (class-study.tsx).
+import { Text } from '@/components/ScaledText';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useClassAccess } from '@/components/church/classroom';
 import { Icon } from '@/components/Icon';

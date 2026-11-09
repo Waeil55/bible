@@ -1,8 +1,9 @@
 // Discover (Task1 §12, §19): an intentional look beyond the reader's own church — find a church by name, city or
 // language, and browse public posts, videos, Shorts and who is live now. Nothing private is ever listed here.
+import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ChurchAvatar, PostCard, VideoTile, useToken } from '@/components/church/bits';
 import { Icon } from '@/components/Icon';

@@ -2,10 +2,11 @@
 // as a post, an announcement or a 24-hour story, for everyone, the members or the teachers. Pastors and teachers both
 // announce: an announcement reaches the notifications and phones of this church's people only (functions/social.js,
 // a number a day). Only the pastor publishes photos to everyone (D1); the server checks all of this again.
+import { Text } from '@/components/ScaledText';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Button, ErrorView, Field, Loading, Segmented, SectionTitle, wide } from '@/components/ui';
