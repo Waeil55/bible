@@ -158,24 +158,6 @@
           "color": "#7A2E12",
           "defaultChannel": "church"
         }
-      ],
-      [
-        "expo-widgets",
-        {
-          "widgets": [
-            {
-              "name": "DailyVerseWidget",
-              "displayName": "Daily Bible Verse",
-              "description": "A Bible verse that changes each day.",
-              "ios": {
-                "supportedFamilies": [
-                  "systemSmall",
-                  "systemMedium"
-                ]
-              }
-            }
-          ]
-        }
       ]
     ],
     "experiments": {

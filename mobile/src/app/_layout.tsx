@@ -19,6 +19,7 @@ import { PushTaps } from '@/components/PushTaps';
 import { installWebAlerts, WebAlerts } from '@/components/WebAlerts';
 import { CloseButton, ErrorView } from '@/components/ui';
 import { bookById, boot, loadChapter, wakeHelper } from '@/engine';
+import { CONFIG } from '@/lib/config';
 import { useAiChoice } from '@/lib/consent';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import { useWholePage } from '@/lib/page';
@@ -113,7 +114,7 @@ function Nav() {
   const readLang = useApp((s) => s.prefs.readLang);
   const uiFontScale = useApp((s) => Math.min(1.5, Math.max(0.9, s.prefs.uiFontScale || 1.15)));
   useEffect(() => {
-    if (Platform.OS !== 'ios') return;
+    if (Platform.OS !== 'ios' || !CONFIG.widgets) return;
     let active = true;
     const refreshWidget = async () => {
       const { default: widget } = await import('@/widgets/DailyVerseWidget');

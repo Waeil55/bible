@@ -8,6 +8,11 @@ import privacy from './privacy.json';
 const env = (v: string | undefined, fallback: string): string => (typeof v === 'string' && v.trim() ? v.trim() : fallback);
 
 export const CONFIG = {
+  /**
+   * The home-screen widget (src/widgets). Off while the store build has no widget extension: adding it needs an Apple
+   * sign-in to register org.agapecare.bible.ExpoWidgetsTarget. Turn on together with the expo-widgets plugin in app.json.
+   */
+  widgets: false,
   /** The website's data files (the agape-bible static site on Render, render.yaml). The app reads everything from here and keeps it offline. */
   apiBase: env(process.env.EXPO_PUBLIC_API_BASE, 'https://agape-bible.onrender.com/api/').replace(/\/?$/, '/'),
   /** The website itself, linked from the share card and the About screen. */
