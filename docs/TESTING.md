@@ -13,6 +13,7 @@ would be published (`npm run build:pages`), with the data that is not live yet a
 | Every chapter in the app, English | the same | 1,324 of 1,326 on the first run. The two others (1 Samuel 6, 2 Corinthians 4) turned late while this PC was at 100%, and were right when walked again |
 | A verse with no words in a version | Deuterocanon verses missing in one language | were shown as "—" (307 in English, 39 in Arabic); the reader now leaves them out |
 | Every chapter in WebKit (Safari's engine), Arabic and English | 8 November, on the live askholybible.com/m/ after publishing: the same walk with the app's Next arrow, four runs side by side | **1,326 of 1,326 right in Arabic and 1,326 of 1,326 in English** |
+| Every chapter again, Chromium, Arabic and English | 11 November, on the live askholybible.com/m/ after the 1.0.1 work (library, sharing, owner AI) | **1,326 of 1,326 right in English**. Arabic: 1,206 right in the first run, and the 120 chapters (120–239) of a batch whose page did not open in time while this PC was cleaning its disk were all right when walked again: **1,326 of 1,326** |
 
 WebKit is the engine of Safari on iPhone. On 7 November the PC was too busy for a full walk in it, so it walked eight
 stretches across the joins between books first (29 of 29 chapters right in each language); the whole walk ran the next
