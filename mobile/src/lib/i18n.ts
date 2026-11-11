@@ -65,7 +65,7 @@ const ar = {
   offlineSub: 'احفظ ما تريد على هذا الجهاز ليُفتح بدون إنترنت. ما فتحته من قبل محفوظ بالفعل.', wifiNote: 'يُفضَّل التنزيل عبر شبكة Wi-Fi.', offlineWeb: 'الحفظ للقراءة بدون إنترنت متاح في تطبيق الجوال.',
   packBible: 'الكتاب المقدس بالعربية والإنجليزية', packExplanations: 'تفاسير الآباء لكل الأسفار', packAgpeya: 'الأجبية', packSynaxarium: 'السنكسار لكل أيام السنة', packReadings: 'القراءات اليومية لسنة من اليوم', packTranslation: 'الترجمة: {name}',
   aboutMB: 'حوالي {n} ميجابايت', keptPct: 'محفوظ {p}%', download: 'تنزيل', stopDownload: 'إيقاف', removePack: 'حذف', allKept: 'محفوظ بالكامل', shareAll: 'مشاركة الكل', licence: 'الترخيص', cantPlay: 'تعذر تشغيل هذا التسجيل.', langCop: 'قبطي', langAr: 'عربي', langEn: 'إنجليزي',
-  downloadApp: 'حمّل تطبيق الكتاب المقدس', cardStyle: 'شكل البطاقة', photoPermission: 'اسمح للتطبيق بحفظ الصور من الإعدادات.', instagramHint: 'اختر Instagram أو TikTok من قائمة المشاركة.',
+  downloadApp: 'حمّل تطبيق Ask Holy Bible', cardStyle: 'شكل البطاقة', photoPermission: 'اسمح للتطبيق بحفظ الصور من الإعدادات.', instagramHint: 'اختر Instagram أو TikTok من قائمة المشاركة.',
   // library & dictionary
   libraryIntro: 'كتب كنسية من موقع الأنبا تكلا هيمانوت، وبالإنجليزية كتب الآباء وأكثر من 150 كتابًا كلاسيكيًا حر الحقوق.', filterPh: 'ابحث…', nChapters: '{n|فصل|فصلان|فصول|فصلًا}', openSource: 'المصدر الأصلي', entries: '{n|كلمة|كلمتان|كلمات|كلمة}', dictPh: 'ابحث عن كلمة…',
   // about

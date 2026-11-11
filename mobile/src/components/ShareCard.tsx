@@ -1,5 +1,5 @@
 // The picture made when verses are shared: the verse (or several, each with its number), the reference, the app's
-// name and, at the foot, "Download the Holy Bible app" with two small QR codes (App Store and Google Play). An optional
+// name and, at the foot, "Download Ask Holy Bible" with two small QR codes (App Store and Google Play). An optional
 // picture goes behind it, darkened so the words stay clear: a photo made by the helper's AI, or a Christian scene drawn
 // in the app (components/ScenePicture.tsx).
 import { Text } from '@/components/ScaledText';
