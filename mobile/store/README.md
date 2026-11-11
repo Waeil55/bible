@@ -98,6 +98,14 @@ codes on shared verse pictures then lead to the App Store. Until then they show 
    How it was built (Windows): the clean copy at `C:\ahb` (a short path: deep folders break the native build), JDK 21
    (Android Studio's JDK 25 fails), `android/app/build.gradle` release signing read from `AGAPE_UPLOAD_STORE` and
    `AGAPE_UPLOAD_PASSWORD`, then `gradlew bundleRelease`.
+
+   **Until Google Play works, Android users download the app from the website.** askholybible.com/app.html has a
+   "Download for Android" button that gives `https://askholybible.web.app/download/ask-holy-bible.apk`. The file is
+   hosted on Firebase hosting (project askholybible), deployed alone from a separate folder with its own `firebase.json`
+   (the project's `firebase/firebase.json` has no hosting). A hosting deploy replaces the whole web.app site. The APK
+   also carries x86_64 (`gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64`) so it runs on
+   Chromebooks and PC emulators. It was tested on Android Studio's Pixel 10 Pro emulator (Welcome, Home, Genesis 1).
+   Google's device check refuses emulators ("use a device running Android 10 or newer", even on Android 17).
 3. **Store listing** (Grow → Store presence → Main store listing). Short and full description from `LISTING.md` (the full
    description is the App Store description). Add Arabic under "Manage translations". App icon
    `graphics/play-icon-512.png`, feature graphic `graphics/feature-graphic.png`, phone screenshots
