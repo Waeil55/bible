@@ -31,6 +31,24 @@ public class AgapeShareModule: Module {
       return self.canOpen("\(scheme)://")
     }
 
+    // The app's own share screen (the one it shows in the share sheet), opened directly with the picture in it.
+    // `service` is that app's share extension id; false when the app or its extension is missing.
+    AsyncFunction("compose") { (service: String, uri: String, text: String, link: String, promise: Promise) in
+      guard let composer = SLComposeViewController(forServiceType: service),
+            let file = self.fileURL(uri),
+            let image = UIImage(contentsOfFile: file.path),
+            let top = self.appContext?.utilities?.currentViewController() else {
+        promise.resolve(false)
+        return
+      }
+      if !text.isEmpty { composer.setInitialText(text) }
+      composer.add(image)
+      if !link.isEmpty, let url = URL(string: link) { composer.add(url) }
+      top.present(composer, animated: true)
+      promise.resolve(true)
+    }
+    .runOnQueue(.main)
+
     // Facebook: the Facebook app's own post screen, with the picture and the link already in it.
     AsyncFunction("facebook") { (uri: String, link: String, promise: Promise) in
       guard self.canOpen("fb://"),

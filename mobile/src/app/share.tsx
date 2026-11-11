@@ -105,6 +105,11 @@ export default function ShareScreen() {
   const SCHEMES: Record<string, string> = {
     facebook: 'fb', x: 'twitter', instagram: 'instagram', tiktok: 'tiktok', whatsapp: 'whatsapp', telegram: 'tg',
   };
+  // Each app's share extension, which iPhone can open directly with the picture.
+  const EXTENSIONS: Record<string, string> = {
+    facebook: 'com.facebook.Facebook.ShareExtension', x: 'com.atebits.Tweetie2.ShareExtension', instagram: 'com.burbn.instagram.shareextension',
+    tiktok: 'com.zhiliaoapp.musically.ShareExtension', whatsapp: 'net.whatsapp.WhatsApp.ShareExtension', telegram: 'ph.telegra.Telegraph.Share',
+  };
   const PACKAGES: Record<string, string> = {
     facebook: 'com.facebook.katana', x: 'com.twitter.android', instagram: 'com.instagram.android',
     tiktok: 'com.zhiliaoapp.musically', whatsapp: 'com.whatsapp', telegram: 'org.telegram.messenger',
@@ -113,27 +118,23 @@ export default function ShareScreen() {
   /** iPhone: straight into the app (modules/agape-share). False when that app is missing or would not take it. */
   const shareToAppIos = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>, uri: string): Promise<boolean> => {
     if (!AgapeShare || !AgapeShare.isInstalled(SCHEMES[target])) return false;
-    const app = BRAND[target].label;
-    const words = encodeURIComponent(caption);
+    // 1. the app's own share screen with the picture in it (Facebook leaves out words written for it: the link goes instead)
+    const text = target === 'facebook' ? '' : caption;
+    const link = target === 'facebook' ? CONFIG.iosUrl : '';
+    if (await AgapeShare.compose(EXTENSIONS[target], uri, text, link).catch(() => false)) return true;
+    // 2. each app's other way in that still carries the picture
     switch (target) {
       case 'facebook':
-        if (await AgapeShare.facebook(uri, CONFIG.iosUrl)) return true;
-        // no post screen offered to other apps: the picture waits on the clipboard and Facebook opens
-        if (await AgapeShare.copyAndOpen(uri, 'fb://')) { setMessage(t('sharePastePicture', { app })); return true; }
-        return false;
+        return AgapeShare.facebook(uri, CONFIG.iosUrl);
       case 'whatsapp':
         return AgapeShare.whatsapp(uri);
       case 'instagram':
         return AgapeShare.saveAndOpen(uri, 'instagram://library?LocalIdentifier={id}');
       case 'tiktok':
-        if (await AgapeShare.saveAndOpen(uri, 'tiktok://')) { setMessage(t('sharePickPicture', { app })); return true; }
+        if (await AgapeShare.saveAndOpen(uri, 'tiktok://')) { setMessage(t('sharePickPicture', { app: BRAND[target].label })); return true; }
         return false;
-      case 'x':
-        if (await AgapeShare.copyAndOpen(uri, `twitter://post?message=${words}`)) { setMessage(t('sharePastePicture', { app })); return true; }
-        return false;
-      case 'telegram':
-        if (await AgapeShare.copyAndOpen(uri, `tg://msg?text=${words}`)) { setMessage(t('sharePastePicture', { app })); return true; }
-        return false;
+      default:
+        return false; // X, Telegram: the share sheet, never the app without the picture
     }
   };
 
@@ -141,7 +142,7 @@ export default function ShareScreen() {
     if (Platform.OS === 'ios') {
       const uri = await capture();
       if (await shareToAppIos(target, uri).catch(() => false)) return;
-      if (AgapeShare && !AgapeShare.isInstalled(SCHEMES[target])) setMessage(t('shareAppNotInstalled', { app: BRAND[target].label }));
+      setMessage(t(AgapeShare && !AgapeShare.isInstalled(SCHEMES[target]) ? 'shareAppNotInstalled' : 'sharePickApp', { app: BRAND[target].label }));
       await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: BRAND[target].label });
       return;
     }
