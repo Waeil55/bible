@@ -86,8 +86,18 @@ codes on shared verse pictures then lead to the App Store. Until then they show 
 
    Google wants the **first** upload by hand: Testing → Internal testing → Create new release → upload the `.aab`.
    Later builds can be sent with `npx eas-cli@latest submit --platform android --latest` once a Google service-account
-   key is set up (EAS explains it the first time). Let Google manage the app signing key (Play App Signing); EAS keeps
-   the upload key.
+   key is set up (EAS explains it the first time). Let Google manage the app signing key (Play App Signing).
+
+   **The first bundle (11 November 2026) was built on this PC**, not by EAS: `store-builds/ask-holy-bible-1.0.1-13.aab`
+   (version 1.0.1, version code 13; `store-builds/` is not in git). It is signed with an **upload key made on this PC**,
+   kept outside the project in `%USERPROFILE%\.agape-android\` (`upload.jks` and `signing.json`, alias `upload`).
+   **Back that folder up somewhere safe** (a password manager or an encrypted drive): Google accepts later uploads only
+   from that key until you ask Play support to reset it. Before EAS builds Android again, give EAS this key: run
+   `npx eas-cli@latest credentials -p android`, choose the production profile, and upload `upload.jks` with the alias and
+   password from `signing.json`. Otherwise EAS signs with its own key and Google refuses the upload.
+   How it was built (Windows): the clean copy at `C:\ahb` (a short path: deep folders break the native build), JDK 21
+   (Android Studio's JDK 25 fails), `android/app/build.gradle` release signing read from `AGAPE_UPLOAD_STORE` and
+   `AGAPE_UPLOAD_PASSWORD`, then `gradlew bundleRelease`.
 3. **Store listing** (Grow → Store presence → Main store listing). Short and full description from `LISTING.md` (the full
    description is the App Store description). Add Arabic under "Manage translations". App icon
    `graphics/play-icon-512.png`, feature graphic `graphics/feature-graphic.png`, phone screenshots
