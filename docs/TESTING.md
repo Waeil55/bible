@@ -39,6 +39,13 @@ when the list was complete; the Deuterocanon asking for study files that do not 
 TestSprite wrote 27 test cases from the app's description (`testsprite_tests/`, not in git) and ran them in its cloud
 browsers against this PC's build through its tunnel. Every case passed in its last run:
 
+**11 November, on the live askholybible.com/m/:** the same 27 cases, run here with Python Playwright (the TestSprite
+cloud connection was not available), each one starting as a returning reader (the one-time Welcome screen done; the
+Welcome screen itself was tested separately: Arabic chosen, Start reading, app in Arabic, not shown again after a
+reload). **27 of 27 passed.** Three recorded steps were brought up to date with today's screens: a "Try again" tap that
+was only recorded because the local test server once failed is made only when that button is shown; opening a word from
+verse study first taps the new Words tab; and "Close" closes the sheet on top when one sheet is open over another.
+
 | Case | Result |
 |---|---|
 | TC001 study John 3:16 and follow a cross-reference | passed |
