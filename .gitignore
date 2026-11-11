@@ -18,3 +18,4 @@ data/library/.raw/
 testsprite_tests/
 testsprite_tests/tmp/
 testsprite_tests/tmp/config.json
+/store-builds/
