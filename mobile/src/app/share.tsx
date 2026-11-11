@@ -6,6 +6,8 @@ import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams } from 'expo-router';
 import { requestPermissionsAsync, saveToLibraryAsync } from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as IntentLauncher from 'expo-intent-launcher';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
@@ -97,13 +99,30 @@ export default function ShareScreen() {
     await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: title });
   };
 
-  const open = async (url: string, fallback?: string) => {
+  // Each app's own Android package: the picture goes straight to it. On iPhone the system share sheet takes the
+  // picture to any of them (Facebook, Instagram, WhatsApp and the rest each add their own entry there).
+  const PACKAGES: Record<string, string> = {
+    facebook: 'com.facebook.katana', x: 'com.twitter.android', instagram: 'com.instagram.android',
+    tiktok: 'com.zhiliaoapp.musically', whatsapp: 'com.whatsapp', telegram: 'org.telegram.messenger',
+  };
+
+  const shareToApp = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>) => {
+    if (Platform.OS !== 'android') return shareImage(BRAND[target].label);
+    const uri = await capture();
+    const contentUri = await FileSystem.getContentUriAsync(uri);
     try {
-      if (await Linking.canOpenURL(url)) return void (await Linking.openURL(url));
+      await IntentLauncher.startActivityAsync('android.intent.action.SEND', {
+        packageName: PACKAGES[target],
+        type: 'image/png',
+        data: contentUri,
+        flags: 1, // FLAG_GRANT_READ_URI_PERMISSION: the other app may read the picture
+        extra: { 'android.intent.extra.STREAM': contentUri, 'android.intent.extra.TEXT': caption },
+      });
     } catch {
-      /* not installed */
+      // that app is not installed: the share sheet lets the reader pick another
+      setMessage(t('shareAppNotInstalled', { app: BRAND[target].label }));
+      await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: BRAND[target].label });
     }
-    if (fallback) await Linking.openURL(fallback);
   };
 
   const run = async (target: Target) => {
@@ -112,7 +131,6 @@ export default function ShareScreen() {
     setMessage('');
     try {
       void Haptics.selectionAsync().catch(() => undefined);
-      const enc = encodeURIComponent;
       switch (target) {
         case 'sheet':
           await shareImage(t('shareVerse'));
@@ -130,23 +148,12 @@ export default function ShareScreen() {
           break;
         }
         case 'facebook':
-          await open(`https://www.facebook.com/sharer/sharer.php?u=${enc(CONFIG.siteUrl)}&quote=${enc(`${text} (${reference})`)}`);
-          break;
         case 'x':
-          await open(`https://x.com/intent/post?text=${enc(`“${text}” (${reference})`)}&url=${enc(CONFIG.siteUrl)}`);
-          break;
         case 'whatsapp':
-          await open(`whatsapp://send?text=${enc(caption)}`, `https://wa.me/?text=${enc(caption)}`);
-          break;
         case 'telegram':
-          await open(`tg://msg?text=${enc(caption)}`, `https://t.me/share/url?url=${enc(CONFIG.siteUrl)}&text=${enc(`${text} (${reference})`)}`);
-          break;
         case 'instagram':
         case 'tiktok':
-          // both take a picture only through the system share sheet (their own posting needs their SDKs)
-          setMessage(t('instagramHint'));
-          await Clipboard.setStringAsync(caption);
-          await shareImage(BRAND[target].label);
+          await shareToApp(target);
           break;
         case 'copy':
           await Clipboard.setStringAsync(caption);

@@ -49,7 +49,7 @@ const ar = {
   checkEmail: 'تم إنشاء الحساب. افتح الرسالة في بريدك لتأكيده ثم سجّل الدخول.', yourStats: 'نشاطك', chaptersRead: 'أصحاحات مقروءة', versesSaved: 'آيات محفوظة', readingsOpened: 'قراءات يومية',
   recentChapters: 'آخر ما قرأت', recentReadings: 'آخر القراءات اليومية', preferences: 'التفضيلات', editProfile: 'تعديل الملف', syncNow: 'مزامنة الآن', synced: 'تمت المزامنة', joined: 'منذ {d}',
   // share
-  shareVerse: 'مشاركة الآية', shareImage: 'مشاركة الصورة', saveToPhotos: 'حفظ في الصور', savedToPhotos: 'تم الحفظ في الصور', shareTo: 'شارك على', moreApps: 'تطبيقات أخرى',
+  shareVerse: 'مشاركة الآية', shareImage: 'مشاركة الصورة', saveToPhotos: 'حفظ في الصور', savedToPhotos: 'تم الحفظ في الصور', shareTo: 'شارك على', moreApps: 'تطبيقات أخرى', shareAppNotInstalled: 'تطبيق {app} غير مثبت.',
   // today
   greeting: 'سلام ونعمة', greetingName: 'سلام ونعمة يا {name}', verseOfDay: 'آية اليوم', read: 'اقرأ', explain: 'التفسير', streakDays: 'سلسلة القراءة: {n|يوم|يومان|أيام|يومًا}', noStreak: 'ابدأ سلسلة القراءة اليوم',
   choosePlan: 'اختر خطة قراءة', todaysReadings: 'قراءات اليوم', saintOfDay: 'سنكسار اليوم', carryOn: 'تابع الاستماع', listenNow: 'استمع الآن',
@@ -93,7 +93,7 @@ const ar = {
 type Strings = typeof ar;
 
 const en: Strings = {
-  appName: 'Holy Bible',
+  appName: 'Ask Holy Bible',
   bible: 'Bible', bibleTab: 'Bible', readings: 'Readings', agpeya: 'Agpeya', ask: 'Ask', more: 'More',
   books: 'Books', chapter: 'Chapter', chapters: 'chapters', ot: 'Old Testament', nt: 'New Testament', dc: 'Deuterocanonical',
   prev: 'Previous', next: 'Next', today: 'Today', loading: 'Loading…', retry: 'Try again', close: 'Close', aiPicture: 'AI picture', anotherPicture: 'Another picture', noPicture: 'No picture', paintingPicture: 'Painting the picture…', pictureFailed: 'The picture could not be made now. Try again in a moment.', versesInPicture: 'Verses in the picture', fromVerse: 'From verse', toVerse: 'To verse', aboutPage: 'About this page', askAboutPage: 'Ask about this page', pageQ1: 'Explain what is on this page', pageQ2: 'Sum up this page for me', pageQ3: 'What is the spiritual lesson here?', cancel: 'Cancel', save: 'Save', delete: 'Delete', done: 'Done', ok: 'OK',
@@ -123,7 +123,7 @@ const en: Strings = {
   guest: 'Guest', localProfile: 'Your profile is kept on this phone.', cloudProfile: 'Synced with your account on all your devices.', cloudOff: 'Everything you save is kept on this phone.',
   checkEmail: 'Account created. Open the email we sent to confirm it, then sign in.', yourStats: 'Your activity', chaptersRead: 'Chapters read', versesSaved: 'Verses saved', readingsOpened: 'Daily readings',
   recentChapters: 'Recently read', recentReadings: 'Recent daily readings', preferences: 'Preferences', editProfile: 'Edit profile', syncNow: 'Sync now', synced: 'Synced', joined: 'Since {d}',
-  shareVerse: 'Share verse', shareImage: 'Share picture', saveToPhotos: 'Save to Photos', savedToPhotos: 'Saved to Photos', shareTo: 'Share to', moreApps: 'More apps',
+  shareVerse: 'Share verse', shareImage: 'Share picture', saveToPhotos: 'Save to Photos', savedToPhotos: 'Saved to Photos', shareTo: 'Share to', moreApps: 'More apps', shareAppNotInstalled: '{app} is not installed.',
   greeting: 'Grace and peace', greetingName: 'Grace and peace, {name}', verseOfDay: 'Verse of the day', read: 'Read', explain: 'Explanation', streakDays: '{n}-day reading streak', noStreak: 'Start a reading streak today',
   choosePlan: 'Choose a reading plan', todaysReadings: "Today's readings", saintOfDay: "Today's Synaxarium", carryOn: 'Carry on listening', listenNow: 'Listen now',
   listenTab: 'Listen', media: 'Hymns and sermons', mediaSub: 'Coptic Church hymns and sermons of her Fathers', tracks: '{n|track|tracks}', playAll: 'Play all', shuffle: 'Shuffle',
@@ -137,7 +137,7 @@ const en: Strings = {
   offlineSub: 'Keep what you want on this device to open with no connection. Whatever you have opened before is kept already.', wifiNote: 'Downloading over Wi-Fi is best.', offlineWeb: 'Keeping texts for offline reading is available in the phone app.',
   packBible: 'The Bible in Arabic and English', packExplanations: 'The Fathers’ explanations of every book', packAgpeya: 'The Agpeya', packSynaxarium: 'The Synaxarium for every day of the year', packReadings: 'The daily readings for a year from today', packTranslation: 'Translation: {name}',
   aboutMB: 'about {n} MB', keptPct: '{p}% kept', download: 'Download', stopDownload: 'Stop', removePack: 'Remove', allKept: 'All kept', shareAll: 'Share all', licence: 'Licence', cantPlay: 'This recording could not be played.', langCop: 'Coptic', langAr: 'Arabic', langEn: 'English',
-  downloadApp: 'Download the Holy Bible app', cardStyle: 'Card style', photoPermission: 'Allow the app to save photos in Settings.', instagramHint: 'Choose Instagram or TikTok in the share menu.',
+  downloadApp: 'Download Ask Holy Bible', cardStyle: 'Card style', photoPermission: 'Allow the app to save photos in Settings.', instagramHint: 'Choose Instagram or TikTok in the share menu.',
   libraryIntro: 'Church books from st-takla.org, the Church Fathers, and more than 150 classics free of copyright.', filterPh: 'Filter…', nChapters: '{n|chapter|chapters}', openSource: 'Original source', entries: '{n|entry|entries}', dictPh: 'Find a word…',
   aboutText: "The Holy Bible in Arabic and English with the explanations of Egyptian Coptic Orthodox pastors for every chapter and verse, the daily readings (Katameros), the Synaxarium, the Agpeya, a church library and a Bible dictionary. The helper answers only from the explanations stored in the app and names the source of every point.",
   sources: 'Sources', website: 'Website', version: 'Version', notFound: 'This page does not exist.', goHome: 'Go to the Bible',

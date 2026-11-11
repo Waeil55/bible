@@ -13,11 +13,9 @@ export const CONFIG = {
   /** The website itself, linked from the share card and the About screen. */
   siteUrl: env(process.env.EXPO_PUBLIC_SITE_URL, 'https://askholybible.com/'),
   /**
-   * Store links printed as QR codes on shared verse pictures. They go through the website's app.html, which sends
-   * each reader on to the store (public/app.html holds the store addresses), so pictures shared before the App Store
-   * number existed keep working.
+   * Store links printed as QR codes on shared verse pictures.
    */
-  iosUrl: env(process.env.EXPO_PUBLIC_IOS_URL, 'https://askholybible.com/app.html?ios'),
+  iosUrl: env(process.env.EXPO_PUBLIC_IOS_URL, 'https://apps.apple.com/us/app/ask-holy-bible/id6832261137'),
   androidUrl: env(process.env.EXPO_PUBLIC_ANDROID_URL, 'https://askholybible.com/app.html?android'),
   /** The privacy policy and support pages (the stores link to them too), made by scripts/make-web-pages.js. */
   privacyUrl: 'https://askholybible.com/privacy.html',

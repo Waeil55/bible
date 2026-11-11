@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ask Holy Bible",
     "slug": "agape-bible",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "askholybible",
@@ -12,12 +12,14 @@
       "supportsTablet": true,
       "bundleIdentifier": "org.agapecare.bible",
       "infoPlist": {
+        "CFBundleDisplayName": "Ask Holy Bible",
         "NSPhotoLibraryAddUsageDescription": "Ask Holy Bible saves the verse pictures you create to your photos.",
         "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": false,
           "NSAllowsLocalNetworking": true
-        }
+        },
+        "NSPhotoLibraryUsageDescription": "Ask Holy Bible uses your photo library only to save the verse pictures you choose to save."
       },
       "config": {
         "usesNonExemptEncryption": false
@@ -68,6 +70,7 @@
     },
     "android": {
       "package": "org.agapecare.bible",
+      "label": "Ask Holy Bible",
       "adaptiveIcon": {
         "backgroundColor": "#2B1D0E",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -130,7 +133,7 @@
       [
         "expo-media-library",
         {
-          "photosPermission": false,
+          "photosPermission": "Ask Holy Bible uses your photo library only to save the verse pictures you choose to save.",
           "savePhotosPermission": "Ask Holy Bible saves the verse pictures you create to your photos.",
           "isAccessMediaLocationEnabled": false,
           "granularPermissions": []
@@ -165,7 +168,10 @@
               "displayName": "Daily Bible Verse",
               "description": "A Bible verse that changes each day.",
               "ios": {
-                "supportedFamilies": ["systemSmall", "systemMedium"]
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ]
               }
             }
           ]
