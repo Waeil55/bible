@@ -148,4 +148,50 @@ function displayName(name) {
   return `${given} ${last}${rest.length && /^(jr|sr)\.?$/i.test(rest[0]) ? ` ${rest[0]}` : ''}`.trim();
 }
 
-module.exports = { parseCsv, people, outOfCopyright, shelfOf, cleanTitle, displayName, lastDeath, SHELVES };
+// ---------- the other churches: Catholic and Evangelical writers, and hymn books ----------
+// The reader asked for the other churches' libraries and Christian songs too. The same copyright rule holds (every named
+// person dead at least 71 years), and the same care: no other religions, no fiction, nothing whose point is an attack.
+// Only these writers come in, each on their church's shelf; hymn books come in by their subject.
+const CATHOLIC_WRITERS = new RegExp([
+  'aquinas', 'newman, john henry', 'chesterton', 'liguori', 'alphonsus', 'catherine, of siena', 'ignatius, of loyola', 'loyola',
+  'john of the cross', 'juan de la cruz', 'teresa, of avila', 'teresa, saint', 'thérèse', 'therese', 'bernard, of clairvaux', 'bonaventure',
+  'faber, frederick', 'manning, henry edward', 'montfort', 'pascal, blaise', 'fénelon', 'fenelon', 'bossuet', 'scupoli', 'julian, of norwich',
+  'hilton, walter', 'rolle, richard', 'gibbons, james', 'benson, robert hugh', 'butler, alban', 'goffine', 'challoner', 'ullathorne',
+  'catherine of genoa', 'vincent de paul', 'philip neri', 'louis, of granada', 'luis de granada', 'brigid', 'bridget', 'gertrude',
+].join('|'), 'i');
+const EVANGELICAL_WRITERS = new RegExp([
+  'bunyan', 'wesley, john', 'wesley, charles', 'spurgeon', 'henry, matthew', 'moody, dwight', 'moody, d\. l', 'baxter, richard', 'edwards, jonathan',
+  'whitefield', 'torrey, r', 'ryle, j', 'bonar', 'cheyne, robert murray', "m'cheyne", 'müller, george', 'muller, george', 'finney', 'meyer, f\. b',
+  'chambers, oswald', 'pierson, arthur', 'luther, martin', 'calvin, jean', 'owen, john', 'law, william', 'taylor, jeremy', 'taylor, j\. hudson',
+  'taylor, james hudson', 'brainerd', 'smith, hannah whitall', 'simpson, a\. b', 'gordon, a\. j', 'mackintosh, c', 'hodge, charles',
+  'warfield', 'machen', 'havergal', 'newton, john', 'doddridge', 'flavel', 'rutherford, samuel', 'sibbes', 'brooks, thomas', 'watson, thomas',
+  'gurnall', 'bridges, charles', 'murray, andrew', 'bounds, e', 'pink, arthur', 'scofield', 'gray, james m', 'morgan, g\. campbell', 'tyndale',
+].join('|'), 'i');
+const HYMN_WRITERS = /\b(watts, isaac|wesley|crosby, fanny|sankey|newton, john|cowper, william|bonar, horatius|havergal|neale, john mason|montgomery, james|doddridge|toplady|heber, reginald|keble|faber, frederick|bliss, p|lyte, henry|elliott, charlotte|winkworth|caswall|bickersteth|how, william walsham|baring-gould|ellerton|kelly, thomas|bernard, of clairvaux)/i;
+const OUTSIDE_THE_FAITH = /mormon|latter-day|christian science|swedenborg|new jerusalem|spiritualism|occult|theosoph|jehovah|unitarian|universalis|islam|muslim|koran|buddh|hindu|mythology|magic|witchcraft|atheism|agnosticism|free ?thought|rationalism|deism|skeptic|anti-catholic|anticlerical|anti-clerical|polemic|antisemitism|controversial literature|juvenile|fiction|humor|satire|drama/i;
+const OTHER_SHELVES = [
+  { id: 'free-catholic', title: 'The Catholic Church' },
+  { id: 'free-evangelical', title: 'The Evangelical (Protestant) Churches' },
+  { id: 'free-hymns', title: 'Hymns and Christian songs' },
+];
+
+/** The other churches' shelf of a catalog row, or null. shelfOf is asked first: a book it takes stays where it is. */
+function otherShelfOf(book, year) {
+  if (book.Type !== 'Text' || !/^en\b/.test(book.Language || '')) return null;
+  const about = book.Subjects || '';
+  const authors = book.Authors || '';
+  const hymnBook = /\bhymns\b|hymnology|hymnals|gospel music|church music/i.test(about);
+  if (!CHRISTIAN_CLASS.test(book.LoCC || '') && !hymnBook && !/bunyan/i.test(authors)) return null;
+  // Bunyan's allegories are filed as fiction, and are the Evangelical churches' best-loved books after the Bible
+  const allegory = /bunyan/i.test(authors) && /pilgrim's progress|holy war/i.test(book.Title || '');
+  if ((OUTSIDE_THE_FAITH.test(about) && !allegory) || STRANGER_TITLES.test(book.Title || '')) return null;
+  if (/\b(wells, h. g|ingersoll|paine, thomas|voltaire|nietzsche|blavatsky|eddy, mary|white, ellen|russell, charles taze|smith, joseph)\b/i.test(authors)) return null;
+  if (!outOfCopyright(book, year)) return null;
+  if (hymnBook && (HYMN_WRITERS.test(authors) || CATHOLIC_WRITERS.test(authors) || EVANGELICAL_WRITERS.test(authors))) return 'free-hymns';
+  if (/novel|poems|poetical|for the young|young folks|stories for/i.test(book.Title || '')) return null;
+  if (CATHOLIC_WRITERS.test(authors)) return 'free-catholic';
+  if (EVANGELICAL_WRITERS.test(authors)) return 'free-evangelical';
+  return null;
+}
+
+module.exports = { otherShelfOf, OTHER_SHELVES, parseCsv, people, outOfCopyright, shelfOf, cleanTitle, displayName, lastDeath, SHELVES };

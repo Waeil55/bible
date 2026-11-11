@@ -27,6 +27,8 @@ const AGENT = 'AgapeBible-library-tool';
 const DROP = new Set([
   16769, 13871, 51491, 64837, 42053, // duplicates, and a Didache only in Greek
   18503, 16878, 45620, 34923, 47722, 29268, 38537, 39873, 36996, 55988, 30160, 57328, 47538, 10866, 35110, 42614, 48736, 72268, 3613, 49708,
+  // the other churches' shelves: polemics against another church, children's retellings, a namesake, duplicates
+  274, 32136, 73959, 62232, 48182, 3614, 7088, 39452, 24890, 12076, 6046, 6047, 6048, 22088,
   6507, 6508, 6509, 6510, 6511, 6512, 6513, 6514, 6515, 6516, // Wake's "suppressed gospels": not read in the Church, and confusing here
 ]);
 // Added by hand, as their catalog class is outside the Christian ones.
@@ -55,6 +57,7 @@ const COPTIC = [
 const CATEGORIES = [
   { id: 'free-coptic', title: 'The Coptic Church and the East' },
   ...C.SHELVES.map(s => ({ id: s.id, title: s.title })),
+  ...C.OTHER_SHELVES,
 ];
 const NOTE = 'Free of copyright. Written across the Christian traditions: not all of it reflects Coptic Orthodox teaching.';
 
@@ -289,7 +292,7 @@ function chosenFromGutenberg() {
   const out = [];
   for (const r of rows) {
     const n = Number(r['Text#']);
-    let shelf = EXTRA[n] || C.shelfOf(r);
+    let shelf = EXTRA[n] || C.shelfOf(r) || C.otherShelfOf(r);
     if (!shelf || DROP.has(n) || /Expositor's Bible: Index/i.test(r.Title)) continue;
     // whatever a catalog says, these are books on the Bible
     if (/Expositor's Bible|Expositions of Holy Scripture/i.test(r.Title)) shelf = 'free-bible';
