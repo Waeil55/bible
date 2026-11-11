@@ -49,7 +49,7 @@ const ar = {
   checkEmail: 'تم إنشاء الحساب. افتح الرسالة في بريدك لتأكيده ثم سجّل الدخول.', yourStats: 'نشاطك', chaptersRead: 'أصحاحات مقروءة', versesSaved: 'آيات محفوظة', readingsOpened: 'قراءات يومية',
   recentChapters: 'آخر ما قرأت', recentReadings: 'آخر القراءات اليومية', preferences: 'التفضيلات', editProfile: 'تعديل الملف', syncNow: 'مزامنة الآن', synced: 'تمت المزامنة', joined: 'منذ {d}',
   // share
-  shareVerse: 'مشاركة الآية', shareImage: 'مشاركة الصورة', saveToPhotos: 'حفظ في الصور', savedToPhotos: 'تم الحفظ في الصور', shareTo: 'شارك على', moreApps: 'تطبيقات أخرى', shareAppNotInstalled: 'تطبيق {app} غير مثبت.',
+  shareVerse: 'مشاركة الآية', shareImage: 'مشاركة الصورة', saveToPhotos: 'حفظ في الصور', savedToPhotos: 'تم الحفظ في الصور', shareTo: 'شارك على', moreApps: 'تطبيقات أخرى', shareAppNotInstalled: 'تطبيق {app} غير مثبت.', sharePastePicture: 'نُسخت الصورة: الصقها في منشورك على {app}.', sharePickPicture: 'حُفظت الصورة في الصور: اخترها في {app}.',
   // today
   greeting: 'سلام ونعمة', greetingName: 'سلام ونعمة يا {name}', verseOfDay: 'آية اليوم', read: 'اقرأ', explain: 'التفسير', streakDays: 'سلسلة القراءة: {n|يوم|يومان|أيام|يومًا}', noStreak: 'ابدأ سلسلة القراءة اليوم',
   choosePlan: 'اختر خطة قراءة', todaysReadings: 'قراءات اليوم', saintOfDay: 'سنكسار اليوم', carryOn: 'تابع الاستماع', listenNow: 'استمع الآن',
@@ -123,7 +123,7 @@ const en: Strings = {
   guest: 'Guest', localProfile: 'Your profile is kept on this phone.', cloudProfile: 'Synced with your account on all your devices.', cloudOff: 'Everything you save is kept on this phone.',
   checkEmail: 'Account created. Open the email we sent to confirm it, then sign in.', yourStats: 'Your activity', chaptersRead: 'Chapters read', versesSaved: 'Verses saved', readingsOpened: 'Daily readings',
   recentChapters: 'Recently read', recentReadings: 'Recent daily readings', preferences: 'Preferences', editProfile: 'Edit profile', syncNow: 'Sync now', synced: 'Synced', joined: 'Since {d}',
-  shareVerse: 'Share verse', shareImage: 'Share picture', saveToPhotos: 'Save to Photos', savedToPhotos: 'Saved to Photos', shareTo: 'Share to', moreApps: 'More apps', shareAppNotInstalled: '{app} is not installed.',
+  shareVerse: 'Share verse', shareImage: 'Share picture', saveToPhotos: 'Save to Photos', savedToPhotos: 'Saved to Photos', shareTo: 'Share to', moreApps: 'More apps', shareAppNotInstalled: '{app} is not installed.', sharePastePicture: 'Picture copied: paste it into your {app} post.', sharePickPicture: 'Picture saved to Photos: pick it in {app}.',
   greeting: 'Grace and peace', greetingName: 'Grace and peace, {name}', verseOfDay: 'Verse of the day', read: 'Read', explain: 'Explanation', streakDays: '{n}-day reading streak', noStreak: 'Start a reading streak today',
   choosePlan: 'Choose a reading plan', todaysReadings: "Today's readings", saintOfDay: "Today's Synaxarium", carryOn: 'Carry on listening', listenNow: 'Listen now',
   listenTab: 'Listen', media: 'Hymns and sermons', mediaSub: 'Coptic Church hymns and sermons of her Fathers', tracks: '{n|track|tracks}', playAll: 'Play all', shuffle: 'Shuffle',

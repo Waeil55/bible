@@ -11,6 +11,7 @@ import * as IntentLauncher from 'expo-intent-launcher';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
+import AgapeShare from '../../modules/agape-share';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { SCENES } from '@/components/ScenePicture';
@@ -99,14 +100,51 @@ export default function ShareScreen() {
     await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: title });
   };
 
-  // Each app's own Android package: the picture goes straight to it. On iPhone the system share sheet takes the
-  // picture to any of them (Facebook, Instagram, WhatsApp and the rest each add their own entry there).
+  // Each app's own Android package: the picture goes straight to it. On iPhone each app's own link (SCHEMES, also
+  // listed in app.json's LSApplicationQueriesSchemes) opens it; the share sheet is only the fallback.
+  const SCHEMES: Record<string, string> = {
+    facebook: 'fb', x: 'twitter', instagram: 'instagram', tiktok: 'tiktok', whatsapp: 'whatsapp', telegram: 'tg',
+  };
   const PACKAGES: Record<string, string> = {
     facebook: 'com.facebook.katana', x: 'com.twitter.android', instagram: 'com.instagram.android',
     tiktok: 'com.zhiliaoapp.musically', whatsapp: 'com.whatsapp', telegram: 'org.telegram.messenger',
   };
 
+  /** iPhone: straight into the app (modules/agape-share). False when that app is missing or would not take it. */
+  const shareToAppIos = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>, uri: string): Promise<boolean> => {
+    if (!AgapeShare || !AgapeShare.isInstalled(SCHEMES[target])) return false;
+    const app = BRAND[target].label;
+    const words = encodeURIComponent(caption);
+    switch (target) {
+      case 'facebook':
+        if (await AgapeShare.facebook(uri, CONFIG.iosUrl)) return true;
+        // no post screen offered to other apps: the picture waits on the clipboard and Facebook opens
+        if (await AgapeShare.copyAndOpen(uri, 'fb://')) { setMessage(t('sharePastePicture', { app })); return true; }
+        return false;
+      case 'whatsapp':
+        return AgapeShare.whatsapp(uri);
+      case 'instagram':
+        return AgapeShare.saveAndOpen(uri, 'instagram://library?LocalIdentifier={id}');
+      case 'tiktok':
+        if (await AgapeShare.saveAndOpen(uri, 'tiktok://')) { setMessage(t('sharePickPicture', { app })); return true; }
+        return false;
+      case 'x':
+        if (await AgapeShare.copyAndOpen(uri, `twitter://post?message=${words}`)) { setMessage(t('sharePastePicture', { app })); return true; }
+        return false;
+      case 'telegram':
+        if (await AgapeShare.copyAndOpen(uri, `tg://msg?text=${words}`)) { setMessage(t('sharePastePicture', { app })); return true; }
+        return false;
+    }
+  };
+
   const shareToApp = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>) => {
+    if (Platform.OS === 'ios') {
+      const uri = await capture();
+      if (await shareToAppIos(target, uri).catch(() => false)) return;
+      if (AgapeShare && !AgapeShare.isInstalled(SCHEMES[target])) setMessage(t('shareAppNotInstalled', { app: BRAND[target].label }));
+      await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: BRAND[target].label });
+      return;
+    }
     if (Platform.OS !== 'android') return shareImage(BRAND[target].label);
     const uri = await capture();
     const contentUri = await FileSystem.getContentUriAsync(uri);

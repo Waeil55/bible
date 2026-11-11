@@ -19,7 +19,15 @@
           "NSAllowsArbitraryLoads": false,
           "NSAllowsLocalNetworking": true
         },
-        "NSPhotoLibraryUsageDescription": "Ask Holy Bible uses your photo library only to save the verse pictures you choose to save."
+        "NSPhotoLibraryUsageDescription": "Ask Holy Bible uses your photo library only to save the verse pictures you choose to save.",
+        "LSApplicationQueriesSchemes": [
+          "fb",
+          "instagram",
+          "whatsapp",
+          "twitter",
+          "tg",
+          "tiktok"
+        ]
       },
       "config": {
         "usesNonExemptEncryption": false
