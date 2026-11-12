@@ -25,8 +25,8 @@ updates first, because it needs no store review. Every action is checked on the 
 
 | Part | What it shows |
 |---|---|
-| The counts | Churches by state, users, pastors, teachers, open reports, requests, suspended accounts, invitations and posts this week, YouTube units today |
-| System status | Whether the Bible Helper server answers and how fast, the month's cost against the budget, the YouTube key, and who the owners are |
+| The counts | Churches by state, users, pastors, teachers, open reports, requests, suspended accounts, invitations and posts this week, YouTube units today. Tap a number to open its list (churches by state, people) or jump to it on the page (reports, requests, invitations); YouTube units open Settings |
+| System status | Whether the Bible Helper server answers and how fast (tap to check again), the month's cost against the budget (tap: Google Cloud budgets), the YouTube key and Service keys (tap: Settings), and who the owners are |
 
 ### Switches
 
@@ -117,6 +117,21 @@ server environment configuration.
 The owner-managed credential configures text answers and study tools. Provider usage and charges are billed by that
 provider; set spending limits with the provider. The image and voice services may still use their own server
 credentials.
+
+### Service keys
+
+**Owner console → Settings → Service keys** holds the keys for the outside services, so no server file or deploy is
+needed:
+
+| Key | What it turns on | Where to get it |
+|---|---|---|
+| YouTube Data API | Live / upcoming state of church streams (videos show without it, from the channels' feeds) | Google Cloud → enable *YouTube Data API v3* → Credentials → API key, restricted to that API ([docs/YOUTUBE.md](YOUTUBE.md)) |
+| AI Horde | AI verse pictures get priority in the free painter's queue | Free at aihorde.net/register |
+
+Each key is checked with its service before it is saved (a wrong key is refused with the reason), is stored in
+`private/serviceKeys` where only the functions can read it, and shows afterwards only as its last four letters. A key
+saved here replaces the same key in the server files; **Remove** goes back to the server file's key, if any. The AI
+provider's key is in **Global AI provider** above. Every change is written to the security log.
 
 ### Security log
 

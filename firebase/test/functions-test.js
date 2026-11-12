@@ -123,6 +123,36 @@ test('only the owner can manage global AI credentials and reads never return the
   }
 });
 
+test('service keys: only the owner sees or sets them, bad keys are refused, a stored key can be removed', async () => {
+  const ref = db.doc('private/serviceKeys');
+  const previous = await ref.get();
+  try {
+    const before = await owner.call('getServiceKeys');
+    assert.deepEqual(Object.keys(before).sort(), ['horde', 'youtube']);
+    for (const s of Object.values(before)) assert.ok(['console', 'server', 'none'].includes(s.source));
+    await refused(person('reader').then((p) => p.call('getServiceKeys')), 'PERMISSION_DENIED');
+    await refused(person('reader').then((p) => p.call('setServiceKey', { name: 'youtube', key: 'x' })), 'PERMISSION_DENIED');
+    await refused(owner.call('setServiceKey', { name: 'nope', key: 'abc' }), 'INVALID_ARGUMENT');
+    await refused(owner.call('setServiceKey', { name: 'youtube', key: 'has spaces in it' }), 'INVALID_ARGUMENT');
+    // a made-up key: YouTube says it is not valid (or cannot be reached); either way nothing is saved
+    await refused(owner.call('setServiceKey', { name: 'youtube', key: 'AIzaNotARealKey000000000000000000000000' }), 'FAILED_PRECONDITION');
+    assert.equal((await ref.get()).get('youtube'), undefined);
+
+    // a key put there by the server side shows as set, with only its last 4 letters, and the owner can remove it
+    await ref.set({ youtube: 'stored-test-key-1234' }, { merge: true });
+    await new Promise((r) => setTimeout(r, 61_000)); // the functions cache the keys for a minute
+    const now = await owner.call('getServiceKeys');
+    assert.deepEqual(now.youtube, { configured: true, source: 'console', hint: '…1234' });
+    assert.ok(!JSON.stringify(now).includes('stored-test-key'));
+    const removed = await owner.call('setServiceKey', { name: 'youtube', key: '' });
+    assert.notEqual(removed.youtube.source, 'console');
+    assert.equal((await ref.get()).get('youtube'), undefined);
+  } finally {
+    if (previous.exists) await ref.set(previous.data());
+    else await ref.delete();
+  }
+});
+
 // ---------- invitations ----------
 test('a pastor invitation: preview, wrong person, unconfirmed email, redemption, and never twice', async () => {
   const anna = await person('anna');

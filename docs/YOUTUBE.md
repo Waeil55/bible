@@ -34,7 +34,9 @@ offers the channel's own live page (`embed/live_stream?channel=…`), which play
 ### To enable live detection (the owner, once)
 1. Google Cloud console → project **askholybible** → *APIs & Services* → enable **YouTube Data API v3**.
 2. *Credentials* → *Create credentials* → *API key*; restrict it to **YouTube Data API v3** only.
-3. Put it in `firebase/functions/.env.askholybible` as `YOUTUBE_API_KEY=…` and deploy the functions.
+3. In the app: **Owner → Settings → Service keys → YouTube Data API**, paste the key, Save. The server checks it with
+   YouTube first and stores it where only the functions can read it (`private/serviceKeys`). (The older way still works:
+   `YOUTUBE_API_KEY=…` in `firebase/functions/.env.askholybible` and a functions deploy; a key saved in the app wins.)
 
 ## What YouTube does not allow, or the app does not do
 

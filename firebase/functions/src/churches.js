@@ -233,6 +233,7 @@ exports.ownerOverview = onCall(async (request) => {
     db.doc('config/announcement').get(),
     count(db.collection('suspended')),
   ]);
+  const ytKey = await require('./service-keys')._internal.serviceKey('youtube');
   const uids = ownersDoc.get('uids') || [];
   const owners = uids.length ? (await auth.getUsers(uids.map((uid) => ({ uid })))).users.map((u) => ({ uid: u.uid, email: u.email || '', name: u.displayName || '' })) : [];
   return {
@@ -240,7 +241,7 @@ exports.ownerOverview = onCall(async (request) => {
     invitationsThisWeek: invites, postsThisWeek: posts, config: cfg, owners, accountsSuspended,
     billing: billing.exists ? { cost: billing.get('cost') || 0, budget: billing.get('budget') || 0, currency: billing.get('currency') || '', at: billing.get('at') ? billing.get('at').toMillis() : null } : null,
     announcement: announcement.exists ? { en: announcement.get('en') || '', ar: announcement.get('ar') || '', until: announcement.get('until') ? announcement.get('until').toMillis() : null } : null,
-    youtube: yt.exists ? { unitsToday: yt.get('units') || 0, day: yt.get('day') || null, quotaExceededAt: yt.get('quotaExceededAt') || null, apiKey: Boolean(process.env.YOUTUBE_API_KEY) } : { unitsToday: 0, apiKey: Boolean(process.env.YOUTUBE_API_KEY) },
+    youtube: yt.exists ? { unitsToday: yt.get('units') || 0, day: yt.get('day') || null, quotaExceededAt: yt.get('quotaExceededAt') || null, apiKey: Boolean(ytKey) } : { unitsToday: 0, apiKey: Boolean(ytKey) },
   };
 });
 

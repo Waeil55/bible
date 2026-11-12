@@ -7,7 +7,9 @@
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { db, FieldValue, Timestamp, config } = require('./common');
 
-const KEY = () => process.env.YOUTUBE_API_KEY || '';
+const { serviceKey } = require('./service-keys')._internal;
+
+// the YouTube Data API key: the owner's (Owner → Settings → Service keys), else YOUTUBE_API_KEY
 const DAILY_UNITS = 9000; // the default quota is 10,000 units a day; keep a margin
 
 const decode = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -30,8 +32,8 @@ function parseFeed(xml) {
 }
 
 /** Live/upcoming/ended state for up to 50 videos; missing ids were deleted or made private. */
-async function videoDetails(ids) {
-  const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,liveStreamingDetails,contentDetails&maxResults=50&id=${ids.join(',')}&key=${encodeURIComponent(KEY())}`;
+async function videoDetails(ids, key) {
+  const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet,liveStreamingDetails,contentDetails&maxResults=50&id=${ids.join(',')}&key=${encodeURIComponent(key)}`;
   const r = await fetch(url);
   if (r.status === 403) {
     const body = await r.text();
@@ -88,9 +90,10 @@ async function syncChurch(churchDoc) {
     ...known.docs.filter((d) => ['live', 'upcoming'].includes(d.get('liveStatus'))).map((d) => d.id),
   ])].slice(0, 50);
   let details = null;
-  if (KEY() && ask.length && (await quota(1))) {
+  const key = ask.length ? await serviceKey('youtube') : '';
+  if (key && ask.length && (await quota(1))) {
     try {
-      details = await videoDetails(ask);
+      details = await videoDetails(ask, key);
     } catch (e) {
       if (e.quota) await db.doc('config/youtube').set({ quotaExceededAt: FieldValue.serverTimestamp() }, { merge: true });
       else console.warn('youtube', churchId, e.message);

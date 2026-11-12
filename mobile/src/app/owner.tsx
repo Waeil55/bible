@@ -4,7 +4,7 @@
 import { Text } from '@/components/ScaledText';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Share, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, Share, StyleSheet, Switch, View, type LayoutChangeEvent, type ScrollView } from 'react-native';
 
 import { actionSheet, ago } from '@/components/church/bits';
 import { churchMenu, useAskText, useRun } from '@/components/church/owner';
@@ -93,6 +93,12 @@ export default function OwnerScreen() {
   const load = useCallback(() => setTick((x) => x + 1), []);
   const { busy, run } = useRun(t('chOwner'), load);
   const [askSheet, askText] = useAskText();
+  // where each section starts on the page, so a number at the top can scroll to its list
+  // (a callback ref kept in state, and a plain object for the places: nothing here is read while drawing)
+  const [scroller, setScroller] = useState<ScrollView | null>(null);
+  const [places] = useState<Record<string, number>>(() => ({}));
+  const mark = (name: string) => (e: LayoutChangeEvent) => { places[name] = e.nativeEvent.layout.y; };
+  const scrollTo = (name: string) => scroller?.scrollTo({ y: Math.max(0, (places[name] ?? 0) - 8), animated: true });
 
   if (!session) return <Page><Text style={[{ color: c.text }, align]}>{t('chSignInFirst')}</Text><Button title={t('signIn')} onPress={() => router.push('/login')} /></Page>;
   if (!owner) {
@@ -106,12 +112,16 @@ export default function OwnerScreen() {
   if (error) return <ErrorView error={error} onRetry={load} />;
   if (!o) return <Loading />;
 
-  const stat = (label: string, n: number | string) => (
-    <View key={label} style={[styles.stat, { backgroundColor: c.card, borderColor: c.border }]}>
+  // each number opens (or scrolls to) the list it counts
+  const stat = (label: string, n: number | string, open: () => void) => (
+    <Pressable key={label} onPress={open} accessibilityRole="button" accessibilityLabel={`${label}: ${n}`}
+      style={({ pressed }) => [styles.stat, { backgroundColor: c.card, borderColor: c.border, opacity: pressed ? 0.6 : 1 }]}>
       <Text style={{ color: c.tint, fontSize: 22, fontWeight: '800' }}>{n}</Text>
       <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>{label}</Text>
-    </View>
+    </Pressable>
   );
+  const churches = (status: Church['status']) => () => router.push({ pathname: '/owner-churches', params: { status } });
+  const people = () => router.push('/owner-people');
   const toggle = (key: Key, label: string, last = false) => (
     <Row key={key} title={label} last={last} right={<Switch value={cfg[key] !== false} disabled={busy} onValueChange={(v) => void run(() => setPlatformConfig({ [key]: v }))} />} />
   );
@@ -132,15 +142,15 @@ export default function OwnerScreen() {
   const invitesShown = invites.slice(0, 15);
 
   return (
-    <Page>
+    <Page ref={setScroller}>
       {askSheet}
       {busy ? <ActivityIndicator color={c.tint} /> : null}
       <View style={styles.grid}>
         {[
-          stat(t('chActiveChurches'), o.churches.active), stat(t('chPendingChurches'), o.churches.pending), stat(t('chSuspendedChurches'), o.churches.suspended),
-          stat(t('chUsers'), o.users), stat(t('chPastors'), o.pastors), stat(t('chTeachersN'), o.teachers),
-          stat(t('chOpenReports'), o.openReports), stat(t('chRequests'), o.pendingRequests), stat(t('owAccountsSuspended'), o.accountsSuspended),
-          stat(t('chInvitesWeek'), o.invitationsThisWeek), stat(t('chPostsWeek'), o.postsThisWeek), stat(t('chYtUnits'), o.youtube.unitsToday),
+          stat(t('chActiveChurches'), o.churches.active, churches('active')), stat(t('chPendingChurches'), o.churches.pending, churches('pending')), stat(t('chSuspendedChurches'), o.churches.suspended, churches('suspended')),
+          stat(t('chUsers'), o.users, people), stat(t('chPastors'), o.pastors, people), stat(t('chTeachersN'), o.teachers, people),
+          stat(t('chOpenReports'), o.openReports, () => scrollTo('reports')), stat(t('chRequests'), o.pendingRequests, () => scrollTo('requests')), stat(t('owAccountsSuspended'), o.accountsSuspended, people),
+          stat(t('chInvitesWeek'), o.invitationsThisWeek, () => scrollTo('invites')), stat(t('chPostsWeek'), o.postsThisWeek, () => scrollTo('reports')), stat(t('chYtUnits'), o.youtube.unitsToday, () => router.push('/owner-settings')),
         ]}
       </View>
 
@@ -156,9 +166,10 @@ export default function OwnerScreen() {
 
       <SectionTitle>{t('owSystem')}</SectionTitle>
       <Group>
-        <Row icon="sparkles" title={t('owHelper')} detail={ping === null ? t('owChecking') : ping === 'none' ? t('owOffline') : t('owOnline', { ms: ping })} />
-        <Row icon="flag" title={t('owBudget')} detail={o.billing ? t('owBudgetState', { cost: o.billing.cost, budget: o.billing.budget, currency: o.billing.currency, when: o.billing.at ? ago(o.billing.at, lang) : '' }) : t('owBudgetNone')} />
-        <Row icon="video" title={t('owYoutubeKey')} detail={o.youtube.apiKey ? t('owYes') : t('chYtNoKey')} />
+        <Row icon="sparkles" title={t('owHelper')} detail={ping === null ? t('owChecking') : ping === 'none' ? t('owOffline') : t('owOnline', { ms: ping })} onPress={() => { setPing(null); load(); }} />
+        <Row icon="flag" title={t('owBudget')} detail={o.billing ? t('owBudgetState', { cost: o.billing.cost, budget: o.billing.budget, currency: o.billing.currency, when: o.billing.at ? ago(o.billing.at, lang) : '' }) : t('owBudgetNone')} onPress={() => void Linking.openURL(LINKS[1][1])} />
+        <Row icon="video" title={t('owYoutubeKey')} detail={o.youtube.apiKey ? t('owYes') : t('chYtNoKey')} onPress={() => router.push('/owner-settings')} />
+        <Row icon="settings" title={t('owKeys')} detail={t('owSettings')} onPress={() => router.push('/owner-settings')} />
         {o.owners.map((p, i) => <Row key={p.uid} icon="shield" title={p.email || p.uid} detail={t('owOwners')} onPress={() => openPerson(p.uid)} last={i === o.owners.length - 1} />)}
       </Group>
 
@@ -186,7 +197,7 @@ export default function OwnerScreen() {
         {pending.length ? pending.map((d, i) => <Row key={d.id} icon="church" title={d.data.name} detail={[d.data.city, d.data.pastorName].filter(Boolean).join(' · ')} onPress={() => menu(d)} last={i === pending.length - 1} />) : <Row title="—" last />}
       </Group>
 
-      <SectionTitle>{t('chRequests')}</SectionTitle>
+      <View onLayout={mark('requests')}><SectionTitle>{t('chRequests')}</SectionTitle></View>
       <Group>
         {requests.length ? requests.map((d, i) => (
           <Row key={d.id} icon="mail" title={d.data.name} detail={[d.data.city, d.data.country, d.data.name_of_requester, d.data.email, d.data.contact].filter(Boolean).join(' · ')}
@@ -210,7 +221,7 @@ export default function OwnerScreen() {
         )) : <Row title="—" last />}
       </Group>
 
-      <SectionTitle>{t('chReports')}</SectionTitle>
+      <View onLayout={mark('reports')}><SectionTitle>{t('chReports')}</SectionTitle></View>
       <Group>
         {reports.length ? reports.map((d, i) => (
           <Row key={d.id} icon="flag" title={`${d.data.category} · ${d.data.target}`} detail={[d.data.note, ago(d.data.createdAt, lang)].filter(Boolean).join(' · ')}
@@ -241,7 +252,7 @@ export default function OwnerScreen() {
 
       {invitesShown.length ? (
         <>
-          <SectionTitle>{t('owInvitations')}</SectionTitle>
+          <View onLayout={mark('invites')}><SectionTitle>{t('owInvitations')}</SectionTitle></View>
           <Group>
             {invitesShown.map((d, i) => (
               <Row key={d.id} icon="mail" title={d.data.email}

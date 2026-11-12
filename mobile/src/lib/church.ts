@@ -493,6 +493,12 @@ export interface GlobalAIStatus { provider: GlobalAIProvider; configured: boolea
 export const getGlobalAIConfig = () => call<GlobalAIStatus>('getGlobalAIConfig');
 export const setGlobalAIConfig = (provider: GlobalAIProvider, apiKey: string) =>
   call<GlobalAIStatus>('setGlobalAIConfig', { provider, apiKey });
+export type ServiceName = 'youtube' | 'horde';
+export interface ServiceKeyStatus { configured: boolean; source: 'console' | 'server' | 'none'; hint: string }
+export type ServiceKeys = Record<ServiceName, ServiceKeyStatus>;
+export const getServiceKeys = () => call<ServiceKeys>('getServiceKeys');
+/** Checks the key with the service, then saves it; an empty key removes the owner's one. */
+export const setServiceKey = (name: ServiceName, key: string) => call<ServiceKeys>('setServiceKey', { name, key });
 export interface AuditLine { event: string; by: string; at: number; uid?: string | null; churchId?: string | null; reason?: string | null }
 /** The security log, newest first; `after` is the time of the last line already shown. */
 export const auditLog = (after?: number, limit = 40) => query<AuditLine>('auditEvents', { orderBy: [['at', 'desc']], limit, after: after ? [stamp(after)] : undefined });

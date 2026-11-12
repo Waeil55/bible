@@ -1,4 +1,5 @@
 // Every church on the platform for the owner, in any state, searchable by name, place or language.
+import { useLocalSearchParams } from 'expo-router';
 import { Text } from '@/components/ScaledText';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
@@ -13,7 +14,9 @@ export default function OwnerChurchesScreen() {
   const c = useTheme();
   const t = useT();
   const rtl = useLang() === 'ar';
-  const [status, setStatus] = useState<Church['status']>('active');
+  // the console's numbers open this list on their own state
+  const asked = useLocalSearchParams<{ status?: string }>().status;
+  const [status, setStatus] = useState<Church['status']>(asked === 'pending' || asked === 'suspended' ? asked : 'active');
   const [search, setSearch] = useState('');
   const [list, setList] = useState<Doc<Church>[] | null>(null);
   const [more, setMore] = useState(false);

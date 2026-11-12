@@ -5,9 +5,15 @@ import { ActivityIndicator, Alert, View } from 'react-native';
 
 import { useRun } from '@/components/church/owner';
 import { Button, ErrorView, Field, Page, SectionTitle, Segmented } from '@/components/ui';
-import { getGlobalAIConfig, ownerOverview, ownerRecount, platformConfig, setAnnouncement, setGlobalAIConfig, setPlatformConfig, type GlobalAIProvider, type Overview } from '@/lib/church';
+import { getGlobalAIConfig, getServiceKeys, ownerOverview, ownerRecount, platformConfig, setAnnouncement, setGlobalAIConfig, setPlatformConfig, setServiceKey, type GlobalAIProvider, type Overview, type ServiceKeys, type ServiceName } from '@/lib/church';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 import type { StringKey } from '@/lib/i18n';
+
+// the outside services whose keys the owner sets here (firebase/functions/src/service-keys.js)
+const SERVICES: [ServiceName, StringKey, StringKey][] = [
+  ['youtube', 'owKeyYoutube', 'owKeyYoutubeHelp'],
+  ['horde', 'owKeyHorde', 'owKeyHordeHelp'],
+];
 
 const LIMITS: [string, StringKey][] = [
   ['inviteTtlHours', 'limitInviteTtlHours'],
@@ -44,6 +50,8 @@ export default function OwnerSettingsScreen() {
   const [savedAIProvider, setSavedAIProvider] = useState<GlobalAIProvider>('builtin');
   const [aiKey, setAiKey] = useState('');
   const [aiConfigured, setAiConfigured] = useState(false);
+  const [keys, setKeys] = useState<ServiceKeys | null>(null);
+  const [keyInput, setKeyInput] = useState<Record<string, string>>({});
   const [error, setError] = useState<Error | null>(null);
   const [tick, setTick] = useState(0);
   const reload = useCallback(() => setTick((x) => x + 1), []);
@@ -51,6 +59,8 @@ export default function OwnerSettingsScreen() {
 
   useEffect(() => {
     let live = true;
+    // the keys are asked apart: an older server without them must not stop the rest of the page
+    getServiceKeys().then((k) => live && setKeys(k), () => live && setKeys(null));
     Promise.all([ownerOverview(), platformConfig(), getGlobalAIConfig()]).then(
       ([overview, cfg, ai]) => {
         if (!live) return;
@@ -97,8 +107,40 @@ export default function OwnerSettingsScreen() {
     setAiKey('');
   }, t('owAISaved'));
 
+  const saveKey = (name: ServiceName, remove = false) => run(async () => {
+    setKeys(await setServiceKey(name, remove ? '' : (keyInput[name] || '').trim()));
+    setKeyInput((k) => ({ ...k, [name]: '' }));
+  }, remove ? t('owKeyRemoved') : t('owKeySaved'));
+
   return (
     <Page>
+      {keys ? (
+        <>
+          <SectionTitle>{t('owKeys')}</SectionTitle>
+          <View style={{ gap: 12, marginBottom: 14 }}>
+            <Text style={[{ color: c.muted, fontSize: 13.5, lineHeight: 20 }, align]}>{t('owKeysHelp')}</Text>
+            {SERVICES.map(([name, label, help]) => {
+              const k = keys[name];
+              const typed = (keyInput[name] || '').trim();
+              return (
+                <View key={name} style={{ gap: 6, backgroundColor: c.chip, borderRadius: 12, padding: 12 }}>
+                  <Text style={[{ color: c.text, fontWeight: '700', fontSize: 15 }, align]}>{t(label)}</Text>
+                  <Text style={[{ color: k?.configured ? c.tint : c.muted, fontSize: 13 }, align]}>
+                    {!k?.configured ? t('owKeyNone') : k.source === 'console' ? t('owKeySet', { hint: k.hint }) : t('owKeyServer', { hint: k.hint })}
+                  </Text>
+                  <Text style={[{ color: c.muted, fontSize: 12.5, lineHeight: 18 }, align]}>{t(help)}</Text>
+                  <Field value={keyInput[name] || ''} onChangeText={(v) => setKeyInput((x) => ({ ...x, [name]: v }))} placeholder={t('owKeyPaste')} autoCapitalize="none" autoCorrect={false} secureTextEntry accessibilityLabel={t(label)} />
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <Button small title={t('save')} onPress={() => void saveKey(name)} disabled={busy || !typed} />
+                    {k?.source === 'console' ? <Button small kind="ghost" title={t('owKeyRemove')} onPress={() => void saveKey(name, true)} disabled={busy} /> : null}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </>
+      ) : null}
+
       <SectionTitle>{t('owAIConfig')}</SectionTitle>
       <View style={{ gap: 10, marginBottom: 14 }}>
         <Text style={[{ color: c.muted, fontSize: 13.5, lineHeight: 20 }, align]}>{t('owAIConfigHelp')}</Text>

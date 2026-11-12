@@ -57,11 +57,14 @@ exports.helperAIConfig = onRequest({ secrets: [HELPER_CONFIG_KEY] }, async (req,
   if (!matchesSecret(req.get('authorization'), `Bearer ${expected}`)) return res.status(401).send('Not available.');
 
   const snap = await db.doc(CONFIG_PATH).get();
-  if (!snap.exists) return res.status(200).json({ configured: false });
+  // the owner's other service keys the helper uses (pictures)
+  const horde = await require('./service-keys')._internal.serviceKey('horde');
+  const keys = horde ? { horde } : {};
+  if (!snap.exists) return res.status(200).json({ configured: false, keys });
   const provider = snap.get('provider');
   const apiKey = snap.get('apiKey');
   if (!PROVIDERS.has(provider) || (provider !== 'builtin' && typeof apiKey !== 'string')) {
     return res.status(500).send('Configuration unavailable.');
   }
-  return res.status(200).json({ configured: true, provider, apiKey: apiKey || '' });
+  return res.status(200).json({ configured: true, provider, apiKey: apiKey || '', keys });
 });

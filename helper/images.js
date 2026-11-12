@@ -87,7 +87,8 @@ async function picture({ text, ref }) {
 // started here and the app asks how it is going until the picture is ready. HORDE_API_KEY (free at
 // https://aihorde.net/register) gives priority and is never refused for room.
 const HORDE = 'https://aihorde.net/api/v2';
-const HORDE_HEAD = { apikey: process.env.HORDE_API_KEY || '0000000000', 'Content-Type': 'application/json', 'Client-Agent': 'agape-bible:1.0:helper' };
+// read each time: the owner can set the key in the owner console while the helper runs (lib/global-ai-config.js)
+const hordeHead = () => ({ apikey: process.env.HORDE_API_KEY || '0000000000', 'Content-Type': 'application/json', 'Client-Agent': 'agape-bible:1.0:helper' });
 const jobs = new Map(); // our job id -> { horde, at, key }
 // the picture's words: the scene for the verse, then (after ###) what must not be in it
 function hordePrompt(text, ref) {
@@ -97,7 +98,7 @@ function hordePrompt(text, ref) {
 // a Horde request: its id, or why there is none (busy: no room for anonymous requests now, try again shortly)
 async function submit(text, ref) {
   const res = await fetch(`${HORDE}/generate/async`, {
-    method: 'POST', headers: HORDE_HEAD,
+    method: 'POST', headers: hordeHead(),
     body: JSON.stringify({ prompt: hordePrompt(text, ref), params: { width: 512, height: 640, steps: 25, n: 1, sampler_name: 'k_euler_a', cfg_scale: 7, karras: true }, nsfw: false, censor_nsfw: true, r2: true, models: [] }),
   });
   const j = await res.json().catch(() => ({}));
@@ -137,11 +138,11 @@ async function checkJob(id) {
   if (job.error) { jobs.delete(id); throw Object.assign(new Error(job.error), { code: 'IMAGE' }); }
   // still waiting for a free painter (queue -1)
   if (!job.horde) return { done: false, queue: -1, wait: 0 };
-  const r = await fetch(`${HORDE}/generate/check/${job.horde}`, { headers: { 'Client-Agent': HORDE_HEAD['Client-Agent'] } });
+  const r = await fetch(`${HORDE}/generate/check/${job.horde}`, { headers: { 'Client-Agent': hordeHead()['Client-Agent'] } });
   const c = await r.json().catch(() => ({}));
   if (!r.ok || c.faulted || c.is_possible === false) { jobs.delete(id); throw Object.assign(new Error('the picture could not be made'), { code: 'IMAGE' }); }
   if (!c.done) return { done: false, queue: c.queue_position || 0, wait: c.wait_time || 0 };
-  const s = await (await fetch(`${HORDE}/generate/status/${job.horde}`, { headers: { 'Client-Agent': HORDE_HEAD['Client-Agent'] } })).json();
+  const s = await (await fetch(`${HORDE}/generate/status/${job.horde}`, { headers: { 'Client-Agent': hordeHead()['Client-Agent'] } })).json();
   const g = (s.generations || [])[0];
   if (!g || !g.img || g.censored) { jobs.delete(id); throw Object.assign(new Error('the picture could not be made'), { code: 'IMAGE' }); }
   const img = await fetch(g.img);
