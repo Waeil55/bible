@@ -7,7 +7,6 @@ import { useLocalSearchParams } from 'expo-router';
 import { requestPermissionsAsync, saveToLibraryAsync } from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
-import * as IntentLauncher from 'expo-intent-launcher';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
@@ -96,8 +95,7 @@ export default function ShareScreen() {
       setMessage(t('copied'));
       return;
     }
-    const uri = await capture();
-    await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: title });
+    await sheetWith(await capture(), title);
   };
 
   // Each app's own Android package: the picture goes straight to it. On iPhone each app's own link (SCHEMES, also
@@ -105,63 +103,56 @@ export default function ShareScreen() {
   const SCHEMES: Record<string, string> = {
     facebook: 'fb', x: 'twitter', instagram: 'instagram', tiktok: 'tiktok', whatsapp: 'whatsapp', telegram: 'tg',
   };
-  // Each app's share extension, which iPhone can open directly with the picture.
-  const EXTENSIONS: Record<string, string> = {
-    facebook: 'com.facebook.Facebook.ShareExtension', x: 'com.atebits.Tweetie2.ShareExtension', instagram: 'com.burbn.instagram.shareextension',
-    tiktok: 'com.zhiliaoapp.musically.ShareExtension', whatsapp: 'net.whatsapp.WhatsApp.ShareExtension', telegram: 'ph.telegra.Telegraph.Share',
+  // Each app's Android packages (the first installed one gets the picture): main app first, then its lite/other edition.
+  const PACKAGES: Record<string, string[]> = {
+    facebook: ['com.facebook.katana', 'com.facebook.lite'], x: ['com.twitter.android'], instagram: ['com.instagram.android'],
+    tiktok: ['com.zhiliaoapp.musically', 'com.ss.android.ugc.trill'], whatsapp: ['com.whatsapp', 'com.whatsapp.w4b'],
+    telegram: ['org.telegram.messenger', 'org.telegram.messenger.web'],
   };
-  const PACKAGES: Record<string, string> = {
-    facebook: 'com.facebook.katana', x: 'com.twitter.android', instagram: 'com.instagram.android',
-    tiktok: 'com.zhiliaoapp.musically', whatsapp: 'com.whatsapp', telegram: 'org.telegram.messenger',
+  // Apps that drop words sent with a picture: the caption goes on the clipboard so it can be pasted.
+  const DROPS_TEXT = new Set(['facebook', 'instagram', 'tiktok']);
+
+  /** The share sheet with the picture in it: the module's (picture itself) when there, else expo-sharing's (file). */
+  const sheetWith = async (uri: string, label: string) => {
+    if (Platform.OS === 'ios' && AgapeShare?.sheet) {
+      await AgapeShare.sheet(uri, caption);
+      return;
+    }
+    await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: label });
   };
 
-  /** iPhone: straight into the app (modules/agape-share). False when that app is missing or would not take it. */
-  const shareToAppIos = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>, uri: string): Promise<boolean> => {
-    if (!AgapeShare || !AgapeShare.isInstalled(SCHEMES[target])) return false;
-    // 1. the app's own share screen with the picture in it (Facebook leaves out words written for it: the link goes instead)
-    const text = target === 'facebook' ? '' : caption;
-    const link = target === 'facebook' ? CONFIG.iosUrl : '';
-    if (await AgapeShare.compose(EXTENSIONS[target], uri, text, link).catch(() => false)) return true;
-    // 2. each app's other way in that still carries the picture
-    switch (target) {
-      case 'facebook':
-        return AgapeShare.facebook(uri, CONFIG.iosUrl);
-      case 'whatsapp':
-        return AgapeShare.whatsapp(uri);
-      case 'instagram':
-        return AgapeShare.saveAndOpen(uri, 'instagram://library?LocalIdentifier={id}');
-      case 'tiktok':
-        if (await AgapeShare.saveAndOpen(uri, 'tiktok://')) { setMessage(t('sharePickPicture', { app: BRAND[target].label })); return true; }
-        return false;
-      default:
-        return false; // X, Telegram: the share sheet, never the app without the picture
+  /** iPhone: WhatsApp and Instagram open directly with the picture; the others through the share sheet. */
+  const shareToAppIos = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>, uri: string) => {
+    const app = BRAND[target].label;
+    const installed = AgapeShare ? AgapeShare.isInstalled(SCHEMES[target]) : true;
+    if (!installed) setMessage(t('shareAppNotInstalled', { app }));
+    else if (target === 'whatsapp' && AgapeShare?.whatsapp && (await AgapeShare.whatsapp(uri).catch(() => false))) return;
+    else if (target === 'instagram' && AgapeShare?.instagram && (await AgapeShare.instagram(uri).catch(() => false))) return;
+    else setMessage(t('sharePickApp', { app }));
+    await sheetWith(uri, app);
+  };
+
+  /** Android: a SEND intent straight into that app with the picture (modules/agape-share), else the share sheet. */
+  const shareToAppAndroid = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>, uri: string) => {
+    const app = BRAND[target].label;
+    const pkg = AgapeShare?.installedPackage?.(PACKAGES[target]) ?? null;
+    if (pkg && AgapeShare?.sendTo) {
+      const contentUri = await FileSystem.getContentUriAsync(uri);
+      if (await AgapeShare.sendTo(pkg, contentUri, caption).catch(() => false)) return;
     }
+    setMessage(t(AgapeShare?.installedPackage && !pkg ? 'shareAppNotInstalled' : 'sharePickApp', { app }));
+    await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: app });
   };
 
   const shareToApp = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>) => {
-    if (Platform.OS === 'ios') {
-      const uri = await capture();
-      if (await shareToAppIos(target, uri).catch(() => false)) return;
-      setMessage(t(AgapeShare && !AgapeShare.isInstalled(SCHEMES[target]) ? 'shareAppNotInstalled' : 'sharePickApp', { app: BRAND[target].label }));
-      await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: BRAND[target].label });
-      return;
-    }
-    if (Platform.OS !== 'android') return shareImage(BRAND[target].label);
+    if (Platform.OS !== 'ios' && Platform.OS !== 'android') return shareImage(BRAND[target].label);
     const uri = await capture();
-    const contentUri = await FileSystem.getContentUriAsync(uri);
-    try {
-      await IntentLauncher.startActivityAsync('android.intent.action.SEND', {
-        packageName: PACKAGES[target],
-        type: 'image/png',
-        data: contentUri,
-        flags: 1, // FLAG_GRANT_READ_URI_PERMISSION: the other app may read the picture
-        extra: { 'android.intent.extra.STREAM': contentUri, 'android.intent.extra.TEXT': caption },
-      });
-    } catch {
-      // that app is not installed: the share sheet lets the reader pick another
-      setMessage(t('shareAppNotInstalled', { app: BRAND[target].label }));
-      await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: BRAND[target].label });
+    if (DROPS_TEXT.has(target)) {
+      await Clipboard.setStringAsync(caption).catch(() => undefined);
+      setMessage(t('shareWordsCopied', { app: BRAND[target].label }));
     }
+    if (Platform.OS === 'ios') await shareToAppIos(target, uri);
+    else await shareToAppAndroid(target, uri);
   };
 
   const run = async (target: Target) => {

@@ -1,10 +1,12 @@
 import ExpoModulesCore
 import Photos
-import Social
 import UIKit
 
-// Sends the verse picture straight to one app on iPhone, instead of the system share sheet with every app in it.
-// Every function answers true when that app took over, false when the caller should fall back to the share sheet.
+// Sends the verse picture to another app on iPhone.
+// iPhone has no public way to open Facebook, X, Telegram or TikTok with a picture in them, so those go through the
+// share sheet with the picture already in it (the reader taps the app). WhatsApp and Instagram have their own
+// documented ways in, which open only that app with the picture.
+// Every function answers true when the picture was handed over, false when the caller should fall back.
 public class AgapeShareModule: Module {
   private var documentController: UIDocumentInteractionController?
 
@@ -18,9 +20,8 @@ public class AgapeShareModule: Module {
     return UIApplication.shared.canOpenURL(url)
   }
 
-  private func open(_ link: String, _ promise: Promise) {
-    guard let url = URL(string: link) else { promise.resolve(false); return }
-    UIApplication.shared.open(url, options: [:]) { ok in promise.resolve(ok) }
+  private func topController() -> UIViewController? {
+    return self.appContext?.utilities?.currentViewController()
   }
 
   public func definition() -> ModuleDefinition {
@@ -31,47 +32,39 @@ public class AgapeShareModule: Module {
       return self.canOpen("\(scheme)://")
     }
 
-    // The app's own share screen (the one it shows in the share sheet), opened directly with the picture in it.
-    // `service` is that app's share extension id; false when the app or its extension is missing.
-    AsyncFunction("compose") { (service: String, uri: String, text: String, link: String, promise: Promise) in
-      guard let composer = SLComposeViewController(forServiceType: service),
-            let file = self.fileURL(uri),
+    // The share sheet with the picture itself in it (not a file link), plus the words when there are any.
+    // Answers once the reader has picked an app (true) or closed the sheet (false).
+    AsyncFunction("sheet") { (uri: String, text: String, promise: Promise) in
+      guard let file = self.fileURL(uri),
             let image = UIImage(contentsOfFile: file.path),
-            let top = self.appContext?.utilities?.currentViewController() else {
+            let top = self.topController() else {
         promise.resolve(false)
         return
       }
-      if !text.isEmpty { composer.setInitialText(text) }
-      composer.add(image)
-      if !link.isEmpty, let url = URL(string: link) { composer.add(url) }
-      top.present(composer, animated: true)
-      promise.resolve(true)
-    }
-    .runOnQueue(.main)
-
-    // Facebook: the Facebook app's own post screen, with the picture and the link already in it.
-    AsyncFunction("facebook") { (uri: String, link: String, promise: Promise) in
-      guard self.canOpen("fb://"),
-            SLComposeViewController.isAvailable(forServiceType: SLServiceTypeFacebook),
-            let composer = SLComposeViewController(forServiceType: SLServiceTypeFacebook),
-            let file = self.fileURL(uri),
-            let image = UIImage(contentsOfFile: file.path),
-            let top = self.appContext?.utilities?.currentViewController() else {
-        promise.resolve(false)
-        return
+      var items: [Any] = [image]
+      if !text.isEmpty { items.append(text) }
+      let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+      sheet.excludedActivityTypes = [.assignToContact, .addToReadingList, .openInIBooks]
+      if let pop = sheet.popoverPresentationController {
+        pop.sourceView = top.view
+        pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
+        pop.permittedArrowDirections = []
       }
-      composer.add(image)
-      if let url = URL(string: link) { composer.add(url) }
-      top.present(composer, animated: true)
-      promise.resolve(true)
+      var answered = false
+      sheet.completionWithItemsHandler = { _, completed, _, _ in
+        if answered { return }
+        answered = true
+        promise.resolve(completed)
+      }
+      top.present(sheet, animated: true)
     }
     .runOnQueue(.main)
 
-    // WhatsApp: its own picture type, so only WhatsApp is offered.
+    // WhatsApp: its own picture type (WhatsApp's documented way), so the menu offers only WhatsApp.
     AsyncFunction("whatsapp") { (uri: String, promise: Promise) in
       guard self.canOpen("whatsapp://"),
             let file = self.fileURL(uri),
-            let top = self.appContext?.utilities?.currentViewController() else {
+            let top = self.topController() else {
         promise.resolve(false)
         return
       }
@@ -85,41 +78,29 @@ public class AgapeShareModule: Module {
     }
     .runOnQueue(.main)
 
-    // Instagram, TikTok: the picture goes into Photos, then the app opens on it.
-    // "{id}" in the link becomes the new photo's identifier.
-    AsyncFunction("saveAndOpen") { (uri: String, link: String, promise: Promise) in
-      // runs off the main thread: saving waits for Photos
+    // Instagram: the picture goes into Photos, then Instagram opens on that photo (Instagram's documented
+    // instagram://library link). Asks for "add to Photos" first; false when that is refused.
+    AsyncFunction("instagram") { (uri: String, promise: Promise) in
       guard let file = self.fileURL(uri) else { promise.resolve(false); return }
-      var id: String?
-      do {
-        try PHPhotoLibrary.shared().performChangesAndWait {
+      let save = {
+        var id: String?
+        PHPhotoLibrary.shared().performChanges({
           id = PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: file)?.placeholderForCreatedAsset?.localIdentifier
+        }) { ok, _ in
+          DispatchQueue.main.async {
+            guard ok, let saved = id,
+                  self.canOpen("instagram://"),
+                  let url = URL(string: "instagram://library?LocalIdentifier=\(saved)") else {
+              promise.resolve(false)
+              return
+            }
+            UIApplication.shared.open(url, options: [:]) { opened in promise.resolve(opened) }
+          }
         }
-      } catch {
-        promise.resolve(false)
-        return
       }
-      guard let saved = id else { promise.resolve(false); return }
-      // as Instagram expects it: the identifier as it is (letters, digits, - and /)
-      let target = link.replacingOccurrences(of: "{id}", with: saved)
-      let scheme = (link.components(separatedBy: "://").first ?? "") + "://"
-      DispatchQueue.main.async {
-        guard self.canOpen(scheme) else { promise.resolve(false); return }
-        self.open(target, promise)
+      PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+        if status == .authorized || status == .limited { save() } else { promise.resolve(false) }
       }
     }
-
-    // X, Telegram: the picture is put on the clipboard (to paste into the post) and the app opens with the words.
-    AsyncFunction("copyAndOpen") { (uri: String, link: String, promise: Promise) in
-      guard let first = link.components(separatedBy: "://").first, self.canOpen("\(first)://"),
-            let file = self.fileURL(uri),
-            let image = UIImage(contentsOfFile: file.path) else {
-        promise.resolve(false)
-        return
-      }
-      UIPasteboard.general.image = image
-      self.open(link, promise)
-    }
-    .runOnQueue(.main)
   }
 }
