@@ -427,7 +427,7 @@ export const createInvitation = (kind: 'pastor' | 'teacher', email: string, chur
   call<{ id: string; link: string; expiresAt: number }>('createInvitation', { kind, email, churchId });
 export const revokeInvitation = (id: string) => call('revokeInvitation', { id });
 export const previewInvitation = (id: string, token: string) =>
-  call<{ kind: 'pastor' | 'teacher'; inviterName: string; churchName: string | null; state: 'valid' | 'used' | 'revoked' | 'expired'; emailHint: string; forYou: boolean; emailVerified: boolean }>('previewInvitation', { id, token });
+  call<{ kind: 'pastor' | 'teacher'; inviterName: string; churchName: string | null; state: 'valid' | 'used' | 'revoked' | 'expired'; emailHint: string; forYou: boolean; emailVerified: boolean; newChurch?: boolean }>('previewInvitation', { id, token });
 export const redeemInvitation = (id: string, token: string, church?: { name: string; city: string; country: string; language: string; about: string }) =>
   call<{ churchId: string; churchStatus: 'active' | 'pending'; role: Role }>('redeemInvitation', { id, token, church });
 export async function myInvitations(): Promise<Doc<Invitation>[]> {

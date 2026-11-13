@@ -15,6 +15,7 @@ run('the church network from the app, in the emulators', () => {
   let church: typeof import('@/lib/church');
   let auth: typeof import('@/lib/auth');
   let store: typeof import('@/lib/store');
+  let cloud: typeof import('@/lib/cloud');
   const realFetch = globalThis.fetch;
 
   beforeAll(() => {
@@ -29,6 +30,8 @@ run('the church network from the app, in the emulators', () => {
       auth = require('@/lib/auth');
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       store = require('@/lib/store');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      cloud = require('@/lib/cloud');
     });
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const http = require('http');
@@ -225,7 +228,7 @@ run('the church network from the app, in the emulators', () => {
     await expect(church.lessons(classId)).rejects.toThrow();
     await church.unenroll(classId);
     expect(await church.myEnrollment(classId)).toBeNull();
-  }, 120_000);
+  }, 300_000); // about 40 backend calls: more than two minutes on a busy PC (2026-11-13)
 
   test('the owner finds a person, acts on them, reads the log, and speaks to everyone', async () => {
     const reader = await account(`reader${stamp}@example.com`, 'Findable Reader');
@@ -252,5 +255,28 @@ run('the church network from the app, in the emulators', () => {
     await expect(church.ownerPeople('')).resolves.toBeTruthy();
     as(reader);
     await expect(church.ownerPeople('')).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+  }, 120_000);
+
+  // What a pastor met on 2026-11-13: the sign-in token keeps "email not confirmed" until it is renewed (the app renews
+  // it only when it runs out, up to an hour later), so confirming and coming straight back did not help.
+  test('a pastor who confirms the email after signing in: the old token still says no, a fresh one accepts', async () => {
+    as(await account('owner@example.com', 'Owner'));
+    await church.claimOwner();
+    const email = `late.${stamp}@example.com`;
+    const link = church.parseInviteLink((await church.createInvitation('pastor', email)).link)!;
+    const s = (await auth.signUp(email, 'secret123', 'Abouna Late'))!;
+    as(s);
+    expect(await church.previewInvitation(link.id, link.token)).toMatchObject({ forYou: true, emailVerified: false });
+    // the pastor opens the confirmation link (here through the emulator's admin access)
+    await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:update`, {
+      method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ localId: s.userId, emailVerified: true }),
+    });
+    const details = { name: `St. Late ${stamp}`, city: '', country: '', language: 'ar', about: '' };
+    expect(await church.previewInvitation(link.id, link.token)).toMatchObject({ emailVerified: false });
+    await expect(church.redeemInvitation(link.id, link.token, details)).rejects.toThrow(/Confirm your email/);
+    // what the invitation screen does now: a fresh token first
+    await cloud.idToken(true, true);
+    expect(await church.previewInvitation(link.id, link.token)).toMatchObject({ forYou: true, emailVerified: true });
+    expect((await church.redeemInvitation(link.id, link.token, details)).role).toBe('pastor');
   }, 120_000);
 });

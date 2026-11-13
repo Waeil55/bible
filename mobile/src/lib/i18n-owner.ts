@@ -88,7 +88,7 @@ export const ownerEn: typeof ownerAr = {
 export const eventNames: Record<'ar' | 'en', Record<string, string>> = {
   ar: {
     'owner.claimed': 'فعّل صلاحية المالك', 'config.changed': 'غيّر الإعدادات', 'billing.killSwitch': 'أوقف حارس الميزانية الميزات المدفوعة',
-    'church.active': 'اعتمد كنيسة', 'church.suspended': 'أوقف كنيسة', 'church.adminUpdate': 'عدّل بيانات كنيسة', 'church.channelProposed': 'طلب ربط قناة', 'church.pastorTransferred': 'نقل كنيسة إلى كاهن آخر', 'church.pastorAccountDeleted': 'حُذف حساب كاهن كنيسة',
+    'church.active': 'اعتمد كنيسة', 'church.suspended': 'أوقف كنيسة', 'church.adminUpdate': 'عدّل بيانات كنيسة', 'church.channelProposed': 'طلب ربط قناة', 'church.pastorTransferred': 'نقل كنيسة إلى كاهن آخر', 'church.pastorAccountDeleted': 'حُذف حساب كاهن كنيسة', 'church.leadPastorReplaced': 'صار كاهن آخر من كهنة الكنيسة كاهنها الأول',
     'churchRequest.created': 'طلب كنيسة جديدة', 'churchRequest.approved': 'قبل طلب كنيسة', 'churchRequest.declined': 'رفض طلب كنيسة',
     'invitation.created': 'أرسل دعوة', 'invitation.redeemed': 'قبل دعوة', 'invitation.revoked': 'ألغى دعوة', 'class.code': 'أنشأ كود فصل', 'media.blocked': 'حُجبت صورة',
     'member.approve': 'قبل عضوًا', 'member.ban': 'حظر عضوًا', 'member.unban': 'رفع الحظر عن عضو', 'member.remove': 'أزال عضوًا', 'member.makeTeacher': 'جعل عضوًا خادمًا', 'member.makeMember': 'جعل خادمًا عضوًا',
@@ -98,7 +98,7 @@ export const eventNames: Record<'ar' | 'en', Record<string, string>> = {
   },
   en: {
     'owner.claimed': 'Activated owner access', 'config.changed': 'Changed settings', 'billing.killSwitch': 'The budget guard switched paid features off',
-    'church.active': 'Approved a church', 'church.suspended': 'Suspended a church', 'church.adminUpdate': "Edited a church's details", 'church.channelProposed': 'Asked to link a channel', 'church.pastorTransferred': 'Handed a church to another pastor', 'church.pastorAccountDeleted': "A church's pastor deleted their account",
+    'church.active': 'Approved a church', 'church.suspended': 'Suspended a church', 'church.adminUpdate': "Edited a church's details", 'church.channelProposed': 'Asked to link a channel', 'church.pastorTransferred': 'Handed a church to another pastor', 'church.pastorAccountDeleted': "A church's pastor deleted their account", 'church.leadPastorReplaced': "Another of the church's pastors became its lead pastor",
     'churchRequest.created': 'Asked for a new church', 'churchRequest.approved': 'Accepted a church request', 'churchRequest.declined': 'Declined a church request',
     'invitation.created': 'Sent an invitation', 'invitation.redeemed': 'Accepted an invitation', 'invitation.revoked': 'Cancelled an invitation', 'class.code': 'Made a class code', 'media.blocked': 'A photo was blocked',
     'member.approve': 'Approved a member', 'member.ban': 'Banned a member', 'member.unban': 'Lifted a ban', 'member.remove': 'Removed a member', 'member.makeTeacher': 'Made a member a teacher', 'member.makeMember': 'Made a teacher a member',

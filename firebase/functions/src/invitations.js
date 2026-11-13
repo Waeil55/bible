@@ -23,8 +23,10 @@ async function pastorChurch(uid, tx) {
 
 /**
  * createInvitation({ kind: 'pastor' | 'teacher', email, churchId? }) → { id, link, expiresAt }
- * Pastor invitations: the owner, or the pastor of an active church (limited per day and in total).
- * Teacher invitations: the pastor of that church, for that church only.
+ * Pastor invitations without a church: to found a new church; the owner, or the pastor of an active church (limited
+ * per day and in total).
+ * Pastor invitations with a church: to serve as another pastor of that church (a church may have several); one of its
+ * pastors or the owner. Teacher invitations: a pastor of that church (or the owner), for that church only.
  */
 exports.createInvitation = onCall(async (request) => {
   const c = caller(request, { verified: true });
@@ -38,18 +40,20 @@ exports.createInvitation = onCall(async (request) => {
 
   let churchId = null;
   let churchName = null;
-  if (kind === 'teacher') {
+  if (kind === 'teacher' || (request.data && request.data.churchId)) {
     churchId = String((request.data && request.data.churchId) || '');
     const { church } = await requireChurchRole(c, churchId, ['pastor']);
     churchName = church.name;
-    await rateLimit(c.uid, 'invTeacher', cfg.teacherInvitesPerDay, 86_400_000, 'You have sent the most teacher invitations allowed today.');
+    if (kind === 'teacher') await rateLimit(c.uid, 'invTeacher', cfg.teacherInvitesPerDay, 86_400_000, 'You have sent the most teacher invitations allowed today.');
+    else await rateLimit(c.uid, 'invCoPastor', cfg.pastorInvitesPerDay, 86_400_000, 'You have sent the most pastor invitations allowed today.');
   } else if (!c.owner) {
     const own = await pastorChurch(c.uid);
     if (!own) throw new HttpsError('permission-denied', 'Only pastors of an approved church can invite other pastors.');
     const ch = await db.doc(`churches/${own}`).get();
     if (!ch.exists || ch.get('status') !== 'active') throw new HttpsError('failed-precondition', 'Your church must be approved before you can invite pastors.');
     churchName = ch.get('name');
-    const total = await db.collection('invitations').where('invitedBy', '==', c.uid).where('kind', '==', 'pastor').count().get();
+    // (only invitations to found a new church count here: pastors invited into one's own church do not)
+    const total = await db.collection('invitations').where('invitedBy', '==', c.uid).where('kind', '==', 'pastor').where('churchId', '==', null).count().get();
     if (total.data().count >= cfg.pastorInvitesTotal) throw new HttpsError('resource-exhausted', 'You have used all your pastor invitations. Ask the platform owner for more.');
     await rateLimit(c.uid, 'invPastor', cfg.pastorInvitesPerDay, 86_400_000, 'You have sent the most pastor invitations allowed today.');
   }
@@ -99,6 +103,8 @@ exports.previewInvitation = onCall(async (request) => {
   return {
     kind: inv.kind, inviterName: inv.inviterName, churchName: inv.churchName || null, state: state(inv),
     emailHint: maskEmail(inv.email), forYou: c.email === inv.email, emailVerified: request.auth.token.email_verified === true,
+    // a pastor invitation without a church founds one (the app asks for its details); with one, joins it
+    newChurch: inv.kind === 'pastor' && !inv.churchId,
   };
 });
 
@@ -151,7 +157,7 @@ exports.redeemInvitation = onCall(async (request) => {
     if (inv.email !== c.email) throw new HttpsError('permission-denied', `This invitation is for another email address (${maskEmail(inv.email)}). Sign in with that address.`);
 
     const done = { status: 'used', usedBy: c.uid, usedAt: FieldValue.serverTimestamp() };
-    if (inv.kind === 'pastor') {
+    if (inv.kind === 'pastor' && !inv.churchId) {
       if (!info) throw new HttpsError('invalid-argument', 'Fill in your church details.');
       if (await pastorChurch(c.uid, tx)) throw new HttpsError('failed-precondition', 'You already lead a church on Ask Holy Bible.');
       const status = inv.inviterIsOwner || !cfg.pastorInvitedChurchNeedsApproval ? 'active' : 'pending';
@@ -161,24 +167,31 @@ exports.redeemInvitation = onCall(async (request) => {
       return { churchId, churchStatus: status, role: 'pastor', invitedBy: inv.invitedBy };
     }
 
-    // A teacher invitation: the church must still be active and its inviter still its pastor.
-    const churchSnap = await tx.get(db.doc(`churches/${inv.churchId}`));
+    // Joining an existing church as a teacher or as one more of its pastors: the church must still be active and its
+    // inviter still one of its pastors (the platform owner, who is not a member, may invite into any church).
+    const role = inv.kind;
+    const churchRef = db.doc(`churches/${inv.churchId}`);
+    const churchSnap = await tx.get(churchRef);
     const inviter = await tx.get(db.doc(`memberships/${membershipId(inv.churchId, inv.invitedBy)}`));
     if (!churchSnap.exists || churchSnap.get('status') !== 'active') throw new HttpsError('failed-precondition', 'This church is not active right now.');
-    if (!inviter.exists || inviter.get('role') !== 'pastor' || inviter.get('status') !== 'active') {
-      throw new HttpsError('failed-precondition', 'The pastor who sent this invitation no longer leads this church.');
+    if (!inv.inviterIsOwner && (!inviter.exists || inviter.get('role') !== 'pastor' || inviter.get('status') !== 'active')) {
+      throw new HttpsError('failed-precondition', 'The pastor who sent this invitation no longer serves this church.');
     }
     const mRef = db.doc(`memberships/${membershipId(inv.churchId, c.uid)}`);
     const m = await tx.get(mRef);
+    const leads = role === 'pastor' ? await pastorChurch(c.uid, tx) : null;
     if (m.exists && m.get('status') === 'banned') throw new HttpsError('permission-denied', 'You cannot join this church.');
-    if (m.exists && m.get('role') === 'pastor') throw new HttpsError('failed-precondition', 'You are already this church\'s pastor.');
+    if (m.exists && m.get('role') === 'pastor' && m.get('status') === 'active') throw new HttpsError('failed-precondition', 'You are already a pastor of this church.');
+    if (leads && leads !== inv.churchId) throw new HttpsError('failed-precondition', 'You already serve as the pastor of another church on Ask Holy Bible.');
     tx.set(mRef, {
-      churchId: inv.churchId, uid: c.uid, role: 'teacher', status: 'active', displayName: c.name,
+      churchId: inv.churchId, uid: c.uid, role, status: 'active', displayName: c.name,
       updatedAt: FieldValue.serverTimestamp(), ...(m.exists ? {} : { createdAt: FieldValue.serverTimestamp() }),
     }, { merge: true });
+    // a church left without a lead pastor (its pastor deleted their account) gets this one
+    if (role === 'pastor' && !churchSnap.get('pastorUid')) tx.update(churchRef, { pastorUid: c.uid, pastorName: c.name, needsPastor: FieldValue.delete() });
     tx.update(ref, done);
-    audit('invitation.redeemed', c, { invitationId: ref.id, kind: 'teacher', churchId: inv.churchId }, tx);
-    return { churchId: inv.churchId, churchStatus: 'active', role: 'teacher', invitedBy: inv.invitedBy };
+    audit('invitation.redeemed', c, { invitationId: ref.id, kind: role, churchId: inv.churchId }, tx);
+    return { churchId: inv.churchId, churchStatus: 'active', role, invitedBy: inv.invitedBy };
   });
 
   await notify(result.invitedBy, 'invitationAccepted', { role: result.role, name: c.name, churchId: result.churchId });

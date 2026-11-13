@@ -14,7 +14,7 @@ import {
   churchInvitations, churchReports, createInvitation, getChurch, isOwner, members, moderate, myInvitations, myMembership, proposeChannel, refreshVideos, resolveReport,
   revokeInvitation, setMember, transferPastor, updateChurch, updateChurchAdmin, type Church, type Invitation, type Membership, type Report,
 } from '@/lib/church';
-import { upload, type Doc } from '@/lib/cloud';
+import { myUid, upload, type Doc } from '@/lib/cloud';
 import { CONFIG } from '@/lib/config';
 import { useLang, useT, useTheme } from '@/lib/hooks';
 
@@ -94,8 +94,9 @@ export default function ChurchAdminScreen() {
       await updateChurch(churchId, { logoURL: `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(`churchAssets/${churchId}/logo.jpg`)}?alt=media&v=${Date.now()}` });
     });
   };
-  const invite = (kind: 'pastor' | 'teacher') => run(async () => {
-    const r = await createInvitation(kind, email.trim(), kind === 'teacher' ? churchId : undefined);
+  // 'coPastor': one more pastor of this church (a church may have several); 'pastor': a pastor who founds a new church
+  const invite = (kind: 'pastor' | 'coPastor' | 'teacher') => run(async () => {
+    const r = await createInvitation(kind === 'teacher' ? 'teacher' : 'pastor', email.trim(), kind === 'pastor' ? undefined : churchId);
     setEmail('');
     await Share.share({ message: t('chInviteShareText', { email: email.trim(), link: r.link }) }).catch(() => undefined);
   });
@@ -119,9 +120,22 @@ export default function ChurchAdminScreen() {
     const opts = [];
     if (owner) {
       opts.push({ text: t('owPersonPage'), onPress: () => router.push({ pathname: '/owner-person', params: { uid: m.uid } }) });
-      if (m.status === 'active' && m.role !== 'pastor') opts.push({ text: t('owMakePastor'), onPress: () => void run(() => transferPastor(churchId, m.uid), t('chDone')) });
+      if (m.status === 'active' && m.uid !== church.pastorUid) opts.push({ text: t('owMakePastor'), onPress: () => void run(() => transferPastor(churchId, m.uid), t('chDone')) });
     }
     if (m.role === 'pastor') {
+      // another of the church's pastors: the lead pastor or the owner may make them a member or remove them
+      // (the lead pastor changes only through the owner's "make pastor")
+      if ((owner || myUid() === church.pastorUid) && m.uid !== church.pastorUid && m.uid !== myUid()) {
+        const name = m.displayName || m.uid.slice(0, 6);
+        opts.push({ text: t('chMakeMember'), onPress: () => void run(() => setMember(churchId, m.uid, 'makeMember')) });
+        opts.push({
+          text: t('chRemoveMember'), style: 'destructive' as const, onPress: () => Alert.alert(t('chRemoveMember'), t('chRemovePastorQ', { name }), [
+            { text: t('cancel'), style: 'cancel' },
+            { text: t('chRemoveMember'), style: 'destructive', onPress: () => void run(() => setMember(churchId, m.uid, 'remove')) },
+          ]),
+        });
+      }
+      if (!opts.length) return;
       actionSheet(m.displayName || m.uid.slice(0, 6), [...opts, { text: t('cancel'), style: 'cancel' as const }]);
       return;
     }
@@ -134,10 +148,11 @@ export default function ChurchAdminScreen() {
     opts.push({ text: t('cancel'), style: 'cancel' as const });
     actionSheet(m.displayName || m.uid.slice(0, 6), opts);
   };
-  const roleLabel = (m: Membership) => (m.status === 'banned' ? t('chBannedLabel') : m.status === 'pending' ? t('chPendingMembers') : m.role === 'pastor' ? t('rolePastor') : m.role === 'teacher' ? t('roleTeacher') : t('roleMember'));
+  const roleLabel = (m: Membership) => (m.status === 'banned' ? t('chBannedLabel') : m.status === 'pending' ? t('chPendingMembers') : m.role === 'pastor' ? (m.uid === church.pastorUid ? t('chLeadPastor') : t('rolePastor')) : m.role === 'teacher' ? t('roleTeacher') : t('roleMember'));
   const invState = (i: Invitation) => (i.status === 'used' ? t('chInvUsed') : i.status === 'revoked' ? t('chInvRevoked') : i.expiresAt < now ? t('chInvExpired') : t('chInvPending'));
   const pending = people.filter((p) => p.data.status === 'pending');
-  const others = people.filter((p) => p.data.status !== 'pending' && (owner || p.data.role !== 'pastor'));
+  // (the church's pastors are listed too, except yourself; a church may have several)
+  const others = people.filter((p) => p.data.status !== 'pending' && (owner || p.data.uid !== myUid()));
   const manageable = people.filter((p) => p.data.role === 'member' && (p.data.status === 'active' || p.data.status === 'banned'));
 
   if (teacherMode) {
@@ -211,6 +226,7 @@ export default function ChurchAdminScreen() {
         <Field value={email} onChangeText={setEmail} placeholder={t('chInviteEmail')} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
         <View style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 8, flexWrap: 'wrap' }}>
           <Button small title={t('chInviteTeacher')} icon="mail" onPress={() => void invite('teacher')} disabled={busy || !email.includes('@')} />
+          {church.status === 'active' ? <Button small title={t('chInviteCoPastor')} icon="mail" onPress={() => void invite('coPastor')} disabled={busy || !email.includes('@')} /> : null}
           {church.status === 'active' ? <Button small kind="soft" title={t('chInvitePastor')} icon="mail" onPress={() => void invite('pastor')} disabled={busy || !email.includes('@')} /> : null}
         </View>
         {invites.length ? (

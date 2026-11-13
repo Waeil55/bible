@@ -566,6 +566,44 @@ test('deleting an account erases its data and memberships, keeps comments anonym
   assert.equal(c.docs[0].get('authorName'), 'Former member');
 });
 
+test('a church can have several pastors: invited by its pastor or the owner, managed by the lead pastor, and replaced as lead when their account goes', async () => {
+  const { pastor: lead, churchId } = await churchWithPastor('Many');
+  // the lead pastor invites a second pastor into the same church: no church details are asked or needed
+  const second = await person('second');
+  const a = tokenOf((await lead.call('createInvitation', { kind: 'pastor', email: second.email, churchId })).link);
+  assert.equal((await second.call('previewInvitation', { id: a.i, token: a.t })).newChurch, false);
+  assert.deepEqual(await second.call('redeemInvitation', { id: a.i, token: a.t }), { churchId, churchStatus: 'active', role: 'pastor' });
+  assert.equal((await db.doc(`churches/${churchId}`).get()).get('pastorUid'), lead.uid); // the lead stays the lead
+  assert.equal((await db.doc(`memberships/${churchId}_${second.uid}`).get()).get('role'), 'pastor');
+  // the second pastor manages members as the first does
+  const mary = await person('mary');
+  await addMember(churchId, mary);
+  await second.call('setMember', { churchId, uid: mary.uid, action: 'makeTeacher' });
+  // the owner, who is not a member of the church, invites a third pastor and a teacher into it
+  const third = await person('third');
+  const b = tokenOf((await owner.call('createInvitation', { kind: 'pastor', email: third.email, churchId })).link);
+  assert.equal((await third.call('redeemInvitation', { id: b.i, token: b.t })).role, 'pastor');
+  const tess = await person('tess');
+  const tt = tokenOf((await owner.call('createInvitation', { kind: 'teacher', email: tess.email, churchId })).link);
+  assert.equal((await tess.call('redeemInvitation', { id: tt.i, token: tt.t })).role, 'teacher');
+  // only the lead pastor (or the owner) changes another pastor's role, only to member or out; the lead changes only
+  // through the owner's transfer
+  await refused(second.call('setMember', { churchId, uid: third.uid, action: 'remove' }), 'PERMISSION_DENIED');
+  await refused(second.call('setMember', { churchId, uid: lead.uid, action: 'remove' }), 'PERMISSION_DENIED');
+  await refused(owner.call('setMember', { churchId, uid: lead.uid, action: 'remove' }), 'PERMISSION_DENIED');
+  await refused(lead.call('setMember', { churchId, uid: third.uid, action: 'ban' }), 'PERMISSION_DENIED');
+  await lead.call('setMember', { churchId, uid: third.uid, action: 'makeMember' });
+  assert.equal((await db.doc(`memberships/${churchId}_${third.uid}`).get()).get('role'), 'member');
+  // the pastor of another church cannot also be a pastor here
+  const { pastor: other } = await churchWithPastor('Elsewhere');
+  const c2 = tokenOf((await lead.call('createInvitation', { kind: 'pastor', email: other.email, churchId })).link);
+  await refused(other.call('redeemInvitation', { id: c2.i, token: c2.t }), 'FAILED_PRECONDITION');
+  // the lead pastor deletes their account: the second pastor becomes the lead, and the church is not flagged
+  await auth.deleteUser(lead.uid);
+  await until(async () => (await db.doc(`churches/${churchId}`).get()).get('pastorUid') === second.uid, 'new lead pastor');
+  assert.notEqual((await db.doc(`churches/${churchId}`).get()).get('needsPastor'), true);
+});
+
 test('the owner sees real counts and changes limits; others cannot', async () => {
   const o = await owner.call('ownerOverview');
   assert.ok(o.churches.active >= 1 && o.users >= 1 && typeof o.openReports === 'number');

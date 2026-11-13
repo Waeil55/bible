@@ -36,9 +36,20 @@ exports.onAccountDeleted = v1.auth.user().onDelete(async (user) => {
   await Promise.all([db.doc(`userData/${uid}`).delete(), db.doc(`rate/${uid}`).delete(), db.doc(`suspended/${uid}`).delete()]);
   const memberships = await db.collection('memberships').where('uid', '==', uid).get();
   for (const m of memberships.docs) {
-    if (m.get('role') === 'pastor') {
-      await db.doc(`churches/${m.get('churchId')}`).update({ pastorUid: null, pastorName: '', needsPastor: true }).catch(() => undefined);
-      await audit('church.pastorAccountDeleted', null, { churchId: m.get('churchId') });
+    const churchId = m.get('churchId');
+    const church = m.get('role') === 'pastor' ? await db.doc(`churches/${churchId}`).get() : null;
+    // Only the lead pastor's leaving matters to the church: another of its pastors (a church may have several) takes
+    // over; with none, the church is flagged for the owner.
+    if (church && church.exists && church.get('pastorUid') === uid) {
+      const pastors = await db.collection('memberships').where('churchId', '==', churchId).where('role', '==', 'pastor').where('status', '==', 'active').get();
+      const next = pastors.docs.find((d) => d.get('uid') !== uid);
+      if (next) {
+        await church.ref.update({ pastorUid: next.get('uid'), pastorName: next.get('displayName') || '' }).catch(() => undefined);
+        await audit('church.leadPastorReplaced', null, { churchId, to: next.get('uid') });
+      } else {
+        await church.ref.update({ pastorUid: null, pastorName: '', needsPastor: true }).catch(() => undefined);
+        await audit('church.pastorAccountDeleted', null, { churchId });
+      }
     }
     await m.ref.delete();
   }

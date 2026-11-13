@@ -170,14 +170,14 @@ write('invite.html', page({
 `,
   body: `<section dir="ltr" lang="en">
 <h1>You are invited to Ask Holy Bible</h1>
-<p>A pastor invited you to lead your church, or to teach in theirs, on Ask Holy Bible. The invitation works once, for 24 hours, and only for the email address it was sent to.</p>
+<p>A pastor invited you to lead your church, or to serve in theirs as a pastor or a teacher, on Ask Holy Bible. The invitation works once, for 24 hours, and only for the email address it was sent to.</p>
 <p data-bad style="display:none"><b>This link is incomplete.</b> Ask the person who invited you to send it again.</p>
 <ol><li>Install the app (below), and sign in with the invited email.</li><li>Confirm your email address (the app sends the message).</li><li>Come back to this page and press <b>Open in the app</b>.</li></ol>
 <div class="stores"><a data-open href="#">Open in the app</a>${storeButton(links.appStore, 'App Store')}${storeButton(links.googlePlay, 'Google Play')}</div>
 </section>
 <section dir="rtl" lang="ar">
 <h1>أنت مدعو إلى Ask Holy Bible</h1>
-<p>دعاك كاهن لتقود كنيستك أو لتخدم في كنيسته على Ask Holy Bible. الدعوة تصلح مرة واحدة، لمدة 24 ساعة، وللبريد الذي أُرسلت إليه فقط.</p>
+<p>دعاك كاهن لتقود كنيستك، أو لتخدم في كنيسته كاهنًا أو خادمًا، على Ask Holy Bible. الدعوة تصلح مرة واحدة، لمدة 24 ساعة، وللبريد الذي أُرسلت إليه فقط.</p>
 <p data-bad style="display:none"><b>هذا الرابط ناقص.</b> اطلب من صاحب الدعوة أن يرسله مرة أخرى.</p>
 <ol><li>ثبّت التطبيق (بالأسفل) وسجّل الدخول بالبريد المدعو.</li><li>أكّد بريدك (يرسل التطبيق الرسالة).</li><li>عد إلى هذه الصفحة واضغط <b>افتح في التطبيق</b>.</li></ol>
 <div class="stores"><a data-open href="#">افتح في التطبيق</a>${storeButton(links.appStore, 'App Store')}${storeButton(links.googlePlay, 'Google Play')}</div>

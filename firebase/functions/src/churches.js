@@ -130,7 +130,9 @@ exports.transferPastor = onCall(async (request) => {
 
 /**
  * setMember({ churchId, uid, action }) — a pastor (or the owner) manages one person in their own church.
- * Teachers may only ban or unban regular members. A pastor cannot act on themselves or on another pastor.
+ * Teachers may only ban or unban regular members. Nobody acts on themselves. Another pastor of the church (a church
+ * may have several) can be removed or made a member only by the lead pastor (church.pastorUid) or the owner; the lead
+ * pastor changes only through the owner (transferPastor).
  */
 exports.setMember = onCall(async (request) => {
   const c = caller(request);
@@ -141,7 +143,7 @@ exports.setMember = onCall(async (request) => {
   if (!['approve', 'ban', 'unban', 'remove', 'makeTeacher', 'makeMember'].includes(action)) throw new HttpsError('invalid-argument', 'Unknown action.');
   if (uid === c.uid) throw new HttpsError('invalid-argument', 'You cannot change your own role.');
   const outcome = await db.runTransaction(async (tx) => {
-    const { membership } = await requireChurchRole(c, churchId, ['pastor', 'teacher'], tx);
+    const { church, membership } = await requireChurchRole(c, churchId, ['pastor', 'teacher'], tx);
     const isTeacher = membership && membership.role === 'teacher';
     if (isTeacher && !['ban', 'unban'].includes(action)) throw new HttpsError('permission-denied', 'Teachers may only block or unblock church members.');
     const ref = db.doc(`memberships/${membershipId(churchId, uid)}`);
@@ -150,7 +152,12 @@ exports.setMember = onCall(async (request) => {
     const m = snap.data();
     if (isTeacher && m.role !== 'member') throw new HttpsError('permission-denied', 'Teachers may only block or unblock regular members.');
     if (isTeacher && action === 'ban' && m.status !== 'active') throw new HttpsError('failed-precondition', 'Only an active member can be blocked.');
-    if (m.role === 'pastor') throw new HttpsError('permission-denied', 'A pastor\'s role changes only through the platform owner.');
+    if (m.role === 'pastor') {
+      if (uid === church.pastorUid) throw new HttpsError('permission-denied', 'The lead pastor changes only through the platform owner.');
+      if (!(c.owner || c.uid === church.pastorUid) || !['remove', 'makeMember'].includes(action)) {
+        throw new HttpsError('permission-denied', 'Only the lead pastor or the platform owner can change another pastor\'s role.');
+      }
+    }
     const now = FieldValue.serverTimestamp();
     if (action === 'approve') {
       if (m.status !== 'pending') throw new HttpsError('failed-precondition', 'This person is not waiting for approval.');
@@ -167,7 +174,7 @@ exports.setMember = onCall(async (request) => {
       if (m.status !== 'active') throw new HttpsError('failed-precondition', 'Approve this person as a member first.');
       tx.update(ref, { role: 'teacher', updatedAt: now });
     } else if (action === 'makeMember') {
-      if (m.role !== 'teacher') throw new HttpsError('failed-precondition', 'This person is not a teacher.');
+      if (m.role !== 'teacher' && m.role !== 'pastor') throw new HttpsError('failed-precondition', 'This person is not a teacher.');
       tx.update(ref, { role: 'member', updatedAt: now });
     }
     audit(`member.${action}`, c, { churchId, uid }, tx);
