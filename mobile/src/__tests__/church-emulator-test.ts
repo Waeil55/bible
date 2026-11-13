@@ -162,8 +162,9 @@ run('the church network from the app, in the emulators', () => {
     const thread = await church.comments(pub);
     expect(thread.find((x) => x.data.parentId === commentId)?.data.authorRole).toBe('pastor');
 
-    // The member is told about the reply; the pastor about the comment.
-    const until = async (check: () => Promise<boolean>) => { for (let i = 0; i < 60 && !(await check()); i++) await new Promise((r) => setTimeout(r, 250)); };
+    // The member is told about the reply; the pastor about the comment. Firestore triggers can run many seconds late
+    // on a busy emulator (seen: the comment trigger ran after the old 15-second wait), so wait up to a minute.
+    const until = async (check: () => Promise<boolean>) => { for (let i = 0; i < 240 && !(await check()); i++) await new Promise((r) => setTimeout(r, 250)); };
     await until(async () => (await church.notifications()).some((n) => n.data.kind === 'comment'));
     expect((await church.notifications()).some((n) => n.data.kind === 'comment')).toBe(true);
     as(member);
