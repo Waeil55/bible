@@ -1,0 +1,55 @@
+# Builds the iPhone app on GitHub's Mac and sends it to App Store Connect (TestFlight), as EAS's own servers do.
+# Made on 2026-11-13, when EAS's free builds for the month were used up. `eas build --local` runs the same build on
+# this Mac: EAS still keeps the signing certificate, the provisioning profile, the build number and the App Store
+# Connect key, and hands them to this job through the repository secret EXPO_TOKEN (an Expo access token).
+# It runs only when a branch named build/ios-… is pushed, or by hand from the Actions tab.
+name: iPhone build
+
+on:
+  push:
+    branches: ['build/ios-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    # macOS 26 arm64: Xcode 26.6 (17F113), the same Xcode that made build 24 on EAS
+    runs-on: macos-26
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
+    steps:
+      - name: Expo token is set
+        working-directory: .
+        run: test -n "$EXPO_TOKEN" || { echo "::error::Add the repository secret EXPO_TOKEN (an Expo access token)."; exit 1; }
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.23.1 # EAS built build 24 with Node 22.23.1
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Xcode 26.6
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app && xcodebuild -version
+      - run: npm ci
+      - name: Build (EAS's signing and build number)
+        run: npx -y eas-cli@latest build --platform ios --profile production --local --non-interactive --output "$RUNNER_TEMP/AskHolyBible.ipa"
+      - name: Send to App Store Connect (TestFlight)
+        run: npx -y eas-cli@latest submit --platform ios --profile production --path "$RUNNER_TEMP/AskHolyBible.ipa" --non-interactive --wait
+      - name: Keep the app file for a week
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AskHolyBible-ipa
+          path: ${{ runner.temp }}/AskHolyBible.ipa
+          retention-days: 7
+          if-no-files-found: ignore
