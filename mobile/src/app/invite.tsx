@@ -9,7 +9,7 @@ import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 import { Button, Field, Page, SectionTitle } from '@/components/ui';
 import { choose, parseInviteLink, previewInvitation, redeemInvitation } from '@/lib/church';
 import { useLang, useT, useTheme } from '@/lib/hooks';
-import { useApp } from '@/lib/store';
+import { signOut, useApp } from '@/lib/store';
 
 type Preview = Awaited<ReturnType<typeof previewInvitation>>;
 
@@ -85,8 +85,14 @@ export default function InviteScreen() {
       {preview.state !== 'valid' ? (
         <Text style={[styles.err, align]}>{states[preview.state]}</Text>
       ) : !preview.forYou ? (
-        <Text style={[styles.err, align]}>{t('chInviteWrongEmail', { hint: preview.emailHint })}</Text>
-      ) : !preview.emailVerified ? (
+        // Usually the link was opened on a phone signed in to someone else's account (or the person signed up with
+        // another address): say which account this is and let them switch without losing the link.
+        <View style={{ gap: 10 }}>
+          <Text style={[styles.err, align]}>{t('chInviteWrongEmail', { hint: preview.emailHint })}</Text>
+          <Text style={[{ color: c.muted }, align]}>{t('chInviteSignedAs', { email: session.email })}</Text>
+          <Button title={t('chInviteSwitch')} icon="logout" kind="soft" onPress={() => void signOut()} />
+        </View>
+      ) :!preview.emailVerified ? (
         <View style={{ gap: 10 }}>
           <Text style={[styles.err, align]}>{t('chInviteVerify')}</Text>
           <Button title={t('profile')} kind="soft" onPress={() => router.push('/profile')} />

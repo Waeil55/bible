@@ -121,15 +121,15 @@ export default function ShareScreen() {
     await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: label });
   };
 
-  /** iPhone: WhatsApp and Instagram open directly with the picture; the others through the share sheet. */
+  /**
+   * iPhone. Tried on an iPhone 17 Pro Max with iOS 27, build 24 (2026-11-13): "More apps" (capture, then the share
+   * sheet straight away) works, Instagram's own way works, and WhatsApp, Facebook, X, Telegram and TikTok did nothing.
+   * Those five ran an "is it installed?" check and set a hint before the sheet (WhatsApp used its own "open in" menu,
+   * which answered "shown" while nothing appeared, and left no hint). They now take exactly the "More apps" path.
+   */
   const shareToAppIos = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>, uri: string) => {
-    const app = BRAND[target].label;
-    const installed = AgapeShare ? AgapeShare.isInstalled(SCHEMES[target]) : true;
-    if (!installed) setMessage(t('shareAppNotInstalled', { app }));
-    else if (target === 'whatsapp' && AgapeShare?.whatsapp && (await AgapeShare.whatsapp(uri).catch(() => false))) return;
-    else if (target === 'instagram' && AgapeShare?.instagram && (await AgapeShare.instagram(uri).catch(() => false))) return;
-    else setMessage(t('sharePickApp', { app }));
-    await sheetWith(uri, app);
+    if (target === 'instagram' && AgapeShare?.instagram && AgapeShare.isInstalled(SCHEMES.instagram) && (await AgapeShare.instagram(uri).catch(() => false))) return;
+    await sheetWith(uri, BRAND[target].label);
   };
 
   /** Android: a SEND intent straight into that app with the picture (modules/agape-share), else the share sheet. */
@@ -147,12 +147,15 @@ export default function ShareScreen() {
   const shareToApp = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>) => {
     if (Platform.OS !== 'ios' && Platform.OS !== 'android') return shareImage(BRAND[target].label);
     const uri = await capture();
-    if (DROPS_TEXT.has(target)) {
-      await Clipboard.setStringAsync(caption).catch(() => undefined);
-      setMessage(t('shareWordsCopied', { app: BRAND[target].label }));
+    if (DROPS_TEXT.has(target)) await Clipboard.setStringAsync(caption).catch(() => undefined);
+    if (Platform.OS === 'ios') {
+      // (on iPhone the hint is shown only once the share sheet has closed: see shareToAppIos)
+      await shareToAppIos(target, uri);
+      if (DROPS_TEXT.has(target)) setMessage(t('shareWordsCopied', { app: BRAND[target].label }));
+      return;
     }
-    if (Platform.OS === 'ios') await shareToAppIos(target, uri);
-    else await shareToAppAndroid(target, uri);
+    if (DROPS_TEXT.has(target)) setMessage(t('shareWordsCopied', { app: BRAND[target].label }));
+    await shareToAppAndroid(target, uri);
   };
 
   const run = async (target: Target) => {
