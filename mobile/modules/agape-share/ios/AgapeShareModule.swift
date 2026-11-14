@@ -1,10 +1,11 @@
 import ExpoModulesCore
 import Photos
+import Social
 import UIKit
 
 // Sends the verse picture to another app on iPhone.
-// iPhone has no public way to open Facebook, X, Telegram or TikTok with a picture in them, so those go through the
-// share sheet with the picture already in it (the reader taps the app). WhatsApp and Instagram have their own
+// Facebook: Facebook's own post screen (Apple's Social composer) with the picture. X, Telegram and TikTok go through
+// the share sheet with the picture already in it (the reader taps the app). WhatsApp and Instagram have their own
 // documented ways in, which open only that app with the picture.
 // Every function answers true when the picture was handed over, false when the caller should fall back.
 public class AgapeShareModule: Module {
@@ -57,6 +58,26 @@ public class AgapeShareModule: Module {
         promise.resolve(completed)
       }
       top.present(sheet, animated: true)
+    }
+    .runOnQueue(.main)
+
+    // Facebook: the Facebook app's own post screen with the picture in it, and nothing else.
+    // Build 21 (iPhone, iOS 27, 2026-11-11) opened this screen with the picture AND the App Store link: Facebook made
+    // a link post and the picture was gone. So no link and no words here (Facebook drops words put in for the reader;
+    // they wait on the clipboard). False when the Facebook app is not on the phone or the screen did not open.
+    AsyncFunction("facebook") { (uri: String, promise: Promise) in
+      guard SLComposeViewController.isAvailable(forServiceType: SLServiceTypeFacebook),
+            let composer = SLComposeViewController(forServiceType: SLServiceTypeFacebook),
+            let file = self.fileURL(uri),
+            let image = UIImage(contentsOfFile: file.path),
+            composer.add(image),
+            let top = self.topController() else {
+        promise.resolve(false)
+        return
+      }
+      top.present(composer, animated: true)
+      // presentingViewController is set at once when the screen is going up; nil when UIKit refused to show it
+      promise.resolve(composer.presentingViewController != nil)
     }
     .runOnQueue(.main)
 
