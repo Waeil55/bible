@@ -16,7 +16,7 @@ workflows:
       vars:
         EAS_BUILD_NO_EXPO_GO_WARNING: 'true'
       node: 22.23.1 # EAS built build 24 with Node 22.23.1
-      xcode: 26.6 # 17F113, the Xcode that made build 24
+      xcode: '26.6' # 17F113, the Xcode that made build 24
       cocoapods: default
     scripts:
       - name: Expo token is set
