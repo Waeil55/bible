@@ -1,12 +1,12 @@
 import ExpoModulesCore
+import LinkPresentation
 import Photos
-import Social
 import UIKit
 
 // Sends the verse picture to another app on iPhone.
-// Facebook: Facebook's own post screen (Apple's Social composer) with the picture. X, Telegram and TikTok go through
-// the share sheet with the picture already in it (the reader taps the app). WhatsApp and Instagram have their own
-// documented ways in, which open only that app with the picture.
+// Facebook, X, Telegram and TikTok go through the share sheet with the picture already in it (the reader taps the
+// app). Apple's Facebook post screen (Social framework, "com.apple.social.facebook") is not offered on iOS 27: build
+// 30 proved it on the user's iPhone (2026-11-14). WhatsApp and Instagram have their own documented ways in.
 // Every function answers true when the picture was handed over, false when the caller should fall back.
 public class AgapeShareModule: Module {
   private var documentController: UIDocumentInteractionController?
@@ -34,6 +34,9 @@ public class AgapeShareModule: Module {
     }
 
     // The share sheet with the picture itself in it (not a file link), plus the words when there are any.
+    // The sheet's preview shows the picture (PictureItem). Facebook gets the picture only (WordsItem): the words hold
+    // the App Store link, and Facebook turned picture + link into a link post with no picture (user's screen
+    // recording, build 30, 2026-11-14: Facebook's post screen showed only the apps.apple.com card).
     // Answers once the reader has picked an app (true) or closed the sheet (false).
     AsyncFunction("sheet") { (uri: String, text: String, promise: Promise) in
       guard let file = self.fileURL(uri),
@@ -42,8 +45,8 @@ public class AgapeShareModule: Module {
         promise.resolve(false)
         return
       }
-      var items: [Any] = [image]
-      if !text.isEmpty { items.append(text) }
+      var items: [Any] = [PictureItem(image)]
+      if !text.isEmpty { items.append(WordsItem(text)) }
       let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
       sheet.excludedActivityTypes = [.assignToContact, .addToReadingList, .openInIBooks]
       if let pop = sheet.popoverPresentationController {
@@ -58,26 +61,6 @@ public class AgapeShareModule: Module {
         promise.resolve(completed)
       }
       top.present(sheet, animated: true)
-    }
-    .runOnQueue(.main)
-
-    // Facebook: the Facebook app's own post screen with the picture in it, and nothing else.
-    // Build 21 (iPhone, iOS 27, 2026-11-11) opened this screen with the picture AND the App Store link: Facebook made
-    // a link post and the picture was gone. So no link and no words here (Facebook drops words put in for the reader;
-    // they wait on the clipboard). False when the Facebook app is not on the phone or the screen did not open.
-    AsyncFunction("facebook") { (uri: String, promise: Promise) in
-      guard SLComposeViewController.isAvailable(forServiceType: SLServiceTypeFacebook),
-            let composer = SLComposeViewController(forServiceType: SLServiceTypeFacebook),
-            let file = self.fileURL(uri),
-            let image = UIImage(contentsOfFile: file.path),
-            composer.add(image),
-            let top = self.topController() else {
-        promise.resolve(false)
-        return
-      }
-      top.present(composer, animated: true)
-      // presentingViewController is set at once when the screen is going up; nil when UIKit refused to show it
-      promise.resolve(composer.presentingViewController != nil)
     }
     .runOnQueue(.main)
 
@@ -123,5 +106,53 @@ public class AgapeShareModule: Module {
         if status == .authorized || status == .limited { save() } else { promise.resolve(false) }
       }
     }
+  }
+}
+
+/// The verse picture in the share sheet, with the picture as the sheet's preview (it showed the words before).
+final class PictureItem: NSObject, UIActivityItemSource {
+  private let image: UIImage
+
+  init(_ image: UIImage) {
+    self.image = image
+  }
+
+  func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+    return image
+  }
+
+  func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+    return image
+  }
+
+  func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? {
+    let metadata = LPLinkMetadata()
+    metadata.title = "Ask Holy Bible"
+    metadata.imageProvider = NSItemProvider(object: image)
+    metadata.iconProvider = NSItemProvider(object: image)
+    return metadata
+  }
+}
+
+/// The verse words (with the app's store links) in the share sheet, for every app except Facebook: Facebook's share
+/// extension (com.facebook.Facebook.ShareExtension) makes a link post from them and leaves the picture out. Facebook
+/// also drops words an app puts in for the reader, so the caller has them on the clipboard to paste.
+final class WordsItem: NSObject, UIActivityItemSource {
+  private let text: String
+
+  init(_ text: String) {
+    self.text = text
+  }
+
+  static func isFacebook(_ activityType: UIActivity.ActivityType?) -> Bool {
+    return activityType?.rawValue.lowercased().hasPrefix("com.facebook.facebook") ?? false
+  }
+
+  func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+    return text
+  }
+
+  func activityViewController(_ activityViewController: UIActivityViewController, itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+    return WordsItem.isFacebook(activityType) ? nil : text
   }
 }

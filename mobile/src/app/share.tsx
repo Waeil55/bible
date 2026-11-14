@@ -126,13 +126,12 @@ export default function ShareScreen() {
    * sheet straight away) works, Instagram's own way works, and WhatsApp, Facebook, X, Telegram and TikTok did nothing.
    * Those five ran an "is it installed?" check and set a hint before the sheet (WhatsApp used its own "open in" menu,
    * which answered "shown" while nothing appeared, and left no hint). They then took exactly the "More apps" path.
-   * Facebook (build 29, 2026-11-14): the share sheet with every app was not wanted. It now opens Facebook's own post
-   * screen with only the picture (build 21 sent the picture with a link, and Facebook kept the link and lost the
-   * picture); the share sheet only when Facebook is not on the phone or its screen did not open.
+   * Facebook (builds 29-30, screen recording 2026-11-14): picking Facebook in the sheet gave a post with only the App
+   * Store link and no picture; the sheet now hands Facebook the picture without the words (modules/agape-share).
+   * Apple's own Facebook post screen is not offered on iOS 27 (build 30), so Facebook stays in the sheet.
    */
   const shareToAppIos = async (target: Exclude<Target, 'sheet' | 'photos' | 'copy'>, uri: string) => {
     if (target === 'instagram' && AgapeShare?.instagram && AgapeShare.isInstalled(SCHEMES.instagram) && (await AgapeShare.instagram(uri).catch(() => false))) return;
-    if (target === 'facebook' && AgapeShare?.facebook && (await AgapeShare.facebook(uri).catch(() => false))) return;
     await sheetWith(uri, BRAND[target].label);
   };
 
